@@ -110,7 +110,17 @@ def make_handler(root: Path, backend: tuple[str, int], old: bool = False):
             for k, v in resp.getheaders():
                 if k.lower() not in HOP:
                     self.send_header(k, v)
+            # У 1xx, 204, 304 и ответа на HEAD тела нет (RFC 9112, 6.3): кусочное тело «0» браузер прочёл бы
+            # как начало следующего ответа на том же соединении (ERR_INVALID_HTTP_RESPONSE после 304 /kinds).
+            if self.command == "HEAD" or resp.status in (204, 304) or resp.status < 200:
+                if self.command == "HEAD" and resp.getheader("Content-Length"):
+                    self.send_header("Content-Length", resp.getheader("Content-Length"))
+                self.end_headers()
+                conn.close()
+                return
+            # Тело идёт кусками по мере прихода (поток SSE без буфера), после него соединение закрывается.
             self.send_header("Transfer-Encoding", "chunked")
+            self.send_header("Connection", "close")
             self.end_headers()
             try:
                 while True:

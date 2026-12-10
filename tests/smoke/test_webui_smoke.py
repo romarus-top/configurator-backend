@@ -16,41 +16,26 @@ def fixture(name):
 
 
 class WebuiSmokeTest(unittest.TestCase):
+    # Разметка React-консоли: testdata/*.html сняты с консоли пина 94a5291 и урезаны (2026-12-10).
     def test_parse_dom_finds_tree_node(self):
         self.assertEqual(check_dom(fixture("ready.html")), [])
-        self.assertEqual(
-            check_dom(fixture("no-tree-node.html")),
-            ["В DOM нет узла #tree .n."],
-        )
+        self.assertEqual(check_dom(fixture("no-tree-node.html")), ["В DOM нет узла #tree [role=treeitem]."])
 
     def test_rail_sections(self):
         self.assertEqual(
             check_dom(fixture("forbidden-rail.html")),
-            [
-                "В .rail нет раздела «Оборудование».",
-                "В .rail есть скрытые разделы: Журнал.",
-            ],
+            ["В .rail-tabs нет раздела «Оборудование».", "В .rail-tabs есть скрытые разделы: Журнал."],
         )
 
-    def test_rail_needs_access_section(self):
-        # С 3.2 бакенд объявляет getAccess: WebUI показывает раздел «Права».
+    def test_rail_needs_access_and_automation(self):
+        # С 3.2 бакенд объявляет getAccess («Права»), с 3.3 — операции правил («Автоматизация»).
         self.assertEqual(
-            check_dom(fixture("ready.html")),
-            [],
+            check_dom(fixture("no-access-rail.html")),
+            ["В .rail-tabs нет раздела «Права».", "В .rail-tabs нет раздела «Автоматизация»."],
         )
-        self.assertIn("В .rail нет раздела «Права».", check_dom(fixture("no-access-rail.html")))
-
-    def test_rail_needs_automation_section(self):
-        # С 3.3 бакенд объявляет операции правил: WebUI показывает раздел «Автоматизация» (ПП-1 приёмки 3.3).
-        self.assertIn("В .rail нет раздела «Автоматизация».", check_dom(fixture("no-access-rail.html")))
-        no_automation = fixture("ready.html").replace("<button>Автоматизация</button>", "")
-        self.assertEqual(check_dom(no_automation), ["В .rail нет раздела «Автоматизация»."])
 
     def test_bk_warn_fails(self):
-        self.assertEqual(
-            check_dom(fixture("bk-warn.html")),
-            ["В DOM есть плашка .bk-warn."],
-        )
+        self.assertEqual(check_dom(fixture("bk-warn.html")), ["В DOM есть плашка .bk-warn."])
 
     def test_console_error_fails(self):
         events = json.loads(fixture("cdp-events.json"))
@@ -142,6 +127,23 @@ class WebuiSmokeTest(unittest.TestCase):
             ["INFO допуск: PUT /stream/{clientId}/watch → 404 — поток на другом экземпляре "
              "(../consolem/api/BACKEND.md:288, ADR-019)"],
         )
+
+    def test_console_proxy_prefix_is_stripped(self):
+        # React-консоль ходит к API через прокси показа: /backend/stream/{id}/watch — тот же допуск.
+        errors, allowed = self.production(
+            "console_report", self.network_events(method="PUT", path="/backend/stream/abc123/watch")
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(len(allowed), 1)
+
+    def test_console_favicon_404_is_allowed(self):
+        errors, allowed = self.production("console_report", self.network_events(method="GET", path="/favicon.ico"))
+        self.assertEqual(errors, [])
+        self.assertEqual(allowed, ["INFO допуск: GET /favicon.ico → 404 — запрос браузера, значка в сборке консоли нет"])
+
+    def test_console_error_names_url(self):
+        errors, _ = self.production("console_report", self.network_events(path="/units/missing"))
+        self.assertTrue(errors[0].endswith(" — http://127.0.0.1:18080/units/missing"), errors)
 
     def test_console_watch_get_404_fails(self):
         errors, _ = self.production("console_report", self.network_events(method="GET", path="/stream/abc/watch"))
@@ -263,46 +265,40 @@ class WebuiSmokeTest(unittest.TestCase):
             self.production("select_cards", list_units)
 
     def test_card_dom_finds_open_card_and_streams(self):
-        self.assertEqual(
-            self.production("check_card_dom", fixture("card-camera.html"), "camera", "camera-2"),
-            [],
-        )
+        self.assertEqual(self.production("check_card_dom", fixture("card-camera.html"), "camera", "camera-2"), [])
 
     def test_card_dom_empty_stream_list_fails(self):
         self.assertEqual(
             self.production("check_card_dom", fixture("card-empty-streams.html"), "camera", "camera-1"),
-            ["У камеры пустой список потоков (.cv-sps .cv-sp)."],
+            ["У камеры пустой список потоков (#main «Параметры потоков» .cv-col)."],
         )
 
     def test_card_dom_streams_not_required_off_video_tab(self):
         # Вкладка gen (сценарий К-9): списка потоков на ней нет, отказом это не считается.
         self.assertEqual(
-            self.production("check_card_dom", fixture("card-empty-streams.html"), "camera", "camera-1", False),
-            [],
+            self.production("check_card_dom", fixture("card-empty-streams.html"), "camera", "camera-1", False), []
         )
 
     def test_card_dom_finds_detector_window(self):
+        self.assertEqual(self.production("check_card_dom", fixture("card-det.html"), "det", "det-1"), [])
         self.assertEqual(
-            self.production("check_card_dom", fixture("card-det.html"), "det", "det-1"),
-            [],
+            self.production("check_card_dom", fixture("card-camera.html").replace("camera-2", "det-1"), "det", "det-1"),
+            ["Карточка det открылась без #main .dw."],
         )
 
-    def test_card_dom_readonly_codec_passes(self):
+    def test_card_dom_codec(self):
+        self.assertEqual(self.production("check_card_dom", fixture("card-codec-disabled.html"), "camera", "camera-2"), [])
         self.assertEqual(
-            self.production("check_card_dom", fixture("card-stream-readonly-codec.html"), "stream", "stream-2"),
-            [],
-        )
-
-    def test_card_dom_editable_codec_fails(self):
-        self.assertEqual(
-            self.production("check_card_dom", fixture("card-stream-editable-codec.html"), "stream", "stream-2"),
-            ["Поле codec правится."],
+            self.production("check_card_dom", fixture("card-codec-editable.html"), "camera", "camera-2"),
+            ["Поле «Кодек» правится вне режима правки."],
         )
 
     def test_card_dom_requires_selected_object(self):
+        expected = ["Карточка server не открылась: нет выбранного #tree [role=treeitem] с uid объекта и #main .cr-last."]
+        self.assertEqual(self.production("check_card_dom", fixture("card-camera.html"), "server", "server-1"), expected)
         self.assertEqual(
-            self.production("check_card_dom", fixture("card-camera.html"), "server", "server-1"),
-            ["Карточка server не открылась: нет #main .cr-last[data-id] с uid объекта."],
+            self.production("check_card_dom", fixture("card-not-selected.html"), "server", "camera-2"),
+            [expected[0]],
         )
 
 

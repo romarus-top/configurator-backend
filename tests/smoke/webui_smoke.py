@@ -1,4 +1,12 @@
+"""Дымовая проверка WebUI consolem с бакендом: React-консоль сборки пина (план 0.11.2, Т10).
+
+Консоль — сборка .run/webui/<пин из api/PIN> (make webui-build). Смоук сам поднимает прокси показа
+scripts/webui-proxy.py на свободном порту (config.json, /backend → --stand) и открывает его в Chrome без окна;
+--webui URL — открыть уже запущенный прокси (make run2, порт 8000). --old — старая консоль дерева ../consolem
+(webui_smoke_old.py) до дня переключения. Ссылки ../consolem/webui/src — на 94a5291a.
+"""
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -10,15 +18,19 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import threading
 from html.parser import HTMLParser
 from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
 
 
 FORBIDDEN_SECTIONS = ("Журнал",)
 # С 3.2 бакенд объявляет getAccess, и WebUI показывает раздел «Права».
 # С 3.3 — операции правил, и WebUI показывает раздел «Автоматизация» (ПП-1 приёмки 3.3).
 REQUIRED_SECTIONS = ("Оборудование", "Права", "Автоматизация")
-READY_EXPRESSION = "window.appReadyDone === true && document.querySelector('#tree .n') !== null"
+# ../consolem/webui/src/main.tsx:22 — модули загрузились; дерево — #tree с узлами role=treeitem.
+READY_EXPRESSION = "window.appReady === true && document.querySelector('#tree [role=treeitem]') !== null"
 DOM_EXPRESSION = "document.documentElement.outerHTML"
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -27,6 +39,8 @@ VOID_ELEMENTS = {
 
 
 class PageParser(HTMLParser):
+    """Узел дерева (#tree [role=treeitem]), текст рельса разделов (.rail-tabs) и плашка .bk-warn."""
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack = []
@@ -36,11 +50,11 @@ class PageParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        classes = set(attrs.get("class", "").split())
+        classes = set((attrs.get("class") or "").split())
         parent = self.stack[-1] if self.stack else ("", False, False)
         in_tree = parent[1] or attrs.get("id") == "tree"
-        in_rail = parent[2] or "rail" in classes
-        if parent[1] and "n" in classes:
+        in_rail = parent[2] or "rail-tabs" in classes
+        if parent[1] and attrs.get("role") == "treeitem":
             self.tree_node = True
         if "bk-warn" in classes:
             self.bk_warn = True
@@ -69,62 +83,75 @@ def check_dom(dom):
     page.close()
     problems = []
     if not page.tree_node:
-        problems.append("В DOM нет узла #tree .n.")
+        problems.append("В DOM нет узла #tree [role=treeitem].")
     rail_text = " ".join(page.rail_text)
     for name in REQUIRED_SECTIONS:
         if name not in rail_text:
-            problems.append(f"В .rail нет раздела «{name}».")
+            problems.append(f"В .rail-tabs нет раздела «{name}».")
     forbidden = [name for name in FORBIDDEN_SECTIONS if name in rail_text]
     if forbidden:
-        problems.append("В .rail есть скрытые разделы: " + ", ".join(forbidden) + ".")
+        problems.append("В .rail-tabs есть скрытые разделы: " + ", ".join(forbidden) + ".")
     if page.bk_warn:
         problems.append("В DOM есть плашка .bk-warn.")
     return problems
 
 
 class CardParser(HTMLParser):
+    """Открытая карточка React: выбранный узел дерева, путь, разделы, колонки потоков и поле «Кодек»."""
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack = []
-        self.selected_uids = set()
-        self.detector_uids = set()
+        self.selected_ids = []
+        self.crumb = False
+        self.detector = False
         self.card_count = 0
         self.stream_count = 0
         self.editable_codec = False
+        self.field = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        classes = set(attrs.get("class", "").split())
-        in_main = bool(self.stack and self.stack[-1][1]) or attrs.get("id") == "main"
-        if in_main and "cr-last" in classes and attrs.get("data-id"):
-            self.selected_uids.add(attrs["data-id"])
-        if in_main and attrs.get("data-dw"):
-            self.detector_uids.add(attrs["data-dw"])
-        if in_main and "card" in classes:
-            self.card_count += 1
-        if in_main and "cv-sp" in classes:
-            self.stream_count += 1
-        codec = (
-            attrs.get("data-df") in ("codec", "Кодек")
-            or attrs.get("data-sf") == "codec"
-            or attrs.get("data-xf") == "codec"
-        )
-        if tag in ("input", "select", "textarea") and codec:
-            if "readonly" not in attrs and "disabled" not in attrs:
-                self.editable_codec = True
+        classes = set((attrs.get("class") or "").split())
+        parent = self.stack[-1] if self.stack else ("", False, False, False)
+        in_tree = parent[1] or attrs.get("id") == "tree"
+        in_main = parent[2] or attrs.get("id") == "main"
+        in_streams = parent[3] or (in_main and tag == "section" and attrs.get("aria-label") == "Параметры потоков")
+        if in_tree and attrs.get("role") == "treeitem" and attrs.get("aria-selected") == "true":
+            self.selected_ids.append(attrs.get("id") or "")
+        if in_main:
+            # ../consolem/webui/src/shell — путь к объекту (.cr-last), карточки — .card, у детектора — .dw.
+            self.crumb |= "cr-last" in classes
+            self.detector |= "dw" in classes
+            self.card_count += "card" in classes
+            # ../consolem/webui/src/cards/vms.camera/streams/useStreamsSection.tsx — колонка потока .cv-col.
+            self.stream_count += in_streams and "cv-col" in classes
+            if "cv-f" in classes:
+                self.field = {"depth": len(self.stack), "label": "", "editable": False}
+            if self.field is not None and tag in ("input", "select", "textarea"):
+                if "readonly" not in attrs and "disabled" not in attrs:
+                    self.field["editable"] = True
         if tag not in VOID_ELEMENTS:
-            self.stack.append((tag, in_main))
+            self.stack.append((tag, in_tree, in_main, in_streams))
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
         if tag not in VOID_ELEMENTS:
             self.handle_endtag(tag)
 
+    def handle_data(self, data):
+        if self.field is not None and self.stack and self.stack[-1][0] == "label":
+            self.field["label"] += data
+
     def handle_endtag(self, tag):
         for index in range(len(self.stack) - 1, -1, -1):
             if self.stack[index][0] == tag:
                 del self.stack[index:]
                 break
+        if self.field is not None and len(self.stack) <= self.field["depth"]:
+            if self.field["label"].strip() == "Кодек" and self.field["editable"]:
+                self.editable_codec = True
+            self.field = None
 
 
 def check_card_dom(dom, kind, uid, require_streams=True):
@@ -132,20 +159,19 @@ def check_card_dom(dom, kind, uid, require_streams=True):
     page.feed(dom)
     page.close()
     problems = []
-    # ../consolem/index.html:12028,16590 — открытый объект в пути и содержимое карточки.
-    if uid not in page.selected_uids:
-        problems.append(f"Карточка {kind} не открылась: нет #main .cr-last[data-id] с uid объекта.")
-    elif kind == "det" and uid not in page.detector_uids:
-        # ../consolem/index.html:19254-19279 — у детектора своя разметка .dw вместо .card.
-        problems.append("Карточка det открылась без #main .dw[data-dw].")
+    # Выбранный узел дерева: id строки — путь row/<домен>/…/<uid> (../consolem/webui/src/tree).
+    if not any(row.endswith("/" + uid) for row in page.selected_ids) or not page.crumb:
+        problems.append(f"Карточка {kind} не открылась: нет выбранного #tree [role=treeitem] с uid объекта и #main .cr-last.")
+    elif kind == "det" and not page.detector:
+        problems.append("Карточка det открылась без #main .dw.")
     elif kind != "det" and page.card_count == 0:
         problems.append(f"Карточка {kind} открылась без #main .card.")
-    # ../consolem/index.html:24213-24221 — видимый список потоков камеры.
+    # Вкладка «Видео»: колонки потоков в разделе «Параметры потоков».
     if kind == "camera" and require_streams and page.stream_count == 0:
-        problems.append("У камеры пустой список потоков (.cv-sps .cv-sp).")
-    # ../consolem/index.html:5113,5697-5744 — правимость задаёт схема вида и атрибуты поля.
+        problems.append("У камеры пустой список потоков (#main «Параметры потоков» .cv-col).")
+    # Схема вида: codec — только чтение (internal/kinds/data/kinds.json). Вне правки поле не должно быть вводом.
     if page.editable_codec:
-        problems.append("Поле codec правится.")
+        problems.append("Поле «Кодек» правится вне режима правки.")
     return problems
 
 
@@ -182,6 +208,12 @@ class CDPFrameParser:
             del self.buffer[:separator + 1]
             if frame:
                 messages.append(json.loads(frame))
+
+
+def api_path(url):
+    """Путь запроса API без префикса прокси /backend: React ходит через прокси, старая консоль — прямо."""
+    path = urllib.parse.urlparse(url).path
+    return path[len("/backend"):] if path.startswith("/backend/") else path
 
 
 def console_report(events):
@@ -229,7 +261,7 @@ def console_report(events):
                 else:
                     continue
                 request = requests.get(request_id, {})
-                path = urllib.parse.urlparse(request.get("url", "")).path
+                path = api_path(request.get("url", ""))
                 # ../consolem/index.html:15862-15893,16590-16591 — WebUI запускает поиск без can("startDiscovery").
                 # С контракта 0.29.0 (снят в 0.32.0 путь /domains/…) поиск — POST /units/{uid}/discovery.
                 if request.get("method") == "POST" and response.get("status") == 404:
@@ -260,8 +292,14 @@ def console_report(events):
                             "(../consolem/api/BACKEND.md:288, ADR-019)"
                         )
                         break
+                # Значок вкладки браузер просит сам; в сборке консоли его нет (MANIFEST.json) — это не запрос консоли.
+                if request.get("method") == "GET" and response.get("status") == 404 and path == "/favicon.ico":
+                    discovery = True
+                    allowed.append("INFO допуск: GET /favicon.ico → 404 — запрос браузера, значка в сборке консоли нет")
+                    break
             if not discovery:
-                errors.append(text)
+                # Адрес запроса — чтобы по строке отчёта было видно, какой ресурс не загрузился.
+                errors.append(text + (f" — {entry['url']}" if entry.get("url") else ""))
     return errors, allowed
 
 
@@ -407,10 +445,11 @@ def close_chrome(process, cdp):
         cdp.close()
 
 
-def evaluate(cdp, session_id, expression, timeout=5):
+def evaluate(cdp, session_id, expression, timeout=5, wait=False):
+    """Выражение в странице; wait=True — дождаться Promise (async-выражения)."""
     result = cdp.call(
         "Runtime.evaluate",
-        {"expression": expression, "returnByValue": True},
+        {"expression": expression, "returnByValue": True, "awaitPromise": wait},
         session_id=session_id,
         timeout=timeout,
     )
@@ -438,24 +477,15 @@ def load_units(stand, query):
 
 
 def open_card(cdp, session_id, kind, uid, tab=None):
-    # Список потоков камеры есть только на вкладке видео (vid); на вкладке gen его нет.
+    """Открыть объект ссылкой #node=<uid>&tab=<вкладка> и ждать карточку (вкладка vid — «Видео» камеры)."""
     tab = tab or ("vid" if kind == "camera" else "gen")
-    # ../consolem/index.html:10838-10854 — переход к объекту по #node=<uid>.
     fragment = urllib.parse.urlencode({"node": uid, "tab": tab})
-    evaluate(
-        cdp,
-        session_id,
-        "location.hash = " + json.dumps(fragment) + "; applyDeepLink()",
-    )
+    # Та же ссылка второй раз события hashchange не даёт: консоль уже на ней.
+    evaluate(cdp, session_id, "if (location.hash.slice(1) !== " + json.dumps(fragment) + ") location.hash = "
+             + json.dumps(fragment))
     deadline = time.monotonic() + 30
-    problems = []
     while True:
-        dom = evaluate(
-            cdp,
-            session_id,
-            DOM_EXPRESSION,
-            timeout=max(0.001, deadline - time.monotonic()),
-        )
+        dom = evaluate(cdp, session_id, DOM_EXPRESSION, timeout=max(0.001, deadline - time.monotonic()))
         problems = check_card_dom(dom or "", kind, uid, require_streams=(tab == "vid"))
         if not problems:
             return []
@@ -480,8 +510,8 @@ def post_json(url, body):
         response.read()
 
 
-def wait_stream_settled(cdp, quiet=1.0, timeout=10):
-    """Ждать, пока WebUI quiet секунд не открывает поток и не шлёт PUT watch.
+def wait_stream_settled(cdp, quiet=1.0, timeout=10, pattern=r"/stream(/[^/]+/watch)?"):
+    """Ждать, пока WebUI quiet секунд не шлёт запросов к API с путём pattern (по умолчанию — поток и PUT watch).
 
     После открытия карточки форма меняет список наблюдаемых; PUT на чужой экземпляр получает 404,
     и форма переоткрывает поток и перечитывает кэш (../consolem/api/BACKEND.md:288). Правка в это окно
@@ -495,7 +525,7 @@ def wait_stream_settled(cdp, quiet=1.0, timeout=10):
             if event.get("method") != "Network.requestWillBeSent":
                 continue
             url = event.get("params", {}).get("request", {}).get("url", "")
-            if re.fullmatch(r"/stream(/[^/]+/watch)?", urllib.parse.urlparse(url).path):
+            if re.fullmatch(pattern, api_path(url)):
                 last = time.monotonic()
         seen = len(cdp.events)
         now = time.monotonic()
@@ -549,110 +579,6 @@ def late_name(cdp, session_id, name, started, wait=10):
     return f" Не появилось и за {LIVE_DEADLINE + wait} с."
 
 
-def check_k9(cdp, session_id, camera_uid):
-    """К-9 (план 1.2, D2): «Изменить» в карточке камеры → новое имя → «Добавить в план» → сохранить.
-
-    WebUI отправляет правку карточки как POST /operations (../consolem/index.html:10175).
-    Ждём 200/202 и новое имя в дереве; NO_ROUTE и любой другой ответ — провал.
-    """
-    problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
-    if problems:
-        return ["К-9: карточка камеры не открылась: " + " ".join(problems)]
-    first_event = len(cdp.events)
-    first_dialog = len(cdp.dialogs)
-    name_suffix = " К9 " + time.strftime("%H%M%S")
-    # Кнопки «Изменить» секций карточки — csEditBtns (../consolem/index.html:16931-16935);
-    # поле «Имя» — в секции ident (CS_SEC_FIELDS). Жмём «Изменить», пока поле не станет правимым.
-    deadline = time.monotonic() + 10
-    edit = None
-    while time.monotonic() < deadline:
-        edit = evaluate(
-            cdp,
-            session_id,
-            """(() => {
-                const sel = '#main input[data-df="Имя"]:not([readonly]):not([disabled])';
-                let el = document.querySelector(sel);
-                if (!el) {
-                    for (const b of document.querySelectorAll('#main .cs-acts button')) {
-                        if (b.textContent.trim() !== 'Изменить') continue;
-                        b.click();
-                        el = document.querySelector(sel);
-                        if (el) break;
-                    }
-                }
-                if (!el) return {ok: false};
-                const from = el.value;
-                el.value = from + """ + json.dumps(name_suffix, ensure_ascii=False) + """;
-                el.dispatchEvent(new Event('input', {bubbles: true}));
-                const add = el.closest('.card')?.querySelector('.cs-acts button.pri');
-                if (!add) return {ok: false, why: 'нет кнопки «Добавить в план»'};
-                add.click();
-                return {ok: true, from, to: el.value};
-            })()""",
-        )
-        if edit and edit.get("ok"):
-            break
-        time.sleep(0.2)
-    if not edit or not edit.get("ok"):
-        return ["К-9: кнопка «Изменить» не открыла поле «Имя» за 10 с" + (": " + edit["why"] if edit and edit.get("why") else "")]
-    new_name = edit["to"]
-    deadline = time.monotonic() + 10
-    while True:
-        evaluate(cdp, session_id, "document.querySelector('#cardFoot button.pri')?.click()")
-        if evaluate(cdp, session_id, "document.querySelector('#bmodal.open #bmFoot button.pri') !== null") is True:
-            break
-        if time.monotonic() >= deadline:
-            return ["К-9: WebUI не показал план сохранения за 10 с."]
-        time.sleep(0.1)
-    started = time.monotonic()
-    evaluate(cdp, session_id, "document.querySelector('#bmodal.open #bmFoot button.pri').click()")
-    response = None
-    response_id = None
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline and response is None:
-        cdp.drain()
-        for event in cdp.events[first_event:]:
-            method = event.get("method")
-            params = event.get("params", {})
-            if method == "Network.requestWillBeSent":
-                candidate = params.get("request", {})
-                path = urllib.parse.urlparse(candidate.get("url", "")).path
-                if candidate.get("method") == "POST" and path.endswith("/operations"):
-                    response_id = params.get("requestId")
-            elif method == "Network.responseReceived" and response_id and params.get("requestId") == response_id:
-                response = params.get("response")
-        if response is None:
-            time.sleep(0.1)
-    if response_id is None:
-        return ["К-9: WebUI не отправил POST /operations за 10 с."]
-    if response is None:
-        return ["К-9: нет ответа на POST /operations за 10 с."]
-    status = response.get("status")
-    if status not in (200, 202):
-        body = ""
-        try:
-            body = cdp.call("Network.getResponseBody", {"requestId": response_id}, session_id=session_id).get("body", "")
-        except (OSError, RuntimeError, TimeoutError) as error:
-            body = "тело не прочитано: " + str(error)
-        dialogs = " | ".join(d["type"] + ": " + d["text"] for d in cdp.dialogs[first_dialog:])
-        return [
-            f"К-9: POST /operations → {status}: " + " ".join(body.split())[:500]
-            + ("; диалоги: " + dialogs if dialogs else "")
-        ]
-    expression = "(document.querySelector('#tree')?.textContent || '').includes(" + json.dumps(new_name, ensure_ascii=False) + ")"
-    deadline = time.monotonic() + LIVE_DEADLINE
-    while time.monotonic() < deadline:
-        if evaluate(cdp, session_id, expression) is True:
-            print(
-                f"K9 pass: «Изменить» → POST /operations → {status}; "
-                f"новое имя в дереве через {time.monotonic() - started:.2f} с"
-            )
-            evaluate(cdp, session_id, "document.querySelector('#bmodal.open') && closeBulkModal()")
-            return []
-        time.sleep(0.1)
-    return [f"К-9: POST /operations → {status}, но имя «{new_name}» не появилось в дереве за {LIVE_DEADLINE} с."]
-
-
 def click_button(cdp, session_id, scope, text, prefix=False):
     """Нажать видимую включённую кнопку с текстом text внутри scope; True — кнопка нажата."""
     match = "t.startsWith(want)" if prefix else "t === want"
@@ -691,126 +617,292 @@ def wait_response(cdp, first_event, method, path_suffix, timeout=10):
 
 # «Главное здание» набора one-domain (tests/fakengp/data/one-domain.json): папка с тремя подпапками.
 MOVE_FOLDER_UID = "40000002-0000-4000-8000-000000000000"
+# Камера «Запасной вход» (always) и «Главный вход» набора one-domain, те же uid, что в tests/scenarios/archive_test.go.
+EXPORT_CAMERAS = ("30000041-0000-4000-8000-000000000000", "30000013-0000-4000-8000-000000000000")
+
+
+
+
+# Общие функции страницы для шагов React. Поля React — управляемые: значение ставит родной сеттер и событие input
+# (как fill у Playwright в ../consolem/webui/e2e/react/).
+JS_HELPERS = r"""
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const txt = (e) => (e?.textContent || '').trim();
+const seen = (e) => !!e && e.offsetParent !== null;
+const btn = (scope, want) => $$('button', scope || document).find((b) =>
+    (want instanceof RegExp ? want.test(txt(b)) : txt(b) === want) && !b.disabled && seen(b));
+const byLabel = (scope, label) => $$('input,select,textarea', scope).find((e) =>
+    txt(e.labels?.[0]) === label || e.getAttribute('aria-label') === label);
+const fill = (e, v) => {
+    const proto = e instanceof HTMLSelectElement ? HTMLSelectElement.prototype
+        : e instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    e.focus();
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(e, v);
+    e.dispatchEvent(new Event('input', {bubbles: true}));
+    e.dispatchEvent(new Event('change', {bubbles: true}));
+};
+const enter = (e) => e.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+const dialog = (text) => $$('[role=dialog]').find((d) => d.textContent.includes(text));
+"""
+
+
+def js(body, cdp, session_id, wait=False, timeout=5):
+    """Выполнить body (тело функции, с return) с функциями JS_HELPERS."""
+    expression = "(" + ("async " if wait else "") + "() => {" + JS_HELPERS + body + "})()"
+    return evaluate(cdp, session_id, expression, timeout=timeout, wait=wait)
+
+
+def wait_js(cdp, session_id, body, timeout=10):
+    """Ждать истинного значения body; None — не дождались."""
+    deadline = time.monotonic() + timeout
+    while True:
+        value = js(body, cdp, session_id)
+        if value:
+            return value
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(0.1)
+
+
+def mouse_click(cdp, session_id, body, button="left"):
+    """Настоящий клик мышью (CDP Input) по элементу, который возвращает body; True — элемент найден.
+
+    Список целей «Переместить папку» (../consolem/webui/src/tree/TargetList.tsx:68) на element.click() из JS
+    не отвечает (проверено на сборке 94a5291), а на клик мышью — да."""
+    point = js("const e = (() => {" + body + "})(); if (!e) return null; e.scrollIntoView({block: 'center'});"
+               "const r = e.getBoundingClientRect(); return {x: r.x + Math.min(40, r.width / 2), y: r.y + r.height / 2};",
+               cdp, session_id)
+    if not point:
+        return False
+    base = {"x": point["x"], "y": point["y"], "button": button, "clickCount": 1}
+    cdp.call("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": point["x"], "y": point["y"]}, session_id=session_id)
+    cdp.call("Input.dispatchMouseEvent", dict(base, type="mousePressed"), session_id=session_id)
+    cdp.call("Input.dispatchMouseEvent", dict(base, type="mouseReleased"), session_id=session_id)
+    return True
+
+
+def response_body(cdp, session_id, request_id):
+    try:
+        return cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
+    except (OSError, RuntimeError, TimeoutError) as error:
+        return "тело не прочитано: " + str(error)
+
+
+def tree_has(name):
+    return "(document.querySelector('#tree')?.textContent || '').includes(" + json.dumps(name, ensure_ascii=False) + ")"
+
+
+def check_k9(cdp, session_id, camera_uid):
+    """К-9 (план 1.2, D2): «Изменить» в разделе «Идентификация объекта» → новое имя → «Добавить в план» →
+    «Показать план» → «Применить». План уходит POST /operations (../consolem/e2e: camera.spec.ts:5-22).
+    Ждём 200/202 и новое имя в дереве; любой другой ответ — провал."""
+    problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
+    if problems:
+        return ["К-9: карточка камеры не открылась: " + " ".join(problems)]
+    first_event = len(cdp.events)
+    first_dialog = len(cdp.dialogs)
+    suffix = " К9 " + time.strftime("%H%M%S")
+    edit = wait_js(cdp, session_id, """
+        const sec = document.querySelector('#main section[aria-label="Идентификация объекта"]');
+        if (!sec) return null;
+        let el = byLabel(sec, 'Имя');
+        if (!el) { btn(sec, 'Изменить')?.click(); return null; }
+        const from = el.value;
+        fill(el, from + """ + json.dumps(suffix, ensure_ascii=False) + """);
+        const add = btn(sec, 'Добавить в план');
+        if (!add) return null;
+        add.click();
+        return {from, to: from + """ + json.dumps(suffix, ensure_ascii=False) + """};
+    """)
+    if not edit:
+        return ["К-9: «Изменить» не открыло поле «Имя» или нет «Добавить в план» за 10 с."]
+    if not wait_js(cdp, session_id, "const b = btn(null, /^Показать план/); b?.click(); return !!b;"):
+        return ["К-9: нет кнопки «Показать план» за 10 с."]
+    started = time.monotonic()
+    if not wait_js(cdp, session_id, "const b = btn(dialog('Применить'), /^Применить/); b?.click(); return !!b;"):
+        return ["К-9: WebUI не показал план с «Применить» за 10 с."]
+    request_id, response = wait_response(cdp, first_event, "POST", "/operations")
+    if request_id is None:
+        return ["К-9: WebUI не отправил POST /operations за 10 с."]
+    if response is None:
+        return ["К-9: нет ответа на POST /operations за 10 с."]
+    status = response.get("status")
+    if status not in (200, 202):
+        dialogs = " | ".join(d["type"] + ": " + d["text"] for d in cdp.dialogs[first_dialog:])
+        return [f"К-9: POST /operations → {status}: " + " ".join(response_body(cdp, session_id, request_id).split())[:500]
+                + ("; диалоги: " + dialogs if dialogs else "")]
+    deadline = time.monotonic() + LIVE_DEADLINE
+    while time.monotonic() < deadline:
+        if evaluate(cdp, session_id, tree_has(edit["to"])) is True:
+            print(f"K9 pass: «Изменить» → план → POST /operations → {status}; "
+                  f"новое имя в дереве через {time.monotonic() - started:.2f} с")
+            return []
+        time.sleep(0.1)
+    return [f"К-9: POST /operations → {status}, но имя «{edit['to']}» не появилось в дереве за {LIVE_DEADLINE} с."]
+
+
+def folder_parent(cdp, session_id):
+    """Родитель папки MOVE_FOLDER_UID в дереве WebUI — предпоследний uid в id выбранной строки
+    (row/<домен>/…/<родитель>/<uid>); None — папка не выбрана."""
+    return js("""
+        const row = document.querySelector('#tree [role=treeitem][aria-selected=true]');
+        const path = (row?.id || '').split('/');
+        return path.at(-1) === """ + json.dumps(MOVE_FOLDER_UID) + """ ? path.at(-2) : null;
+    """, cdp, session_id)
 
 
 def check_folder_move(cdp, session_id):
-    """План 1.3б, раздел 2.1, пп. 1 и 3: перенос папки с подпапками и «Отменить» в тосте.
+    """План 1.3б, раздел 2.1, пп. 1 и 3: перенос папки с подпапками и «Отменить» в уведомлении.
 
-    Меню «Переместить папку…» вызывает folderMove (../consolem/index.html:18577): POST /operations
-    с шагом move, отмена — обратный шаг move из тоста foldmove. Цель — первая папка из foldTargets
-    (не сама папка, не подпапка, тот же домен), кроме нынешнего родителя: проверка не зависит от
-    того, где папка стоит после показа. Ждём 200/202 на оба POST /operations и родителя в WebUI.
-    """
-    uid = json.dumps(MOVE_FOLDER_UID)
-    picked = evaluate(
-        cdp,
-        session_id,
-        """(() => {
-            const id = """ + uid + """;
-            const f = folderById(id);
-            if (!f) return {ok: false, why: 'папки нет в WebUI'};
-            const was = folderParent(id)?.id || null;
-            const to = foldTargets(id).find(x => x.id !== was);
-            if (!to) return {ok: false, why: 'некуда переносить'};
-            return {ok: true, was, to: to.id, name: locName(f), toName: locName(to),
-                    subs: (f.folders || []).length};
-        })()""",
-    )
-    if not picked or not picked.get("ok"):
-        return ["Перенос папки: " + (picked.get("why") if picked else "WebUI не ответил")]
-    parent_is = lambda want: "(folderParent(" + uid + ")?.id || null) === " + json.dumps(want)
+    Меню строки дерева «Переместить папку…» → список целей → POST /operations с шагом move сразу, без плана;
+    отмена — обратный шаг из уведомления «Папка перемещена…» (../consolem/webui/src/tree/useMoveFolder.ts:29-62).
+    Цель — первая доступная папка списка (нынешний родитель выключен, «уже здесь»), как в старом смоуке.
+    «В корень домена» не берём: консоль шлёт move: <uid домена> (useMoveFolder.ts:45), а бакенд ждёт папку
+    (internal/opstep/move.go:337-338, VALIDATION_FAILED) — вопрос открыт, план 0.11.2, раздел «Открытое».
+    Ждём 200/202 на оба POST /operations и родителя в дереве WebUI."""
+    evaluate(cdp, session_id, "location.hash = " + json.dumps("node=" + MOVE_FOLDER_UID + "&tab=gen"))
+    deadline = time.monotonic() + 10
+    while (was := folder_parent(cdp, session_id)) is None:
+        if time.monotonic() >= deadline:
+            return ["Перенос папки: папка не выбрана в дереве по ссылке #node за 10 с."]
+        time.sleep(0.1)
+    row = "return document.querySelector('#tree [role=treeitem][aria-selected=true]');"
+    if not mouse_click(cdp, session_id, row, button="right"):
+        return ["Перенос папки: нет строки папки в дереве."]
+    item = "return $$('[role=menuitem]').find((m) => txt(m).startsWith('Переместить папку') && seen(m));"
+    if not wait_js(cdp, session_id, "return !!(() => {" + item + "})();", timeout=5) or not mouse_click(cdp, session_id, item):
+        return ["Перенос папки: в меню строки нет «Переместить папку…» за 5 с."]
+    target = """return $$('[role=dialog]').find((d) => txt(d.querySelector('.tctx-head')).startsWith('Переместить папку'))
+        ?.querySelectorAll('.tf-list [role=menuitem]:not([disabled])').values().find((m) => !txt(m).startsWith('В корень'));"""
+    to_name = wait_js(cdp, session_id, "return txt((() => {" + target + "})());", timeout=5)
+    if not to_name:
+        return ["Перенос папки: нет доступной цели в списке «Переместить папку» за 5 с."]
 
-    def step(label, action, want):
+    def step(label, action, want_moved):
         first_event = len(cdp.events)
         started = time.monotonic()
-        evaluate(cdp, session_id, action)
+        action()
         request_id, response = wait_response(cdp, first_event, "POST", "/operations")
         if response is None:
             return None, [f"Перенос папки, {label}: нет ответа на POST /operations за 10 с."]
         status = response.get("status")
         if status not in (200, 202):
-            body = cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
-            return None, [f"Перенос папки, {label}: POST /operations → {status}: " + " ".join(body.split())[:300]]
+            return None, [f"Перенос папки, {label}: POST /operations → {status}: "
+                          + " ".join(response_body(cdp, session_id, request_id).split())[:300]]
         deadline = time.monotonic() + LIVE_DEADLINE
         while time.monotonic() < deadline:
-            if evaluate(cdp, session_id, parent_is(want)) is True:
-                return (status, time.monotonic() - started), []
+            parent = folder_parent(cdp, session_id)
+            if parent is not None and (parent != was) == want_moved:
+                return (status, time.monotonic() - started, parent), []
             time.sleep(0.1)
-        return None, [f"Перенос папки, {label}: POST /operations → {status}, но родитель в WebUI не стал {want} за {LIVE_DEADLINE} с."]
+        where = js("return {row: document.querySelector('#tree [role=treeitem][aria-selected=true]')?.id,"
+                   " toasts: $$('.ttu').map(txt)};", cdp, session_id)
+        return None, [f"Перенос папки, {label}: POST /operations → {status}, но родитель в дереве WebUI "
+                      f"{'не сменился' if want_moved else 'не вернулся к ' + was} за {LIVE_DEADLINE} с: "
+                      + json.dumps(where, ensure_ascii=False)]
 
-    moved, problems = step("перенос", "folderMove(" + uid + ", " + json.dumps(picked["to"]) + ")", picked["to"])
+    moved, problems = step("перенос", lambda: mouse_click(cdp, session_id, target), True)
     if problems:
         return problems
-    # Тост «Папка перемещена в …» с кнопкой «Отменить» (toastAction, ../consolem/index.html:45930).
-    deadline = time.monotonic() + 5
-    while evaluate(cdp, session_id, "document.querySelector('#ttu-foldmove .ttu-act') !== null") is not True:
-        if time.monotonic() >= deadline:
-            toasts = evaluate(cdp, session_id, "[...document.querySelectorAll('[id^=ttu-]')].map(e => e.id + ': ' + e.textContent)")
-            return [f"Перенос папки: нет тоста «Отменить» за 5 с; тосты: {toasts}"]
-        time.sleep(0.1)
-    undo = "document.querySelector('#ttu-foldmove .ttu-act').click()"
-    reverted, problems = step("отмена", undo, picked["was"])
+    undo = "const t = $$('.ttu').find((e) => txt(e).startsWith('Папка перемещена')); const b = t && btn(t, 'Отменить');" \
+           " b?.click(); return !!b;"
+    if not wait_js(cdp, session_id, "return !!$$('.ttu').find((e) => txt(e).startsWith('Папка перемещена'));", timeout=5):
+        toasts = js("return $$('.ttu').map(txt);", cdp, session_id)
+        return [f"Перенос папки: нет уведомления «Папка перемещена… Отменить» за 5 с; уведомления: {toasts}"]
+    reverted, problems = step("отмена", lambda: js(undo, cdp, session_id), False)
     if problems:
         return problems
-    print(
-        f"MOVE pass: «{picked['name']}» ({picked['subs']} подпапки) → «{picked['toName']}»: "
-        f"POST /operations → {moved[0]}, родитель в WebUI через {moved[1]:.2f} с; "
-        f"«Отменить» → {reverted[0]}, прежний родитель через {reverted[1]:.2f} с"
-    )
+    # Дерево показывает родителя по событию потока раньше, чем консоль дождётся операции: track опрашивает
+    # GET /operations/{id} (../consolem/webui/src/core/ops/queue.ts:75), затем go() к папке. Ждём конца опроса,
+    # иначе go() уведёт следующий шаг из его раздела.
+    if not wait_stream_settled(cdp, pattern=r"/operations/[^/]+"):
+        return ["Перенос папки: консоль не перестала опрашивать GET /operations/{id} за 10 с."]
+    print(f"MOVE pass: папка → «{to_name}»: POST /operations → {moved[0]}, родитель в дереве WebUI через {moved[1]:.2f} с; "
+          f"«Отменить» → {reverted[0]}, прежний родитель через {reverted[1]:.2f} с")
     return []
 
 
-# Камера «Запасной вход» (always) и «Главный вход» набора one-domain, те же uid, что в tests/scenarios/archive_test.go.
-EXPORT_CAMERAS = ("30000041-0000-4000-8000-000000000000", "30000013-0000-4000-8000-000000000000")
+def open_section(cdp, session_id, name, marker):
+    """Раздел рельса name выбран и в #main есть текст marker. Клик повторяется: переход консоли, начатый
+    раньше (go() после отмены переноса папки, ../consolem/webui/src/tree/useMoveFolder.ts:40-41), может
+    вернуть прежний раздел уже после клика."""
+    return wait_js(cdp, session_id, """
+        const tab = $$('.rail-tabs [role=tab]').find((b) => txt(b) === """ + json.dumps(name, ensure_ascii=False) + """);
+        if (!tab) return false;
+        if (tab.getAttribute('aria-selected') !== 'true') { tab.click(); return false; }
+        return txt(document.querySelector('#main')).includes(""" + json.dumps(marker, ensure_ascii=False) + """);
+    """)
+
+
+def pick_cameras(cdp, session_id, uids):
+    """Форма «Новая выгрузка»: «Добавить камеры» → галочки по именам → Esc (../consolem/webui/e2e/react/export.spec.ts:16-22)."""
+    names = js("return Promise.all(" + json.dumps(list(uids)) + ".map((u) => fetch('backend/units/' + u)"
+               ".then((r) => r.json()).then((x) => x.name)));", cdp, session_id, wait=True)
+    if not wait_js(cdp, session_id, "const b = btn(document.querySelector('#main'), 'Добавить камеры'); b?.click(); return !!b;"):
+        return names, ["нет кнопки «Добавить камеры» за 10 с"]
+    picked = wait_js(cdp, session_id, """
+        const want = """ + json.dumps(names, ensure_ascii=False) + """;
+        const items = $$('.exp-pop.open .exp-ti');
+        if (!items.length) return null;
+        const hit = items.filter((l) => want.includes(txt(l)));
+        for (const l of hit) if (!l.querySelector('input').checked) l.querySelector('input').click();
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        return hit.map(txt);
+    """)
+    if not picked or len(picked) != len(uids):
+        state = js("return {pops: $$('.exp-pop.open').length, items: $$('.exp-ti').length,"
+                   " main: txt(document.querySelector('#main')).slice(0, 200)};", cdp, session_id)
+        return names, [f"в списке камер нет {names}: отмечены {picked}; " + json.dumps(state, ensure_ascii=False)]
+    return names, []
 
 
 def check_timeline(cdp, session_id):
     """План 2.1, раздел 2.1, п. 3: шкала и календарь дней с записью.
 
-    Вкладку «Просмотр» со шкалой WebUI показывает только при startUnitLive (../consolem/index.html:15212) —
-    это этап 2.2. Поэтому шкалу читает клиент страницы (API.get, ../consolem/index.html:22613), а календарь
-    открывает сама форма выгрузки (expCal, ../consolem/index.html:22983): дни без записи в нём выключены.
-    """
-    uid = json.dumps(EXPORT_CAMERAS[0])
-    evaluate(
-        cdp,
-        session_id,
-        "window.smokeTl = null; API.get('/units/' + " + uid + " + '/timeline', "
-        "{from: new Date(Date.now() - 864e5).toISOString(), to: new Date().toISOString(), limit: 500})"
-        ".then(r => { smokeTl = {spans: r.items.length, gone: r.unavailable.length}; })"
-        ".catch(e => { smokeTl = {error: problemText(e)}; })",
-    )
-    deadline = time.monotonic() + 10
-    while (page := evaluate(cdp, session_id, "smokeTl")) is None:
-        if time.monotonic() >= deadline:
-            return ["Шкала: нет ответа GET /units/{uid}/timeline за 10 с."]
-        time.sleep(0.1)
-    if page.get("error") or not page.get("spans") or page.get("gone"):
+    Шкалу читает страница (fetch через прокси, как клиент API консоли), календарь открывает форма выгрузки
+    (кнопка «Выбрать дату», ../consolem/webui/src/form/export/Periods.tsx:42-50): дни, которые сервер назвал
+    пустыми (GET /units/{uid}/recording-days), в нём выключены (Calendar.tsx:82-89). Форма остаётся открытой
+    для check_export."""
+    uid = EXPORT_CAMERAS[0]
+    page = js("""
+        const q = new URLSearchParams({from: new Date(Date.now() - 864e5).toISOString(), to: new Date().toISOString(),
+                                       limit: '500'});
+        const r = await fetch('backend/units/' + """ + json.dumps(uid) + """ + '/timeline?' + q);
+        if (!r.ok) return {error: r.status + ' ' + (await r.text()).slice(0, 200)};
+        const x = await r.json();
+        return {spans: x.items.length, gone: x.unavailable.length};
+    """, cdp, session_id, wait=True, timeout=10)
+    if not page or page.get("error") or not page.get("spans") or page.get("gone"):
         return ["Шкала: " + json.dumps(page, ensure_ascii=False)]
-    evaluate(cdp, session_id, "expFromCam(" + uid + ", 'video')")
+    if not open_section(cdp, session_id, "Экспорт", "Новая выгрузка"):
+        return ["Календарь: раздел «Экспорт» с формой «Новая выгрузка» не открылся за 10 с."]
+    _, problems = pick_cameras(cdp, session_id, [uid])
+    if problems:
+        return ["Календарь: " + p for p in problems]
+    if not wait_js(cdp, session_id, "const b = document.querySelector('#main button[aria-label=\"Выбрать дату\"]');"
+                                    " b?.click(); return !!b;"):
+        return ["Календарь: нет кнопки «Выбрать дату» за 10 с."]
+    expression = """
+        const start = byLabel(document.querySelector('#main'), 'Начало')?.value.match(/^\\d+\\.(\\d+)\\.(\\d+)/);
+        const days = $$('.exp-cal-d');
+        if (!start || !days.length) return null;
+        const month = start[2] + '-' + start[1];
+        const last = new Date(+start[2], +start[1], 0).getDate();
+        const r = await fetch('backend/units/' + """ + json.dumps(uid) + """ + '/recording-days?from=' + month + '-01&to='
+                              + month + '-' + String(last).padStart(2, '0'));
+        const answer = (await r.json()).days || [];
+        const off = answer.filter((d) => d.recorded === false).map((d) => +d.date.slice(-2));
+        const open = off.filter((n) => days[n - 1] && !days[n - 1].disabled);
+        return open.length ? null : {answered: answer.length, on: days.filter((d) => !d.disabled).length, days: days.length};
+    """
     deadline = time.monotonic() + 10
-    while evaluate(cdp, session_id, "!!expD && expD.cams.length === 1 && expRefDone && app === 'exp'") is not True:
+    while not (days := js(expression, cdp, session_id, wait=True)):
         if time.monotonic() >= deadline:
-            return ["Календарь: форма выгрузки не открылась за 10 с."]
-        time.sleep(0.1)
-    evaluate(cdp, session_id, "expCal(0, 'from')")
-    # Дни, которые сервер назвал пустыми, должны быть выключены; будущие выключены всегда.
-    expression = """(() => {
-        const month = Object.entries(expDays).find(([k, x]) => k.startsWith(""" + uid + """ + '|') && x && !x.busy);
-        const days = [...document.querySelectorAll('[data-exp-cal] .exp-cal-d')];
-        if (!month || !days.length) return null;
-        const off = Object.entries(month[1].days).filter(([, rec]) => !rec).map(([d]) => +d.slice(-2));
-        return {answered: Object.keys(month[1].days).length, on: days.filter(d => !d.disabled).length, days: days.length,
-                open: off.filter(n => !days[n - 1].disabled)};
-    })()"""
-    deadline = time.monotonic() + 10
-    while (days := evaluate(cdp, session_id, expression)) is None:
-        if time.monotonic() >= deadline:
-            return ["Календарь: дни с записью не показаны за 10 с."]
-        time.sleep(0.1)
-    if not days["answered"] or days["open"]:
+            return ["Календарь: пустые дни сервера не выключены за 10 с или календарь не показан."]
+        time.sleep(0.2)
+    if not days["answered"]:
         return ["Календарь: " + json.dumps(days, ensure_ascii=False)]
-    evaluate(cdp, session_id, "expCal(0, 'from')")
+    js("document.querySelector('#main button[aria-label=\"Выбрать дату\"]')?.click(); return true;", cdp, session_id)
     print(f"TIMELINE pass: спанов за сутки {page['spans']}; календарь формы выгрузки: доступны {days['on']} дней из {days['days']}")
     return []
 
@@ -818,112 +910,149 @@ def check_timeline(cdp, session_id):
 def check_export(cdp, session_id):
     """План 2.1, раздел 2.1, п. 5: форма «Новая выгрузка» — две камеры с паролем, ход, итог, файлы.
 
-    Кнопка «Экспорт» формы — POST /exports (expGo, ../consolem/index.html:23258); итог консоль узнаёт из
-    export.finished (expOnEvent) без перезагрузки. Отрезок — час внутри сетки истории подделки
-    (3 часа записи, час дыры: tests/scenarios/export_test.go, exportBody).
-    """
+    Кнопка «Экспорт» формы (.main-actions) — POST /exports; итог консоль показывает без перезагрузки: части
+    «готово» и файлы (../consolem/webui/e2e/react/export.spec.ts:25-46). Отрезок — час внутри сетки истории
+    подделки (3 часа записи, час дыры: tests/scenarios/export_test.go, exportBody). Поля времени консоль
+    показывает в поясе домена: сдвиг берём из поля «Конец» (по умолчанию — сейчас)."""
     first_event = len(cdp.events)
     started = time.monotonic()
     secret = "smoke-not-a-secret"
-    evaluate(
-        cdp,
-        session_id,
-        """(() => {
-            const from = Math.floor(Date.now() / 144e5) * 144e5 - 144e5 + 18e5;
-            expOpen({cams: """ + json.dumps(EXPORT_CAMERAS) + """, periods: [{from, to: from + 36e5}]});
-            expD.password = """ + json.dumps(secret) + """;
-            expTouched();
-        })()""",
-    )
-    deadline = time.monotonic() + 10
-    clicked = False
-    while not clicked:
-        clicked = evaluate(
-            cdp, session_id,
-            "(() => { const b = document.querySelector('[data-exp-go]'); "
-            "if (!b || b.disabled || !expChk || !expChk.ok) return false; b.click(); return true; })()",
-        ) is True
-        if not clicked and time.monotonic() >= deadline:
-            why = evaluate(cdp, session_id, "JSON.stringify({chk: expChk, sum: document.querySelector('[data-exp-sum]')?.textContent})")
-            return ["Выгрузка: нет включённой кнопки «Экспорт» за 10 с: " + str(why)[:400]]
-        time.sleep(0.1)
+    count = js("return $$('#main .exp-cam').length;", cdp, session_id)
+    if count != 1:
+        return [f"Выгрузка: в форме {count} камер, ждали одну после проверки календаря."]
+    _, problems = pick_cameras(cdp, session_id, EXPORT_CAMERAS)
+    if problems:
+        return ["Выгрузка: " + p for p in problems]
+    want = js("""
+        const end = byLabel(document.querySelector('#main'), 'Конец');
+        const m = end?.value.match(/(\\d+)\\.(\\d+)\\.(\\d+) (\\d+):(\\d+):(\\d+)/);
+        if (!m) return null;
+        const shift = Math.round((Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]) - Date.now()) / 9e5) * 9e5;
+        const text = (ms) => { const d = new Date(ms + shift), p = (n) => String(n).padStart(2, '0');
+            return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} `
+                + `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`; };
+        const from = Math.floor(Date.now() / 144e5) * 144e5 - 144e5 + 18e5;
+        return {'Начало': text(from), 'Конец': text(from + 36e5), 'Пароль': """ + json.dumps(secret) + """};
+    """, cdp, session_id)
+    if not want:
+        return ["Выгрузка: нет поля «Конец» со временем."]
+    # По одному полю за вызов: поле времени принимает значение по Enter (LateInput, fields.tsx:108), и правка
+    # двух полей в одном вызове теряет вторую при перерисовке формы.
+    for label, value in want.items():
+        js("const e = byLabel(document.querySelector('#main'), " + json.dumps(label) + "); fill(e, "
+           + json.dumps(value) + "); enter(e); e.blur(); return true;", cdp, session_id)
+        time.sleep(0.3)
+    filled = js("return Object.fromEntries(" + json.dumps(list(want)) + ".map((l) => "
+                "[l, byLabel(document.querySelector('#main'), l)?.value]));", cdp, session_id)
+    if filled != want:
+        return ["Выгрузка: поля формы не приняли значения: " + json.dumps({"ждали": {**want, "Пароль": "…"},
+                "стало": {**(filled or {}), "Пароль": "…"}}, ensure_ascii=False)]
+    go = "const b = btn(document.querySelector('#main .main-actions'), 'Экспорт'); b?.click(); return !!b;"
+    if not wait_js(cdp, session_id, go):
+        why = js("return txt(document.querySelector('#main')).slice(0, 400);", cdp, session_id)
+        return ["Выгрузка: нет включённой кнопки «Экспорт» за 10 с: " + str(why)]
     request_id, response = wait_response(cdp, first_event, "POST", "/exports")
     if response is None or response.get("status") != 202:
         return [f"Выгрузка: POST /exports → {response.get('status') if response else 'нет ответа'}, ждали 202."]
-    body = cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
-    if secret in body:
+    if secret in response_body(cdp, session_id, request_id):
         return ["Выгрузка: пароль вернулся в ответе POST /exports."]
-    state = "document.querySelector('#main [data-exp-state]')?.dataset.expState || null"
-    deadline = time.monotonic() + 20
-    while (now := evaluate(cdp, session_id, state)) != "done":
-        if now in ("failed", "cancelled", "expired") or time.monotonic() >= deadline:
-            return [f"Выгрузка: состояние в консоли {now}, ждали done за 20 с."]
-        time.sleep(0.1)
-    seen = evaluate(
-        cdp, session_id,
-        "({files: [...document.querySelectorAll('[data-exp-file] td:first-child')].map(e => e.textContent), "
-        "parts: document.querySelectorAll('[data-exp-part] .pf-st.ok').length})",
-    )
+    state = """
+        const tables = $$('#main table');
+        const parts = tables.find((t) => $$('th', t).some((h) => txt(h) === 'Состояние'));
+        if (!parts || !btn(document.querySelector('#main'), 'Скачать')) return null;
+        const col = $$('th', parts).findIndex((h) => txt(h) === 'Состояние');
+        // Ячейка: состояние части, затем пояснения .sub — код и «с пропусками» (Job.tsx:75-81).
+        const cells = $$('tbody tr', parts).map((r) => r.children[col]);
+        const rows = cells.map((c) => txt(c?.querySelector('span')));
+        const partial = cells.filter((c) => txt(c).includes('с пропусками')).length;
+        const files = tables.filter((t) => t !== parts).flatMap((t) => $$('tr td:first-child', t).map(txt));
+        return {parts: rows.filter((s) => s === 'готово').length, rows, partial, files};
+    """
+    seen = wait_js(cdp, session_id, state, timeout=20)
+    if not seen:
+        now = js("return txt(document.querySelector('#main')).slice(0, 300);", cdp, session_id)
+        return [f"Выгрузка: за 20 с нет итога с «Скачать»: {now}"]
     if seen["parts"] != 2 or not seen["files"] or not all(name.endswith(".zip") for name in seen["files"]):
         return ["Выгрузка: " + json.dumps(seen, ensure_ascii=False)]
-    print(
-        f"EXPORT pass: форма → POST /exports → 202; состояние done в консоли через {time.monotonic() - started:.2f} с, "
-        f"частей «ok» {seen['parts']}, файлов ZIP {len(seen['files'])}"
-    )
+    print(f"EXPORT pass: форма → POST /exports → 202; итог в консоли через {time.monotonic() - started:.2f} с, "
+          f"частей «готово» {seen['parts']} (с пропусками {seen['partial']}), файлов ZIP {len(seen['files'])}")
     return []
 
 
 def check_add_device(cdp, session_id):
-    """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить».
+    """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить 1 устройство».
 
-    Мастер открывает planOpen — обработчик пункта «Добавить устройства…» (../consolem/index.html:42150).
-    Поля формы заполняют её же обработчики (updateManual, changeManualVendor): производитель и модель —
-    свои выпадающие списки, кликать их хрупко. Камера «По движению» идёт с детектором
-    (../consolem/index.html:40537). Ждём POST /units → 200 со строкой в done, камеру и детектор в ответе,
-    пароль не в ответе и имя камеры в дереве.
-    """
+    Поля — по подписям (../consolem/webui/e2e/react/add.spec.ts:21-37). Камера с записью «По движению» идёт
+    с детектором (подсказка мастера). Ждём POST /units → 200 со строкой в done, камеру и детектор в ответе,
+    пароль не в ответе; новая камера — без папки, её показывает «Перейти» итога мастера: имя — в дереве."""
     password = "smoke-not-a-secret"
     name = "Дым мастер " + time.strftime("%H%M%S")
     first_event = len(cdp.events)
     first_dialog = len(cdp.dialogs)
-    opened = evaluate(
-        cdp,
-        session_id,
-        """(() => {
-            planOpen('manual');
-            changeManualVendor('Axis');
-            updateManual('model', 'P3245-LV');
-            updateManual('ip', '192.0.2.150');
-            updateManual('user', 'operator');
-            updateManual('pass', """ + json.dumps(password) + """);
-            updateManual('name', """ + json.dumps(name, ensure_ascii=False) + """);
-            updateManual('record', 'motion');
-            renderDeviceWizard();
-            return {server: deviceTarget() && wizd.server, record: wizd.manual.record};
-        })()""",
-    )
-    if not opened or not opened.get("server"):
-        return ["Мастер: не открылся или не выбрал сервер: " + json.dumps(opened, ensure_ascii=False)]
-    steps = (("В план", False), ("Далее", False), ("Добавить 1 ", True))
-    for text, prefix in steps:
-        deadline = time.monotonic() + 5
-        while not click_button(cdp, session_id, "", text, prefix):
-            if time.monotonic() >= deadline:
-                plan = evaluate(cdp, session_id, "(document.querySelector('.modal.open, #wmodal.open, [role=dialog]')?.innerText || '').slice(0, 400)")
-                return [f"Мастер: нет включённой кнопки «{text.strip()}» за 5 с; окно: " + " ".join(str(plan).split())]
-            time.sleep(0.1)
+    # Мастер — с карточки домена (../consolem/webui/e2e/react/add.spec.ts:40): у карточки папки вместо
+    # «Добавить устройства» — «Добавить в папку».
+    domain = js("return fetch('backend/units?implements=core.domain%2F1').then((r) => r.json())"
+                ".then((x) => x.items[0]?.uid);", cdp, session_id, wait=True)
+    if not domain:
+        return ["Мастер: нет домена в GET /units?implements=core.domain/1."]
+    # Мастер сразу отказывает адресу, который уже есть в домене («Устройство с таким адресом уже есть»), а набор
+    # подделки живёт между прогонами: адрес — свободный из 192.0.2.0/24 (поиск как у мастера: q и fields=ip).
+    ip = js("""
+        const x = await fetch('backend/units?q=192.0.2.&fields=ip&limit=1000').then((r) => r.json());
+        const used = new Set(x.items.map((u) => u.properties?.ip));
+        for (let n = 150; n < 400; n++) { const ip = '192.0.2.' + (n % 254 + 1); if (!used.has(ip)) return ip; }
+        return null;
+    """, cdp, session_id, wait=True, timeout=10)
+    if not ip:
+        return ["Мастер: нет свободного адреса в 192.0.2.0/24."]
+    if not open_section(cdp, session_id, "Оборудование", ""):
+        return ["Мастер: раздел «Оборудование» не открылся за 10 с."]
+    evaluate(cdp, session_id, "location.hash = " + json.dumps("node=" + domain + "&tab=gen"))
+    if not wait_js(cdp, session_id, "const b = btn(document.querySelector('#main'), 'Добавить устройства'); b?.click(); return !!b;"):
+        return ["Мастер: нет кнопки «Добавить устройства» за 10 с."]
+    if not wait_js(cdp, session_id, "const t = $$('[role=tab]', dialog('Что добавить')).find((x) => txt(x) === 'По адресу');"
+                                    " t?.click(); return !!t && !!byLabel(dialog('Что добавить'), 'IP-адрес');"):
+        return ["Мастер: нет вкладки «По адресу» с полем «IP-адрес» за 10 с."]
+    # Производитель меняет список моделей и саму модель: модель — после того, как список сменился.
+    js("fill(byLabel(dialog('Что добавить'), 'Производитель'), 'Axis'); return true;", cdp, session_id)
+    time.sleep(0.8)
+    # Список моделей производителя приходит позже и ставит первую модель: повторяем, пока значение не удержится.
+    model = "byLabel(dialog('Что добавить'), 'Модель')"
+    deadline = time.monotonic() + 10
+    while True:
+        if js("return " + model + ".value;", cdp, session_id) != "P3245-LV":
+            js("fill(" + model + ", 'P3245-LV'); " + model + ".blur(); return true;", cdp, session_id)
+        time.sleep(0.8)
+        if js("return " + model + ".value;", cdp, session_id) == "P3245-LV" or time.monotonic() >= deadline:
+            break
+    opened = js("""
+        const w = dialog('Что добавить');
+        const set = (label, v) => { const e = byLabel(w, label); fill(e, v); e.blur(); };
+        set('IP-адрес', """ + json.dumps(ip) + """);
+        set('Имя пользователя', 'operator');
+        set('Пароль', """ + json.dumps(password) + """);
+        set('Название', """ + json.dumps(name, ensure_ascii=False) + """);
+        if (byLabel(w, 'Запись').value !== 'motion') set('Запись', 'motion');
+        return {server: byLabel(w, 'Сервер:')?.value || '', model: byLabel(w, 'Модель').value,
+                record: byLabel(w, 'Запись').value};
+    """, cdp, session_id)
+    if not opened or not opened.get("server") or opened.get("model") != "P3245-LV" or opened.get("record") != "motion":
+        return ["Мастер: поля не заполнены или нет сервера: " + json.dumps(opened, ensure_ascii=False)]
+    for want in ("'В план'", "'Далее'", "/^Добавить \\d+ устройств/"):
+        if not wait_js(cdp, session_id, "const b = btn(dialog('Добавить устройства'), " + want + "); b?.click(); return !!b;",
+                       timeout=5):
+            plan = js("return txt(dialog('Добавить устройства')).slice(0, 400);", cdp, session_id)
+            return [f"Мастер: нет включённой кнопки {want} за 5 с; окно: " + " ".join(str(plan).split())]
         time.sleep(0.2)
+    # Вопрос о предупреждениях плана (../consolem/webui/e2e/react/add.spec.ts:28-29) — если есть.
+    wait_js(cdp, session_id, "const b = btn(null, /^Добавить \\d+$/); b?.click(); return !!b;", timeout=1)
     started = time.monotonic()
     request_id, response = wait_response(cdp, first_event, "POST", "/units")
     if request_id is None:
         return ["Мастер: WebUI не отправил POST /units за 10 с."]
     if response is None:
         return ["Мастер: нет ответа на POST /units за 10 с."]
-    body = ""
-    try:
-        body = cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
-    except (OSError, RuntimeError, TimeoutError) as error:
-        return ["Мастер: тело ответа POST /units не прочитано: " + str(error)]
+    body = response_body(cdp, session_id, request_id)
     status = response.get("status")
     if status != 200:
         dialogs = " | ".join(d["type"] + ": " + d["text"] for d in cdp.dialogs[first_dialog:])
@@ -938,27 +1067,104 @@ def check_add_device(cdp, session_id):
     if password in body:
         return ["Мастер: пароль камеры вернулся в ответе POST /units."]
     camera = next(unit for unit in units if unit.get("kind") == "camera")
-    expression = "(document.querySelector('#tree')?.textContent || '').includes(" + json.dumps(name, ensure_ascii=False) + ")"
+    if not wait_js(cdp, session_id, "const b = btn(dialog('Добавить устройства'), 'Перейти'); b?.click(); return !!b;", timeout=5):
+        return ["Мастер: POST /units → 200, но в итоге мастера нет «Перейти»."]
     deadline = time.monotonic() + LIVE_DEADLINE
     while time.monotonic() < deadline:
-        if evaluate(cdp, session_id, expression) is True:
+        if evaluate(cdp, session_id, tree_has(name)) is True:
             identifier = (camera.get("properties") or {}).get("identifier", "")
-            print(
-                f"ADD pass: мастер → POST /units → 200; камера uid={camera.get('uid')} номер={identifier or '—'}, "
-                f"виды {kinds}, в дереве через {time.monotonic() - started:.2f} с"
-            )
+            print(f"ADD pass: мастер → POST /units → 200; камера uid={camera.get('uid')} номер={identifier or '—'}, "
+                  f"виды {kinds}, в дереве через {time.monotonic() - started:.2f} с")
             return []
         time.sleep(0.1)
     return [f"Мастер: POST /units → 200, но камера «{name}» не появилась в дереве за {LIVE_DEADLINE} с."]
 
 
-def run_smoke(page, stand, control):
+def steps(cdp, session_id, cards, control):
+    """Шаги проверки React-консоли по порядку; каждый возвращает список проблем."""
+    def page():
+        return check_dom(evaluate(cdp, session_id, DOM_EXPRESSION))
+
+    def card_list():
+        # Поток — не узел дерева: его проверяют колонки «Параметры потоков» на вкладке «Видео» камеры.
+        for kind in ("camera", "det", "server", "archive.local"):
+            uid = cards[kind]["uid"]
+            problems = open_card(cdp, session_id, kind, uid)
+            if problems:
+                return problems
+            print(f"CARD pass: {kind} uid={uid}")
+        return []
+
+    def live():
+        camera_uid = cards["camera"]["uid"]
+        open_card(cdp, session_id, "camera", camera_uid)
+        if not wait_stream_settled(cdp):
+            return ["За 10 с WebUI не перестал переоткрывать поток."]
+        name = "Дым " + time.strftime("%H%M%S")
+        problems, elapsed = live_rename(cdp, session_id, control, camera_uid, name)
+        if not problems:
+            print(f"LIVE pass: camera uid={camera_uid} новое имя в дереве через {elapsed:.2f} с")
+        return problems
+
+    return [
+        page,
+        card_list,
+        lambda: check_k9(cdp, session_id, cards["camera"]["uid"]),
+        live,
+        lambda: check_folder_move(cdp, session_id),
+        lambda: check_timeline(cdp, session_id),
+        lambda: check_export(cdp, session_id),
+        lambda: check_add_device(cdp, session_id),
+    ]
+
+
+def default_build():
+    """Папка сборки пина контракта: .run/webui/<commit из api/PIN> (scripts/webui-build.sh)."""
+    for line in (REPO / "api" / "PIN").read_text(encoding="utf-8").splitlines():
+        if line.startswith("commit="):
+            return REPO / ".run" / "webui" / line.split("=", 1)[1].strip()
+    raise RuntimeError("нет строки commit= в api/PIN")
+
+
+def start_proxy(root, stand, old=False):
+    """Прокси показа (scripts/webui-proxy.py) в этом процессе на свободном порту: сборка, config.json, /backend → stand.
+    old=True — дерево consolem и метка consolem-api, как make webui ARGS=--old."""
+    spec = importlib.util.spec_from_file_location("webui_proxy", REPO / "scripts" / "webui-proxy.py")
+    proxy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(proxy)
+    target = urllib.parse.urlsplit(stand)
+    server = proxy.Server(("127.0.0.1", 0), proxy.make_handler(root, (target.hostname, target.port or 80), old=old))
+    server.RequestHandlerClass.log_message = lambda *args: None
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_port}/"
+
+
+def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
     started = time.monotonic()
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         print("Не найден google-chrome или chromium.")
         return 2
-    url = page.resolve().as_uri() + "?api=" + urllib.parse.quote(stand, safe=":/")
+    proxy = None
+    if old:
+        import webui_smoke_old as ui
+        # С consolem d3130a2b старая консоль — index.html и модули js/: из file:// Chrome их не грузит,
+        # поэтому и она идёт через прокси (режим --old).
+        if not page.is_file():
+            print(f"Нет страницы старой консоли {page}.")
+            return 2
+        proxy, url = start_proxy(page.resolve().parent, stand, old=True)
+    else:
+        ui = None
+        if webui:
+            url = webui
+        else:
+            build = Path(build) if build else default_build()
+            if not (build / "index.html").is_file():
+                print(f"Нет сборки консоли {build}: соберите её командой make webui-build.")
+                return 2
+            proxy, url = start_proxy(build, stand)
+    ready_expression = ui.READY_EXPRESSION if ui else READY_EXPRESSION
     process = None
     cdp = None
     problems = []
@@ -968,23 +1174,13 @@ def run_smoke(page, stand, control):
             cards = select_cards(lambda query: load_units(stand, query))
             process, cdp = launch_chrome(chrome, f"{tmp}/profile")
             target = cdp.call("Target.createTarget", {"url": url})
-            attached = cdp.call(
-                "Target.attachToTarget",
-                {"targetId": target["targetId"], "flatten": True},
-            )
+            attached = cdp.call("Target.attachToTarget", {"targetId": target["targetId"], "flatten": True})
             session_id = attached["sessionId"]
-            cdp.call("Runtime.enable", session_id=session_id)
-            cdp.call("Log.enable", session_id=session_id)
-            cdp.call("Network.enable", session_id=session_id)
-            cdp.call("Page.enable", session_id=session_id)
+            for domain in ("Runtime", "Log", "Network", "Page"):
+                cdp.call(domain + ".enable", session_id=session_id)
             deadline = time.monotonic() + 30
             while True:
-                ready = evaluate(
-                    cdp,
-                    session_id,
-                    READY_EXPRESSION,
-                    timeout=max(0.001, deadline - time.monotonic()),
-                )
+                ready = evaluate(cdp, session_id, ready_expression, timeout=max(0.001, deadline - time.monotonic()))
                 if ready is True:
                     break
                 remaining = deadline - time.monotonic()
@@ -992,58 +1188,20 @@ def run_smoke(page, stand, control):
                     problems.append("За 30 с дерево не построено.")
                     break
                 time.sleep(min(0.25, remaining))
-            if not problems:
-                problems.extend(check_dom(evaluate(cdp, session_id, DOM_EXPRESSION)))
             cdp.drain()
-            if not problems:
-                # Поток — не узел дерева WebUI: hwAddRow не кладёт stream в индекс (../consolem/index.html:6633-6641),
-                # и ссылка #node=<uid потока> не открывается. Поток проверяет список .cv-sp в карточке камеры.
-                for kind in ("camera", "det", "server", "archive.local"):
-                    uid = cards[kind]["uid"]
-                    card_problems = open_card(cdp, session_id, kind, uid)
-                    if card_problems:
-                        problems.extend(card_problems)
-                        break
-                    print(f"CARD pass: {kind} uid={uid}")
+            for step in [] if problems else (ui.steps if ui else steps)(cdp, session_id, cards, control):
+                problems.extend(step())
                 cdp.drain()
                 checked_event_count = len(cdp.events)
-            if not problems:
-                problems.extend(check_k9(cdp, session_id, cards["camera"]["uid"]))
-            if not problems:
-                # Карточка камеры открыта, и её узел раскрыт в дереве (open_card): имя видно в #tree.
-                camera_uid = cards["camera"]["uid"]
-                open_card(cdp, session_id, "camera", camera_uid)
-                if not wait_stream_settled(cdp):
-                    problems.append("За 10 с WebUI не перестал переоткрывать поток.")
-                else:
-                    name = "Дым " + time.strftime("%H%M%S")
-                    live_problems, elapsed = live_rename(cdp, session_id, control, camera_uid, name)
-                    problems.extend(live_problems)
-                    if not live_problems:
-                        print(f"LIVE pass: camera uid={camera_uid} новое имя в дереве через {elapsed:.2f} с")
-                cdp.drain()
-                checked_event_count = len(cdp.events)
-            if not problems:
-                problems.extend(check_folder_move(cdp, session_id))
-                cdp.drain()
-                checked_event_count = len(cdp.events)
-            if not problems:
-                problems.extend(check_timeline(cdp, session_id))
-                cdp.drain()
-                checked_event_count = len(cdp.events)
-            if not problems:
-                problems.extend(check_export(cdp, session_id))
-                evaluate(cdp, session_id, "setApp('hw')")
-                cdp.drain()
-                checked_event_count = len(cdp.events)
-            if not problems:
-                problems.extend(check_add_device(cdp, session_id))
-                cdp.drain()
-                checked_event_count = len(cdp.events)
+                if problems:
+                    break
         except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, urllib.error.URLError) as error:
             problems.append(str(error))
         finally:
             close_chrome(process, cdp)
+            if proxy is not None:
+                proxy.shutdown()
+                proxy.server_close()
     if cdp is not None:
         events = cdp.events if checked_event_count is None else cdp.events[:checked_event_count]
         errors, allowed = console_report(events)
@@ -1051,24 +1209,26 @@ def run_smoke(page, stand, control):
         for info in allowed:
             print(info)
     elapsed = time.monotonic() - started
+    what = "старая консоль" if old else "React-консоль"
     if problems:
         for problem in problems:
             print(problem)
-        print(f"SMOKE fail ({elapsed:.1f} с)")
+        print(f"SMOKE fail ({what}, {elapsed:.1f} с)")
         return 1
-    print(f"SMOKE pass: WebUI запустился, дерево построено, ошибок консоли нет. ({elapsed:.1f} с)")
+    print(f"SMOKE pass: WebUI ({what}) запустился, дерево построено, ошибок консоли нет. ({elapsed:.1f} с)")
     return 0
 
 
 def main():
-    root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description="Дымовая проверка запуска WebUI consolem.")
-    parser.add_argument("--page", type=Path, default=root.parent / "consolem" / "index.html")
     parser.add_argument("--stand", default="http://127.0.0.1:18080")
-    parser.add_argument("--control", default="http://127.0.0.1:21110",
-                        help="управление поддельного NGP (make run2)")
+    parser.add_argument("--control", default="http://127.0.0.1:21110", help="управление поддельного NGP (make run2)")
+    parser.add_argument("--build", help="сборка React-консоли (по умолчанию .run/webui/<пин из api/PIN>)")
+    parser.add_argument("--webui", help="адрес уже запущенного прокси показа вместо своего, например http://127.0.0.1:8000/")
+    parser.add_argument("--old", action="store_true", help="старая консоль дерева ../consolem (до дня переключения)")
+    parser.add_argument("--page", type=Path, default=REPO.parent / "consolem" / "index.html", help="страница для --old")
     args = parser.parse_args()
-    return run_smoke(args.page, args.stand, args.control)
+    return run_smoke(args.stand, args.control, old=args.old, page=args.page, build=args.build, webui=args.webui)
 
 
 if __name__ == "__main__":

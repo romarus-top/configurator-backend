@@ -43,6 +43,12 @@ class Backend(BaseHTTPRequestHandler):
             self.wfile.flush()
             self.close_connection = True
             return
+        if self.path.startswith("/kinds"):
+            # 304 по If-None-Match (internal/httpapi/kinds.go): у ответа нет тела.
+            self.send_response(304)
+            self.send_header("ETag", '"k1"')
+            self.end_headers()
+            return
         self.send_response(200)
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -131,6 +137,23 @@ class WebUIProxyTest(unittest.TestCase):
         rest = response.read()
         conn.close()
         self.assertIn(b"data: two", rest)
+
+    def test_not_modified_has_no_body(self):
+        # 304 без тела: иначе браузер читает остаток как начало следующего ответа на том же соединении
+        # (ERR_INVALID_HTTP_RESPONSE в смоуке React-консоли). Два запроса подряд на одном соединении.
+        _, port = self.start(self.build_dir())
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/backend/kinds", headers={"If-None-Match": '"k1"'})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 304)
+        self.assertIsNone(response.getheader("Transfer-Encoding"))
+        self.assertEqual(response.read(), b"")
+        self.assertEqual(response.getheader("ETag"), '"k1"')
+        conn.request("GET", "/config.json")
+        second = conn.getresponse()
+        self.assertEqual(second.status, 200)
+        second.read()
+        conn.close()
 
     def test_old_mode_meta(self):
         root = self.build_dir()

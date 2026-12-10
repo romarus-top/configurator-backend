@@ -23,7 +23,7 @@ scenarios:
 	./scripts/scenarios.sh
 
 smoke:
-	python3 tests/smoke/webui_smoke.py
+	python3 tests/smoke/webui_smoke.py $(ARGS)
 
 bench:
 	./scripts/bench.sh
