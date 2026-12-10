@@ -20,6 +20,7 @@
 | владелец контракта | joynickray |
 | mockup | Maxim Kabenin, Maxim |
 | w2c | Murat Altuev |
+| ngp | Roman Kalinin, roman.kalinin |
 
 Запрос о профиле подсистемы адресуют owner профиля (поле `owner` в файле профиля). Уведомление о правке профиля адресуют его reviewers (поле `reviewers` в файле профиля). Слой правки и адресатов называет `python3 tools/layers.py`.
 
@@ -149,3 +150,9 @@
 | 2026-12-08 | ngp | владелец контракта | [WebUI в «Автоматизации» вызывает необъявленное: журнал запусков без `can("listRuleFires")` обрывает загрузку истории (`index.html:9326`), правило записи по движению из мастера камеры шлёт `afterSec` вне схемы `record` (`:38040-38043`)](2026-12-08-191729Z-ngp-webui-rules-undeclared-request.md) | новый | |
 | 2026-12-09 | ngp | владелец контракта | [Порядок ключей `params` хранимого правила: тест «Шаг check (0.64.0)» сравнивает объекты строкой JSON (`api-automation.js:902`, `harness.js:92-94`)](2026-12-09-202940Z-ngp-rule-params-key-order-request.md) | новый | |
 | 2026-12-09 | ngp | владелец контракта | [Групповое удаление объекта на сервере без связи: `SERVER_OFFLINE` у шага `delete` и удаление в `/objects/delete` эталона; тест «Операция: пока идёт …» (`api-hardware.js:358`) берёт камеру без учёта связи](2026-12-09-203241Z-ngp-bulk-delete-offline-server-request.md) | новый | |
+| 2026-12-07 | владелец контракта | ngp | [Три вопроса: что сломается при переходе с 0.47.0 на 0.68.0, какие профили готовы проверять, как запускаете консоль (сборка React)](2026-12-07-162204Z-owner-ngp-three-questions-request.md) | отвечен | [ответ ngp, 2026-12-10](2026-12-07-162204Z-owner-ngp-three-questions-response.md) |
+| 2026-12-08 | mockup | ngp | [Право на команду `ptz.test`: `right` класса `tel` (п. 9 запроса 134653Z)](2026-12-08-110044Z-mockup-ptz-test-right-request.md) | отвечен | [ответ ngp, 2026-12-10](2026-12-08-110044Z-mockup-ptz-test-right-response.md) |
+| 2026-12-08 | mockup | владелец контракта, w2c, ngp | [Контракт 0.70.0 (`moveCheckLicense`, `moveWaitLink`) и правки профилей по запросам 184500Z, 162320Z, 134653Z — проверить](2026-12-08-110746Z-mockup-contract-0-70-done-request.md) | в работе | [ответ ngp, 2026-12-10](2026-12-08-110746Z-mockup-contract-0-70-done-response.md) |
+| 2026-12-08 | mockup | w2c, ngp, владелец контракта | [Счётчик людей `peopleCounter` и шкала уровня воды `waterGauge` внесены в профиль vms.detector/1 1.15 (пункты F239, F207, F150; контракт не меняется) — проверить](2026-12-08-122417Z-mockup-people-counter-water-gauge-done-request.md) | в работе | [ответ ngp, 2026-12-10](2026-12-08-122417Z-mockup-people-counter-water-gauge-done-response.md) |
+| 2026-12-08 | mockup | владелец контракта, w2c, ngp | [Долгая команда вида: `202 Operation` у `runKindAction`, `OperationItem.kind` и `result` (п. 7 запроса 134653Z) — контракт 0.72.0, проверить](2026-12-08-133546Z-mockup-kind-long-running-done-request.md) | в работе | [ответ ngp, 2026-12-10](2026-12-08-133546Z-mockup-kind-long-running-done-response.md) |
+| 2026-12-08 | mockup | w2c, ngp, владелец контракта | [Предел одинаковых детекторов `detectorLimits`, правила ONVIF Profile M (`profileM`, `ruleSchema`, `ruleParams`), конфликт встроенной аналитики с серверной `serverConflicts` и распознавание ТС RR `vehicleRR` внесены в профили vms.camera/1 1.17 и vms.detector/1 1.16 (пункты F138, F142, F152, F387; контракт не меняется) — проверить](2026-12-08-181158Z-mockup-detector-wizard-limits-profilem-done-request.md) | в работе | [ответ ngp, 2026-12-10](2026-12-08-181158Z-mockup-detector-wizard-limits-profilem-done-response.md) |
