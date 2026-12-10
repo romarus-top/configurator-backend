@@ -25,6 +25,8 @@
 | `../consolem` | `main` | `599fce70` |
 | configurator-backend (начало исследования) | `main` | `3cc1142` |
 
+Пин consolem сменился на `94a5291a` (этап 0.11.2): пять ссылок на `../consolem/api/BACKEND.md` сдвинулись на 14 строк (`:265` → `:279`, `:268-272` → `:282-286`), текст тот же (`docs/dev-notes/работа/p34_pin_refs.out.txt`). Ответы о NGP от пина не зависят.
+
 Стенд: кластер `Node1`, `Node2` на этой машине, 2026-12-09 02:51–02:56 по UTC+5. Проба — `tests/stand/probe/p34.go`; вывод — `docs/dev-notes/работа/stand_p34.out.txt`, `docs/dev-notes/работа/stand_p34_raw.out.txt`.
 
 ## 2. Н-169. Модель зоны и что она выражает

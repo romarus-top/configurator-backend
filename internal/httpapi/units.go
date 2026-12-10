@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"maps"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -304,13 +305,31 @@ func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries
 				// sizeBytes — обязательное поле вида volume; NGP отдаёт объём тома только в
 				// GetVolumesState (../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:164), А6-2.
 				entry.Properties["sizeBytes"] = state.CapacityBytes
-				entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
+				entry.Properties["usedPercent"] = volumeUsedPercent(state.UsedBytes, state.CapacityBytes)
 			} else {
 				entry.Properties["usedPercent"] = float64(0)
 			}
 		}
 	}
 	return out
+}
+
+// volumeUsedPercent — заполненность тома целым процентом: usedPercent в профиле vms.volume —
+// integer (../consolem/api/profiles/vms.volume.json:282-285; ПК-5, стенд отдавал 90.949…).
+// Вниз, чтобы почти полный том не выглядел полным; ненулевое заполнение меньше 1 % — 1.
+// float64 — как прочие числа тела после JSON.
+func volumeUsedPercent(used, capacity uint64) float64 {
+	if capacity == 0 || used == 0 {
+		return 0
+	}
+	if used >= capacity {
+		return 100
+	}
+	percent := math.Floor(float64(used) * 100 / float64(capacity))
+	if percent < 1 {
+		return 1
+	}
+	return percent
 }
 
 // createdVolumeStateWait — сколько ответ создания ждёт состояние нового тома. Стенд ~0,9 с после

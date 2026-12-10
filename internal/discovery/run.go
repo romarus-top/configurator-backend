@@ -429,6 +429,9 @@ func (s *Service) confirmStop(ctx context.Context, domain Domain, state *ownerSt
 	deadline := request.At.Add(s.opts.StopTimeout)
 	controlBudget := min(100*time.Millisecond, s.opts.StopTimeout/10)
 	waitBeforeFinalRead := deadline.Add(-controlBudget)
+	if err := s.holdLeaseForStop(ctx, domain, state, deadline); err != nil {
+		return err
+	}
 	for {
 		running := false
 		for _, node := range state.doc.Nodes {
@@ -489,6 +492,24 @@ func (s *Service) confirmStop(ctx context.Context, domain Domain, state *ownerSt
 			return nil
 		}
 	}
+}
+
+// holdLeaseForStop продлевает аренду владельца до конца ожидания остановки с запасом в срок аренды.
+// Пока владелец ждёт INTERRUPTED, ход он не читает и аренду в цикле чтения не продлевает; без этого
+// аренда истекала раньше StopTimeout, второй экземпляр перехватывал её и снова читал ход — сторож NGP
+// не гасил поиск, и DELETE отвечал 409 otherClient (ПК-3, стенд 2026-12-11).
+func (s *Service) holdLeaseForStop(ctx context.Context, domain Domain, state *ownerState, deadline time.Time) error {
+	until := deadline.Add(s.opts.Lease)
+	_, err := s.updateRecord(ctx, domain, func(current *document, found bool) error {
+		if !found || !sameOwner(*current, state.doc, s.opts.Instance) {
+			return errLeaseLost
+		}
+		if current.Lease.Until.Before(until) {
+			current.Lease.Until = until
+		}
+		return nil
+	})
+	return err
 }
 
 func (s *Service) readControlPacket(ctx context.Context, node string, remaining time.Duration) ngp.Progress {

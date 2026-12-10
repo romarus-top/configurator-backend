@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Состояние бакенда конфигуратора — 2026-12-10</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .slides {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 44px 64px 32px;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .eyebrow {
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 52px;
+      line-height: 1.15;
+      margin: 12px 0 16px;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 42px;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 820px;
+    }
+
+    .title-slide {
+      justify-content: center;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .badge.green { background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .badge.red { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .badge.blue { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; }
+
+    .slide-header .badge {
+      font-size: 18px;
+      padding: 8px 18px;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 23px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 21px !important;
+      line-height: 1.5 !important;
+    }
+
+    .card.red { border-left: 4px solid var(--red); }
+    .card.amber { border-left: 4px solid var(--amber); }
+    .card.green { border-left: 4px solid var(--green); }
+    .card.blue { border-left: 4px solid var(--accent); }
+
+    .stat-value {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 24px;
+    }
+
+    li {
+      margin-bottom: 14px;
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    li:last-child { margin-bottom: 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 20px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .node {
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: center;
+      min-width: 170px;
+    }
+
+    .node strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    .node span { font-size: 15px; color: var(--muted); }
+    .arrow { font-size: 22px; color: var(--accent); font-weight: 700; }
+
+    .controls {
+      height: 56px;
+      padding: 0 28px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .btn-group { display: flex; gap: 8px; }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f1f5f9; }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    .counter {
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 28px 24px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+      h2 { font-size: 24px; }
+    }
+
+    @media print {
+      .deck { height: auto; display: block; }
+      .progress-bar, .controls { display: none; }
+      .slides { overflow: visible; }
+      .slide {
+        position: static;
+        display: flex !important;
+        page-break-after: always;
+        min-height: 95vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <main class="slides" id="slides">
+      <!-- Слайд 1 -->
+      <section class="slide active">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Динамика</div>
+            <h2>Прогресс за 3 недели (с 2026-11-19)</h2>
+          </div>
+          <span class="badge green">10 новых версий</span>
+        </div>
+        <div class="grid-4" style="margin-bottom: 20px;">
+          <div class="card blue">
+            <div class="stat-value">69 / 139</div>
+            <div class="stat-label">продуктовых операций контракта объявлено (было 27)</div>
+          </div>
+          <div class="card green">
+            <div class="stat-value">5 из 7</div>
+            <div class="stat-label">критичных проблем прошлого отчета закрыты</div>
+          </div>
+          <div class="card">
+            <div class="stat-value">26 / 31</div>
+            <div class="stat-label">запросов к владельцу consolem получили ответ</div>
+          </div>
+          <div class="card">
+            <div class="stat-value">11 ADR</div>
+            <div class="stat-label">новых архитектурных решений (9 приняты, 2 предложены)</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Ключевые вехи</h3>
+          <ul>
+            <li>Приняты прототипы от <strong>0.7.1</strong> до <strong>0.11.2</strong>: большой домен, архивы/edge/выгрузки/тома, домены/поиск устройств, права/пользователи, правила, доводка под контракт 0.75.0.</li>
+            <li>Переход на новую <strong>React-консоль</strong>, собранную с той же ревизии контракта, по которой идет приемка.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Слайд 4 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Функциональность</div>
+            <h2>Что уже работает в WebUI и API</h2>
+          </div>
+          <span class="badge green">Пройдено в React-консоли</span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Дерево и объекты</h3>
+            <ul>
+              <li>Дерево домена с группировками</li>
+              <li>Поиск по объектам</li>
+              <li>Карточки камер, детекторов, серверов, хранилищ и томов</li>
+              <li>Живые обновления (в т.ч. из AxxonNext)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Настройка и операции</h3>
+            <ul>
+              <li>Правка свойств объектов</li>
+              <li>Групповые операции с ходом выполнения и откатом</li>
+              <li>Мастер «Добавить устройства» (по адресу и из поиска)</li>
+              <li>Папки: создание, удаление, перенос с подпапками</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Архив, запись и устройства</h3>
+            <ul>
+              <li>Запись камеры и архивы</li>
+              <li>Шкала записи и отметки</li>
+              <li>Выгрузки архива (экспорт) с паролем</li>
+              <li>Управление PTZ, касса и тома</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Домен, права и автоматизация</h3>
+            <ul>
+              <li>Переименование домена, лицензии, версии и журнал сервера</li>
+              <li>Роли, пользователи, права ролей, политика паролей</li>
+              <li>Правила по событию и вручную</li>
+              <li>История версий правил и ручной запуск</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 3 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Верификация</div>
+            <h2>Стенд с настоящим NGP</h2>
+          </div>
+          <span class="badge blue">3 узла · сборка 5.8.0.129</span>
+        </div>
+        <div class="grid-3" style="margin-bottom: 18px;">
+          <div class="card green">
+            <div class="stat-value">141</div>
+            <div class="stat-label">тест подтвержден на стенде</div>
+          </div>
+          <div class="card amber">
+            <div class="stat-value">67</div>
+            <div class="stat-label">тестов подтверждены частично</div>
+          </div>
+          <div class="card red">
+            <div class="stat-value">57</div>
+            <div class="stat-label">тестов не пройдены (отказы сети/диска, массовые события)</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="card blue">
+              <h3>Состав стенда</h3>
+              <ul>
+                <li><strong>3 узла на одном ПК:</strong> <code>Node1</code>, <code>Node2</code> («Центральный») и <code>Node3</code> («Нераспределенные»); 6 камер <code>Virtual</code>, 2 хранилища, 7 правил.</li>
+              </ul>
+            </div>
+            <div class="card green">
+              <h3>Синхронизация с AxxonNext</h3>
+              <ul>
+                <li>Правка имени камеры из WebUI появляется в дереве меньше чем за секунду, и то же имя видно в клиенте AxxonNext.</li>
+                <li>Переименование камеры в клиенте AxxonNext приходит в WebUI без перезагрузки.</li>
+              </ul>
+            </div>
+            <div class="card amber">
+              <h3>Ограничения стенда</h3>
+              <ul>
+                <li>Все узлы на одном компьютере: сетевые тома, медленные диски и разрывы сети не проверить.</li>
+                <li>Нет кассы и входа под другим пользователем (<code>actAs</code> есть только на поддельном NGP); WebUI на стенде ходит через 1 экземпляр.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card green">
+            <h3>Сценарий 2.1–2.13 в React-консоли</h3>
+            <ul>
+              <li>Дерево, поиск и карточки объектов (2.1–2.3)</li>
+              <li>Живые обновления и синхронизация с AxxonNext &lt; 1 с (2.5–2.6)</li>
+              <li>Групповая правка (2.7)</li>
+              <li>Добавление камеры (2.8)</li>
+              <li>Папки (2.9)</li>
+              <li>Выгрузка MKV (80 МБ за ~15 с) и PTZ (2.10)</li>
+              <li>Домен (2.11)</li>
+              <li>Права (2.12)</li>
+              <li>Правила (2.13)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 5 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Отказоустойчивость и масштабирование</div>
+            <h2>Два экземпляра без состояния</h2>
+          </div>
+          <span class="badge blue">Кластерная схема</span>
+        </div>
+        <div class="diagram">
+          <div class="node"><strong>WebUI (consolem)</strong><span>Любой запрос → любой узел</span></div>
+          <div class="arrow">⇄</div>
+          <div class="node"><strong>Бакенд 1 и Бакенд 2</strong><span>Без локальной БД · кэш индекса</span></div>
+          <div class="arrow">⇄</div>
+          <div class="node"><strong>NGP + SharedKV</strong><span>Единое хранилище состояния</span></div>
+        </div>
+        <div class="grid-2">
+          <div class="card green">
+            <h3>Зачем это и как работает</h3>
+            <ul>
+              <li><strong>Требование задания:</strong> прогонять приёмку consolem «через два экземпляра попеременно и с перезапуском одного из них посреди набора».</li>
+              <li><strong>Экземпляры бакенда равноправны и не хранят состояния.</strong> Любой запрос можно отправить на любой сервер; перезапуск или отказ сервера не теряет данных и операций.</li>
+              <li><strong>Нет состояния на диске:</strong> индекс в памяти — выбрасываемый кэш, все служебные данные (версии, операции, правила, поиск) лежат в <code>SharedKVStorageService</code> NGP.</li>
+              <li><strong>Перехват при падении:</strong> если Бакенд 1 упал посреди длинной операции, Бакенд 2 подхватывает её из SharedKV и доводит до конца.</li>
+              <li><strong>Быстрая синхронизация:</strong> запись через один экземпляр видна на втором в течение 1 с (ADR-024).</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>Ограничение потока событий (SSE)</h3>
+            <ul>
+              <li><strong>Почему обрывается:</strong> браузер держит постоянное соединение (SSE) к одному серверу; если балансировщик перекидывает запросы на другой экземпляр, ~50% подписок отклоняется сервером.</li>
+              <li><strong>Что происходит:</strong> WebUI сам переподключается и заново вычитывает данные, но это создаёт лишнюю нагрузку на оба сервера.</li>
+              <li><strong>Решение:</strong> в продуктиве настроить на балансировщике закрепление потока событий за одним сервером.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 6 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Производительность</div>
+            <h2>Большой домен (250 000 камер) и зачем нужен индекс</h2>
+          </div>
+          <span class="badge green">Цели достигнуты</span>
+        </div>
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div class="card">
+            <h3>Почему NGP не справляется без индекса</h3>
+            <ul>
+              <li><code>ListUnits</code> / <code>ListUnitsStream</code> не дают страниц, курсора и точного <code>total</code>.</li>
+              <li>Порядок ответа NGP не гарантирован (<code>unordered_set</code> + разные узлы) — курсор между 2 экземплярами не переносится.</li>
+              <li><code>ListCameras.query</code> не ищет по адресу, производителю и модели; состав папки требует обхода всех камер узла.</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>Как оптимизировали индекс</h3>
+            <ul>
+              <li>Один общий индекс на экземпляр вместо индекса на каждого пользователя (было 2,2 ГиБ на пользователя).</li>
+              <li>Хранение частями + точечное перечитывание объекта по событию вместо полной пересборки.</li>
+              <li>Загрузка порциями в обход лимита ответа NGP 4 МиБ (цена — временная заглушка видимости по правам).</li>
+            </ul>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Замер на 250 000 камер</th>
+              <th>Было (2026-11-19)</th>
+              <th>Стало (2026-11-22)</th>
+              <th>Цель</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Память одного индекса</td>
+              <td>1764 МиБ</td>
+              <td><strong>532 МиБ</strong></td>
+              <td>≤ 1500 МиБ</td>
+            </tr>
+            <tr>
+              <td>Изменение связи камеры</td>
+              <td>1746 мс</td>
+              <td><strong>0,8 мс</strong></td>
+              <td>≤ 5 мс</td>
+            </tr>
+            <tr>
+              <td>Событие → изменение на экране</td>
+              <td>~10 с</td>
+              <td><strong>374–851 мс</strong></td>
+              <td>≤ 1 с</td>
+            </tr>
+            <tr>
+              <td>Загрузка с пределом ответа 4 МиБ</td>
+              <td>отказ</td>
+              <td><strong>29–42 с</strong></td>
+              <td>проходит</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Слайд 7 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Риски и блокеры</div>
+            <h2>Критичные проблемы и блокеры</h2>
+          </div>
+          <span class="badge red">Требуют решения</span>
+        </div>
+        <div class="grid-3">
+          <div class="card red">
+            <h3>Безопасность и доступ</h3>
+            <ul>
+              <li><strong>Нет настоящего входа:</strong> работает заглушка под одной учетной записью; NGP не выдает cookie-сеанс.</li>
+              <li><strong>Видимость по правам:</strong> общий индекс строит служебная учетная запись — все видят всё (К-32); запись NGP проверяет.</li>
+              <li><strong>Защита SharedKV:</strong> версии, операции и правила в общем хранилище может менять любой пользователь NGP.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>Дефекты NGP без ответа</h3>
+            <ul>
+              <li><code>ACR-89595</code> — камера с удаленным хранилищем роняет NativeBL (обход чтением, окно гонки остается).</li>
+              <li><code>ACR-89379</code> — вход на только что принятом узле не готов.</li>
+              <li><code>ACR-89594</code> — <code>FormatVolumes</code> отвечает «готово» при ошибке файла.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>Функциональные ограничения</h3>
+            <ul>
+              <li><strong>Поиск устройств зависает:</strong> драйвер NGP застревает на стенде, узлы приходится перезапускать (остановка работающего поиска не проверена).</li>
+              <li><strong>Правила без исполнителя:</strong> NGP не отдает журнал макросов, не исполняет порядок и частоту.</li>
+              <li><strong>Балансировщик без закрепления:</strong> ~50% SSE-подписок отклоняется сервером.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 9 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Интеграция с WebUI</div>
+            <h2>Контракт OpenAPI и React-консоль</h2>
+          </div>
+          <span class="badge blue">31 запрос отправлен</span>
+        </div>
+        <div class="grid-2">
+          <div class="card green">
+            <h3>Что решено по запросам</h3>
+            <ul>
+              <li>Все 14 запросов прошлого отчета получили ответ; ошибки WebUI и тестов приняты.</li>
+              <li>Подтверждены частичные профили, своя стопка отмены на пользователя и право вида <code>restore</code>.</li>
+              <li>В работе осталось 5 запросов (шкала архива, объекты кассы/NVR, <code>gaps</code> репликации, поиск).</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>Что мешает в React-консоли (2026-12-10)</h3>
+            <ul>
+              <li><strong>Перенос папки в корень:</strong> консоль шлет uid домена вместо <code>null</code>.</li>
+              <li><strong>Действие «Записывать» в правиле:</strong> подставляет необъявленные поля, правило нельзя включить.</li>
+              <li><strong>Подсказка мастера правила</strong> не совпадает с состоянием черновика.</li>
+              <li><strong>Параметры потока:</strong> дает менять поле только для чтения.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 10 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Граница с NGP</div>
+            <h2>Пробелы NGP и компромиссы</h2>
+          </div>
+          <span class="badge amber">38 компромиссов (К-1…К-38)</span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Что бакенд обходит сам</h3>
+            <ul>
+              <li>Точечное перечитывание по событиям + опрос раз в 10 мин для событий, не доходящих между серверами.</li>
+              <li>Нет общей транзакции на группу вызовов (при сбое возможны «сироты»).</li>
+              <li>Отказы NGP неотличимы по коду — состояние перепроверяется отдельным чтением.</li>
+              <li>Часть полей WebUI (адрес/роль сервера, группы пользователей, каталог моделей) в NGP отсутствует.</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>4 предложенные правки NGP (на финал)</h3>
+            <ul>
+              <li><strong>Версия объекта и условная запись (CAS)</strong> — чтобы убрать окно гонки с прямыми клиентами NGP.</li>
+              <li><strong>Защита служебных данных</strong> в SharedKV правами.</li>
+              <li><strong>Запись в аудит</strong> от имени конфигуратора.</li>
+              <li><strong>Включение защиты отметок архива</strong> (механизм есть, но выключен).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 11 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">Следующие шаги</div>
+            <h2>Что дальше (Дорожная карта)</h2>
+          </div>
+          <span class="badge blue">В работе: 0.12.0 (3.4)</span>
+        </div>
+        <div class="grid-2">
+          <div class="card blue">
+            <h3>Ближайший фокус</h3>
+            <ul>
+              <li>Прототип <strong>0.12.0 (3.4) «Расписания и режимы»</strong> — план принят 2026-12-09, старт с пробы на стенде.</li>
+              <li><strong>4 расхождения React-консоли:</strong>
+                <ul style="margin-top: 6px;">
+                  <li>Перенос папки в корень домена</li>
+                  <li>Действие «Записывать» в правиле по событию</li>
+                  <li>Подсказка мастера правила</li>
+                  <li>Правка параметров потока</li>
+                </ul>
+              </li>
+              <li><strong>5 открытых вопросов по контракту:</strong>
+                <ul style="margin-top: 6px;">
+                  <li>Архивы и выгрузки</li>
+                  <li>Объекты кассы и встроенного хранилища в наборе</li>
+                  <li>Поле <code>gaps</code> репликации</li>
+                  <li>Остановка поиска при другом клиенте</li>
+                  <li>Тесты поиска в сети на одном домене</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Чего еще нет совсем</h3>
+            <ul>
+              <li>Живое видео и воспроизведение архива.</li>
+              <li>Журнал событий и аудит.</li>
+              <li>Окна обслуживания, создание/удаление доменов, ретрансляторы, каталоги LDAP.</li>
+              <li>Полноценная проверка отказов сети/диска на отдельном оборудовании.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div class="btn-group">
+        <button id="prevBtn" type="button">← Назад</button>
+        <button id="nextBtn" type="button">Вперёд →</button>
+      </div>
+      <div class="counter" id="counter">1 / 9</div>
+      <div class="counter">Клавиши: ← → · Пробел · Печать в PDF (Ctrl+P)</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const counter = document.getElementById('counter');
+      const progressFill = document.getElementById('progressFill');
+      let index = 0;
+
+      function render() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        progressFill.style.width = `${((index + 1) / slides.length) * 100}%`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+      }
+
+      function go(delta) {
+        const next = Math.max(0, Math.min(slides.length - 1, index + delta));
+        if (next !== index) {
+          index = next;
+          render();
+        }
+      }
+
+      prevBtn.addEventListener('click', () => go(-1));
+      nextBtn.addEventListener('click', () => go(1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          go(1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          go(-1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          index = 0;
+          render();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          index = slides.length - 1;
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

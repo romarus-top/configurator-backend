@@ -1,0 +1,42 @@
+same    op listSchedules GET /schedules
+same    op createSchedule POST /schedules
+same    op getSchedule GET /schedules/{scheduleId}
+same    op putSchedule PUT /schedules/{scheduleId}
+same    op deleteSchedule DELETE /schedules/{scheduleId}
+same    op getModes GET /modes
+same    op putModes PUT /modes
+same    op getModeCurrent GET /modes/current
+same    op setModeCurrent POST /modes/current
+same    op listDayGroups GET /day-groups
+same    op createDayGroup POST /day-groups
+same    op getDayGroup GET /day-groups/{dayGroupId}
+same    op putDayGroup PUT /day-groups/{dayGroupId}
+same    op deleteDayGroup DELETE /day-groups/{dayGroupId}
+same    op listMaintenanceWindows GET /maintenance-windows
+same    op createMaintenanceWindow POST /maintenance-windows
+same    op getMaintenanceWindow GET /maintenance-windows/{windowId}
+same    op putMaintenanceWindow PUT /maintenance-windows/{windowId}
+same    op deleteMaintenanceWindow DELETE /maintenance-windows/{windowId}
+same    schema DayGroup
+same    schema DayGroupWrite
+same    schema ETag
+same    schema MaintenanceWindow
+same    schema MaintenanceWindowCreate
+same    schema MaintenanceWindowCreated
+same    schema MaintenanceWindowWrite
+same    schema ModeCurrent
+same    schema ModeCurrentWrite
+same    schema Modes
+same    schema ModesWrite
+same    schema ObjectMode
+same    schema Problem
+CHANGED schema ProblemCode
+         /enum len 54->55
+         /x-enum-descriptions/LICENSE_EXCEEDED: 'Лицензия превышена (по объекту в групповой операции)' -> 'Лицензия превышена (по объекту в групповой операции). С 0.62'
+         /x-enum-descriptions/NOT_REVERTIBLE: 'Операцию нельзя откатить или повторить (409), причина в para' -> 'Операцию нельзя откатить или повторить (409), причина в para'
+         /x-enum-descriptions/NO_SPACE +
+         /x-enum-descriptions/UPSTREAM_UNAVAILABLE: 'Бэкенд недоступен, не ответил вовремя или занят (502, 503, 5' -> 'Бэкенд недоступен, не ответил вовремя или занят (502, 503, 5'
+same    schema ProblemError
+same    schema Schedule
+same    schema ScheduleWrite
+# операций 19, схем 17, изменилось схем 1

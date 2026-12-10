@@ -480,3 +480,32 @@ func TestPollDoesNotCancelOwnerStartedDuringKVGet(t *testing.T) {
 }
 
 func ptr(value string) *string { return &value }
+
+// ПК-3 (стенд 2026-12-11): владелец, ждущий остановки, не продлевал аренду. Ожидание INTERRUPTED
+// длиннее остатка аренды, второй экземпляр перехватывал аренду и снова читал ход — сторож NGP не
+// срабатывал, DELETE отвечал 409 otherClient. Аренда владельца должна пережить ожидание остановки.
+func TestStopKeepsLeaseAgainstSecondInstance(t *testing.T) {
+	f := newDiscoveryFixture(t, "", `{"toolMs":5000,"readerLingerMs":50,"watchdogMs":300}`)
+	if _, err := f.start(testNode1); err != nil {
+		t.Fatal(err)
+	}
+	second := discovery.New(f.conn, f.conn, discovery.Options{
+		Instance: "B", Publisher: &publisherFake{}, Lease: 200 * time.Millisecond,
+		RenewInterval: 50 * time.Millisecond, ControlInterval: 10 * time.Millisecond,
+		WriteInterval: 10 * time.Millisecond, StartWait: 100 * time.Millisecond,
+		StopWait: 70 * time.Millisecond, StopTimeout: 500 * time.Millisecond, SearchTimeout: 3 * time.Second,
+	})
+	defer second.Close()
+	polling, stopPolling := context.WithCancel(f.ctx)
+	defer stopPolling()
+	go func() {
+		for polling.Err() == nil {
+			_ = second.Poll(polling)
+			time.Sleep(10 * time.Millisecond)
+		}
+	}()
+	doc, err := f.service.Stop(f.ctx, f.domain(testNode1))
+	if err != nil || doc.State != "stopped" {
+		t.Fatalf("остановка при втором экземпляре = %+v, %v; NGP=%s", doc, err, discoveryNodeState(t, f.server, testNode1))
+	}
+}

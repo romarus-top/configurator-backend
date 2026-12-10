@@ -1,0 +1,39 @@
+same    api-agents.js:42	Агенты: событие failed запускает правило, повтор неудачных — нечего повторять
+same    api-agents.js:73	Агенты: окно обслуживания — создать вместе со своим расписанием, сохранить, удалить
+same    api-archive.js:429	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись
+same    api-assist.js:346	План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+same    api-assist.js:357	План правил: окно со ссылкой на новое расписание — строка объектом в теле окна, POST /sche
+same    api-assist.js:369	План правил: расписание со ссылкой от правила и окна — своя запись; окно с готовым расписа
+same    api-automation.js:73	Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия
+same    api-automation.js:882	Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает з
+same    api-automation.js:909	События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило с
+same    api-automation.js:1026	Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает 
+CHANGED api-automation.js:1040	Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422
+--- 599fce7
++++ 94a5291a
+@@ -3,3 +3,4 @@
+     const run0 = await makeEnv();
+-    assert.ok((await run0.ok("GET", "/reference")).ruleFeatures.join() === "whenAny,condAny,every", "эталонный набор объявляет все три");
++    const r0f = (await run0.ok("GET", "/reference")).ruleFeatures;
++    assert.ok(["whenAny", "condAny", "every"].every((f) => (r0f || []).includes(f)), "эталонный набор объявляет все три");
+     const env = await makeEnv({ fixturePatch: { reference: { ruleFeatures: [] } } });
+same    api-automation.js:1057	Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервер
+same    api-automation.js:1075	Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — mod
+same    api-automation.js:1089	Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; 
+same    api-automation.js:1107	Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу сро
+same    api-automation.js:1139	Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, зап
+same    api-automation.js:1171	Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов 
+same    api-automation.js:1183	Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пр
+same    api-automation.js:1201	Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют
+same    api-automation.js:1219	Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId
+same    api-automation.js:1512	Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом 
+same    api-domains.js:423	Пути профилей: объект без профиля — 422 NOT_SUPPORTED, объекта нет — 404
+same    api-edge.js:296	Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; бе
+same    api-journal.js:167	Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с имен
+same    api-read.js:145	Сценарии: kinds и maxItems у документа сценариев — виды событий и предел, в ответе PUT те 
+same    api-rules.js:125	Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца
+same    api-rules.js:209	Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встр
+same    api-rules.js:229	Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы
+same    api-rules.js:242	Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из услови
+same    api-rules.js:264	Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписан
+# тестов 30, изменилось 1

@@ -1,0 +1,44 @@
+docs/plans/3.4-расписания.md	tests/api-automation.js:1512	moved:1512->1809
+docs/plans/3.4-расписания.md	api/BACKEND.md:265	moved:265->279
+docs/plans/3.4-расписания.md	tests/api-automation.js:1075	moved:1075->1198
+docs/plans/3.4-расписания.md	tests/api-automation.js:1089	moved:1089->1212
+docs/plans/3.4-расписания.md	tests/api-automation.js:1183	moved:1183->1306
+docs/plans/3.4-расписания.md	tests/api-automation.js:909	moved:909->1029
+docs/plans/3.4-расписания.md	tests/api-archive.js:429	moved:429->489
+docs/plans/3.4-расписания.md	tests/api-automation.js:882	moved:882->1002
+docs/plans/3.4-расписания.md	api/TESTS.md:119	moved:119->122
+docs/plans/3.4-расписания.md	tests/api-automation.js:1193	moved:1193->1316
+docs/plans/3.4-расписания.md	api/BACKEND.md:306	moved:306->320
+# docs/plans/3.4-расписания.md: ссылок 16, коротких `:N` 24
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:273	moved:273->287
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1075	moved:1075->1198
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1089	moved:1089->1212
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1183	moved:1183->1306
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1183-1199	moved:1183->1306 moved?6:1199->1210
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:882	moved:882->1002
+docs/dev-notes/контракт-3.4-расписания.md	api/TESTS.md:119	moved:119->122
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:909	moved:909->1029
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1171	moved:1171->1294
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-archive.js:429	moved:429->489
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1512	moved:1512->1809
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:265	moved:265->279
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:268	moved:268->282
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:269	moved:269->283
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:270	moved:270->284
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:271	moved:271->285
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:272	moved:272->286
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:277	moved:277->291
+docs/dev-notes/контракт-3.4-расписания.md	api/BACKEND.md:274	moved:274->288
+# docs/dev-notes/контракт-3.4-расписания.md: ссылок 31, коротких `:N` 10
+docs/dev-notes/ngp-ответы-3.4.md	api/BACKEND.md:272	moved:272->286
+docs/dev-notes/ngp-ответы-3.4.md	api/BACKEND.md:265	moved:265->279
+docs/dev-notes/ngp-ответы-3.4.md	MacroCondition.h:105-115	noold:105->None noold:115->None
+docs/dev-notes/ngp-ответы-3.4.md	api/BACKEND.md:271	moved:271->285
+docs/dev-notes/ngp-ответы-3.4.md	api/BACKEND.md:268-270	moved:268->282 moved:270->284
+# docs/dev-notes/ngp-ответы-3.4.md: ссылок 5, коротких `:N` 24
+docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md	api/BACKEND.md:272	moved:272->286
+docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md	api/BACKEND.md:268-270	moved:268->282 moved:270->284
+docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md	api/BACKEND.md:269	moved:269->283
+docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md	api/BACKEND.md:271	moved:271->285
+# docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md: ссылок 4, коротких `:N` 2
+# итог: {'moved': 38, 'same': 17, 'noold': 1}

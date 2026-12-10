@@ -6,15 +6,20 @@
   plan — p34-plan: 78 операций (3.3 + 5 расписаний + 4 режима), справочник p34_rule_catalog.json
 Имя строки отчёта сопоставляется с объявлением test("…") в ../consolem/tests/api-*.js (как p33_plan_slice.py).
 Печатает итоги и все тесты, у которых статус в base и plan различается.
-Запуск из корня репозитория: python3 docs/dev-notes/работа/p34_plan_slice.py
+Запуск из корня репозитория: python3 docs/dev-notes/работа/p34_plan_slice.py [base plan]
+  base, plan — имена файлов прогонов в W вместо умолчаний; на пине 94a5291a:
+  p34_plan_slice.py simulate_caps.p33-plan.94a5291a.out.txt simulate_caps.p34-plan.94a5291a.out.txt
 """
 import json
 import pathlib
 import re
+import sys
 
 W = pathlib.Path(__file__).resolve().parent
 C = (W / "../../../../consolem").resolve()
 RUNS = {"base": "simulate_caps.p34-base.out.txt", "plan": "simulate_caps.p34-plan.out.txt"}
+if len(sys.argv) == 3:
+    RUNS = {"base": sys.argv[1], "plan": sys.argv[2]}
 DECL = re.compile(r'^[ \t]*test\(\s*"((?:[^"\\]|\\.)*)"', re.M)
 
 decls = []

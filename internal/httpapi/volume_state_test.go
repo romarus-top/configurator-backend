@@ -411,3 +411,30 @@ func TestListVolumeMatchesGetUnit(t *testing.T) {
 		}
 	}
 }
+
+// ПК-5 (стенд 2026-12-11): usedPercent в профиле vms.volume — integer
+// (../consolem/api/profiles/vms.volume.json:282-285). Дробное отношение занятого к объёму
+// округляется вниз, чтобы почти полный том не выглядел полным; ненулевое заполнение меньше 1 % — 1.
+func TestVolumeUsedPercentIsInteger(t *testing.T) {
+	cases := []struct {
+		used, capacity uint64
+		want           float64
+	}{
+		{90_949_547_663, 100_000_000_000, 90},
+		{996, 1000, 99},
+		{1000, 1000, 100},
+		{1, 100 << 30, 1},
+		{0, 1000, 0},
+	}
+	for _, tc := range cases {
+		idx, entry := volumeStateIndex(t, false)
+		source := stubVolumeStates{states: map[string]ngp.VolumeState{entry.NGPUID: {State: "MOUNTED", CapacityBytes: tc.capacity, UsedBytes: tc.used}}}
+		got, err := readVolumeState(t.Context(), source, idx, entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Properties["usedPercent"] != tc.want {
+			t.Errorf("used=%d capacity=%d: usedPercent=%v, ожидали %v", tc.used, tc.capacity, got.Properties["usedPercent"], tc.want)
+		}
+	}
+}
