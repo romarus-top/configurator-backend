@@ -38,5 +38,6 @@ ngp-edit:
 webui-build:
 	./scripts/webui-build.sh $(ARGS)
 
+# React-консоль пина на http://127.0.0.1:8000 с прокси /backend к стенду; старая консоль — ARGS=--old.
 webui:
 	python3 scripts/webui-proxy.py $(ARGS)

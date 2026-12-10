@@ -128,7 +128,8 @@ Kimi Code (`kimi-code/k3.1-pro`) — запасной исполнитель `im
 ```bash
 python3 notes/diagrams/src/regen.py [номер ...]   # SVG схем 01–11 (только документа 07-v2); нужны d2 и npx
 python3 .claude/evals/check_config.py             # структурная проверка AI-конфигурации
-make webui                                        # WebUI consolem на http://127.0.0.1:8000 с прокси к стенду; так запускай WebUI в сценариях показа (tests/demo/README.md)
+make webui-build                                  # сборка React-консоли consolem с пина в .run/webui/<пин>/
+make webui                                        # React-консоль на http://127.0.0.1:8000 с прокси к стенду (старая — ARGS=--old); так запускай WebUI в сценариях показа (tests/demo/README.md)
 ```
 
 Скрипты в `notes/NN-работа/` перезаписывают JSON-реестры и документы рядом с собой, а `notes/` — только чтение. Запускай их только по просьбе пользователя.
