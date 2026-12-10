@@ -17,6 +17,7 @@ import (
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/unitid"
+	"configurator-backend/internal/unitver"
 )
 
 var (
@@ -562,6 +563,18 @@ func (r *Runner) commit(ctx context.Context, op *oprec.Op, base StepResult, canc
 			update.Release = release
 			result.Unit[uid] = update
 		}
+		if release && len(result.Unit) == 0 && result.Item.TargetID != "" && !cleansUnit(result, result.Item.TargetID) {
+			// Последний шаг цели без записи объекта (отказ, шаг правила) снимает захват прежнего шага той же
+			// цели: иначе операция done, а запись ещё pending, и чтение через другой экземпляр отдаёт
+			// прежнюю версию (ПЗ-К3, Р8).
+			held, err := r.heldUnit(ctx, op.ID, result.Item.TargetID)
+			if err != nil {
+				return false, err
+			}
+			if held != nil {
+				result.Unit = map[string]oprec.UnitUpdate{result.Item.TargetID: {Record: *held, Release: true}}
+			}
+		}
 		rev, lost, err := r.records().StepWithCleanup(ctx, r.KV, *op, op.Revision, result.Item, result.Unit, result.Set, result.Remove)
 		if lost {
 			return true, nil
@@ -598,6 +611,28 @@ func (r *Runner) commit(ctx context.Context, op *oprec.Op, base StepResult, canc
 		return false, nil
 	}
 	return false, oprec.ErrConflict
+}
+
+// cleansUnit — шаг сам пишет или удаляет запись объекта uid (чистка шага удаления): захват снимает она.
+func cleansUnit(result StepResult, uid string) bool {
+	key := unitver.Key(uid)
+	if slices.Contains(result.Remove, key) {
+		return true
+	}
+	return slices.ContainsFunc(result.Set, func(rec ngp.KVRecord) bool { return rec.Key == key })
+}
+
+// heldUnit — запись объекта uid, если её держит захват этой операции; иначе nil.
+func (r *Runner) heldUnit(ctx context.Context, opID, uid string) (*unitver.Record, error) {
+	recs, err := unitver.New(unitver.Options{}).ReadKeys(ctx, r.KV, []string{uid})
+	if err != nil {
+		return nil, err
+	}
+	rec, ok := recs[uid]
+	if !ok || rec.Pending == nil || rec.Pending.Owner != "op/"+opID {
+		return nil, nil
+	}
+	return &rec, nil
 }
 
 func lastTargetStep(op oprec.Op, current oprec.Item) bool {

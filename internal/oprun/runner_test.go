@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -590,6 +591,73 @@ func TestReleaseOnlyAfterLastStepOfTarget(t *testing.T) {
 		t.Fatalf("захват после последнего шага цели: %+v", pending)
 	}
 	<-secondStarted
+}
+
+// ПЗ-К3, Р8: последний шаг цели без записи объекта (шаг createRule отказал NOT_SUPPORTED) снимает захват,
+// оставленный прежним шагом той же цели. Иначе операция done, а запись камеры ещё pending: чтение через другой
+// экземпляр отдаёт прежнюю версию (catchUp пропускает pending), и следующая операция получает 412.
+func TestLastStepWithoutUnitReleasesHold(t *testing.T) {
+	e := newRunnerEnv(t)
+	at := e.clock.Now()
+	op := oprec.Op{V: 1, ID: "op-release-no-unit", Actor: "root", CreatedAt: at, State: "running", Items: []oprec.Item{
+		{Index: 0, TargetID: testUID, Action: "patch"},
+		{Index: 1, TargetID: testUID, Action: "createRule"},
+	}}
+	idem := oprec.Idem{Key: oprec.IdemKey(op.Actor, op.ID), BodyHash: oprec.BodyHash(op.ID), At: at}
+	created, _, err := e.records.Create(e.ctx, e.conn, op, idem,
+		map[string]unitver.Record{testUID: {V: 1, Epoch: "abcd0001", N: 1}}, "instance-a")
+	if err != nil || !created {
+		t.Fatalf("Create: created=%v err=%v", created, err)
+	}
+	op = e.read(t, op.ID)
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		if item.Index == 1 {
+			code := "NOT_SUPPORTED"
+			item.State, item.Code = "fail", &code
+			return StepResult{Item: item}
+		}
+		item.State = "ok"
+		return StepResult{Item: item, Unit: map[string]oprec.UnitUpdate{testUID: {
+			Record: e.readUnit(t), Update: unitver.Update{Bump: true},
+		}}}
+	}
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.read(t, op.ID); got.State != "done" {
+		t.Fatalf("операция %s, ожидали done", got.State)
+	}
+	unit := e.readUnit(t)
+	if unit.Pending != nil {
+		t.Fatalf("захват после последнего шага цели без записи объекта: %+v", unit.Pending)
+	}
+	if unit.N != 2 {
+		t.Fatalf("n = %d, ожидали 2: снятие захвата не меняет версию правки", unit.N)
+	}
+}
+
+// Шаг удаления сам убирает запись объекта (Remove): снятие захвата её не пишет, иначе Set и Remove одного
+// ключа в одном Commit — конфликт CAS на каждой попытке, и операция не завершается.
+func TestLastStepRemovingUnitKeepsCleanup(t *testing.T) {
+	e := newRunnerEnv(t)
+	op := e.create(t, "op-delete-cleanup", 1)
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		item.State = "ok"
+		return StepResult{Item: item, Remove: []string{unitver.Key(testUID)}}
+	}
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.read(t, op.ID); got.State != "done" {
+		t.Fatalf("операция %s, ожидали done", got.State)
+	}
+	records, err := e.conn.KVGet(e.ctx, []ngp.KVRecord{{Key: unitver.Key(testUID)}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.ContainsFunc(records, func(rec ngp.KVRecord) bool { return len(rec.Value) > 0 }) {
+		t.Fatalf("запись объекта осталась после чистки шага: %+v", records)
+	}
 }
 
 func TestReexecWritesNewIntentBeforeCall(t *testing.T) {

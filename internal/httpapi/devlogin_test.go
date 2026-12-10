@@ -649,6 +649,39 @@ func TestDevLoginUsesStandActor(t *testing.T) {
 	}
 }
 
+// ПЗ-К1: исполнитель операции входит как автор (DoAs) вне HTTP-запроса. Контекст fn несёт поколение стенда,
+// как у Do: иначе индекс шагов берётся по ключу поколения 0 (cachedIndexSource.Index) — устаревший.
+// Логин остаётся автором, а не пользователем стенда.
+func TestDevLoginDoAsCarriesStandGeneration(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	ctl := httptest.NewServer(f.server.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	if err := stand.Reset(t.Context(), "one-domain", nil, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	state, err := stand.State(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Generation == 0 {
+		t.Fatal("сброс стенда не поднял поколение")
+	}
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, ActAsPasswords{}, time.Now, stand).(*devLogin)
+	if err := d.DoAs(t.Context(), "root", func(ctx context.Context, s ngp.Session) error {
+		if s.Login != "root" {
+			t.Errorf("Login = %q, ожидали автора root", s.Login)
+		}
+		if got := standGeneration(ctx); got != state.Generation {
+			t.Errorf("поколение в контексте DoAs = %d, ожидали %d", got, state.Generation)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // На стенде у второго администратора свой пароль (В-82): actAs входит с ним, учётка З-1 — со своим.
 func TestDevLoginActAsOwnPassword(t *testing.T) {
 	const actAsPassword = "actas-pass-not-a-secret"

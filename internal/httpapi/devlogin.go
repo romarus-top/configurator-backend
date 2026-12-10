@@ -198,8 +198,19 @@ type devLogin struct {
 }
 
 // DoAs вызывает fn от имени автора фонового задания, сохраняя его права NGP.
+// Состояние стенда кладётся в контекст, как в Do: по его поколению шаги операции берут индекс
+// (cachedIndexSource.Index), без него — индекс поколения 0, устаревший после сброса (ПЗ-К1).
+// Учётку состояние не подменяет: fn идёт от автора.
 func (d *devLogin) DoAs(ctx context.Context, login string, fn func(context.Context, ngp.Session) error) error {
 	ctx = metadata.NewOutgoingContext(ctx, metadata.MD{})
+	if _, ok := ctx.Value(standRequestKey{}).(standRequest); !ok && d.stand != nil && !d.system {
+		state, err := d.stand.State(ctx)
+		if err != nil {
+			return problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
+				"не удалось прочитать состояние стенда")
+		}
+		ctx = context.WithValue(ctx, standRequestKey{}, newStandRequest(state))
+	}
 	return d.forLogin(login).do(ctx, fn)
 }
 
