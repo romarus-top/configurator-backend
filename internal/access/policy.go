@@ -41,11 +41,40 @@ type Policy struct {
 	LoginMinLength   int64     `json:"loginMinLength"`
 	LoginMinDigits   int64     `json:"loginMinDigits"`
 	LoginNotRoleName bool      `json:"loginNotRoleName"`
+	// TwoFactor — off или admins; «нет поля — off» (../consolem/api/BACKEND.md:355), поэтому off
+	// не пишется. Источника в NGP нет: 2FA там включается у отдельного пользователя вместе с его
+	// секретом (NBL/SecurityService.cpp:5040-5083), в Policies.proto поля нет — значение хранит бакенд
+	// в PolicyExtraKey без проверки второго фактора (решение Р-2, вариант А).
+	TwoFactor string `json:"twoFactor,omitempty"`
+}
+
+// PolicyExtra — значение PolicyExtraKey: поля политики, которые хранит бакенд. Пустой TwoFactor — off.
+type PolicyExtra struct {
+	V         int    `json:"v"`
+	TwoFactor string `json:"twoFactor,omitempty"`
+}
+
+// PolicyOf — политика контракта по NGP и записи бакенда.
+func PolicyOf(p ngp.Policies, extra PolicyExtra) Policy {
+	out := PolicyFromNGP(p)
+	if extra.TwoFactor == "admins" {
+		out.TwoFactor = "admins"
+	}
+	return out
+}
+
+// policyHash — хэш группы policy версии прав. Пустая запись бакенда не входит в хэш: версии,
+// записанные до неё, не меняются.
+func policyHash(p ngp.Policies, extra PolicyExtra) string {
+	if extra.TwoFactor == "" {
+		return hashGroup(p)
+	}
+	return hashGroup([]any{p, extra.TwoFactor})
 }
 
 // Поля без источника в NGP (Н-147): бакенд отдаёт одно значение — умолчание контракта — и
-// принимает в PATCH только его. privacyMask снят из AccessPolicy в 0.73.0; twoFactor необязателен
-// («нет поля — off»), поэтому ответ его не несёт, а PATCH принимает только off.
+// принимает в PATCH только его. privacyMask снят из AccessPolicy в 0.73.0. twoFactor хранит бакенд
+// (PolicyExtra).
 
 // complexities — pwdComplexity контракта ↔ complexity_requirements NGP
 // (../ngp.axxon/BL/bl.grpc.proto/axxonsoft/bl/security/Policies.proto:40-48). Семантика NGP строже
@@ -146,14 +175,45 @@ func checkRange(field string, value *int64, lo, hi int64) error {
 	return nil
 }
 
+// PolicyChange — итог PatchPolicy: новая политика NGP и запись бакенда; флаги — что писать.
+type PolicyChange struct {
+	NGP          ngp.Policies
+	Extra        PolicyExtra
+	NGPChanged   bool
+	ExtraChanged bool
+}
+
 // PatchPolicy проверяет PATCH и возвращает новую политику NGP целиком: modified_pwd_policy и
 // ip_filters заменяют запись и список полностью (Н-147, SM/ChangeSetConverter.h:1155-1222), поэтому
-// guid, имя и непереданные поля берутся из текущей. changed=false — значения те же, писать нечего.
+// guid, имя и непереданные поля берутся из текущей. Флаги false — значения те же, писать нечего.
 // Диапазоны схемы проверяет бакенд: NGP числа не ограничивает (NBL/SecurityService.cpp:1288-1317).
-func PatchPolicy(cur ngp.Policies, body []byte) (ngp.Policies, bool, error) {
+func PatchPolicy(cur ngp.Policies, extra PolicyExtra, body []byte) (PolicyChange, error) {
+	change, err := patchPolicy(cur, body)
+	if err != nil {
+		return PolicyChange{NGP: cur, Extra: extra}, err
+	}
+	change.Extra = extra
+	if tf := change.twoFactor; tf != nil {
+		next := ""
+		if *tf == "admins" {
+			next = "admins"
+		}
+		change.ExtraChanged = next != extra.TwoFactor
+		change.Extra = PolicyExtra{V: recordVersion, TwoFactor: next}
+	}
+	return change.PolicyChange, nil
+}
+
+type policyPatchResult struct {
+	PolicyChange
+	twoFactor *string
+}
+
+func patchPolicy(cur ngp.Policies, body []byte) (policyPatchResult, error) {
+	fail := func(err error) (policyPatchResult, error) { return policyPatchResult{}, err }
 	patch, err := decodePatch(body)
 	if err != nil {
-		return cur, false, err
+		return fail(err)
 	}
 	for _, check := range []error{
 		checkRange("pwdMinLength", patch.PwdMinLength, 8, 20),
@@ -165,16 +225,16 @@ func PatchPolicy(cur ngp.Policies, body []byte) (ngp.Policies, bool, error) {
 		checkRange("loginMinDigits", patch.LoginMinDigits, 0, 100),
 	} {
 		if check != nil {
-			return cur, false, check
+			return fail(check)
 		}
 	}
 	if patch.PwdComplexity != nil {
 		if _, ok := complexities[*patch.PwdComplexity]; !ok {
-			return cur, false, invalidField("pwdComplexity", "pwdComplexity вне перечня none, password, userAndPassword")
+			return fail(invalidField("pwdComplexity", "pwdComplexity вне перечня none, password, userAndPassword"))
 		}
 	}
 	if patch.TwoFactor != nil && *patch.TwoFactor != "off" && *patch.TwoFactor != "admins" {
-		return cur, false, invalidField("twoFactor", "twoFactor вне перечня off, admins")
+		return fail(invalidField("twoFactor", "twoFactor вне перечня off, admins"))
 	}
 	var ranges []IPRange
 	if patch.ClientIPAllow != nil {
@@ -184,30 +244,28 @@ func PatchPolicy(cur ngp.Policies, body []byte) (ngp.Policies, bool, error) {
 			field := "clientIpAllow/" + strconv.Itoa(i)
 			addr, err := netip.ParseAddr(r.Address)
 			if err != nil || !addr.Is4() {
-				return cur, false, invalidField(field+"/address", "адрес не IPv4")
+				return fail(invalidField(field+"/address", "адрес не IPv4"))
 			}
 			if r.Prefix < 1 || r.Prefix > 32 {
-				return cur, false, invalidField(field+"/prefix", "длина префикса вне 1…32")
+				return fail(invalidField(field+"/prefix", "длина префикса вне 1…32"))
 			}
 			key := netip.PrefixFrom(addr, int(r.Prefix))
 			if seen[key] {
 				p := invalidField(field, "диапазон повторяется")
 				p.Params = map[string]any{"reason": "duplicate"}
-				return cur, false, p
+				return fail(p)
 			}
 			seen[key] = true
 		}
 	}
 	// Поля без источника — после проверок схемы: значение вне схемы — 422 VALIDATION_FAILED.
 	switch {
-	case patch.TwoFactor != nil && *patch.TwoFactor != "off":
-		return cur, false, notSupportedField("twoFactor")
 	case patch.LoginMinLength != nil && *patch.LoginMinLength != 0:
-		return cur, false, notSupportedField("loginMinLength")
+		return fail(notSupportedField("loginMinLength"))
 	case patch.LoginMinDigits != nil && *patch.LoginMinDigits != 0:
-		return cur, false, notSupportedField("loginMinDigits")
+		return fail(notSupportedField("loginMinDigits"))
 	case patch.LoginNotRoleName != nil && *patch.LoginNotRoleName:
-		return cur, false, notSupportedField("loginNotRoleName")
+		return fail(notSupportedField("loginNotRoleName"))
 	}
 
 	next := cur
@@ -255,10 +313,7 @@ func PatchPolicy(cur ngp.Policies, body []byte) (ngp.Policies, bool, error) {
 	}
 	before, after := PolicyFromNGP(cur), PolicyFromNGP(next)
 	changed := !policyEqual(before, after)
-	if !changed {
-		return cur, false, nil
-	}
-	return next, true, nil
+	return policyPatchResult{PolicyChange: PolicyChange{NGP: next, NGPChanged: changed}, twoFactor: patch.TwoFactor}, nil
 }
 
 func policyEqual(a, b Policy) bool {

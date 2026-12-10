@@ -48,9 +48,9 @@ func TestPolicyFromNGP(t *testing.T) {
 }
 
 // Контракт 0.73.0 снял privacyMask из AccessPolicy, а twoFactor необязателен: «нет поля — off».
-// Ответ не должен нести ни то, ни другое (приёмка пина c7fa9de, находка П0-4).
+// Ответ при off не несёт ни того, ни другого (приёмка пина c7fa9de, находка П0-4).
 func TestPolicyJSONHasNoPrivacyMaskAndTwoFactor(t *testing.T) {
-	raw, err := json.Marshal(PolicyFromNGP(ngpPolicies()))
+	raw, err := json.Marshal(PolicyOf(ngpPolicies(), PolicyExtra{}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,10 +70,11 @@ func TestPolicyJSONHasNoPrivacyMaskAndTwoFactor(t *testing.T) {
 // адреса не трогаются.
 func TestPolicyPatchKeepsOtherFields(t *testing.T) {
 	cur := ngpPolicies()
-	next, changed, err := PatchPolicy(cur, []byte(`{"pwdMinLength":12,"pwdComplexity":"none","singleLogon":true,"clientIpAllow":[{"address":"172.16.0.0","prefix":12}]}`))
-	if err != nil || !changed {
-		t.Fatalf("PatchPolicy: %v, changed=%v", err, changed)
+	change, err := PatchPolicy(cur, PolicyExtra{}, []byte(`{"pwdMinLength":12,"pwdComplexity":"none","singleLogon":true,"clientIpAllow":[{"address":"172.16.0.0","prefix":12}]}`))
+	if err != nil || !change.NGPChanged || change.ExtraChanged {
+		t.Fatalf("PatchPolicy: %v, %+v", err, change)
 	}
+	next := change.NGP
 	p := next.Password
 	if p.MinimumPasswordLength != 12 || p.Complexity != ngp.PasswordComplexityNone || !p.ForbidMultipleUserSessions ||
 		p.GUID != cur.Password.GUID || p.PolicyName != "Default" || p.MaximumFailedLogonAttempts != 5 ||
@@ -92,9 +93,35 @@ func TestPolicyPatchKeepsOtherFields(t *testing.T) {
 }
 
 func TestPolicyPatchNoop(t *testing.T) {
-	_, changed, err := PatchPolicy(ngpPolicies(), []byte(`{"pwdMinLength":8,"twoFactor":"off","loginMinLength":0}`))
-	if err != nil || changed {
-		t.Fatalf("PatchPolicy без изменений: %v, changed=%v", err, changed)
+	change, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(`{"pwdMinLength":8,"twoFactor":"off","loginMinLength":0}`))
+	if err != nil || change.NGPChanged || change.ExtraChanged {
+		t.Fatalf("PatchPolicy без изменений: %v, %+v", err, change)
+	}
+	change, err = PatchPolicy(ngpPolicies(), PolicyExtra{V: 1, TwoFactor: "admins"}, []byte(`{"twoFactor":"admins"}`))
+	if err != nil || change.NGPChanged || change.ExtraChanged {
+		t.Fatalf("повтор admins: %v, %+v", err, change)
+	}
+}
+
+// TestPolicyTwoFactorStoredByBackend: источника twoFactor в NGP нет (Р-2, вариант А) — admins меняет
+// только запись бакенда, off её очищает; политика NGP не пишется.
+func TestPolicyTwoFactorStoredByBackend(t *testing.T) {
+	change, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(`{"twoFactor":"admins"}`))
+	if err != nil || change.NGPChanged || !change.ExtraChanged || change.Extra.TwoFactor != "admins" || change.Extra.V != recordVersion {
+		t.Fatalf("admins: %v, %+v", err, change)
+	}
+	if got := PolicyOf(ngpPolicies(), change.Extra); got.TwoFactor != "admins" {
+		t.Fatalf("PolicyOf: %+v", got)
+	}
+	change, err = PatchPolicy(ngpPolicies(), PolicyExtra{V: 1, TwoFactor: "admins"}, []byte(`{"twoFactor":"off"}`))
+	if err != nil || !change.ExtraChanged || change.Extra.TwoFactor != "" {
+		t.Fatalf("off: %v, %+v", err, change)
+	}
+	if policyHash(ngpPolicies(), PolicyExtra{}) != hashGroup(ngpPolicies()) {
+		t.Fatal("хэш политики без записи бакенда изменился: версии прежних записей поплывут")
+	}
+	if policyHash(ngpPolicies(), PolicyExtra{TwoFactor: "admins"}) == hashGroup(ngpPolicies()) {
+		t.Fatal("twoFactor не входит в хэш версии")
 	}
 }
 
@@ -102,13 +129,12 @@ func TestPolicyPatchNoop(t *testing.T) {
 // отличается от единственного, которое бакенд отдаёт.
 func TestPolicyUnsupportedField422(t *testing.T) {
 	for body, field := range map[string]string{
-		`{"twoFactor":"admins"}`:                 "twoFactor",
 		`{"loginMinLength":6}`:                   "loginMinLength",
 		`{"loginMinDigits":2}`:                   "loginMinDigits",
 		`{"loginNotRoleName":true}`:              "loginNotRoleName",
 		`{"pwdMinLength":12,"loginMinDigits":1}`: "loginMinDigits",
 	} {
-		_, _, err := PatchPolicy(ngpPolicies(), []byte(body))
+		_, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(body))
 		p := problemOf(t, err)
 		if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeNotSupported || p.Field != field {
 			t.Fatalf("%s: %+v", body, p)
@@ -134,13 +160,13 @@ func TestPolicyPatchValidation(t *testing.T) {
 		`{"pwdMinLength":"8"}`:     "pwdMinLength",
 	}
 	for body, field := range cases {
-		_, _, err := PatchPolicy(ngpPolicies(), []byte(body))
+		_, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(body))
 		p := problemOf(t, err)
 		if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeValidationFailed || p.Field != field {
 			t.Fatalf("%s: %+v", body, p)
 		}
 	}
-	_, _, err := PatchPolicy(ngpPolicies(), []byte(`{"clientIpAllow":[{"address":"10.0.0.0","prefix":8},{"address":"10.0.0.0","prefix":8}]}`))
+	_, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(`{"clientIpAllow":[{"address":"10.0.0.0","prefix":8},{"address":"10.0.0.0","prefix":8}]}`))
 	p := problemOf(t, err)
 	if p.Code != problem.CodeValidationFailed || p.Field != "clientIpAllow/1" || p.Params["reason"] != "duplicate" {
 		t.Fatalf("повтор диапазона: %+v", p)

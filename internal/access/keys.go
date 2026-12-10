@@ -31,6 +31,9 @@ const (
 	// проверка использует встроенный reference; сброс стенда пишет её, чтобы fixturePatch действовал
 	// и на проверку applyAccess, а не только на набор поддельного NGP.
 	ReferenceKey = "access/reference"
+	// PolicyExtraKey — поля политики доступа без источника в NGP, которые хранит бакенд: twoFactor
+	// (решение Р-2). Сброс стенда запись удаляет: политика возвращается к умолчанию «off».
+	PolicyExtraKey = "access/policy-extra"
 )
 
 // BuiltinAdminRoleID — фиксированный UUID встроенной роли администратора NGP

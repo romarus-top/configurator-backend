@@ -54,40 +54,74 @@ func (s *Service) caller(ctx context.Context) (Caller, error) {
 	return c, nil
 }
 
+// policyState — политика NGP, запись бакенда и версия прав.
+type policyState struct {
+	policies ngp.Policies
+	extra    PolicyExtra
+	// extraRevision — ревизия PolicyExtraKey для CAS; пустая — записи нет.
+	extraRevision string
+	record        VersionRecord
+}
+
+func (p policyState) view() PolicyView {
+	return PolicyView{Version: p.record.Version(), Policy: PolicyOf(p.policies, p.extra)}
+}
+
+// readPolicyExtra читает PolicyExtraKey. Записи нет или схема чужая — off.
+func (s *Service) readPolicyExtra(system context.Context) (PolicyExtra, string, error) {
+	records, err := s.kv.KVGet(system, []ngp.KVRecord{{Key: PolicyExtraKey}}, false)
+	if err != nil {
+		return PolicyExtra{}, "", err
+	}
+	if len(records) == 0 || records[0].Revision == "" {
+		return PolicyExtra{}, "", nil
+	}
+	var extra PolicyExtra
+	if err := json.Unmarshal(records[0].Value, &extra); err != nil || extra.V != recordVersion {
+		return PolicyExtra{}, records[0].Revision, nil
+	}
+	return extra, records[0].Revision, nil
+}
+
 // policyVersion читает политику и версию системной учёткой. При записи версии меняется только группа
 // policy; без записи версии хэши всех групп считаются по полной модели (idx), как у снимка.
-func (s *Service) policyVersion(system context.Context, idx *index.Index) (ngp.Policies, VersionRecord, error) {
+func (s *Service) policyVersion(system context.Context, idx *index.Index) (policyState, error) {
+	var st policyState
+	var err error
+	if st.extra, st.extraRevision, err = s.readPolicyExtra(system); err != nil {
+		return st, err
+	}
 	prior, found, err := s.versions.Read(system)
 	if err != nil {
-		return ngp.Policies{}, VersionRecord{}, err
+		return st, err
 	}
 	if !found {
 		model, err := s.readModel(system, idx)
 		if err != nil {
-			return ngp.Policies{}, VersionRecord{}, err
+			return st, err
 		}
-		record, err := s.versions.Observe(system, prior, false, model.hashes())
-		return model.policies, record, err
+		st.policies = model.policies
+		st.record, err = s.versions.Observe(system, prior, false, model.hashes())
+		return st, err
 	}
-	policies, err := s.security.Policies(system)
-	if err != nil {
-		return ngp.Policies{}, VersionRecord{}, err
+	if st.policies, err = s.security.Policies(system); err != nil {
+		return st, err
 	}
 	hashes := prior.Hashes
-	hashes.Policy = hashGroup(policies)
-	record, err := s.versions.Observe(system, prior, true, hashes)
-	return policies, record, err
+	hashes.Policy = policyHash(st.policies, st.extra)
+	st.record, err = s.versions.Observe(system, prior, true, hashes)
+	return st, err
 }
 
 // Policy — getAccessPolicy.
 func (s *Service) Policy(ctx context.Context, idx *index.Index) (PolicyView, error) {
 	var view PolicyView
 	err := s.do(ctx, func(system context.Context) error {
-		policies, record, err := s.policyVersion(system, idx)
+		st, err := s.policyVersion(system, idx)
 		if err != nil {
 			return err
 		}
-		view = PolicyView{Version: record.Version(), Policy: PolicyFromNGP(policies)}
+		view = st.view()
 		return nil
 	})
 	return view, err
@@ -127,43 +161,61 @@ func (s *Service) PatchPolicy(ctx context.Context, session ngp.Session, ifMatch 
 	}
 	var view PolicyView
 	err = s.do(ctx, func(system context.Context) error {
-		cur, record, err := s.policyVersion(system, idx)
+		st, err := s.policyVersion(system, idx)
 		if err != nil {
 			return err
 		}
-		next, changed, err := PatchPolicy(cur, body)
+		change, err := PatchPolicy(st.policies, st.extra, body)
 		if err != nil {
 			return err
 		}
+		record := st.record
 		if record.Version() != ifMatch {
 			return problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Политика изменилась: перечитайте её")
 		}
 		if record.Pending != nil && s.Now().Before(record.Pending.Deadline) {
 			return problem.New(http.StatusConflict, problem.CodeBusy, "Идёт применение прав: повторите позже")
 		}
-		if !changed {
-			view = PolicyView{Version: record.Version(), Policy: PolicyFromNGP(cur)}
+		if !change.NGPChanged && !change.ExtraChanged {
+			view = st.view()
 			return nil
 		}
-		if err := s.security.ChangeSecurityConfig(system, ngp.SecurityChange{
-			PasswordPolicy: next.Password, IPFilters: nonNilFilters(next.IPFilters), TrustedIPFilters: nonNilFilters(next.TrustedIPFilters),
-		}); err != nil {
-			return err
+		if change.ExtraChanged {
+			// Запись бакенда — до NGP и CAS-ом: проигрыш значит, что политику правит другой запрос.
+			value, err := json.Marshal(change.Extra)
+			if err != nil {
+				return fmt.Errorf("access: запись %s: %w", PolicyExtraKey, err)
+			}
+			res, err := s.kv.KVCommit(system, []ngp.KVRecord{{Key: PolicyExtraKey, Revision: st.extraRevision, Value: value}})
+			if err != nil {
+				return err
+			}
+			if res.Conflict {
+				return problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Политика изменилась: перечитайте её")
+			}
+		}
+		written := st.policies
+		if change.NGPChanged {
+			next := change.NGP
+			if err := s.security.ChangeSecurityConfig(system, ngp.SecurityChange{
+				PasswordPolicy: next.Password, IPFilters: nonNilFilters(next.IPFilters), TrustedIPFilters: nonNilFilters(next.TrustedIPFilters),
+			}); err != nil {
+				return err
+			}
+			if written, err = s.security.Policies(system); err != nil {
+				return err
+			}
 		}
 		if err := s.writeHistory(system, historyEntry{Actor: session.Login, Text: "Изменена политика доступа"}); err != nil {
 			return err
 		}
-		written, err := s.security.Policies(system)
-		if err != nil {
-			return err
-		}
 		hashes := record.Hashes
-		hashes.Policy = hashGroup(written)
+		hashes.Policy = policyHash(written, change.Extra)
 		bumped, err := s.versions.Observe(system, record, true, hashes)
 		if err != nil {
 			return err
 		}
-		view = PolicyView{Version: bumped.Version(), Policy: PolicyFromNGP(written)}
+		view = PolicyView{Version: bumped.Version(), Policy: PolicyOf(written, change.Extra)}
 		return nil
 	})
 	return view, err

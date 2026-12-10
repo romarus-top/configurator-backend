@@ -75,6 +75,7 @@ type securityModel struct {
 	users       []ngp.User
 	assignments []ngp.UserAssignment
 	policies    ngp.Policies
+	policyExtra PolicyExtra
 	global      map[string]ngp.GlobalPermissions
 	folders     map[string]map[string]ngp.GroupPermissions
 	objects     map[string][]RoleObject
@@ -106,6 +107,9 @@ func (s *Service) readModel(ctx context.Context, idx *index.Index) (*securityMod
 	m.policies, err = s.security.Policies(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("политика: %w", err)
+	}
+	if m.policyExtra, _, err = s.readPolicyExtra(ctx); err != nil {
+		return nil, fmt.Errorf("политика бакенда: %w", err)
 	}
 	users, assignments, err := readAllUsers(ctx, s.security)
 	if err != nil {
@@ -379,7 +383,7 @@ func (m *securityModel) hashes() Hashes {
 		Folders map[string]map[string]ngp.GroupPermissions `json:"folders"`
 		Objects map[string][]RoleObject                    `json:"objects"`
 	}{m.global, m.folders, m.objects}
-	return Hashes{Snapshot: hashGroup(snapshot), Rights: hashGroup(rights), Policy: hashGroup(m.policies)}
+	return Hashes{Snapshot: hashGroup(snapshot), Rights: hashGroup(rights), Policy: policyHash(m.policies, m.policyExtra)}
 }
 
 func (s *Service) readRoleObjects(ctx context.Context, roleID string, requests map[string]ngp.ObjectIDs, objectUID func(string) string, macroUID map[string]string) ([]RoleObject, error) {
