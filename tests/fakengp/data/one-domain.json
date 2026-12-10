@@ -3019,7 +3019,7 @@
      "id": "replication.started",
      "label": {
       "key": "event.archive.replication.started",
-      "text": "Репликация: сервер начал забирать записи",
+      "text": "Копирование записей: сервер начал забирать записи",
       "lang": "ru"
      },
      "severity": "info",
@@ -3069,7 +3069,7 @@
      "id": "replication.done",
      "label": {
       "key": "event.archive.replication.done",
-      "text": "Репликация: сервер забрал записи",
+      "text": "Копирование записей: сервер забрал записи",
       "lang": "ru"
      },
      "severity": "info",
@@ -3119,7 +3119,7 @@
      "id": "replication.failed",
      "label": {
       "key": "event.archive.replication.failed",
-      "text": "Репликация: сервер не смог забрать записи",
+      "text": "Копирование записей: сервер не смог забрать записи",
       "lang": "ru"
      },
      "severity": "error",
@@ -3839,7 +3839,7 @@
      "id": "replication.started",
      "label": {
       "key": "event.archive.replication.started",
-      "text": "Репликация: сервер начал забирать записи",
+      "text": "Копирование записей: сервер начал забирать записи",
       "lang": "ru"
      },
      "severity": "info",
@@ -3889,7 +3889,7 @@
      "id": "replication.done",
      "label": {
       "key": "event.archive.replication.done",
-      "text": "Репликация: сервер забрал записи",
+      "text": "Копирование записей: сервер забрал записи",
       "lang": "ru"
      },
      "severity": "info",
@@ -3939,7 +3939,7 @@
      "id": "replication.failed",
      "label": {
       "key": "event.archive.replication.failed",
-      "text": "Репликация: сервер не смог забрать записи",
+      "text": "Копирование записей: сервер не смог забрать записи",
       "lang": "ru"
      },
      "severity": "error",
@@ -13916,133 +13916,15 @@
       },
       "description": "С профиля vms.detector/1 1.10. Маскирование по людям (detectorKind: privacy): какие части тела закрывать, когда сервер нашёл человека. Нет поля — только голова. Запись recordMask — писать ли маску в архив. У другого вида детектора — 422 VALIDATION_FAILED, params.reason: notPrivacy"
      },
-     "peopleZone": {
+     "biometricData": {
       "x-label": {
-       "key": "field.peopleZone",
-       "text": "Прямоугольник и сектора",
+       "key": "field.biometricData",
+       "text": "Биометрические данные",
        "lang": "ru"
       },
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "rect",
-       "entryDeg"
-      ],
-      "properties": {
-       "rect": {
-        "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "items": {
-         "type": "array",
-         "minItems": 2,
-         "maxItems": 2,
-         "items": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-         }
-        }
-       },
-       "entryDeg": {
-        "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "items": {
-         "type": "integer",
-         "minimum": 0,
-         "maximum": 359
-        }
-       }
-      },
-      "description": "С профиля vms.detector/1 1.15. Счётчик людей (analyticsKind: peopleCounter), в Axxon One — прямоугольник с секторами (SectoredRectangle): rect — два противоположных угла прямоугольника [x, y] в долях кадра; entryDeg — два луча из центра прямоугольника, углы в градусах от направления вверх (−Y) по часовой стрелке (к +X), от 0 до 359. Сектор «Вход» — от первого луча до второго по часовой стрелке (событие visitor.in), остальные направления — «Выход» (visitor.out). У другого семейства — 422 VALIDATION_FAILED, field /properties/peopleZone, params.reason: notPeopleCounter; прямоугольник нулевой ширины или высоты — params.reason: emptyRect; равные лучи — field /properties/peopleZone/entryDeg, params.reason: sameRays. Нет поля — прямоугольника нет, детектор не считает"
-     },
-     "waterGauge": {
-      "x-label": {
-       "key": "field.waterGauge",
-       "text": "Шкала и линии уровня воды",
-       "lang": "ru"
-      },
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "scale",
-       "eventLine",
-       "warningLine"
-      ],
-      "properties": {
-       "scale": {
-        "type": "array",
-        "minItems": 4,
-        "maxItems": 4,
-        "items": {
-         "type": "array",
-         "minItems": 2,
-         "maxItems": 2,
-         "items": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-         }
-        }
-       },
-       "eventLine": {
-        "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "items": {
-         "type": "array",
-         "minItems": 2,
-         "maxItems": 2,
-         "items": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-         }
-        }
-       },
-       "warningLine": {
-        "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "items": {
-         "type": "array",
-         "minItems": 2,
-         "maxItems": 2,
-         "items": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-         }
-        }
-       },
-       "max": {
-        "type": "number",
-        "minimum": -1000,
-        "maximum": 1000
-       },
-       "min": {
-        "type": "number",
-        "minimum": -1000,
-        "maximum": 1000
-       },
-       "step": {
-        "type": "number",
-        "minimum": 0.001,
-        "maximum": 1000
-       },
-       "visibleMin": {
-        "type": "number",
-        "minimum": -1000,
-        "maximum": 1000
-       },
-       "visibleMax": {
-        "type": "number",
-        "minimum": -1000,
-        "maximum": 1000
-       }
-      },
-      "description": "С профиля vms.detector/1 1.15. Детектор уровня воды (analyticsKind: waterLevel), в Axxon One — Water level detector: scale — четыре угла мерной шкалы в кадре [x, y] в долях кадра; eventLine — верхняя линия (вода выше — событие water), warningLine — нижняя линия (вода выше — предупреждение); max и min — наибольшее и наименьшее значение шкалы (от −1000 до 1000, нет — 20 и 0); step — цена деления (от 0,001 до 1000, нет — 1); visibleMin и visibleMax — значения шкалы, которые видно в кадре при обычном уровне воды (нет — 0 и 1). У другого семейства — 422 VALIDATION_FAILED, field /properties/waterGauge, params.reason: notWater; min не меньше max — field /properties/waterGauge/min, params.reason: minAboveMax; visibleMin больше visibleMax — field /properties/waterGauge/visibleMin, params.reason: visibleAboveMax. Нет поля — шкалы нет, детектор не меряет"
+      "type": "boolean",
+      "description": "С профиля vms.detector/1 1.17. Только у детектора лиц (faceVA, faceTV, faceVL): детектор собирает признаки лиц для поиска лиц и для мультикамерного трекера. false — признаки не собирает: поиск по фото и мультикамерный трекер его не берут. Нет поля — true. Axxon One: «Биометрические данные» (Biometric data, recognitionEnable)",
+      "default": true
      },
      "ruleParams": {
       "x-label": {
@@ -14279,23 +14161,14 @@
         "x-ui-order": 1090,
         "description": "Какие части тела закрывать."
        },
-       "peopleZone": {
+       "biometricData": {
         "x-ui-group": {
-         "key": "group.det.zone",
-         "text": "Зоны",
+         "key": "group.det.face",
+         "text": "Лица",
          "lang": "ru"
         },
-        "x-ui-order": 111,
-        "description": ""
-       },
-       "waterGauge": {
-        "x-ui-group": {
-         "key": "group.det.zone",
-         "text": "Зоны",
-         "lang": "ru"
-        },
-        "x-ui-order": 111,
-        "description": ""
+        "x-ui-order": 1062,
+        "description": "Собирать ли признаки лиц для поиска и мультикамерного трекера."
        },
        "ruleParams": {
         "x-ui-group": {
@@ -14354,10 +14227,7 @@
         "maskParts": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14415,10 +14285,7 @@
         "maskParts": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14464,10 +14331,7 @@
         "maskParts": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14525,10 +14389,7 @@
         "maskParts": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14583,10 +14444,7 @@
         "maskParts": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14641,10 +14499,7 @@
         "maskParts": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14699,10 +14554,7 @@
         "repeatFilter": {
          "x-hidden": true
         },
-        "peopleZone": {
-         "x-hidden": true
-        },
-        "waterGauge": {
+        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -16704,6 +16556,74 @@
      }
     }
    }
+  },
+  {
+   "kind": "monitor.map",
+   "label": {
+    "key": "kind.monitor.map",
+    "text": "Карта",
+    "lang": "ru"
+   },
+   "labelPlural": {
+    "key": "kind.monitor.map.plural",
+    "text": "Карты",
+    "lang": "ru"
+   },
+   "icon": "settings",
+   "parents": [
+    null
+   ],
+   "implements": [],
+   "capabilities": [],
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "cameras": {
+      "x-label": {
+       "key": "field.monitor.map.cameras",
+       "text": "Камеры на карте",
+       "lang": "ru"
+      },
+      "type": "array",
+      "readOnly": true,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "camera"
+       ],
+       "properties": {
+        "camera": {
+         "x-label": {
+          "key": "field.monitor.map.cameras.camera",
+          "text": "Камера",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ref": {
+          "kinds": [
+           "camera"
+          ]
+         }
+        },
+        "calibrated": {
+         "x-label": {
+          "key": "field.monitor.map.cameras.calibrated",
+          "text": "Камера откалибрована",
+          "lang": "ru"
+         },
+         "type": "boolean",
+         "default": false,
+         "description": "Калибровка камеры на карте закончена: точки кадра связаны с точками карты (режим погружения). Без калибровки мультикамерный трекер не кладёт трек на карту. Axxon One: ImmersionData.IsCompleteLinkList"
+        }
+       }
+      },
+      "description": "Камеры, которые стоят на карте. Карту рисуют и камеры калибруют в клиенте мониторинга: конфигуратор карту только читает. Камеру удалили — строка уходит. Пункт F197; Axxon One: карта раскладки (IMap.Markers, VideoCameraMarker)"
+     }
+    }
+   },
+   "description": "Карта домена (план этажа или карта местности). Её рисуют в клиенте мониторинга; конфигуратор читает список карт и камеры на них — для мультикамерного трекера (пункты F197, F232). Axxon One: карты раскладок (MapManager.MapsMeta)"
   }
  ],
  "accessKeys": [
@@ -16928,7 +16848,7 @@
     "text": "Детектор",
     "lang": "ru"
    },
-   "version": "1.16",
+   "version": "1.17",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -16963,8 +16883,7 @@
     "vehicleAttributes",
     "repeatFilter",
     "maskParts",
-    "peopleZone",
-    "waterGauge",
+    "biometricData",
     "ruleParams"
    ]
   },
@@ -17482,6 +17401,14 @@
    "place": [
     {
      "what": {
+      "kinds": [
+       "monitor.map"
+      ]
+     },
+     "by": "none"
+    },
+    {
+     "what": {
       "implements": [
        "core.folder/1"
       ]
@@ -17557,6 +17484,9 @@
     },
     {
      "what": {
+      "kinds": [
+       "monitor.map"
+      ],
       "implements": [
        "core.folder/1",
        "vms.archive/1",

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.73.0",
+    "version": "0.75.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -9048,7 +9048,7 @@
               }
             },
             "additionalProperties": true,
-            "description": "Уточнение события: объект «поле события → значение», поля — EventDescriptor.params; ключи не только перечисленные: {\"pass\": 3}. Сравнение строгое, по типу значения: \"1\" не равно 1. Поля нет в событии — не совпало. С 0.45.0 значение числового поля — число (равенство) или диапазон {min, max}: граница включена, любая из границ необязательна, min не больше max, пустой объект {} диапазоном не считается. С 0.58.0 диапазон — по признаку matchRange в reference.ruleFeatures: без него включённое правило с диапазоном — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared. Диапазон сравнивается только с числом в поле события: поле события не объявлено числом (integer, number) в EventDescriptor.params события, границы не числа или min больше max — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. С 0.71.0 в диапазоне — необязательный ключ outside: true: совпало число вне [min, max] (граница — внутри, не «вне»); нужна хотя бы одна граница, иначе 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. Без outside смысл диапазона прежний — «внутри». Диапазон с outside — по признаку matchOutside в reference.ruleFeatures: без него включённое правило — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature: matchOutside. Поле события не число, а диапазон — не совпало. С 0.73.0 значение строкового поля — ещё и объект {contains: \"<фраза>\"}: слова — каждое {…} фразы (скобок нет — вся фраза без крайних пробелов); совпало, когда каждое слово — подстрока значения события, заглавные и строчные буквы не различаются; значение события не строка — не совпало. Поле события не объявлено строкой в EventDescriptor.params события или в фразе нет слов — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: text. «Содержит» — по признаку matchText в reference.ruleFeatures: без него включённое правило — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature: matchText"
+            "description": "Уточнение события: объект «поле события → значение», поля — EventDescriptor.params; ключи не только перечисленные: {\"pass\": 3}. Сравнение строгое, по типу значения: \"1\" не равно 1. Поля нет в событии — не совпало. С 0.45.0 значение числового поля — число (равенство) или диапазон {min, max}: граница включена, любая из границ необязательна, min не больше max, пустой объект {} диапазоном не считается. С 0.58.0 диапазон — по признаку matchRange в reference.ruleFeatures: без него включённое правило с диапазоном — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared. Диапазон сравнивается только с числом в поле события: поле события не объявлено числом (integer, number) в EventDescriptor.params события, границы не числа или min больше max — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. С 0.71.0 в диапазоне — необязательный ключ outside: true: совпало число вне [min, max] (граница — внутри, не «вне»); нужна хотя бы одна граница, иначе 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. Без outside смысл диапазона прежний — «внутри». Диапазон с outside — по признаку matchOutside в reference.ruleFeatures: без него включённое правило — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature: matchOutside. Поле события не число, а диапазон — не совпало. С 0.73.0 значение строкового поля — ещё и объект {contains: [\"<слово>\", …]} (с 0.75.0 — список слов; строка 0.73.0 со словами в {…} снята): совпало, когда каждое слово — подстрока значения события; заглавные и строчные буквы не различаются, пробелы по краям слова не учитываются, скобки и другие знаки внутри слова — обычные символы; значение события не строка — не совпало. Поле события не объявлено строкой в EventDescriptor.params события, contains не список (в том числе строка), пустой список, слово не строка или пустое (одни пробелы) — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: text. «Содержит» — по признаку matchText в reference.ruleFeatures: без него включённое правило — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature: matchText"
           }
         },
         "additionalProperties": false,
@@ -11201,7 +11201,7 @@
                 "matchText"
               ]
             },
-            "description": "Что из логики и расписания правила исполняет система: whenAny — Rule.whenLogic: any, condAny — Rule.condLogic: any, every — Rule.runAt.everyMin и randomShift, matchRange (с 0.58.0) — диапазон {min, max} в RuleTrigger.match (и в событии шага waitEvent). matchOutside (с 0.71.0) — диапазон с outside: true («вне диапазона»), только вместе с matchRange. matchText (с 0.73.0) — «содержит» {contains: \"<фраза>\"} у строкового поля в RuleTrigger.match (и в событии шага waitEvent). Чего нет в списке, того форма не предлагает; включённое правило с этим — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature. Нет поля — ничего из перечисленного не исполняется"
+            "description": "Что из логики и расписания правила исполняет система: whenAny — Rule.whenLogic: any, condAny — Rule.condLogic: any, every — Rule.runAt.everyMin и randomShift, matchRange (с 0.58.0) — диапазон {min, max} в RuleTrigger.match (и в событии шага waitEvent). matchOutside (с 0.71.0) — диапазон с outside: true («вне диапазона»), только вместе с matchRange. matchText (с 0.73.0) — «содержит» {contains: [\"<слово>\", …]} у строкового поля в RuleTrigger.match (и в событии шага waitEvent). Чего нет в списке, того форма не предлагает; включённое правило с этим — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature. Нет поля — ничего из перечисленного не исполняется"
           },
           "ruleStarts": {
             "type": "array",
@@ -12016,7 +12016,7 @@
           },
           "targetId": {
             "type": "string",
-            "description": "uid объекта шага. У шага команды вида (с 0.72.0, есть поле kind) объекта нет: здесь код вида"
+            "description": "uid объекта шага. У шага команды вида (с 0.72.0, есть поле kind) объекта нет: здесь код вида, тот же, что в kind. Он записан по правилу кода вида (UnitKind.kind: непустая строка, может быть с точкой и «/»: archive.local, security_controller/CONTROLLER), а не по правилу uid объекта (буквы, цифры, - и _, с 0.69.0): сервер и клиент не проверяют его как uid. Шаг команды вида узнают по полю kind, а не по виду targetId"
           },
           "state": {
             "type": "string",
@@ -12083,7 +12083,7 @@
           "kind": {
             "type": "string",
             "minLength": 1,
-            "description": "С 0.72.0, необязательно. Шаг — команда вида без объекта (POST /kinds/{kind}/actions/{action} с execution longRunning): код вида, тот же, что в targetId. Нет поля — шаг по uid объекта"
+            "description": "С 0.72.0, необязательно. Шаг — команда вида без объекта (POST /kinds/{kind}/actions/{action} с execution longRunning): код вида, тот же, что в targetId; правило uid объекта к нему не относится. Нет поля — шаг по uid объекта"
           },
           "result": {
             "type": "object",
