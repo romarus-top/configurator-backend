@@ -754,7 +754,7 @@ func (s *Stepper) resolveCreatedDetector(ctx context.Context, conn *ngp.Conn, op
 	if err == nil {
 		matches := matchingChildren(detectorChildren(parent.channel), intent.Before, spec)
 		if len(matches) == 1 {
-			return createdResult(ctx, conn, item, matches[0], true)
+			return pairedCreated(ctx, conn, item, spec, matches[0], true)
 		}
 		if len(matches) > 1 {
 			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})

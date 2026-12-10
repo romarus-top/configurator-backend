@@ -311,7 +311,7 @@ func newObjectsBaselineWith(t *testing.T, opts fakengp.Options) *objectsEnv {
 		}},
 		"detectors": []any{map[string]any{
 			"ngpUid": nodeUID + "/AVDetector.1", "node": node,
-			"channel": device900["channel"], "detector": "linecross", "name": "Детектор сброса",
+			"channel": device900["channel"], "detector": "MotionDetection", "name": "Детектор сброса",
 		}},
 		"folders": []any{map[string]any{
 			"guid": folderUID, "name": "Папка сброса", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",

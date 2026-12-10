@@ -152,8 +152,8 @@ type Options struct {
 	// SplitVersion пустой строки — нули, ConfigCodec.cpp:38-41). С KVEchoLag создание отдаёт в Updated
 	// и чтении 0.0.0.0.0 на окно эха, и Commit ключа в окне конфликтует.
 	KVCreateEchoesZero bool
-	// DetectorFactories — какие значения detector знает factory AVDetector; пусто — все известные
-	// (linecross и MotionDetection). Только MotionDetection — как на стенде (Р-П0-4).
+	// DetectorFactories — какие значения detector знают factory AVDetector и AppDataDetector; пусто — все
+	// известные (MotionDetection, SceneDescription, CrossOneLine).
 	DetectorFactories []string
 	// Параметры поиска устройств. Нули — стендовые 30 с предела, 5 с задержки ухода читателя,
 	// 3 с сторожа и 1 с на инструмент драйвера; /control/discovery меняет их на время прогона.

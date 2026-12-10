@@ -221,7 +221,8 @@ func TestValidateCreateUnitFactoryMapping(t *testing.T) {
 		t.Fatalf("известная factory отклонена: %+v", validation)
 	}
 	created := plan.Items[0].Create
-	if created == nil || created.Detector != "linecross" || created.SensitivityProperty != "sensitivity" ||
+	// Стенд П-С-137: пересечение линии — трекер SceneDescription и поддетектор CrossOneLine, без чувствительности.
+	if created == nil || created.Detector != "SceneDescription" || created.SubDetector != "CrossOneLine" || created.SensitivityProperty != "" ||
 		created.DisplayName != "Пересечение линии" {
 		t.Fatalf("сопоставление factory = %+v", created)
 	}

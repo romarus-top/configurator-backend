@@ -721,6 +721,14 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:689-704, :736-810 — DetectorConfigurator обслуживает uid детектора.
 		unit := detectorUnit(*detector, withProperties(mode))
 		unit.Stripped = false
+		if withSubunits(mode) {
+			// Стенд П-С-137: у трекера в детях — его поддетекторы AppDataDetector.
+			for _, child := range idx.detectorsByNode[detector.NodeUID] {
+				if child.ParentID == detector.UID {
+					unit.Units = append(unit.Units, detectorUnit(*child, withProperties(mode)))
+				}
+			}
+		}
 		return unit
 	}
 	return nil
@@ -1167,6 +1175,13 @@ func archiveContextUID(storageUID, cameraRef string) string {
 	return storageUID + "/ArchiveContext." + base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString([]byte(short))
 }
 
+func detectorType(detector Detector) string {
+	if detector.UnitType != "" {
+		return detector.UnitType
+	}
+	return "AVDetector"
+}
+
 func detectorAccessPoint(detector Detector) string {
 	return detector.UID + "/EventSupplier"
 }
@@ -1179,7 +1194,8 @@ func addDetectorUnits(st *Store, channel *configpb.UnitDescriptor, camera Camera
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:801-805 — серверные детекторы входят в детей видеоканала.
 	for _, detector := range st.Detectors {
-		if _, createdByChange := detector.Props["detector"]; createdByChange && detector.CameraRef == camera.VideoAP {
+		// Поддетектор AppDataDetector — ребёнок трекера, а не видеоканала (П-С-137).
+		if _, createdByChange := detector.Props["detector"]; createdByChange && detector.CameraRef == camera.VideoAP && detector.UnitType == "" {
 			channel.Units = append(channel.Units, detectorUnit(detector, withProperties(mode)))
 		}
 	}
@@ -1190,7 +1206,7 @@ func detectorUnit(detector Detector, properties bool) *configpb.UnitDescriptor {
 		Uid: detector.UID,
 		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3073-3078 — access_point оканчивается на /EventSupplier.
 		AccessPoint: detectorAccessPoint(detector),
-		Type:        "AVDetector",
+		Type:        detectorType(detector),
 		DisplayId:   detector.UID,
 		DisplayName: detector.Name,
 		Status:      enabledStatus(detector.Props),

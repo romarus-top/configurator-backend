@@ -46,16 +46,22 @@ type Source interface {
 
 // Factory — сопоставление консольного детектора свойствам factory NGP.
 type Factory struct {
-	Detector            string
+	Detector string
+	// SubDetector — detector поддетектора AppDataDetector, которого шаг заводит под новым трекером Detector;
+	// пусто — детектор одним объектом AVDetector.
+	SubDetector string
+	// SensitivityProperty — целое свойство чувствительности; пусто — чувствительность не пишется.
 	SensitivityProperty string
 	// DefaultName — имя, если в createUnit его нет.
 	DefaultName string
 }
 
 var detectorFactories = map[string]Factory{
-	// UNVERIFIED: на стенде linecross в factory AVDetector нет; пересечение линии — пара SceneDescription →
-	// CrossOneLine (Ф-10, docs/dev-notes/ngp-ответы-стенд-с1.md, раздел 6), выбор трекера — О-2 владельца.
-	"linecross": {Detector: "linecross", SensitivityProperty: "sensitivity", DefaultName: "Пересечение линии"},
+	// Стенд П-С-137: пересечение линии — пара объектов, трекер AVDetector SceneDescription под видеоканалом и
+	// AppDataDetector CrossOneLine под ним (Ф-10, docs/dev-notes/ngp-ответы-стенд-с1.md, раздел 6;
+	// docs/dev-notes/работа/stand_probe_p511lc.out.txt). Свойства чувствительности у CrossOneLine нет.
+	// Решение владельца 2026-12-10: новый трекер на каждый детектор, det консоли — трекер, удаление уносит оба.
+	"linecross": {Detector: "SceneDescription", SubDetector: "CrossOneLine", DefaultName: "Пересечение линии"},
 	// Стенд: MotionDetection в factory AVDetector видеоканала (docs/dev-notes/работа/stand_probe_factory_avdetector.out.txt);
 	// у созданного детектора contrastSensitivity (int32, 12 по умолчанию) и sizeSensitivity
 	// (docs/dev-notes/работа/stand_p2_motion_props.out.txt). Чувствительность консоли — контрастная:
@@ -74,6 +80,7 @@ type CreateUnit struct {
 	Kind                string
 	DisplayName         string
 	Detector            string
+	SubDetector         string
 	SensitivityProperty string
 	Properties          map[string]any
 }
@@ -209,7 +216,7 @@ func validateCreateUnit(raw json.RawMessage, base string) (*CreateUnit, *problem
 		name = factory.DefaultName
 	}
 	return &CreateUnit{
-		Kind: body.Kind, DisplayName: name, Detector: factory.Detector,
+		Kind: body.Kind, DisplayName: name, Detector: factory.Detector, SubDetector: factory.SubDetector,
 		SensitivityProperty: factory.SensitivityProperty, Properties: body.Properties,
 	}, nil
 }

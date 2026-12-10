@@ -122,8 +122,9 @@ func TestCreateCameraThreeCalls(t *testing.T) {
 		t.Fatalf("createdId missing: %+v", final.Items)
 	}
 	calls := e.server.Calls()
-	if got := calls[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 2 {
-		t.Fatalf("ChangeConfig = %d, want device and detector = 2", got)
+	// Пересечение линии — пара объектов (С-Н4, П-С-137): трекер и поддетектор — два ChangeConfig.
+	if got := calls[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 3 {
+		t.Fatalf("ChangeConfig = %d, want device, tracker and subdetector = 3", got)
 	}
 	if got := calls[groupspb.GroupManager_SetObjectsMembership_FullMethodName]; got != 1 {
 		t.Fatalf("SetObjectsMembership = %d, want 1", got)

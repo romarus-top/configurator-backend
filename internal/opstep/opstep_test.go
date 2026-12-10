@@ -167,16 +167,42 @@ func (e *stepEnv) change(t *testing.T, uid, unitType string, props map[string]an
 	}
 }
 
+// createDirect заводит пересечение линии, как шаг createUnit: трекер SceneDescription и поддетектор
+// CrossOneLine под ним (П-С-137). Возвращает uid трекера.
 func (e *stepEnv) createDirect(t *testing.T, name string) string {
 	t.Helper()
 	result, err := e.conn.ChangeConfig(e.ctx, []ngp.UnitAdd{{
 		ParentUID: stepChannel, Type: "AVDetector",
-		Props: map[string]any{"detector": "linecross", "display_name": name, "sensitivity": int32(12)},
+		Props: map[string]any{"detector": "SceneDescription", "display_name": name},
 	}}, nil, nil)
 	if err != nil || len(result.Failed) != 0 || len(result.Added) != 1 {
-		t.Fatalf("создание детектора: result=%+v err=%v", result, err)
+		t.Fatalf("создание трекера: result=%+v err=%v", result, err)
 	}
-	return result.Added[0].UID
+	tracker := result.Added[0].UID
+	sub, err := e.conn.ChangeConfig(e.ctx, []ngp.UnitAdd{{
+		ParentUID: tracker, ParentType: "AVDetector", Type: "AppDataDetector",
+		Props: map[string]any{"detector": "CrossOneLine", "display_name": name},
+	}}, nil, nil)
+	if err != nil || len(sub.Failed) != 0 || len(sub.Added) != 1 {
+		t.Fatalf("создание поддетектора: result=%+v err=%v", sub, err)
+	}
+	return tracker
+}
+
+// subDetectors — поддетекторы трекера по чтению NGP.
+func (e *stepEnv) subDetectors(t *testing.T, tracker string) []ngp.Unit {
+	t.Helper()
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{tracker}, 0x5)
+	if err != nil || len(units) != 1 {
+		t.Fatalf("трекер %s: units=%v err=%v", tracker, units, err)
+	}
+	var result []ngp.Unit
+	for _, child := range units[0].Children {
+		if child.Type == "AppDataDetector" {
+			result = append(result, child)
+		}
+	}
+	return result
 }
 
 func (e *stepEnv) removeDirect(t *testing.T, uid string) {
@@ -388,6 +414,70 @@ func TestExecCreateMotionDetection(t *testing.T) {
 	if created.Properties["detector"] != "MotionDetection" || created.DisplayName != "Детектор движения" ||
 		created.Properties["contrastSensitivity"] != int32(12) {
 		t.Fatalf("создан не тот детектор: name=%q props=%v", created.DisplayName, created.Properties)
+	}
+}
+
+// С-Н4 (П1-6): linecross — пара объектов, как на стенде (П-С-137): трекер SceneDescription под видеоканалом
+// и CrossOneLine под ним; det шага — трекер. Чувствительность не пишется: у CrossOneLine её нет.
+// Откат удаляет трекер, и NGP уносит поддетектор.
+func TestExecCreateLineCrossPair(t *testing.T) {
+	e := newStepEnv(t)
+	stepper := e.stepper(time.Minute)
+	item := createStep(t, "Линия парой")
+	op := stepOp(item)
+	prepared, err := stepper.Prepare(e.ctx, e.conn, op, item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	created := stepper.Exec(e.ctx, e.conn, op, item, prepared)
+	assertStepCode(t, created, "ok", "")
+	var tracker string
+	for uid, external := range createdChildren(t, e) {
+		if external == *created.Item.CreatedID {
+			tracker = uid
+		}
+	}
+	if tracker == "" {
+		t.Fatal("созданный трекер не найден среди детей видеоканала")
+	}
+	unit := e.detector(t, tracker)
+	if unit.Properties["detector"] != "SceneDescription" || unit.DisplayName != "Линия парой" {
+		t.Fatalf("трекер: name=%q props=%v", unit.DisplayName, unit.Properties)
+	}
+	subs := e.subDetectors(t, tracker)
+	if len(subs) != 1 || subs[0].Properties["detector"] != "CrossOneLine" || subs[0].DisplayName != "Линия парой" {
+		t.Fatalf("поддетекторы трекера: %+v", subs)
+	}
+	revertOf := "op-1"
+	result := stepper.Exec(e.ctx, e.conn, oprec.Op{ID: "revert", RevertOf: &revertOf}, created.Item, prepared)
+	assertStepCode(t, result, "ok", "")
+	units, missing, _, err := e.conn.ListUnitsStream(e.ctx, []string{tracker, subs[0].UID}, 0)
+	if err != nil || len(units) != 0 || len(missing) != 2 {
+		t.Fatalf("после отката: units=%v missing=%v err=%v", units, missing, err)
+	}
+}
+
+// С-Н4: отказ второго ChangeConfig (поддетектора) — шаг fail, трекер без поддетектора не остаётся.
+func TestExecCreateLineCrossSubRefusedRemovesTracker(t *testing.T) {
+	e := newStepEnvOptions(t, data.OneDomain, fakengp.Options{DetectorFactories: []string{"MotionDetection", "SceneDescription"}})
+	stepper := e.stepper(time.Minute)
+	before := createdChildren(t, e)
+	item := createStep(t, "Линия без поддетектора")
+	op := stepOp(item)
+	prepared, err := stepper.Prepare(e.ctx, e.conn, op, item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := stepper.Exec(e.ctx, e.conn, op, item, prepared)
+	if result.Unknown {
+		t.Fatalf("определённый отказ стал неизвестным исходом: %+v", result)
+	}
+	assertStepCode(t, result, "fail", "UPSTREAM_UNAVAILABLE")
+	if result.Item.Params["reason"] != "CONFIG_ERROR_NOT_FOUND" {
+		t.Fatalf("params=%v", result.Item.Params)
+	}
+	if after := createdChildren(t, e); len(after) != len(before) {
+		t.Fatalf("трекер остался: было %d детекторов, стало %d", len(before), len(after))
 	}
 }
 

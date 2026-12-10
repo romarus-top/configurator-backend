@@ -116,6 +116,8 @@ type Detector struct {
 	CameraRef  string
 	Groups     []string
 	ConfigETag string
+	// UnitType — тип пакета NGP; пусто — AVDetector. AppDataDetector — поддетектор трекера (П-С-137).
+	UnitType string `json:",omitempty"`
 }
 
 // ExportGrantState — права выгрузки из fixturePatch.stand.exportGrant.

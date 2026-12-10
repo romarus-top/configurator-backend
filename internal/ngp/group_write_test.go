@@ -29,9 +29,9 @@ func addLineCross(parentUID, clientUID string) ngp.UnitAdd {
 		UID:       clientUID,
 		Type:      "AVDetector",
 		Props: map[string]any{
-			"detector":     "linecross",
-			"display_name": "Детектор адаптера",
-			"sensitivity":  int32(12),
+			"detector":            "MotionDetection",
+			"display_name":        "Детектор адаптера",
+			"contrastSensitivity": int32(12),
 		},
 	}
 }
@@ -77,9 +77,9 @@ func TestChangeConfigAddedNested(t *testing.T) {
 	want := &configpb.Unit{
 		Type: "AVDetector",
 		Properties: []*configpb.Property{
-			{Id: "detector", Value: &configpb.Property_ValueString{ValueString: "linecross"}},
+			{Id: "contrastSensitivity", Value: &configpb.Property_ValueInt32{ValueInt32: 12}},
+			{Id: "detector", Value: &configpb.Property_ValueString{ValueString: "MotionDetection"}},
 			{Id: "display_name", Value: &configpb.Property_ValueString{ValueString: "Детектор адаптера"}},
-			{Id: "sensitivity", Value: &configpb.Property_ValueInt32{ValueInt32: 12}},
 		},
 	}
 	if !proto.Equal(child, want) {

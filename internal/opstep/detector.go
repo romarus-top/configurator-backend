@@ -3,7 +3,9 @@ package opstep
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"time"
 
@@ -33,7 +35,7 @@ func parseCreate(item oprec.Item) (opplan.CreateUnit, error) {
 		name = factory.DefaultName
 	}
 	return opplan.CreateUnit{
-		Kind: body.Kind, DisplayName: name, Detector: factory.Detector,
+		Kind: body.Kind, DisplayName: name, Detector: factory.Detector, SubDetector: factory.SubDetector,
 		SensitivityProperty: factory.SensitivityProperty, Properties: body.Properties,
 	}, nil
 }
@@ -108,6 +110,91 @@ func createdResult(ctx context.Context, conn *ngp.Conn, item oprec.Item, child n
 	return result
 }
 
+// pairedCreated доводит пару пересечения линии (трекер и поддетектор spec.SubDetector) и отдаёт итог шага
+// по трекеру: det консоли — трекер, поддетектор — его часть (С-Н4, решение владельца 2026-12-10).
+// Без SubDetector — createdResult.
+func pairedCreated(ctx context.Context, conn *ngp.Conn, item oprec.Item, spec opplan.CreateUnit, tracker ngp.Unit, bump bool) oprun.StepResult {
+	if spec.SubDetector != "" {
+		if refused, ok := ensureSubDetector(ctx, conn, item, spec, tracker.UID); !ok {
+			return refused
+		}
+		// Версия трекера — после второго ChangeConfig: по ней откат узнаёт, что созданный не правили.
+		if units, _, _, err := conn.ListUnitsStream(ctx, []string{tracker.UID}, 0); err == nil && len(units) == 1 {
+			tracker = units[0]
+		}
+	}
+	return createdResult(ctx, conn, item, tracker, bump)
+}
+
+func pairedCreatedByUID(ctx context.Context, conn *ngp.Conn, item oprec.Item, spec opplan.CreateUnit, uid string) oprun.StepResult {
+	if spec.SubDetector == "" {
+		return createdResultByUID(ctx, conn, item, uid)
+	}
+	return pairedCreated(ctx, conn, item, spec, ngp.Unit{UID: uid}, false)
+}
+
+// ensureSubDetector заводит под трекером поддетектор spec.SubDetector, если его там нет. Стенд П-С-137:
+// второй ChangeConfig с внешним uid трекера, свойства — detector и display_name; streaming_id NGP берёт
+// у родителя (docs/dev-notes/работа/stand_probe_p511lc.out.txt; ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2434-2461).
+// Определённый отказ удаляет трекер: удаление трекера уносит и поддетектор, и пара не остаётся половиной.
+// Неизвестный исход — unknownResult: Resolve найдёт трекер и вызовет ensureSubDetector снова.
+func ensureSubDetector(ctx context.Context, conn *ngp.Conn, item oprec.Item, spec opplan.CreateUnit, tracker string) (oprun.StepResult, bool) {
+	has, err := hasSubDetector(ctx, conn, tracker, spec.SubDetector)
+	if err != nil {
+		return unknownResult(item), false
+	}
+	if has {
+		return oprun.StepResult{}, true
+	}
+	call, callErr := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
+		ParentUID: tracker, ParentType: "AVDetector", Type: "AppDataDetector",
+		Props: map[string]any{"detector": spec.SubDetector, "display_name": spec.DisplayName},
+	}}, nil, nil)
+	if callErr == nil && len(call.Failed) == 0 && len(call.Added) == 1 {
+		return oprun.StepResult{}, true
+	}
+	if has, err := hasSubDetector(ctx, conn, tracker, spec.SubDetector); err == nil && has {
+		return oprun.StepResult{}, true
+	}
+	definite := callErr != nil && errors.Is(callErr, ngp.ErrNotSent)
+	var reason, description string
+	for _, failure := range call.Failed {
+		if failure.Reason != "CONFIG_ERROR_UNKNOWN" {
+			definite, reason, description = true, failure.Reason, failure.Description
+			break
+		}
+	}
+	if !definite {
+		return unknownResult(item), false
+	}
+	slog.Warn("NGP отказал в создании поддетектора; трекер удаляется", "tracker", tracker,
+		"detector", spec.SubDetector, "reason", reason, "description", description, "err", callErr)
+	if removed, err := conn.ChangeConfig(ctx, nil, nil, []ngp.UnitRemove{{UID: tracker, Type: "AVDetector"}}); err != nil || len(removed.Failed) > 0 {
+		// Трекер остался: исход для консоли неизвестен, Resolve найдёт его и доведёт пару.
+		return unknownResult(item), false
+	}
+	if callErr != nil {
+		return addCallFailure(item, callErr), false
+	}
+	return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": reason, "description": description}), false
+}
+
+func hasSubDetector(ctx context.Context, conn *ngp.Conn, tracker, detector string) (bool, error) {
+	units, _, _, err := conn.ListUnitsStream(ctx, []string{tracker}, 0x5)
+	if err != nil {
+		return false, err
+	}
+	if len(units) != 1 {
+		return false, fmt.Errorf("opstep: трекер %s не прочитан", tracker)
+	}
+	for _, child := range units[0].Children {
+		if child.Type == "AppDataDetector" && child.Properties["detector"] == detector {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 func createdResultByUID(ctx context.Context, conn *ngp.Conn, item oprec.Item, uid string) oprun.StepResult {
 	units, _, _, err := conn.ListUnitsStream(ctx, []string{uid}, 0)
 	if err == nil && len(units) == 1 {
@@ -124,7 +211,7 @@ func createdResultByUID(ctx context.Context, conn *ngp.Conn, item oprec.Item, ui
 
 func createProperties(spec opplan.CreateUnit) map[string]any {
 	props := map[string]any{"detector": spec.Detector, "display_name": spec.DisplayName}
-	if value, ok := spec.Properties["sensitivity"]; ok {
+	if value, ok := spec.Properties["sensitivity"]; ok && spec.SensitivityProperty != "" {
 		var number float64
 		switch value := value.(type) {
 		case float64:
@@ -183,7 +270,7 @@ func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if readErr == nil {
 		matches := matchingChildren(detectorChildren(channel), prepared.Before, spec)
 		if len(matches) == 1 {
-			return createdResult(ctx, conn, item, matches[0], false)
+			return pairedCreated(ctx, conn, item, spec, matches[0], false)
 		}
 		if len(matches) > 1 {
 			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
@@ -197,6 +284,9 @@ func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	uid := ""
 	if len(call.Added) == 1 {
 		uid = call.Added[0].UID
+	}
+	if uid != "" && len(call.Failed) == 0 {
+		return pairedCreatedByUID(ctx, conn, item, spec, uid)
 	}
 	return s.creationCallResult(ctx, conn, op, item, uid, call.Failed)
 }
@@ -230,7 +320,7 @@ func (s *Stepper) resolveCreate(ctx context.Context, conn *ngp.Conn, item oprec.
 	}
 	matches := matchingChildren(detectorChildren(channel), intent.Before, spec)
 	if len(matches) == 1 {
-		return createdResult(ctx, conn, item, matches[0], true)
+		return pairedCreated(ctx, conn, item, spec, matches[0], true)
 	}
 	if len(matches) > 1 {
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})

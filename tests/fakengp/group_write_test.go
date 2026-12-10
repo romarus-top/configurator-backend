@@ -27,8 +27,8 @@ import (
 )
 
 const (
-	testLineCrossFactory = "linecross"
-	testSensitivityProp  = "sensitivity"
+	testLineCrossFactory = "MotionDetection" // на стенде linecross в factory нет (П-С-137)
+	testSensitivityProp  = "contrastSensitivity"
 )
 
 func addDetectorRequest(parentUID, clientUID, name string) *configpb.ChangeConfigRequest {
@@ -80,7 +80,7 @@ func TestAddDetectorReturnsUID(t *testing.T) {
 	e, token := newChangeEnv(t, fakengp.Options{})
 	uid := addTestDetector(t, e, token, "", "")
 	unit := readChangeUnits(t, e, token, uid)[uid]
-	if unit == nil || unit.GetType() != "AVDetector" || unit.GetDisplayName() != "Пересечение линии" {
+	if unit == nil || unit.GetType() != "AVDetector" || unit.GetDisplayName() != "Детектор движения" {
 		t.Fatalf("созданный детектор = %v", unit)
 	}
 	if property := detectorProperty(unit, "detector"); property == nil || property.GetValueString() != testLineCrossFactory {

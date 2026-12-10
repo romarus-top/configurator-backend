@@ -21,25 +21,44 @@ type detectorFactory struct {
 }
 
 var detectorFactories = map[string]detectorFactory{
-	// UNVERIFIED: на стенде linecross в factory нет (Ф-10, О-2 открыт); тестовая factory оставлена до решения владельца.
-	"linecross": {kind: "linecross", sensitivity: "sensitivity", name: "Пересечение линии"},
+	// Стенд П-С-137: трекер объектов SceneDescription в factory AVDetector видеоканала, свойства чувствительности
+	// консоли у пары нет (docs/dev-notes/работа/stand_probe_p511lc.out.txt). Тестовой factory linecross на стенде нет (Ф-10).
+	"SceneDescription": {kind: "other", name: "Трекер объектов"},
 	// Стенд: factory AVDetector видеоканала (docs/dev-notes/работа/stand_probe_factory_avdetector.out.txt),
 	// детектор MotionDetection с contrastSensitivity и sizeSensitivity (docs/dev-notes/работа/stand_p2_motion_props.out.txt).
 	"MotionDetection": {kind: "motion", sensitivity: "contrastSensitivity", name: "Детектор движения"},
 }
 
+// subDetectorFactories — значения detector в factory AppDataDetector под трекером SceneDescription.
+// Стенд П-С-137: CrossOneLine («Line crossing»), свойства factory — display_name, detector, streaming_id, input
+// (docs/dev-notes/работа/stand_probe_p511lc.out.txt).
+var subDetectorFactories = map[string]detectorFactory{
+	"CrossOneLine": {kind: "linecross", name: "Пересечение линии"},
+}
+
+// trackerFactory — detector трекера, под которым NGP заводит AppDataDetector (NBL/DetectorConfigurator.cpp:3052-3060).
+const trackerFactory = "SceneDescription"
+
 // detectorFactory возвращает factory, если она известна и разрешена Options.DetectorFactories.
 func (s *Server) detectorFactory(detector string) (detectorFactory, bool) {
 	factory, ok := detectorFactories[detector]
-	if !ok || len(s.opts.DetectorFactories) == 0 {
-		return factory, ok
+	if !ok || !s.factoryAllowed(detector) {
+		return detectorFactory{}, false
+	}
+	return factory, true
+}
+
+// factoryAllowed — разрешено ли значение detector Options.DetectorFactories; пустой список разрешает все.
+func (s *Server) factoryAllowed(detector string) bool {
+	if len(s.opts.DetectorFactories) == 0 {
+		return true
 	}
 	for _, allowed := range s.opts.DetectorFactories {
 		if allowed == detector {
-			return factory, true
+			return true
 		}
 	}
-	return detectorFactory{}, false
+	return false
 }
 
 type changeGroup struct {
@@ -105,6 +124,10 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest, callerRole
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаются дети внешнего родителя added.
 	for _, parent := range req.GetAdded() {
 		if s.addCreationLocked(resp, parent, req.GetForceAddUnits()) {
+			continue
+		}
+		if trackerIndex, ok := changeDetectorIndex(s.store, parent.GetUid()); ok {
+			s.addSubDetectorsLocked(resp, parent, trackerIndex)
 			continue
 		}
 		cameraIndex := -1
@@ -333,6 +356,46 @@ func (s *Server) addDetectorLocked(camera Camera, factory, name string, props ma
 	s.PublishEvent(newConfigChangedEvent(uid, detector.NodeUID, eventspb.ConfigChangedEvent_ADDED, detector.ConfigETag))
 	s.PublishEvent(newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_ADDED))
 	return uid
+}
+
+// addSubDetectorsLocked заводит поддетекторы AppDataDetector под трекером. Стенд П-С-137: второй ChangeConfig
+// с внешним uid трекера; поддетектор — ребёнок узла с camera_ref камеры, удаление трекера уносит его
+// (docs/dev-notes/работа/stand_probe_p511lc.out.txt). NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2434-2461.
+func (s *Server) addSubDetectorsLocked(resp *configpb.ChangeConfigResponse, parent *configpb.Unit, trackerIndex int) {
+	tracker := s.store.Detectors[trackerIndex]
+	if s.nodeUnavailable(tracker.NodeUID) {
+		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		return
+	}
+	for _, child := range parent.GetUnits() {
+		factory := changeStringProperty(child, "detector")
+		known, ok := subDetectorFactories[factory]
+		if child.GetType() != "AppDataDetector" || tracker.Props["detector"] != trackerFactory || !ok || !s.factoryAllowed(factory) {
+			addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "No suitable configurator found")
+			continue
+		}
+		name := changeStringProperty(child, "display_name")
+		if name == "" {
+			name = known.name
+		}
+		s.store.detectorSeq++
+		uid := fmt.Sprintf("hosts/%s/AppDataDetector.%d", tracker.NodeUID, s.store.detectorSeq)
+		detector := Detector{
+			Unit: Unit{UID: uid, Kind: "det", Name: name, ParentID: tracker.UID, Props: map[string]any{
+				"detector": factory, "display_name": name, "detectorKind": known.kind,
+			}},
+			NodeUID:   tracker.NodeUID,
+			CameraRef: tracker.CameraRef,
+			UnitType:  "AppDataDetector",
+		}
+		detector.ConfigETag = s.store.nextETag(uid)
+		s.store.Detectors = append(s.store.Detectors, detector)
+		s.store.Units = append(s.store.Units, detector.Unit)
+		s.store.byUID[uid] = detector.Unit
+		s.PublishEvent(newConfigChangedEvent(uid, detector.NodeUID, eventspb.ConfigChangedEvent_ADDED, detector.ConfigETag))
+		s.PublishEvent(newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_ADDED))
+		resp.Added = append(resp.Added, uid)
+	}
 }
 
 func addChangeFailure(resp *configpb.ChangeConfigResponse, unit *configpb.Unit, code configpb.EConfigurationError, description string) {

@@ -237,7 +237,7 @@ func prepareDetectorChannel(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		if json.Unmarshal(item.Undo.Before, &previous) == nil {
 			matches := matchingChildren(children, previous, spec)
 			if len(matches) == 1 {
-				result := createdResult(ctx, conn, item, matches[0], true)
+				result := pairedCreated(ctx, conn, item, spec, matches[0], true)
 				return oprun.Prepared{Final: &result, Before: before}, nil
 			}
 			if len(matches) > 1 {

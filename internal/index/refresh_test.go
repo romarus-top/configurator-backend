@@ -729,7 +729,7 @@ func TestPatchRefreshDetectorMatchesRebuild(t *testing.T) {
 				}
 				result, err := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
 					ParentUID: fresh[detector.ParentID].ChannelUID, ParentType: "VideoChannel", Type: "AVDetector",
-					Props: map[string]any{"detector": "linecross", "display_name": "Новый детектор"},
+					Props: map[string]any{"detector": "MotionDetection", "display_name": "Новый детектор"},
 				}}, nil, nil)
 				if err != nil || len(result.Failed) != 0 || len(result.Added) != 1 {
 					t.Fatalf("создание детектора: %+v, %v", result, err)
