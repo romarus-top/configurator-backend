@@ -2,6 +2,9 @@ package standreset
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,7 +18,8 @@ import (
 
 // Сброс прав и пользователей стенда (план 3.2, раздел 3.8, задача X17): роли и пользователи
 // набора ложатся в NGP с uid набора (Н-145), учётки desired.json защищены (В-138, В-139),
-// пользователи набора — без пароля (В-140), SharedKV засевается историей набора, признаками
+// пользователи набора — без пароля (В-140; пароль набора задаёт вход actAs, С-Н5 доводки 0.11.1),
+// SharedKV засевается историей набора, признаками
 // паролей и соответствием uid встроенной роли (В-130, В-136).
 
 // operatorRoleName — роль набора для учёток desired.json с role: operator (В-139).
@@ -164,7 +168,8 @@ type PlannedRole struct {
 	Fixture FixtureRole
 }
 
-// PlannedUser — пользователь набора к записи, без пароля (В-140).
+// PlannedUser — пользователь набора к записи, без пароля (В-140). Пароль набора FixtureUserPassword
+// ему задаёт вход actAs, когда войти не удалось (С-Н5 доводки 0.11.1).
 type PlannedUser struct {
 	UID      string
 	Exists   bool
@@ -413,4 +418,45 @@ func (a *Access) Reset(ctx context.Context) ([]ngp.KVRecord, error) {
 		return nil, fmt.Errorf("сброс прав: запись в NGP: %w", err)
 	}
 	return plan.Seed()
+}
+
+// fixturePasswordLabel — метка HMAC пароля пользователей набора: пароль не совпадает с секретом
+// и не годится для других учёток.
+const fixturePasswordLabel = "configurator stand fixture users"
+
+// FixtureUserPassword — пароль пользователей набора на стенде (С-Н5 доводки 0.11.1): его задаёт вход
+// actAs, когда пользователь набора не вошёл (В-140 — набор без паролей). HMAC-SHA256 от
+// секрета (пароля системной учётки). Оба экземпляра бакенда выводят один пароль без общей записи.
+// Префикс «Fx» и хвост «-7» дают букву и цифру политики набора; пустой секрет — пустой пароль.
+func FixtureUserPassword(secret string) string {
+	if secret == "" {
+		return ""
+	}
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(fixturePasswordLabel))
+	return "Fx" + hex.EncodeToString(mac.Sum(nil))[:16] + "-7"
+}
+
+// FixtureLogins — логины пользователей набора и их uid NGP (uid набора, Н-145): им вход actAs задаёт
+// пароль набора. Учётки desired.json и защищённые логины сюда не входят — их пароли не трогаются
+// (те же правила, что у PlanAccess, без чтения NGP).
+func FixtureLogins(fixture []byte, stand []StandUser, protected []string) (map[string]string, error) {
+	fx, err := ParseFixtureAccess(fixture)
+	if err != nil {
+		return nil, err
+	}
+	skip := map[string]bool{}
+	for _, s := range stand {
+		skip[strings.ToLower(s.Login)] = true
+	}
+	for _, p := range protected {
+		skip[strings.ToLower(p)] = true
+	}
+	logins := make(map[string]string, len(fx.Users))
+	for _, user := range fx.Users {
+		if !skip[strings.ToLower(user.Login)] {
+			logins[user.Login] = user.ID
+		}
+	}
+	return logins, nil
 }

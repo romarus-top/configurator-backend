@@ -114,12 +114,19 @@ func main() {
 		deps.Rules.Lease = *rulesLease
 		deps.Rules.Authorizer = rules.NGPAuthor{NGP: conn}
 		deps.System = system
+		// С-Н5 доводки 0.11.1: пароль пользователей набора и их логины для actAs (пароль задаёт вход actAs).
+		actAs := httpapi.ActAsPasswords{Default: cfg.DevLogin.ActAsPassword, ByLogin: cfg.DevLogin.ActAsPasswords}
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
 			objects := &standreset.Objects{Store: conn, DesiredPath: cfg.TestStandDesired, Log: log}
 			accessReset, err := standAccess(cfg, conn, log)
 			if err != nil {
 				log.Error("сброс прав стенда не настроен", "error", err)
+				os.Exit(1)
+			}
+			actAs.Fixture = fixtureUserPassword(cfg)
+			if actAs.FixtureLogins, err = standreset.FixtureLogins(accessReset.Fixture, accessReset.StandUsers, accessReset.Protected); err != nil {
+				log.Error("логины пользователей набора не прочитаны", "error", err)
 				os.Exit(1)
 			}
 			kv := &standreset.KV{Store: conn, Objects: objects, Access: accessReset, Logins: conn, Do: httpapi.SystemDo(system), Aliases: extid.SetAliases}
@@ -146,8 +153,7 @@ func main() {
 			}
 		}
 		if standEnabled {
-			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password,
-				httpapi.ActAsPasswords{Default: cfg.DevLogin.ActAsPassword, ByLogin: cfg.DevLogin.ActAsPasswords}, time.Now, stand)
+			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, actAs, time.Now, stand)
 		}
 		records := oprec.New()
 		vopts := versionOptions(cfg)
@@ -310,6 +316,16 @@ func standAccess(cfg config.Config, conn *ngp.Conn, log *slog.Logger) (*standres
 		StandUsers: users,
 		Protected:  []string{cfg.System.User, cfg.DevLogin.User},
 	}, nil
+}
+
+// fixtureUserPassword — пароль пользователей набора на стенде (С-Н5 доводки 0.11.1): выводится из пароля
+// системной учётки — оба экземпляра знают его без общей записи, а в журнал и окружение он не попадает.
+func fixtureUserPassword(cfg config.Config) string {
+	secret := cfg.System.Password
+	if secret == "" {
+		secret = cfg.DevLogin.Password
+	}
+	return standreset.FixtureUserPassword(secret)
 }
 
 // standBackend — состояние, сброс и флаги стенда: standreset.HTTP или standreset.KV.

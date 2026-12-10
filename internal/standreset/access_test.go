@@ -245,3 +245,31 @@ func TestKVResetCommitsAccessSeedWithState(t *testing.T) {
 		t.Error("поколение записано после отказа записи прав")
 	}
 }
+
+// С-Н5 доводки 0.11.1: пароль пользователей набора выводится из секрета детерминированно (оба
+// экземпляра бакенда знают его без общей записи), проходит политику набора (8 символов, буква и
+// цифра) и не раскрывает секрет.
+func TestFixtureUserPassword(t *testing.T) {
+	a, b := FixtureUserPassword("secret-one"), FixtureUserPassword("secret-one")
+	if a != b || a == FixtureUserPassword("secret-two") {
+		t.Fatalf("пароль не детерминирован или не зависит от секрета: %q %q", a, b)
+	}
+	if len(a) < 8 || !strings.ContainsAny(a, "0123456789") || !strings.ContainsAny(a, "abcdefFx") || strings.Contains(a, "secret") {
+		t.Fatalf("пароль %q не проходит политику набора или раскрывает секрет", a)
+	}
+	if FixtureUserPassword("") != "" {
+		t.Fatal("без секрета пароль должен быть пуст")
+	}
+}
+
+// FixtureLogins — логины, которым сброс задаёт пароль набора: пользователи набора без учёток
+// desired.json и защищённых логинов.
+func TestFixtureLogins(t *testing.T) {
+	logins, err := FixtureLogins(data.OneDomain, []StandUser{{Login: "root", Role: "admin"}}, []string{"admin"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if logins["olga"] == "" || logins["root"] != "" || logins["admin"] != "" {
+		t.Fatalf("olga=%q root=%q admin=%q", logins["olga"], logins["root"], logins["admin"])
+	}
+}

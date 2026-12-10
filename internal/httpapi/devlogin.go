@@ -143,10 +143,15 @@ func NewStandDevLogin(conn *ngp.Conn, login, password string, actAs ActAsPasswor
 }
 
 // ActAsPasswords — пароли учёток actAs на стенде. ByLogin — свой пароль логина (Б-3, решение владельца
-// 2026-11-30); логин без своего пароля входит с Default (В-82), а при пустом Default — с паролем З-1.
+// 2026-11-30). Пользователь набора (FixtureLogins: логин → uid NGP) входит с паролем Fixture
+// (С-Н5 доводки 0.11.1, standreset.FixtureUserPassword): набор заводит его без пароля (В-140), поэтому
+// неудачный вход задаёт ему этот пароль учёткой З-1 и повторяется. Остальные логины — с Default
+// (В-82), а при пустом Default — с паролем З-1.
 type ActAsPasswords struct {
-	Default string
-	ByLogin map[string]string
+	Default       string
+	ByLogin       map[string]string
+	Fixture       string
+	FixtureLogins map[string]string
 }
 
 // NewSystemLogin — сеанс системного аккаунта NGP, который строит общий индекс и держит его подписку
@@ -175,8 +180,10 @@ type devLogin struct {
 	password string
 	// actAs — пароли учёток actAs, если они не совпадают с паролем З-1 (NewStandDevLogin).
 	actAs ActAsPasswords
-	now   func() time.Time
-	stand StandStateReader
+	// ensurePassword — у пользователя набора: задать ему пароль набора перед повтором входа (С-Н5).
+	ensurePassword func(context.Context) error
+	now            func() time.Time
+	stand          StandStateReader
 
 	actorsMu sync.Mutex
 	actors   map[string]*devLogin
@@ -249,12 +256,20 @@ func (d *devLogin) forLogin(login string) *devLogin {
 		return actor
 	}
 	password := d.password
+	var ensure func(context.Context) error
 	if own, ok := d.actAs.ByLogin[login]; ok && login != d.login {
 		password = own
+	} else if uid := d.actAs.FixtureLogins[login]; login != d.login && d.actAs.Fixture != "" && uid != "" {
+		password = d.actAs.Fixture
+		ensure = func(ctx context.Context) error {
+			return d.do(ctx, func(ctx context.Context, _ ngp.Session) error {
+				return d.conn.SetPasswords(ctx, []ngp.PasswordAssignment{{UserID: uid, Password: password}})
+			})
+		}
 	} else if login != d.login && d.actAs.Default != "" {
 		password = d.actAs.Default
 	}
-	actor := &devLogin{conn: d.conn, login: login, password: password, now: d.now, sem: make(chan struct{}, 1)}
+	actor := &devLogin{conn: d.conn, login: login, password: password, now: d.now, sem: make(chan struct{}, 1), ensurePassword: ensure}
 	d.actors[login] = actor
 	return actor
 }
@@ -320,6 +335,15 @@ func (d *devLogin) session(ctx context.Context) (ngp.Session, error) {
 	if login || errors.Is(err, ngp.ErrLoginRequired) {
 		login = true
 		s, err = d.conn.Authenticate(ctx, d.login, d.password)
+		// С-Н5 доводки 0.11.1: пользователь набора без пароля (В-140) или с паролем, который сменил тест,
+		// получает пароль набора, и вход повторяется один раз.
+		if err != nil && d.ensurePassword != nil && ctx.Err() == nil {
+			if ensureErr := d.ensurePassword(ctx); ensureErr != nil {
+				slog.Default().Warn("пароль набора пользователю actAs не задан", "login", d.login, "error", ensureErr)
+			} else {
+				s, err = d.conn.Authenticate(ctx, d.login, d.password)
+			}
+		}
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()

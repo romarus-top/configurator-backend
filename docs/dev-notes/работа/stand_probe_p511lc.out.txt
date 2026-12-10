@@ -1,0 +1,66 @@
+# Вывод пробы П-С-137 (go run ./tests/stand/probe -lc -lc-channel hosts/Node1/DeviceIpint.2/VideoChannel.0, 2026-12-10). Проба запускалась под прежним номером П-С-136, отсюда имена пробных объектов.
+== -lc 2026-12-10T13:25:23+05:00; канал hosts/Node1/DeviceIpint.2/VideoChannel.0
+
+== factory AVDetector у hosts/Node1/DeviceIpint.2/VideoChannel.0
+  detector {"id":"detector", "name":"Type", "description":"Detector type.", "type":"string", "valueString":"", "enumConstraint":{"items":[{"name":"Audio loss", "valueString":"NullAudioDetection", "traits":[{"id":"input", "type":"string", "valueString":"Audio"}, {"id":"detectorsGroup", "type":"string", "valueString":"AudioDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Service", "valueString":"TamperDetectors"}]}, {"name":"Noise detector", "valueString":"NoiseAudioDetection", "traits":[{"id":"input", "type":"string", "valueString":"Audio"}, {"id":"detectorsGroup", "type":"string", "valueString":"AudioDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Service", "valueString":"TamperDetectors"}]}, {"name":"Signal detector", "valueString":"SignalAudioDetection", "traits":[{"id":"input", "type":"string", "valueString":"Audio"}, {"id":"detectorsGroup", "type":"string", "valueString":"AudioDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Service", "valueString":"TamperDetectors"}]}, {"name":"Video clarity detector", "valueString":"TamperingDetector", "traits":[{"id":"input", "type":"string", "valueString":"Video"}, {"id":"detectorsGroup", "type":"string", "valueString":"SceneChangeDetector,VideoQualityDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Service", "valueString":"TamperDetectors"}]}, {"name":"Motion detector", "valueString":"MotionDetection", "traits":[{"id":"input", "type":"string", "valueString":"Video"}, {"id":"detectorsGroup", "type":"string", "valueString":"MotionDetector,Mask,Tracker"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Trackers", "valueString":"TrackingDetectors"}]}, {"name":"Queue detector", "valueString":"QueueDetector", "traits":[{"id":"input", "type":"string", "valueString":"Video"}, {"id":"detectorsGroup", "type":"string", "valueString":"Counter"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Retail", "valueString":"RetailDetectors"}]}, {"name":"Visitors counter", "valueString":"PeopleCounter", "traits":[{"id":"input", "type":"string", "valueString":"Video"}, {"id":"detectorsGroup", "type":"string", "valueString":"Counter"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Retail", "valueString":"RetailDetectors"}]}, {"name":"Glow detector", "valueString":"GlowEstimateDetector", "traits":[{"id":"input", "type":"string", "valueString":"Video"}, {"id":"detectorsGroup", "type":"string", "valueString":"SceneChangeDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Production safety", "valueString":"EnvDetectors"}]}, {"name":"Object tracker", "valueString":"SceneDescription", "traits":[{"id":"input", "type":"string", "valueString":"Video"}, {"id":"detectorsGroup", "type":"string", "valueString":"Tracker"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Trackers", "valueString":"TrackingDetectors"}]}]}}
+    "NullAudioDetection" — "Audio loss"
+    "NoiseAudioDetection" — "Noise detector"
+    "SignalAudioDetection" — "Signal detector"
+    "TamperingDetector" — "Video clarity detector"
+    "MotionDetection" — "Motion detector"
+    "QueueDetector" — "Queue detector"
+    "PeopleCounter" — "Visitors counter"
+    "GlowEstimateDetector" — "Glow detector"
+    "SceneDescription" — "Object tracker"
+
+трекер: added=[{UID:hosts/Node1/AVDetector.172 Failed:[]}] failed=[] err=<nil>
+
+== factory AppDataDetector у hosts/Node1/AVDetector.172
+  display_name {"id":"display_name", "name":"Name", "description":"Detection object name.", "type":"string", "valueString":""}
+  detector {"id":"detector", "name":"Type", "description":"Detector type.", "type":"string", "valueString":"", "enumConstraint":{"items":[{"name":"Line crossing", "valueString":"CrossOneLine", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Loitering in area", "valueString":"LongInZone", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Stop in area", "valueString":"StopInZone", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Abandoned object", "valueString":"LostObject", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Track masking", "valueString":"MaskingObject", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector,Mask,PrivacyDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Motion in area", "valueString":"MoveInZone", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Entrance in area", "valueString":"ComeInZone", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Exit from area", "valueString":"OutOfZone", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Multiple objects", "valueString":"LotsObjects", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}, {"name":"Move from area to area", "valueString":"AreaToArea_V2", "traits":[{"id":"input", "type":"string", "valueString":"TargetList"}, {"id":"detectorsGroup", "type":"string", "valueString":"SituationDetector"}, {"id":"detectorsVisualGroup", "type":"string", "displayValue":"Category: Other", "valueString":"Others"}]}]}}
+    "CrossOneLine" — "Line crossing"
+    "LongInZone" — "Loitering in area"
+    "StopInZone" — "Stop in area"
+    "LostObject" — "Abandoned object"
+    "MaskingObject" — "Track masking"
+    "MoveInZone" — "Motion in area"
+    "ComeInZone" — "Entrance in area"
+    "OutOfZone" — "Exit from area"
+    "LotsObjects" — "Multiple objects"
+    "AreaToArea_V2" — "Move from area to area"
+  streaming_id {"id":"streaming_id", "name":"streaming_id", "type":"string", "internal":true, "valueString":"", "enumConstraint":{}}
+  input {"id":"input", "name":"Input type", "type":"string", "internal":true, "valueString":"", "enumConstraint":{"items":[{"valueString":"TargetList", "properties":[{"id":"detector", "name":"Type", "description":"Detector type.", "type":"string", "internal":true, "valueString":""}]}]}}
+    "TargetList" — ""
+
+поддетектор: added=[{UID:hosts/Node1/AppDataDetector.1 Failed:[]}] failed=[] err=<nil>
+
+канал hosts/Node1/DeviceIpint.2/VideoChannel.0: нет=[] err=<nil>
+  VideoChannel hosts/Node1/DeviceIpint.2/VideoChannel.0 "" access_point=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 status=UNIT_STATUS_ACTIVE etag=215580.215580.215580.215580.215580
+  props=map[alternativeCameraName: cameraType: channel_id:0 comment: default_archive:hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage enabled:true isPanomorphOn:false isVideoBufferOn:false overlayTextSettings:{} panomorphCameraLens:FISH_EYE_LENS panomorphCameraPosition:0 panomorphFitToFrame:false panomorphViewType:0 secondAlternativeCameraName: timeOffset: videoBufferSize:50]
+  traits=map[]
+    ребёнок Streaming hosts/Node1/DeviceIpint.2/VideoChannel.0/Streaming.0 "Main stream" detector=<nil>
+    ребёнок Microphone hosts/Node1/DeviceIpint.2/Microphone.0 "" detector=<nil>
+    ребёнок ArchiveContext hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA "" detector=<nil>
+    ребёнок AVDetector hosts/Node1/AVDetector.172 "П-С-136 трекер" detector=SceneDescription
+
+трекер hosts/Node1/AVDetector.172: нет=[] err=<nil>
+  AVDetector hosts/Node1/AVDetector.172 "П-С-136 трекер" access_point=hosts/Node1/AVDetector.172/EventSupplier status=UNIT_STATUS_ACTIVE etag=215580.215580.215580.0.0
+  props=map[ANNFilterForMovingObjects: ANNFilterForUnattendedObjects: ANNHardwareForMovingObjects:CPU ANNHardwareForUnattendedObjects:CPU ApplyANNFilter:false AutomaticSensitivityAdjustment:true CameraPosition:Wall DecoderMode:CPU DetectUnattendedObjects:false EnableRecordingObjectsTracking:true FrameScale:1280 LevellingRodHeight:20 LongTimeUnnatendedObjects:false MaxObjHeight:100 MaxObjWidth:100 MinObjHeight:2 MinObjWidth:2 NoModLongTime:60 NoModSensitivity:9 Sensitivity:25 TargetLifeEvent:false UseAntiShaker:false UseCalibrationData:false detector:SceneDescription display_name:П-С-136 трекер enabled:true event_types:TargetList:DetectorPeriodicalEventType input:Video stream_index:0 streaming_id:hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]
+  traits=map[camera_ref:hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 detectorsGroup:Tracker detectorsVisualGroup:TrackingDetectors input:Video]
+    ребёнок AppDataDetector hosts/Node1/AppDataDetector.1 "П-С-136 линия" detector=CrossOneLine
+
+поддетектор hosts/Node1/AppDataDetector.1: нет=[] err=<nil>
+  AppDataDetector hosts/Node1/AppDataDetector.1 "П-С-136 линия" access_point=hosts/Node1/AppDataDetector.1/EventSupplier status=UNIT_STATUS_ACTIVE etag=215581.215581.215581.0.0
+  props=map[MaxObjHeight:100 MaxObjWidth:100 MaxSpeed:500 MinObjHeight:0.1 MinObjWidth:0.1 MinSpeed:0 ObjectClass:All classes ObjectRelaxationOffsetX:15 ObjectRelaxationOffsetY:10 detector:CrossOneLine display_name:П-С-136 линия enabled:true event_types:oneLine:DetectorTwoPhaseEventType input:TargetList streaming_id:hosts/Node1/AVDetector.172/SourceEndpoint.vmda]
+  traits=map[camera_ref:hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 detectorsGroup:SituationDetector detectorsVisualGroup:Others input:TargetList]
+    ребёнок VisualElement hosts/Node1/AppDataDetector.1/VisualElement.ee2584f8-28be-46ef-a0e2-7587541fd0f9 "Line" detector=<nil>
+
+дети узла hosts/Node1 (err=<nil>), детекторы:
+  AVDetector hosts/Node1/AVDetector.168 "Детектор движения" detector=MotionDetection traits=map[camera_ref:hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 detectorsGroup:MotionDetector,Mask,Tracker detectorsVisualGroup:TrackingDetectors input:Video]
+  AVDetector hosts/Node1/AVDetector.172 "П-С-136 трекер" detector=SceneDescription traits=map[camera_ref:hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 detectorsGroup:Tracker detectorsVisualGroup:TrackingDetectors input:Video]
+  AppDataDetector hosts/Node1/AppDataDetector.1 "П-С-136 линия" detector=CrossOneLine traits=map[camera_ref:hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 detectorsGroup:SituationDetector detectorsVisualGroup:Others input:TargetList]
+
+удаление трекера: failed=[] err=<nil>
+поддетектор после удаления трекера: найдено=0 нет=[hosts/Node1/AppDataDetector.1] err=<nil>
+трекер после удаления: найдено=0 нет=[hosts/Node1/AVDetector.172] err=<nil>
+уборка hosts/Node1/AVDetector.172: failed=[{UID:hosts/Node1/AVDetector.172 Type:AVDetector Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}] err=<nil>

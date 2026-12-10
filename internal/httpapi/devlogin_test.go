@@ -732,6 +732,48 @@ func TestDevLoginActAsPasswordPerLogin(t *testing.T) {
 	}
 }
 
+// С-Н5 доводки 0.11.1: набор заводит пользователей без пароля (В-140). Вход actAs под пользователем
+// набора (olga), который не удался, задаёт ему пароль набора учёткой З-1 и повторяется; общий пароль
+// actAs (Default) — у учёток desired.json (admin), их пароли вход не трогает.
+func TestDevLoginActAsFixtureUserPassword(t *testing.T) {
+	const fixturePassword = "Fixture-pass-not-a-secret-1"
+	logins, err := standreset.FixtureLogins(data.OneDomain, nil, []string{"root", "admin"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := restartableFake{passwords: map[string]string{"olga": "Changed-by-test-2", "admin": "admin-pass-not-a-secret"}}
+	f.start(t)
+	ctl := httptest.NewServer(f.server.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, ActAsPasswords{
+		Default: "admin-pass-not-a-secret", Fixture: fixturePassword, FixtureLogins: logins,
+	}, time.Now, stand)
+	for i, actor := range []string{"olga", "admin", "root", "olga"} {
+		if err := stand.Reset(t.Context(), "one-domain", nil, actor); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+			if s.Login != actor {
+				t.Errorf("Login = %q, ожидали %q", s.Login, actor)
+			}
+			return nil
+		}); err != nil {
+			t.Fatalf("вход %s: %v", actor, err)
+		}
+		// Сброс подделки возвращает olga прежний пароль, а второй заход идёт по живому токену,
+		// поэтому проверка — сразу после первого входа.
+		if actor == "olga" && i == 0 {
+			if _, err := f.conn(t).Authenticate(t.Context(), "olga", fixturePassword); err != nil {
+				t.Fatalf("olga не входит с паролем набора: %v", err)
+			}
+		}
+	}
+	if _, err := f.conn(t).Authenticate(t.Context(), "admin", "admin-pass-not-a-secret"); err != nil {
+		t.Fatalf("пароль admin тронут: %v", err)
+	}
+}
+
 func TestNoStandCallWithoutTestSupport(t *testing.T) {
 	var f restartableFake
 	f.start(t)

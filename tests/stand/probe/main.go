@@ -162,6 +162,8 @@ func main() {
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
 	b2 := flag.Bool("b2", false, "ЗАПИСЬ: волна Б2с — добавление и удаление хранилища и тома под u1 без права архивов (Б2-2); пробные T2b2x* и t2-b2-* на Node1 удаляются, остатки — -z1 -z1-phases volrm")
+	lc := flag.Bool("lc", false, "ЗАПИСЬ: П-С-137 (С-Н4 доводки 0.11.1) — пересечение линии парой SceneDescription → CrossOneLine на -lc-channel; созданное удаляется")
+	lcChannel := flag.String("lc-channel", "hosts/Node1/DeviceIpint.1/VideoChannel.0", "видеоканал для -lc")
 	p21dev := flag.Bool("p21dev", false, "ЗАПИСЬ: проба 2.1 — PTZ, POS и выгрузки (П-С-63…67); сессии и пробный пресет удаляются, права не меняются")
 	p31 := flag.Bool("p31", false, "ЗАПИСЬ: проба 3.1 (S2) — поиск устройств на -p31-node (гаснет сам), лицензии, GetSelfInfo по адресу, сервер 1.4 (уровень журнала меняется и возвращается), имя домена (меняется и возвращается)")
 	p31Phases := flag.String("p31-phases", "", "фазы -p31 через запятую: nodes,disc,lic,self,srv,name; только явно: snap (снимок итога поиска), srvset (только чтение сервера), licdev (камера -p31-cam включается и возвращается), lost (узел -p31-lost останавливается и запускается супервизором)")
@@ -283,6 +285,10 @@ func main() {
 	}
 	if *p21dev {
 		probeP21Dev(nodes, creds, *p21devPhases)
+		return
+	}
+	if *lc {
+		probeLineCross(nodes, creds, *lcChannel)
 		return
 	}
 	if *w5 {
