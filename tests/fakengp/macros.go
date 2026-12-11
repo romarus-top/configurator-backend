@@ -6,6 +6,7 @@ import (
 	"sort"
 	"time"
 
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
 	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	"google.golang.org/grpc/codes"
@@ -44,6 +45,7 @@ func cloneMacro(macro *logicpb.MacroConfig) *logicpb.MacroConfig {
 }
 
 func (s *Server) resetMacrosLocked() {
+	s.macroRevision++
 	s.macros = make(map[string]*logicpb.MacroConfig, len(s.macroSeed))
 	s.macroTriggers = make(map[string]time.Time, len(s.macroSeed))
 	now := time.Now()
@@ -216,7 +218,13 @@ func (ls logicServer) ChangeMacros(ctx context.Context, req *logicpb.ChangeMacro
 	}
 	roles := s.callerRoles(ctx)
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	changed := false
+	defer func() {
+		s.mu.Unlock()
+		if changed && s.replica.enabled.Load() {
+			s.scheduleLogicReplicaSync()
+		}
+	}()
 	for _, id := range req.GetRemovedMacros() {
 		if !s.hasFullMacroAccess(roles, id) {
 			return nil, status.Error(codes.NotFound, "macro not found")
@@ -290,6 +298,7 @@ func (ls logicServer) ChangeMacros(ctx context.Context, req *logicpb.ChangeMacro
 	}
 	s.macros = next
 	if len(events) > 0 {
+		changed = true
 		s.macroRevision++
 		etag := fmt.Sprintf("%040x", s.macroRevision)
 		now := time.Now()
@@ -322,7 +331,11 @@ func (ls logicServer) LaunchMacro(ctx context.Context, req *logicpb.LaunchMacroR
 		roles = caller.roleIDs
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	var events []*eventspb.Event
+	defer func() {
+		s.mu.Unlock()
+		s.relayMacroEvents(events)
+	}()
 	if !s.hasFullMacroAccess(roles, req.GetMacroId()) {
 		return nil, status.Error(codes.PermissionDenied, "Permission denied")
 	}
@@ -333,7 +346,6 @@ func (ls logicServer) LaunchMacro(ctx context.Context, req *logicpb.LaunchMacroR
 	if user := s.security.Users[caller.userID]; user != nil {
 		login = user.GetLogin()
 	}
-	// Журнал — наблюдаемый след подделки для тестов бакенда, а не поле пустого ответа NGP.
-	s.macroLaunches = append(s.macroLaunches, macroLaunch{GUID: req.GetMacroId(), Login: login, At: time.Now()})
+	events = s.runMacroLocked(s.macros[req.GetMacroId()], time.Now(), eventspb.MacroEvent_MIT_MANUAL, login)
 	return &logicpb.LaunchMacroResponse{}, nil
 }

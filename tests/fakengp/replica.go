@@ -29,6 +29,7 @@ import (
 type replicaState struct {
 	mu       sync.Mutex
 	enabled  atomic.Bool
+	follower atomic.Bool
 	peer     string
 	delay    time.Duration
 	primary  bool
@@ -59,15 +60,21 @@ func (s *Server) controlReplicas(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	s.SetReplica(body.Peer, time.Duration(body.DelayMS)*time.Millisecond, body.Primary)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// SetReplica задаёт HTTP-адрес соседа, задержку доставки и роль узла в поддельном домене.
+func (s *Server) SetReplica(peer string, delay time.Duration, primary bool) {
 	s.replica.mu.Lock()
-	s.replica.peer = body.Peer
-	s.replica.delay = time.Duration(body.DelayMS) * time.Millisecond
-	s.replica.primary = body.Primary
+	defer s.replica.mu.Unlock()
+	s.replica.peer = peer
+	s.replica.delay = delay
+	s.replica.primary = primary
 	s.replica.sequence = 0
 	s.replica.applied = 0
-	s.replica.enabled.Store(body.Peer != "")
-	s.replica.mu.Unlock()
-	w.WriteHeader(http.StatusNoContent)
+	s.replica.follower.Store(peer != "" && !primary)
+	s.replica.enabled.Store(peer != "")
 }
 
 func (s *Server) replicaWriteTarget() (string, *http.Client, bool) {
@@ -205,7 +212,11 @@ func (s *Server) controlInternalChangeGroups(w http.ResponseWriter, r *http.Requ
 }
 
 func decodeReplicaRPC(w http.ResponseWriter, r *http.Request, message proto.Message) bool {
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 16<<20))
+	return decodeReplicaRPCWithLimit(w, r, message, 16<<20)
+}
+
+func decodeReplicaRPCWithLimit(w http.ResponseWriter, r *http.Request, message proto.Message, limit int64) bool {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
 	if err == nil {
 		err = protojson.Unmarshal(raw, message)
 	}

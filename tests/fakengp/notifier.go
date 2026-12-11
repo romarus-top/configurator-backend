@@ -91,6 +91,7 @@ func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL, dela
 // PublishEvent передаёт обычное событие текущим подписчикам.
 func (s *Server) PublishEvent(ev *eventspb.Event) {
 	s.notifier.Publish(ev)
+	s.publishMacroInput(ev)
 }
 
 // RenewCachedEvents шлёт подписчикам повтор кэша RenewCachedEvent, как NGP раз в ~100 с (Е1-1).

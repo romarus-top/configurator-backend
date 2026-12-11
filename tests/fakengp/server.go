@@ -71,6 +71,8 @@ type Options struct {
 	Passwords map[string]string
 	TokenTTL  time.Duration    // по умолчанию 300 с
 	Now       func() time.Time // по умолчанию time.Now
+	// TimezoneOperationLimit — предел числа операций ChangeTimeZones, 0 отключает проверку.
+	TimezoneOperationLimit int
 	// TokenKey — общий ключ подписи узлов одного поддельного домена. По умолчанию случайный на Server,
 	// поэтому новый одиночный сервер не принимает JWT прежнего запуска.
 	TokenKey []byte
@@ -256,9 +258,11 @@ type Server struct {
 	macros            map[string]*logicpb.MacroConfig
 	macroSeed         map[string]*logicpb.MacroConfig
 	macroRevision     uint64
+	macroReplicated   uint64
 	macroTriggers     map[string]time.Time
 	macroLaunchWindow time.Duration
 	macroLaunches     []macroLaunch
+	timezones         timezonesState
 }
 
 // Removal — объект из ChangeConfigRequest.removed: uid, тип и булевы свойства запроса
@@ -279,7 +283,8 @@ func New(opts Options) *Server {
 	if opts.TokenTTL == 0 {
 		opts.TokenTTL = defaultTokenTTL
 	}
-	if opts.Now == nil {
+	systemClock := opts.Now == nil
+	if systemClock {
 		opts.Now = time.Now
 	}
 	if opts.DomainName == "" {
@@ -316,6 +321,7 @@ func New(opts Options) *Server {
 		macros:           map[string]*logicpb.MacroConfig{},
 		macroSeed:        map[string]*logicpb.MacroConfig{},
 		macroTriggers:    map[string]time.Time{},
+		timezones:        timezonesState{systemClock: systemClock},
 	}
 	for _, macro := range opts.Macros {
 		server.macroSeed[macro.GetGuid()] = cloneMacro(macro)
@@ -357,13 +363,17 @@ func (s *Server) Load(st *Store) error {
 		return errors.New("fakengp: набор не задан (nil)")
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	s.store = st
 	s.resetSecurityLocked(st)
 	s.seedPosSamplesLocked()
 	st.seedConfigETags()
 	s.seedSharedKVLocked()
 	s.resetMacrosLocked()
+	s.resetTimezonesLocked()
+	s.mu.Unlock()
+	if s.replica.enabled.Load() {
+		s.scheduleLogicReplicaSync()
+	}
 	return nil
 }
 
