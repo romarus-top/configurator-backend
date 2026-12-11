@@ -10,6 +10,7 @@ CLAUDE.local.md
 
 # superpowers SDD workspace
 .superpowers/
+.worktrees/
 
 deploy/dev.env
 deploy/stand.env
