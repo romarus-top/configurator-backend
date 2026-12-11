@@ -6,7 +6,7 @@ import {
   startManagedStand,
 } from './stand.mjs';
 import { launchDemoBrowser } from './browser.mjs';
-import { openConsole } from './ui.mjs';
+import { openConsole, setActiveHintPage } from './ui.mjs';
 
 export async function runScenarioWithLifecycle(scenario, opts, profile, repoRoot = REPO_ROOT) {
   const { meta, run } = scenario;
@@ -34,6 +34,7 @@ export async function runScenarioWithLifecycle(scenario, opts, profile, repoRoot
     await openConsole(page, opts.baseUrl);
     await run({ browser, context, page, opts, profile, repoRoot });
   } finally {
+    setActiveHintPage(null);
     videos = await close();
     if (meta.resetAfter) {
       await resetStand(opts.backendUrl).catch((err) => {

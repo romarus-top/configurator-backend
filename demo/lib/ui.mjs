@@ -1,8 +1,62 @@
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 
+let activeHintPage = null;
+let lastHintTitle = null;
+
+export function setActiveHintPage(page) {
+  activeHintPage = page || null;
+  if (!page) {
+    lastHintTitle = null;
+  }
+}
+
+export async function showStepHint(page, title) {
+  if (!page || (typeof page.isClosed === 'function' && page.isClosed())) {
+    return;
+  }
+  try {
+    await page.evaluate((text) => {
+      const id = 'demo-tour-step-hint';
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = id;
+        el.setAttribute('aria-hidden', 'true');
+        el.style.cssText = [
+          'position: fixed',
+          'bottom: 20px',
+          'left: 50%',
+          'transform: translateX(-50%)',
+          'z-index: 2147483647',
+          'pointer-events: none',
+          'background: rgba(17, 24, 39, 0.92)',
+          'color: #f9fafb',
+          'padding: 10px 18px',
+          'border-radius: 10px',
+          'font: 600 14px/1.35 system-ui, -apple-system, sans-serif',
+          'box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35)',
+          'border: 1px solid rgba(255, 255, 255, 0.14)',
+          'max-width: 80vw',
+          'text-align: center',
+          'transition: opacity 0.2s ease',
+        ].join(';');
+        document.body?.appendChild(el);
+      }
+      el.textContent = text;
+      el.style.opacity = '1';
+    }, title);
+  } catch {
+    // page may be navigating or closing
+  }
+}
+
 export async function stepBanner(opts, title) {
   console.log(`\n==> ${title}`);
+  lastHintTitle = title;
+  if (activeHintPage) {
+    await showStepHint(activeHintPage, title);
+  }
   if (opts?.pause) {
     const rl = readline.createInterface({ input, output });
     try {
@@ -24,6 +78,7 @@ export async function openConsole(page, baseUrl) {
     const text = (await page.locator('.bk-warn').first().textContent())?.trim() || '';
     throw new Error(`Console rendered .bk-warn banner: ${text}`);
   }
+  setActiveHintPage(page);
 }
 
 export async function waitForConsoleReady(page) {
@@ -162,6 +217,9 @@ export async function openUnitByUid(page, baseUrl, uid, tab) {
   await page.goto(`${base}/${hash}`, { waitUntil: 'domcontentloaded' });
   await waitForConsoleReady(page);
   await page.waitForTimeout(400);
+  if (lastHintTitle && page === activeHintPage) {
+    await showStepHint(page, lastHintTitle);
+  }
 }
 
 export async function openUnitViaSearch(page, query, expectedName = query) {

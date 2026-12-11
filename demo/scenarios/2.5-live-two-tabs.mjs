@@ -5,6 +5,7 @@ import {
   openUnitByUid,
   applyPlan,
   fetchUnitsByKind,
+  setActiveHintPage,
 } from '../lib/ui.mjs';
 import { runStandaloneScenario } from '../lib/scenario-runner.mjs';
 
@@ -31,8 +32,9 @@ export async function run({ context, page, opts, profile }) {
   await openConsole(page2, opts.baseUrl);
   await openUnitByUid(page2, opts.baseUrl, cam.uid);
 
-  await stepBanner(opts, `2.5.2 Возвращаемся в первую вкладку и переименовываем «${cam.name}» → «${newName}»`);
+  setActiveHintPage(page);
   await page.bringToFront();
+  await stepBanner(opts, `2.5.2 Возвращаемся в первую вкладку и переименовываем «${cam.name}» → «${newName}»`);
   await openUnitByUid(page, opts.baseUrl, cam.uid);
 
   const editNameBtn = page.locator('#main').getByRole('button', { name: /^Изменить$/ }).first();
@@ -49,8 +51,9 @@ export async function run({ context, page, opts, profile }) {
   }
   await applyPlan(page);
 
-  await stepBanner(opts, '2.5.3 Переключаемся на вторую вкладку и ждём живого обновления без перезагрузки');
+  setActiveHintPage(page2);
   await page2.bringToFront();
+  await stepBanner(opts, '2.5.3 Переключаемся на вторую вкладку и ждём живого обновления без перезагрузки');
   await page2.waitForFunction(
     (expected) => {
       const mainText = document.querySelector('#main')?.textContent || '';
