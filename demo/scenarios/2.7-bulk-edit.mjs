@@ -5,6 +5,7 @@ import {
   expandTreePath,
   applyPlan,
   clickToastUndo,
+  fetchUnitsByKind,
 } from '../lib/ui.mjs';
 import { runStandaloneScenario } from '../lib/scenario-runner.mjs';
 
@@ -17,11 +18,11 @@ export const meta = {
   resetAfter: true,
 };
 
-async function checkTreeCamera(page, name) {
-  const item = await expandTreePath(page, [name]);
-  const checkbox = item.locator('input[type="checkbox"]').first();
+async function checkTreeCamera(page, pathNames) {
+  const item = await expandTreePath(page, pathNames);
+  const checkbox = item.locator('.n-chk, input[type="checkbox"]').first();
   if ((await checkbox.count()) > 0) {
-    await checkbox.check();
+    await checkbox.click();
   } else {
     await item.click({ modifiers: ['Control'] });
   }
@@ -31,13 +32,26 @@ async function checkTreeCamera(page, name) {
 export async function run({ page, opts, profile }) {
   await stepBanner(opts, `2.7.1 Выбираем две камеры: ${profile.bulkCameras.join(', ')}`);
   if (opts.target === 'stand') {
-    await switchGrouping(page, 'Серверы');
+    const [cameras, folders] = await Promise.all([
+      fetchUnitsByKind(opts.backendUrl, 'camera'),
+      fetchUnitsByKind(opts.backendUrl, 'folder'),
+    ]);
+    const folderByUid = new Map(folders.map((f) => [f.uid, f.name]));
+    for (const camName of profile.bulkCameras) {
+      const cam = cameras.find((c) => c.name === camName);
+      const rawFolder = Array.isArray(cam?.folders) ? cam.folders[0] : null;
+      const firstFolderUid = typeof rawFolder === 'string' ? rawFolder : rawFolder?.uid;
+      const folderName = firstFolderUid ? folderByUid.get(firstFolderUid) : 'Без папки';
+      const pathNames = folderName
+        ? [profile.domainName, folderName, camName]
+        : [profile.domainName, camName];
+      await checkTreeCamera(page, pathNames);
+    }
   } else {
     await expandTreePath(page, profile.bulkFolderPath);
-  }
-
-  for (const camName of profile.bulkCameras) {
-    await checkTreeCamera(page, camName);
+    for (const camName of profile.bulkCameras) {
+      await checkTreeCamera(page, [camName]);
+    }
   }
 
   await stepBanner(opts, '2.7.2 Групповая правка учётных данных');

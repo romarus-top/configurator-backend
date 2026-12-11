@@ -16,6 +16,23 @@ export const meta = {
   resetAfter: true,
 };
 
+async function setField(dialog, labelRegex, value) {
+  const field = dialog.getByLabel(labelRegex).first();
+  if ((await field.count()) === 0) {
+    return false;
+  }
+  const tag = await field.evaluate((el) => el.tagName.toLowerCase());
+  if (tag === 'select') {
+    await field.selectOption({ label: value }).catch(async () => {
+      await field.selectOption(value).catch(() => {});
+    });
+  } else {
+    await field.fill(String(value));
+  }
+  await field.blur().catch(() => {});
+  return true;
+}
+
 export async function run({ page, opts, profile }) {
   const addr = await findFreeCameraAddress(opts.backendUrl, opts.target);
   const domains = await fetchUnitsByKind(opts.backendUrl, 'domain', 1);
@@ -31,64 +48,55 @@ export async function run({ page, opts, profile }) {
   await addDevicesBtn.waitFor({ state: 'visible', timeout: 10_000 });
   await addDevicesBtn.click();
 
-  const byAddrTab = page.getByRole('tab', { name: /По адресу/i }).or(
-    page.getByRole('button', { name: /По адресу/i }),
+  const dialog = page.getByRole('dialog').filter({ hasText: /Добавить устройства/i }).first();
+  await dialog.waitFor({ state: 'visible', timeout: 10_000 });
+
+  const byAddrTab = dialog.getByRole('tab', { name: /По адресу/i }).or(
+    dialog.getByRole('button', { name: /По адресу/i }),
   ).first();
   await byAddrTab.waitFor({ state: 'visible', timeout: 10_000 });
   await byAddrTab.click();
+  await page.waitForTimeout(400);
 
   await stepBanner(opts, `2.8.2 Заполняем параметры: ${profile.wizardVendor} / ${profile.wizardModel}, ${addr.ip}:${addr.port}`);
-  const dialog = page.getByRole('dialog').last();
+  await setField(dialog, /Производитель/i, profile.wizardVendor);
+  await page.waitForTimeout(800);
+  await setField(dialog, /Модель/i, profile.wizardModel);
+  await page.waitForTimeout(500);
+  // Список моделей производителя может перерисоваться с задержкой — повторяем при необходимости.
+  await setField(dialog, /Модель/i, profile.wizardModel);
 
-  const ipInput = dialog.getByLabel(/IP-адрес|Адрес/i).or(dialog.getByPlaceholder(/192\.168|IP/i)).first();
-  await ipInput.waitFor({ state: 'visible', timeout: 10_000 });
-  await ipInput.fill(addr.ip);
-
+  await setField(dialog, /IP-адрес/i, addr.ip);
   if (addr.port !== 80) {
-    const portInput = dialog.getByLabel(/Порт/i).or(dialog.locator('input[name="port"]')).first();
-    if ((await portInput.count()) > 0) {
-      await portInput.fill(String(addr.port));
-    }
+    await setField(dialog, /Порт/i, String(addr.port));
   }
+  await setField(dialog, /Имя пользователя|Логин/i, 'root');
+  await setField(dialog, /Пароль/i, 'root');
+  await setField(dialog, /Название/i, 'Камера показа');
+  await setField(dialog, /Запись/i, 'motion');
 
-  const vendorSelect = dialog.getByLabel(/Производитель/i).first();
-  if ((await vendorSelect.count()) > 0) {
-    await vendorSelect.selectOption({ label: profile.wizardVendor }).catch(() => {});
-  }
-  const modelSelect = dialog.getByLabel(/Модель/i).first();
-  if ((await modelSelect.count()) > 0) {
-    await modelSelect.selectOption({ label: profile.wizardModel }).catch(() => {});
-  }
-
-  const loginInput = dialog.getByLabel(/Логин/i).or(dialog.getByPlaceholder(/Логин/i)).first();
-  if ((await loginInput.count()) > 0) {
-    await loginInput.fill('root');
-  }
-  const passInput = dialog.locator('input[type="password"]').first();
-  if ((await passInput.count()) > 0) {
-    await passInput.fill('root');
-  }
-
-  const toPlanBtn = dialog.getByRole('button', { name: /В план/i }).first();
+  const toPlanBtn = dialog.locator('.manual-to-plan').or(
+    dialog.getByRole('button', { name: /В план/i }),
+  ).first();
   await toPlanBtn.waitFor({ state: 'visible', timeout: 10_000 });
   await toPlanBtn.click();
+  await page.waitForTimeout(400);
 
   await stepBanner(opts, '2.8.3 Подтверждаем план добавления устройства');
   const nextBtn = dialog.getByRole('button', { name: /^Далее$/ }).first();
-  if ((await nextBtn.count()) > 0) {
-    await nextBtn.click();
-  }
-  const confirmBtn = dialog.getByRole('button', { name: /Добавить 1 устройство/i }).first();
+  await nextBtn.waitFor({ state: 'visible', timeout: 10_000 });
+  await nextBtn.click();
+
+  const confirmBtn = dialog.getByRole('button', { name: /^Добавить \d+ устройств/i }).first();
   await confirmBtn.waitFor({ state: 'visible', timeout: 10_000 });
   await confirmBtn.click();
 
-  // Если показано окно предупреждений плана — подтвердить «Добавить 1»
-  const warnConfirm = page.getByRole('button', { name: /^Добавить 1$/ }).first();
+  const warnConfirm = page.getByRole('button', { name: /^Добавить \d+$/ }).first();
   if (await warnConfirm.isVisible({ timeout: 2000 }).catch(() => false)) {
     await warnConfirm.click();
   }
 
-  const doneBtn = page.getByRole('button', { name: /^Готово$/ }).first();
+  const doneBtn = page.getByRole('button', { name: /^Готово$|^Перейти$/ }).first();
   await doneBtn.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {});
   if (await doneBtn.isVisible().catch(() => false)) {
     await doneBtn.click();

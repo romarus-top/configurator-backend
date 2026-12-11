@@ -33,14 +33,14 @@ export async function run({ page, opts, profile }) {
   }
 
   await stepBanner(opts, '2.3.2 Детектор движения под камерой');
-  const detectors = await fetchUnitsByKind(opts.backendUrl, 'detector');
-  const det = detectors.find((d) => d.parentUid === cam.uid) || detectors[0];
+  const detectors = await fetchUnitsByKind(opts.backendUrl, 'det');
+  const det = detectors.find((d) => d.parentId === cam.uid) || detectors[0];
   if (det) {
     await openUnitByUid(page, opts.baseUrl, det.uid);
   }
 
   await stepBanner(opts, `2.3.3 Карточка хранилища «${profile.primaryStorage}»`);
-  const storages = await fetchUnitsByKind(opts.backendUrl, 'storage');
+  const storages = await fetchUnitsByKind(opts.backendUrl, 'archive.local');
   const storage = storages.find((s) => s.name === profile.primaryStorage) || storages[0];
   if (storage) {
     await openUnitByUid(page, opts.baseUrl, storage.uid);

@@ -12,6 +12,8 @@
 
 ```bash
 cd demo && npm install
+# Для записи видео (--record) дополнительно:
+npx playwright install ffmpeg
 ```
 
 ## Запуск

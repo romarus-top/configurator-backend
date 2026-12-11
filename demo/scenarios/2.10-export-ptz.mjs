@@ -17,56 +17,78 @@ export const meta = {
   resetAfter: false,
 };
 
-function formatTimeHHMM(date) {
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+function formatDateTime(ms) {
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ` +
+    `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
 }
 
 export async function run({ page, opts, profile }) {
-  await stepBanner(opts, '2.10.1 Переходим в раздел «Экспорт» и запускаем новую выгрузку');
+  await stepBanner(opts, '2.10.1 Переходим в раздел «Экспорт» и выбираем камеры');
   await switchRailTab(page, 'Экспорт');
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(500);
 
-  const newExportBtn = page.getByRole('button', { name: /Новая выгрузка|Экспорт|\+ Выгрузка/i }).first();
-  if ((await newExportBtn.count()) > 0) {
-    await newExportBtn.click();
-    await page.waitForTimeout(400);
-  }
+  const addCamsBtn = page.locator('#main').getByRole('button', { name: /Добавить камеры/i }).first();
+  await addCamsBtn.waitFor({ state: 'visible', timeout: 10_000 });
+  await addCamsBtn.click();
 
+  const pop = page.locator('.exp-pop.open').first();
+  await pop.waitFor({ state: 'visible', timeout: 10_000 });
   for (const camName of profile.exportCameras) {
-    const camChoice = page.getByText(camName, { exact: false }).first();
-    if ((await camChoice.count()) > 0) {
-      await camChoice.click().catch(() => {});
+    const item = pop.locator('.exp-ti').filter({ hasText: camName }).first();
+    await item.waitFor({ state: 'visible', timeout: 10_000 });
+    const chk = item.locator('input[type="checkbox"]').first();
+    if (!(await chk.isChecked())) {
+      await chk.click();
     }
   }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
 
-  const now = new Date();
-  const fromDate = new Date(now.getTime() - 5 * 60 * 1000);
-  const timeInputs = page.locator('input[type="time"], input[placeholder*="ЧЧ:ММ"], input[aria-label*="время" i]');
-  if ((await timeInputs.count()) >= 2) {
-    await fillLateInput(timeInputs.nth(0), formatTimeHHMM(fromDate));
-    await fillLateInput(timeInputs.nth(1), formatTimeHHMM(now));
+  await stepBanner(opts, '2.10.2 Заполняем период выгрузки через LateInput (Enter + blur)');
+  const endInput = page.locator('#main').getByLabel(/^Конец$/).first();
+  const startInput = page.locator('#main').getByLabel(/^Начало$/).first();
+  if ((await endInput.count()) > 0 && (await startInput.count()) > 0) {
+    const endVal = await endInput.inputValue();
+    const m = endVal.match(/(\d+)\.(\d+)\.(\d+) (\d+):(\d+):(\d+)/);
+    if (m) {
+      const endUtc = Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]);
+      const shift = Math.round((endUtc - Date.now()) / 9e5) * 9e5;
+      let fromMs;
+      let toMs;
+      if (opts.target === 'stand') {
+        toMs = Date.now() - 60_000 + shift;
+        fromMs = toMs - 5 * 60_000;
+      } else {
+        const block = Math.floor(Date.now() / 144e5) * 144e5 - 144e5 + 18e5;
+        fromMs = block + shift;
+        toMs = block + 36e5 + shift;
+      }
+      await fillLateInput(startInput, formatDateTime(fromMs));
+      await page.waitForTimeout(300);
+      await fillLateInput(endInput, formatDateTime(toMs));
+      await page.waitForTimeout(300);
+    }
   }
 
   if (opts.target === 'fake') {
-    const passInput = page.locator('input[type="password"]').first();
+    const passInput = page.locator('#main').getByLabel(/Пароль/i).or(page.locator('#main input[type="password"]')).first();
     if ((await passInput.count()) > 0) {
-      await passInput.fill('demo-zip-pass');
+      await fillLateInput(passInput, 'demo-zip-pass');
+      await page.waitForTimeout(300);
     }
   }
 
-  const startExportBtn = page.getByRole('button', { name: /^Экспорт$|Начать выгрузку|Создать/i }).last();
-  if ((await startExportBtn.count()) > 0) {
-    await startExportBtn.click();
-    await stepBanner(opts, '2.10.2 Ждём завершения выгрузки («готово», таймаут 60 с)');
-    await page.getByText(/готово/i).first().waitFor({ state: 'visible', timeout: 60_000 }).catch(() => {
-      console.log('    [WARN] Статус «готово» не появился в течение 60 с');
-    });
-  }
+  const startExportBtn = page.locator('#main .main-actions').getByRole('button', { name: /^Экспорт$/ }).first();
+  await startExportBtn.waitFor({ state: 'visible', timeout: 10_000 });
+  await startExportBtn.click();
+
+  await stepBanner(opts, '2.10.3 Ждём завершения выгрузки («готово», таймаут 60 с)');
+  await page.locator('#main').getByText(/готово/i).first().waitFor({ state: 'visible', timeout: 60_000 });
 
   if (opts.target === 'stand') {
-    await stepBanner(opts, `2.10.3 Открываем вкладки «Архив» и «PTZ» у «${profile.ptzCamera}»`);
+    await stepBanner(opts, `2.10.4 Открываем вкладки «Архив» и «PTZ» у «${profile.ptzCamera}»`);
     await switchRailTab(page, 'Оборудование');
     const cameras = await fetchUnitsByKind(opts.backendUrl, 'camera');
     const ptzCam = cameras.find((u) => u.name === profile.ptzCamera);

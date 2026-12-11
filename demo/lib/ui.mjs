@@ -130,13 +130,14 @@ export async function expandTreePath(page, pathNames) {
     const isLast = i === pathNames.length - 1;
     const expanded = await item.getAttribute('aria-expanded');
     if (!isLast && expanded === 'false') {
-      const toggle = item.locator('button, .twisty, .exp').first();
+      const toggle = item.locator('.tw, .twisty, .exp, button[aria-label*="Развернуть"]').first();
       if ((await toggle.count()) > 0) {
         await toggle.click();
       } else {
-        await item.dblclick();
+        await item.click();
+        await page.keyboard.press('ArrowRight');
       }
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(350);
     } else if (isLast) {
       await item.click();
       await page.waitForTimeout(300);
