@@ -15,6 +15,7 @@ import (
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
 	"configurator-backend/internal/rulecomp"
+	"configurator-backend/internal/schedule"
 )
 
 // Rule — запись контракта в JSON-форме; Content хранит поля без пары NGP без потерь.
@@ -25,6 +26,7 @@ type RuleStatus struct {
 	State  string `json:"state"`
 	Reason string `json:"reason"`
 	Code   string `json:"code,omitempty"`
+	ModeID string `json:"modeId,omitempty"`
 }
 
 // RuleVersion — строка истории без служебного was.
@@ -132,9 +134,10 @@ func (s *Service) List(ctx context.Context, _ ngp.Session, idx *index.Index) ([]
 		}
 		return ids[i] < ids[j]
 	})
+	mode := s.activeMode(ctx)
 	out := make([]Rule, 0, len(ids))
 	for _, id := range ids {
-		out = append(out, s.publicRule(id, records[id], idx))
+		out = append(out, s.publicRule(id, records[id], idx, mode))
 	}
 	return out, nil
 }
@@ -148,7 +151,7 @@ func (s *Service) Get(ctx context.Context, _ ngp.Session, id string, idx *index.
 	if !ok || macros[id] == nil {
 		return nil, notFound()
 	}
-	return s.publicRule(id, record, idx), nil
+	return s.publicRule(id, record, idx, s.activeMode(ctx)), nil
 }
 
 func (s *Service) Versions(ctx context.Context, _ ngp.Session, id string, idx *index.Index) ([]RuleVersion, error) {
@@ -181,7 +184,19 @@ func (s *Service) Versions(ctx context.Context, _ ngp.Session, id string, idx *i
 	return out, nil
 }
 
-func (s *Service) publicRule(id string, record Record, idx *index.Index) Rule {
+func (s *Service) activeMode(ctx context.Context) *schedule.ObjectMode {
+	if s.ActiveMode == nil {
+		return nil
+	}
+	mode, err := s.ActiveMode(ctx, s.now())
+	if err != nil {
+		s.Log.Warn("rules: не удалось определить текущий режим", "error", err)
+		return nil
+	}
+	return mode
+}
+
+func (s *Service) publicRule(id string, record Record, idx *index.Index, mode *schedule.ObjectMode) Rule {
 	rule := Rule(cloneContent(record.Content))
 	rule["id"] = id
 	rule["enabled"] = record.Enabled
@@ -195,7 +210,7 @@ func (s *Service) publicRule(id string, record Record, idx *index.Index) Rule {
 	}
 	rule["order"] = record.Order
 	rule["version"] = record.Version()
-	if status := s.ruleStatus(record, idx); status != nil {
+	if status := s.ruleStatus(id, record, idx, mode); status != nil {
 		rule["status"] = status
 	} else {
 		delete(rule, "status")
@@ -203,7 +218,7 @@ func (s *Service) publicRule(id string, record Record, idx *index.Index) Rule {
 	return rule
 }
 
-func (s *Service) ruleStatus(record Record, idx *index.Index) *RuleStatus {
+func (s *Service) ruleStatus(id string, record Record, idx *index.Index, mode *schedule.ObjectMode) *RuleStatus {
 	if !record.Enabled {
 		return nil
 	}
@@ -221,6 +236,13 @@ func (s *Service) ruleStatus(record Record, idx *index.Index) *RuleStatus {
 		}
 		return &RuleStatus{State: state, Reason: issueReason(issues[0])}
 	}
+	if mode != nil && modeDisablesRule(mode, id) {
+		return &RuleStatus{
+			State:  "off",
+			Reason: fmt.Sprintf("выключено режимом «%s»", mode.Name),
+			ModeID: mode.ID,
+		}
+	}
 	if reason := presetIssue(record.Content, idx); reason != "" {
 		return &RuleStatus{State: "unfit", Reason: reason}
 	}
@@ -228,6 +250,21 @@ func (s *Service) ruleStatus(record Record, idx *index.Index) *RuleStatus {
 		return &RuleStatus{State: "unchecked", Reason: reason}
 	}
 	return &RuleStatus{State: "watching", Reason: ""}
+}
+
+func modeDisablesRule(mode *schedule.ObjectMode, ruleID string) bool {
+	if mode == nil {
+		return false
+	}
+	if mode.Off.All {
+		return true
+	}
+	for _, id := range mode.Off.RuleIDs {
+		if id == ruleID {
+			return true
+		}
+	}
+	return false
 }
 
 func issueReason(issue rulecomp.Issue) string {

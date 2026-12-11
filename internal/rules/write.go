@@ -120,7 +120,7 @@ func (s *Service) Create(ctx context.Context, session ngp.Session, input rulecom
 	if err := s.finishWrite(context.WithoutCancel(ctx), id, record, &entry, nil); err != nil {
 		return nil, err
 	}
-	return s.publicRule(id, record, idx), nil
+	return s.publicRule(id, record, idx, s.activeMode(ctx)), nil
 }
 
 func (s *Service) nextOrder(ctx context.Context) (int, error) {
@@ -170,7 +170,7 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 		return nil, err
 	}
 	if record.Version() != ifMatch {
-		return nil, versionMismatch(s.publicRule(id, record, idx))
+		return nil, versionMismatch(s.publicRule(id, record, idx, s.activeMode(ctx)))
 	}
 	undo := false
 	if note != nil {
@@ -207,7 +207,7 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 	}
 	changed := !reflect.DeepEqual(record.Content, content)
 	if !changed && !undo && note == nil && record.Refused == nil {
-		return s.publicRule(id, record, idx), nil
+		return s.publicRule(id, record, idx, s.activeMode(ctx)), nil
 	}
 	newMacro, err := compileContent(id, content, idx)
 	if err != nil {
@@ -228,7 +228,7 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 	}
 	if second == nil || len(missing) != 0 || rulecomp.Hash(second) != rulecomp.Hash(oldMacro) {
 		s.release(ctx, id, captured)
-		return nil, versionMismatch(s.publicRule(id, captured, idx))
+		return nil, versionMismatch(s.publicRule(id, captured, idx, s.activeMode(ctx)))
 	}
 	changeErr := s.macros.ChangeMacros(ctx, nil, []ngp.Macro{{MacroConfig: rulecomp.Diff(oldMacro, newMacro)}}, nil)
 	if knownChangeRefusal(changeErr) {
@@ -277,7 +277,7 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 	if err := s.finishWrite(context.WithoutCancel(ctx), id, next, entry, remove); err != nil {
 		return nil, err
 	}
-	return s.publicRule(id, next, idx), nil
+	return s.publicRule(id, next, idx, s.activeMode(ctx)), nil
 }
 
 func (s *Service) freshForWrite(ctx context.Context, id string) (Record, *logic.MacroConfig, error) {

@@ -9,6 +9,7 @@ import (
 )
 
 var templatePattern = regexp.MustCompile(`\{([^{}@]+)(?:@[^{}]*@)?\}`)
+var runAtTimePattern = regexp.MustCompile(`^([01]\d|2[0-3]):([0-5]\d)$`)
 
 // Check проверяет включённое правило без записи и сети. Выключенное хранится целиком.
 func Check(content Content, enabled bool, idx Index) []Issue {
@@ -70,6 +71,9 @@ func Check(content Content, enabled bool, idx Index) []Issue {
 	}
 	if start == "event" && len(triggers) == 0 {
 		addIssue(&issues, invalid("triggers", "trigger.noTarget", nil))
+	}
+	if start == "schedule" && !validRunAt(object(content["runAt"])) {
+		addIssue(&issues, invalid("start", "rule.noRunAt", nil))
 	}
 	for _, tr := range triggers {
 		checkTrigger(tr, idx, &issues, "triggers")
@@ -216,8 +220,20 @@ func triggerDeclared(tr map[string]any, idx Index) bool {
 
 func checkCondition(condition map[string]any, idx Index, issues *[]Issue) {
 	kind := text(condition, "kind")
-	if kind != "armed" && kind != "recording" {
+	if !containsFunc(Catalog().Reference.RuleConditions, func(c ConditionCatalog) bool { return c.Kind == kind }) {
 		addIssue(issues, notSupported("conditions", "cond.notDeclared", map[string]any{"condition": kind}))
+		return
+	}
+	switch kind {
+	case "time":
+		if text(condition, "scheduleId") == "" {
+			addIssue(issues, invalid("conditions", "cond.scheduleGone", nil))
+		}
+		return
+	case "mode":
+		if len(stringsOf(condition["modeIds"])) == 0 {
+			addIssue(issues, invalid("conditions", "cond.noMode", nil))
+		}
 		return
 	}
 	resolved, e := resolveTarget(condition["target"], idx, "conditions")
@@ -639,4 +655,38 @@ func checkParamIssue(code, reason, what, field string) Issue {
 type orderedParam struct {
 	What  string `json:"what"`
 	Field string `json:"field"`
+}
+
+func validRunAt(runAt map[string]any) bool {
+	if runAt == nil {
+		return false
+	}
+	if !runAtTimePattern.MatchString(text(runAt, "time")) {
+		return false
+	}
+	switch days := runAt["days"].(type) {
+	case []any:
+		if len(days) == 0 {
+			return false
+		}
+		for _, raw := range days {
+			day, ok := integer(raw)
+			if !ok || day < 0 || day > 6 {
+				return false
+			}
+		}
+		return true
+	case []int:
+		if len(days) == 0 {
+			return false
+		}
+		for _, day := range days {
+			if day < 0 || day > 6 {
+				return false
+			}
+		}
+		return true
+	default:
+		return false
+	}
 }

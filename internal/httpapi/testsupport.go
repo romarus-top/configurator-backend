@@ -68,6 +68,8 @@ type TestSupport struct {
 	// Rules приводит правила к набору после сброса (план 3.3, раздел 3.7): макросы и записи SharedKV.
 	// nil — правила не засеваются.
 	Rules RulesResetter
+	// Schedules загружает расписания SharedKV после сброса подделки.
+	Schedules standreset.ScheduleResetter
 	// Flags — прогрев, частичный ответ и пользователь сессии стенда (testWarmup, testPartial,
 	// testActAs); nil — 404 TEST_SUPPORT_OFF.
 	Flags StandFlags
@@ -351,6 +353,17 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "сброс стенда не удался"))
 		}
 		return
+	}
+	if t.Schedules != nil {
+		if err := t.Schedules.ResetPatch(r.Context(), req.FixturePatch); err != nil {
+			if errors.Is(err, standreset.ErrBadPatch) {
+				problem.Write(w, invalid("fixturePatch", "расписания и режимы fixturePatch отклонены"))
+				return
+			}
+			slog.Warn("сброс расписаний и режимов не удался", "error", err)
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "расписания и режимы стенда не загружены"))
+			return
+		}
 	}
 	if catalog, ok := t.Rules.(interface {
 		ResetCatalog(context.Context, json.RawMessage) error

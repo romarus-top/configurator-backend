@@ -2,6 +2,7 @@ package rulecomp
 
 import (
 	"configurator-backend/gen/ngp/axxonsoft/bl/logic"
+	"configurator-backend/internal/schedule"
 )
 
 // Compile строит полный MacroConfig. У выключенного правила элементы вне справочника пропускаются.
@@ -11,20 +12,24 @@ func Compile(ruleID string, content Content, idx Index) (*logic.MacroConfig, err
 		return nil, &Error{Issues: issues}
 	}
 	c := compiler{idx: idx, tolerant: !enabled}
+	start := text(content, "start")
+	runMode := text(content, "runMode")
+	auto := (start == "event" || start == "schedule") && runMode != "manual"
 	macro := &logic.MacroConfig{
 		Guid: ruleID,
 		Name: text(content, "name"),
 		Mode: &logic.MacroMode{
 			Enabled:     enabled,
 			IsAddToMenu: func() bool { value, _ := content["operatorMenu"].(bool); return value }(),
-			// Обычный и ручной запуск используют common: docs/dev-notes/ngp-ответы-3.3.md:42-46.
-			Type: &logic.MacroMode_Common{Common: &logic.MacroModeCommon{}},
+			Type:        &logic.MacroMode_Common{Common: &logic.MacroModeCommon{}},
 		},
 		Conditions: map[int32]*logic.MacroCondition{},
 		Rules:      map[int32]*logic.MacroRule{},
 	}
-	start := text(content, "start")
-	runMode := text(content, "runMode")
+	if auto {
+		// Автоматические правила работают через зону-затвор (ADR-032, п. 1).
+		macro.Mode.Type = &logic.MacroMode_TimeZone{TimeZone: &logic.MacroModeTimeZone{TimezoneId: schedule.GateZoneID(ruleID)}}
+	}
 	if start == "event" && runMode != "manual" {
 		for _, tr := range objects(content["triggers"]) {
 			conditions, e := c.compileTrigger(tr)
@@ -36,6 +41,19 @@ func Compile(ruleID string, content Content, idx Index) (*logic.MacroConfig, err
 			}
 			for _, condition := range conditions {
 				macro.Conditions[int32(len(macro.Conditions))] = condition
+			}
+		}
+	}
+	if start == "schedule" && runMode != "manual" {
+		if validRunAt(object(content["runAt"])) {
+			// Старт по расписанию: зона недели run(ruleId) + TimeZoneMacroCondition BEGINNING (ADR-032, п. 6).
+			macro.Conditions[0] = &logic.MacroCondition{
+				Condition: &logic.MacroCondition_Timezone{
+					Timezone: &logic.TimeZoneMacroCondition{
+						TimezoneId:   schedule.RunZoneID(ruleID),
+						BoundaryCase: logic.TimeZoneMacroCondition_TB_BEGINING,
+					},
+				},
 			}
 		}
 	}
@@ -56,6 +74,11 @@ type compiler struct {
 
 func (c *compiler) compileConditions(conditions []map[string]any, next map[int32]*logic.MacroRule) map[int32]*logic.MacroRule {
 	for n := len(conditions) - 1; n >= 0; n-- {
+		kind := text(conditions[n], "kind")
+		if kind == "time" || kind == "mode" {
+			// Условия «Время» и «Режим» несёт зона-затвор правила, в макрос они не попадают (ADR-032, п. 2).
+			continue
+		}
 		rule, e := c.compileCondition(conditions[n], next)
 		if e != nil {
 			if c.tolerant {

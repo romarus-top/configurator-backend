@@ -31,8 +31,8 @@ func TestReferenceRuleCatalogFromRulecomp(t *testing.T) {
 			t.Errorf("%s = %v; ожидалось %v", key, got[key], want[key])
 		}
 	}
-	if starts := got["ruleStarts"]; !reflect.DeepEqual(starts, []any{"event", "manual"}) {
-		t.Errorf("ruleStarts = %v; schedule — 3.4", starts)
+	if starts := got["ruleStarts"]; !reflect.DeepEqual(starts, []any{"event", "schedule", "manual"}) {
+		t.Errorf("ruleStarts = %v; ожидали event, schedule, manual (3.4)", starts)
 	}
 	if got["limits"] == nil || got["capabilities"] == nil {
 		t.Error("прочие ключи reference пропали")

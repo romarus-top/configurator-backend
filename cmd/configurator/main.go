@@ -34,6 +34,8 @@ import (
 	"configurator-backend/internal/ptz"
 	"configurator-backend/internal/rulecomp"
 	"configurator-backend/internal/rules"
+	"configurator-backend/internal/schedule"
+	"configurator-backend/internal/schedules"
 	"configurator-backend/internal/serverdisks"
 	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/sse"
@@ -114,6 +116,35 @@ func main() {
 		deps.Rules = rules.New(conn, conn, httpapi.SystemDo(system))
 		deps.Rules.Lease = *rulesLease
 		deps.Rules.Authorizer = rules.NGPAuthor{NGP: conn}
+		deps.Schedules = schedules.New(conn, httpapi.SystemDo(system))
+		deps.Schedules.Log = log
+		deps.Schedules.RuleExists = deps.Rules.Exists
+		deps.Schedules.OnScheduleDeleted = deps.Rules.ReplaceSchedule
+		deps.Schedules.OnModesRemoved = deps.Rules.RemoveModes
+		deps.Schedules.ScheduleUsed = func(ctx context.Context, id string) (bool, error) {
+			items, err := deps.Rules.List(ctx, ngp.Session{}, nil)
+			if err != nil {
+				return false, err
+			}
+			for _, item := range items {
+				for _, condition := range schedule.RuleFromContent(item).Conditions {
+					if condition.Kind == "time" && condition.ScheduleID == id {
+						return true, nil
+					}
+				}
+			}
+			return false, nil
+		}
+		deps.Rules.ActiveMode = func(ctx context.Context, now time.Time) (*schedule.ObjectMode, error) {
+			if deps.Schedules.Location != nil {
+				if loc, err := deps.Schedules.Location(ctx); err == nil && loc != nil {
+					now = now.In(loc)
+				}
+			}
+			_, mode, err := deps.Schedules.ActiveMode(ctx, now)
+			return mode, err
+		}
+		deps.Rules.OnRuleDeleted = deps.Schedules.OnRuleDeleted
 		deps.System = system
 		// С-Н5 доводки 0.11.1: пароль пользователей набора и их логины для actAs (пароль задаёт вход actAs).
 		actAs := httpapi.ActAsPasswords{Default: cfg.DevLogin.ActAsPassword, ByLogin: cfg.DevLogin.ActAsPasswords}
@@ -142,9 +173,20 @@ func main() {
 				log.Error("набор правил стенда не прочитан", "path", cfg.TestStandRules, "error", err)
 				os.Exit(1)
 			}
+			scheduleFixture := fixture
+			if cfg.TestStandFixture != cfg.TestStandRules {
+				scheduleFixture, err = os.ReadFile(cfg.TestStandFixture)
+				if err != nil {
+					log.Error("набор расписаний стенда не прочитан", "path", cfg.TestStandFixture, "error", err)
+					os.Exit(1)
+				}
+			}
 			if kv, ok := stand.(*standreset.KV); ok {
 				// ПС-1 приёмки 3.3: kinds в fixturePatch стенд сверяет с видами того же набора.
 				kv.RulesFixture = fixture
+				kv.SchedulesFixture = scheduleFixture
+			} else {
+				deps.Tests.Schedules = &standreset.Schedules{Store: conn, Fixture: scheduleFixture, Do: httpapi.SystemDo(system)}
 			}
 			deps.Tests.Rules = &standreset.Rules{
 				Store: conn, Fixture: fixture, Do: httpapi.SystemDo(system),
@@ -153,6 +195,7 @@ func main() {
 				},
 			}
 		}
+		deps.Schedules.Location = httpapi.ScheduleLocation(conn, stand)
 		if standEnabled {
 			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, actAs, time.Now, stand)
 		}
@@ -173,6 +216,7 @@ func main() {
 		deps.Access.Publisher = deps.Hub
 		deps.Rules.Instance = instance
 		deps.Rules.Publisher = deps.Hub
+		deps.Schedules.Publisher = deps.Hub
 		discoveryOptions := discovery.Options{
 			Instance: instance, Publisher: deps.Hub, Do: httpapi.ExportSessionDo(deps.Sessions), Log: log,
 		}
@@ -266,6 +310,10 @@ func main() {
 	}
 	if deps.Rules != nil {
 		go pollRules(ctx, deps.Rules, rulesPollNow)
+	}
+
+	if deps.Schedules != nil {
+		go deps.Schedules.WatchMode(ctx)
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"configurator-backend/internal/rulecomp"
+	"configurator-backend/internal/schedule"
 	"google.golang.org/protobuf/proto"
 
 	"configurator-backend/gen/ngp/axxonsoft/bl/events"
@@ -156,7 +157,7 @@ func requireIssue(t *testing.T, issues []rulecomp.Issue, code, field, reason str
 
 func TestCatalogSlice(t *testing.T) {
 	catalog := rulecomp.Catalog()
-	if !reflect.DeepEqual(catalog.Reference.RuleStarts, []string{"event", "manual"}) {
+	if !reflect.DeepEqual(catalog.Reference.RuleStarts, []string{"event", "schedule", "manual"}) {
 		t.Fatalf("ruleStarts = %v", catalog.Reference.RuleStarts)
 	}
 	if len(catalog.Reference.RuleActions) != 1 || catalog.Reference.RuleActions[0].Action != "runrule" {
@@ -182,7 +183,7 @@ func TestCompileStartsAndFeatures(t *testing.T) {
 	c["operatorMenu"] = true
 	c["whenLogic"] = "any"
 	m := compile(t, c, idx)
-	if !m.Mode.Enabled || !m.Mode.IsAddToMenu || m.Mode.GetCommon() == nil || len(m.Conditions) == 0 {
+	if !m.Mode.Enabled || !m.Mode.IsAddToMenu || m.Mode.GetTimeZone() == nil || m.Mode.GetTimeZone().GetTimezoneId() != schedule.GateZoneID(ruleID) || len(m.Conditions) == 0 {
 		t.Fatalf("режим/условия = %+v / %+v", m.Mode, m.Conditions)
 	}
 	manual := compile(t, content(), idx)
@@ -524,7 +525,7 @@ func TestCatalogIsIndependent(t *testing.T) {
 	a.Reference.RuleStarts[0] = "changed"
 	a.Kinds["camera"].Events[0] = "changed"
 	b := rulecomp.Catalog()
-	if strings.Join(b.Reference.RuleStarts, ",") != "event,manual" || b.Kinds["camera"].Events[0] != "motion" {
+	if strings.Join(b.Reference.RuleStarts, ",") != "event,schedule,manual" || b.Kinds["camera"].Events[0] != "motion" {
 		t.Fatal("Catalog отдаёт разделяемые срезы")
 	}
 }

@@ -34,7 +34,7 @@ func getReferenceBody(t *testing.T) map[string]json.RawMessage {
 	return m
 }
 
-func TestReferenceDeclares68(t *testing.T) {
+func TestReferenceDeclares77(t *testing.T) {
 	m := getReferenceBody(t)
 	var c struct {
 		Operations []string        `json:"operations"`
@@ -45,6 +45,8 @@ func TestReferenceDeclares68(t *testing.T) {
 	}
 	want := []string{"getMe", "getReference", "stream", "putStreamWatch", "getTreeChildren", "getTreePaths", "listUnits", "getUnit", "listKinds", "getKind", "getUnitSchema", "patchUnit", "listOperations", "createOperation", "getOperation", "cancelOperation", "retryFailedOperation", "revertOperation", "redoOperation", "createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits", "moveUnit", "runUnitAction", "runKindAction", "getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive", "putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw", "listLicenses", "getExportGrant", "getExportReference", "checkExport", "listExports", "createExport", "getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink", "getDiscovery", "startDiscovery", "stopDiscovery", "getAccess", "listAccessUsers", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess", "getAccessPolicy", "patchAccessPolicy", "unlockAccessUser"}
 	want = append(want, "listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule")
+	want = append(want, "listSchedules", "createSchedule", "getSchedule", "putSchedule", "deleteSchedule",
+		"getModes", "putModes", "getModeCurrent", "setModeCurrent")
 	if !reflect.DeepEqual(c.Operations, want) {
 		t.Errorf("operations = %v, ожидали %v", c.Operations, want)
 	}
@@ -111,7 +113,7 @@ func TestReferenceSectionsObjectsAndExport(t *testing.T) {
 func TestReferenceRuleCatalogIsSlice(t *testing.T) {
 	m := getReferenceBody(t)
 	for key, want := range map[string]any{
-		"ruleStarts":   []any{"event", "manual"},
+		"ruleStarts":   []any{"event", "schedule", "manual"},
 		"ruleFeatures": []any{"whenAny"},
 	} {
 		var got any

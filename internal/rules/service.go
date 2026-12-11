@@ -14,6 +14,7 @@ import (
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
 	"configurator-backend/internal/rulecomp"
+	"configurator-backend/internal/schedule"
 	"configurator-backend/internal/sse"
 )
 
@@ -64,6 +65,10 @@ type Service struct {
 	Publisher  Publisher
 	// Launcher — LaunchMacro для runRule; New берёт его из macros, если тот умеет.
 	Launcher Launcher
+	// ActiveMode возвращает действующий режим объекта (nil — обычная работа) для Rule.status off.
+	ActiveMode func(context.Context, time.Time) (*schedule.ObjectMode, error)
+	// OnRuleDeleted вызывается после удаления правила для каскада в расписаниях и режимах (B1).
+	OnRuleDeleted func(context.Context, string) error
 
 	events *eventLog
 }

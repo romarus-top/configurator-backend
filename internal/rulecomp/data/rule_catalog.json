@@ -1,12 +1,14 @@
 {
   "reference": {
-    "ruleStarts": ["event", "manual"],
+    "ruleStarts": ["event", "schedule", "manual"],
     "ruleActions": [
       {"source": "rule", "action": "runrule", "fields": [{"id": "ruleId"}]}
     ],
     "ruleConditions": [
       {"kind": "armed", "implements": ["vms.camera/1"], "target": true},
-      {"kind": "recording", "implements": ["vms.camera/1"], "target": true}
+      {"kind": "recording", "implements": ["vms.camera/1"], "target": true},
+      {"kind": "time"},
+      {"kind": "mode"}
     ],
     "ruleControls": [
       {"control": "wait", "branches": []},

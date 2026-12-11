@@ -35,7 +35,7 @@ func (s *Service) Reorder(ctx context.Context, session ngp.Session, items []Reor
 			return nil, notFound()
 		}
 		if record.Version() != item.Version {
-			p := versionMismatch(s.publicRule(item.RuleID, record, idx))
+			p := versionMismatch(s.publicRule(item.RuleID, record, idx, s.activeMode(ctx)))
 			p.Params = map[string]any{"ruleId": item.RuleID}
 			return nil, p
 		}
@@ -43,6 +43,7 @@ func (s *Service) Reorder(ctx context.Context, session ngp.Session, items []Reor
 			return nil, busy()
 		}
 	}
+	mode := s.activeMode(ctx)
 	set := []ngp.KVRecord{}
 	out := make([]Rule, 0, len(items))
 	for _, item := range items {
@@ -57,7 +58,7 @@ func (s *Service) Reorder(ctx context.Context, session ngp.Session, items []Reor
 			set = append(set, row)
 			records[item.RuleID] = record
 		}
-		out = append(out, s.publicRule(item.RuleID, records[item.RuleID], idx))
+		out = append(out, s.publicRule(item.RuleID, records[item.RuleID], idx, mode))
 	}
 	if len(set) != 0 {
 		result, err := s.kv.KVCommit(ctx, set)
@@ -78,7 +79,7 @@ func (s *Service) Delete(ctx context.Context, session ngp.Session, id, version s
 		return err
 	}
 	if record.Version() != version {
-		return versionMismatch(s.publicRule(id, record, nil))
+		return versionMismatch(s.publicRule(id, record, nil, nil))
 	}
 	owner, err := s.owner()
 	if err != nil {
@@ -95,7 +96,7 @@ func (s *Service) Delete(ctx context.Context, session ngp.Session, id, version s
 	}
 	if second == nil || len(missing) != 0 || rulecomp.Hash(second) != rulecomp.Hash(oldMacro) {
 		s.release(ctx, id, captured)
-		return versionMismatch(s.publicRule(id, captured, nil))
+		return versionMismatch(s.publicRule(id, captured, nil, nil))
 	}
 	changeErr := s.macros.ChangeMacros(ctx, nil, nil, []string{id})
 	if knownChangeRefusal(changeErr) {
@@ -117,5 +118,13 @@ func (s *Service) Delete(ctx context.Context, session ngp.Session, id, version s
 		}
 		return problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "NGP не удалил макрос правила")
 	}
-	return s.removeRecordAndHistory(context.WithoutCancel(ctx), id)
+	if err := s.removeRecordAndHistory(context.WithoutCancel(ctx), id); err != nil {
+		return err
+	}
+	if s.OnRuleDeleted != nil {
+		if err := s.OnRuleDeleted(context.WithoutCancel(ctx), id); err != nil {
+			s.Log.Warn("rules: каскад удаления правила в расписаниях и режимах", "rule", id, "error", err)
+		}
+	}
+	return nil
 }

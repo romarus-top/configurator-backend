@@ -69,6 +69,8 @@ type KV struct {
 	// RulesFixture — набор правил стенда (тот же, что у Rules.Fixture): по его kinds сброс проверяет
 	// kinds из fixturePatch (ПС-1 приёмки 3.3). nil — kinds в fixturePatch стенд отклоняет.
 	RulesFixture []byte
+	// SchedulesFixture задаёт расписания и режимы для того же коммита, что и состояние стенда.
+	SchedulesFixture []byte
 	// Now — часы для поля at; по умолчанию time.Now.
 	Now func() time.Time
 	// Sleep — пауза между попытками коммита; по умолчанию таймер, прерываемый ctx.
@@ -141,6 +143,15 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 	if err != nil {
 		return err
 	}
+	var scheduleSeed []ngp.KVRecord
+	if len(k.SchedulesFixture) > 0 {
+		scheduleSeed, err = seedSchedules(k.SchedulesFixture, patch)
+		if err != nil {
+			return err
+		}
+	} else if applied.schedulesPatched {
+		return ErrBadPatch
+	}
 	now := time.Now
 	if k.Now != nil {
 		now = k.Now
@@ -178,6 +189,7 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 			}
 			seed = patched
 		}
+		seed = append(seed, scheduleSeed...)
 		seedKeys := make([]ngp.KVRecord, 0, len(seed))
 		for _, record := range seed {
 			seedKeys = append(seedKeys, ngp.KVRecord{Key: record.Key})
@@ -370,7 +382,8 @@ type standPatch struct {
 	exportGrant *ExportGrantState
 	// features — reference.capabilities.features на этот сброс: заменяет признаки
 	// записи access/reference, которую читает проверка applyAccess (ПС-5, api-access.js:391).
-	features *[]string
+	features         *[]string
+	schedulesPatched bool
 }
 
 // standEmptyAccessPatch — списки access, которые сброс стенда не загружает (П-32-2, П-32-3):
@@ -396,6 +409,8 @@ func parseStandPatch(patch json.RawMessage, rulesFixture []byte) (standPatch, er
 	for name, raw := range fields {
 		switch {
 		case standIgnoredPatch[name]:
+		case name == "schedules" || name == "modes":
+			applied.schedulesPatched = true
 		case name == "timezone":
 			// Пустой пояс и «Local» — не IANA-имя, которое ждёт Me.timezone.
 			if err := json.Unmarshal(raw, &applied.timezone); err != nil || applied.timezone == "" || applied.timezone == "Local" {

@@ -25,6 +25,11 @@ var (
 // defaultClient — клиент по умолчанию, таймаут 3 с.
 var defaultClient = &http.Client{Timeout: 3 * time.Second}
 
+// ScheduleResetter загружает расписания и режимы после сброса поддельного NGP.
+type ScheduleResetter interface {
+	ResetPatch(context.Context, json.RawMessage) error
+}
+
 // HTTP сбрасывает набор через управление поддельного NGP.
 type HTTP struct {
 	// URL — адрес управления, например http://127.0.0.1:21110.

@@ -13,7 +13,7 @@ func TestUnsupportedCatalogElements(t *testing.T) {
 		field  string
 		code   string
 	}{
-		{name: "schedule", change: func(c rulecomp.Content) { c["start"] = "schedule" }, field: "start", code: "rule.startNotDeclared"},
+		{name: "unknown start", change: func(c rulecomp.Content) { c["start"] = "geo" }, field: "start", code: "rule.startNotDeclared"},
 		{name: "condAny", change: func(c rulecomp.Content) { c["condLogic"] = "any" }, field: "conditions", code: "rule.featureNotDeclared"},
 		{name: "every", change: func(c rulecomp.Content) {
 			c["runAt"] = map[string]any{"days": []any{1}, "time": "10:00", "everyMin": 60}
@@ -25,8 +25,6 @@ func TestUnsupportedCatalogElements(t *testing.T) {
 			c["whenLogic"] = "all"
 			c["windowSec"] = 30
 		}, field: "triggers", code: "rule.featureNotDeclared"},
-		{name: "condition time", change: func(c rulecomp.Content) { c["conditions"] = []any{map[string]any{"kind": "time"}} }, field: "conditions", code: "cond.notDeclared"},
-		{name: "condition mode", change: func(c rulecomp.Content) { c["conditions"] = []any{map[string]any{"kind": "mode"}} }, field: "conditions", code: "cond.notDeclared"},
 		{name: "condition online", change: func(c rulecomp.Content) {
 			c["conditions"] = []any{map[string]any{"kind": "online", "target": target(cameraID)}}
 		}, field: "conditions", code: "cond.notDeclared"},
