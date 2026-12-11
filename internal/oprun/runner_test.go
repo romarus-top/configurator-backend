@@ -640,12 +640,34 @@ func TestLastStepWithoutUnitReleasesHold(t *testing.T) {
 // ключа в одном Commit — конфликт CAS на каждой попытке, и операция не завершается.
 func TestLastStepRemovingUnitKeepsCleanup(t *testing.T) {
 	e := newRunnerEnv(t)
-	op := e.create(t, "op-delete-cleanup", 1)
-	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+	at := e.clock.Now()
+	op := oprec.Op{V: 1, ID: "op-delete-cleanup", Actor: "root", CreatedAt: at, State: "running", Items: []oprec.Item{
+		{Index: 0, TargetID: testUID, Action: "patch"},
+		{Index: 1, TargetID: testUID, Action: "delete"},
+	}}
+	idem := oprec.Idem{Key: oprec.IdemKey(op.Actor, op.ID), BodyHash: oprec.BodyHash(op.ID), At: at}
+	created, _, err := e.records.Create(e.ctx, e.conn, op, idem,
+		map[string]unitver.Record{testUID: {V: 1, Epoch: "abcd0001", N: 1}}, "instance-a")
+	if err != nil || !created {
+		t.Fatalf("Create: created=%v err=%v", created, err)
+	}
+	op = e.read(t, op.ID)
+	e.stepper.execFn = func(_ context.Context, op oprec.Op, item oprec.Item, _ Prepared) StepResult {
 		item.State = "ok"
+		unit := e.readUnit(t)
+		if item.Index == 0 {
+			return StepResult{Item: item, Unit: map[string]oprec.UnitUpdate{testUID: {
+				Record: unit, Update: unitver.Update{Bump: true},
+			}}}
+		}
+		if unit.Pending == nil || unit.Pending.Owner != "op/"+op.ID || unit.N != 2 {
+			t.Fatalf("перед удалением ожидали захват операции и версию 2 после patch, получили pending=%+v n=%d", unit.Pending, unit.N)
+		}
 		return StepResult{Item: item, Remove: []string{unitver.Key(testUID)}}
 	}
-	if _, err := e.runner.Run(context.Background(), op); err != nil {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	if _, err := e.runner.Run(ctx, op); err != nil {
 		t.Fatal(err)
 	}
 	if got := e.read(t, op.ID); got.State != "done" {
