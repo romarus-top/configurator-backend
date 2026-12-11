@@ -3,6 +3,7 @@ import {
   stepBanner,
   switchGrouping,
   openUnitByUid,
+  clickCardTab,
   fetchUnitsByKind,
 } from '../lib/ui.mjs';
 import { runStandaloneScenario } from '../lib/scenario-runner.mjs';
@@ -26,11 +27,7 @@ export async function run({ page, opts, profile }) {
   await stepBanner(opts, `2.3.1 Карточка камеры «${cam.name}» (видео-потоки и свойства)`);
   await switchGrouping(page, 'Серверы');
   await openUnitByUid(page, opts.baseUrl, cam.uid);
-  const videoTab = page.getByRole('tab', { name: /Видео/i }).first();
-  if ((await videoTab.count()) > 0) {
-    await videoTab.click();
-    await page.waitForTimeout(400);
-  }
+  await clickCardTab(page, 'Видео');
 
   await stepBanner(opts, '2.3.2 Детектор движения под камерой');
   const detectors = await fetchUnitsByKind(opts.backendUrl, 'det');

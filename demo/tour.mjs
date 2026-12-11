@@ -79,7 +79,9 @@ export async function runTour(argv = process.argv.slice(2)) {
   const selected = resolveScenarios(opts.scenario);
 
   let managed = null;
+  const startAbort = new AbortController();
   const cleanupStand = async () => {
+    startAbort.abort();
     if (managed) {
       const m = managed;
       managed = null;
@@ -101,6 +103,7 @@ export async function runTour(argv = process.argv.slice(2)) {
       managed = await startManagedStand(REPO_ROOT, opts.target, {
         baseUrl: opts.baseUrl,
         backendUrl: opts.backendUrl,
+        signal: startAbort.signal,
       });
     } else {
       const readyUrl = `${opts.backendUrl.replace(/\/+$/, '')}/ready`;

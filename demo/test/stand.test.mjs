@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
   resetStand,
+  configureFakeControl,
   restoreDomainName,
   findFreeCameraAddress,
   waitForHttpReady,
+  startManagedStand,
 } from '../lib/stand.mjs';
 
 test('resetStand sends POST /test/reset with one-domain fixture and optional actAs/network', async () => {
@@ -111,5 +113,70 @@ test('waitForHttpReady throws clear error when endpoint is unreachable', async (
   await assert.rejects(
     () => waitForHttpReady('http://127.0.0.1:19999/ready', 200),
     /19999/,
+  );
+});
+
+test('resetStand wraps network inside fixturePatch', async () => {
+  const received = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      received.push(JSON.parse(body));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+
+  try {
+    const net = [{ ip: '192.0.2.21' }];
+    await resetStand(`http://127.0.0.1:${port}`, { network: net });
+    assert.deepEqual(received[0], {
+      fixture: 'one-domain',
+      freezeClock: false,
+      fixturePatch: { network: net },
+    });
+  } finally {
+    server.close();
+  }
+});
+
+test('configureFakeControl posts to /control/discovery', async () => {
+  const received = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      received.push({ method: req.method, url: req.url, body: JSON.parse(body) });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+
+  try {
+    await configureFakeControl(`http://127.0.0.1:${port}`, { toolMs: 4000 });
+    assert.equal(received.length, 1);
+    assert.equal(received[0].method, 'POST');
+    assert.equal(received[0].url, '/control/discovery');
+    assert.deepEqual(received[0].body, { toolMs: 4000 });
+  } finally {
+    server.close();
+  }
+});
+
+test('startManagedStand aborts and cleans up when signal fires during startup', async () => {
+  const ac = new AbortController();
+  ac.abort();
+  await assert.rejects(
+    () => startManagedStand('/nonexistent-root', 'fake', {
+      baseUrl: 'http://127.0.0.1:19998',
+      backendUrl: 'http://127.0.0.1:19999',
+      signal: ac.signal,
+    }),
+    /aborted/i,
   );
 });

@@ -3,6 +3,7 @@ import {
   stepBanner,
   switchGrouping,
   openUnitByUid,
+  clickCardTab,
   fetchUnitsByKind,
 } from '../lib/ui.mjs';
 import { runStandaloneScenario } from '../lib/scenario-runner.mjs';
@@ -27,24 +28,20 @@ export async function run({ page, opts, profile }) {
   await openUnitByUid(page, opts.baseUrl, domain.uid);
 
   await stepBanner(opts, '2.4.2 Вкладка «Устройства» домена и отборы по состоянию/расположению');
-  const devicesTab = page.getByRole('tab', { name: /Устройства/i }).first();
-  if ((await devicesTab.count()) > 0) {
-    await devicesTab.click();
-    await page.waitForTimeout(500);
-  }
+  await clickCardTab(page, 'Устройства');
 
   if (profile.supportsOfflineServerFilter) {
     await stepBanner(opts, '2.4.3 Срез «Серверы» → фильтр статуса «Нет сигнала»');
     await switchGrouping(page, 'Серверы');
-    const statusFilter = page.getByRole('combobox').or(page.getByRole('button', { name: /Все статусы/i })).first();
-    if ((await statusFilter.count()) > 0) {
-      await statusFilter.click().catch(() => {});
-      const noSignal = page.getByText('Нет сигнала', { exact: false }).first();
-      if ((await noSignal.count()) > 0) {
-        await noSignal.click().catch(() => {});
-        await page.waitForTimeout(400);
-      }
-    }
+    const statusFilter = page.locator('#filtBtn').first();
+    await statusFilter.waitFor({ state: 'visible', timeout: 10_000 });
+    await statusFilter.click();
+    const noSignal = page.getByRole('menuitem', { name: /Нет сигнала/i }).or(
+      page.getByRole('button', { name: /Нет сигнала/i }),
+    ).first();
+    await noSignal.waitFor({ state: 'visible', timeout: 10_000 });
+    await noSignal.click();
+    await page.waitForTimeout(400);
   } else {
     console.log('    [stand] Все узлы на связи — отбор «Нет сигнала» пропущен (раздел 2.15).');
   }

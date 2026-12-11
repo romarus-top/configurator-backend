@@ -3,6 +3,7 @@ import {
   stepBanner,
   switchRailTab,
   openUnitByUid,
+  clickCardTab,
   fillLateInput,
   fetchUnitsByKind,
 } from '../lib/ui.mjs';
@@ -92,42 +93,35 @@ export async function run({ page, opts, profile }) {
     await switchRailTab(page, 'Оборудование');
     const cameras = await fetchUnitsByKind(opts.backendUrl, 'camera');
     const ptzCam = cameras.find((u) => u.name === profile.ptzCamera);
-    if (ptzCam) {
-      await openUnitByUid(page, opts.baseUrl, ptzCam.uid);
-      const archTab = page.locator('#main').getByRole('tab', { name: /Архив/i }).first();
-      if ((await archTab.count()) > 0) {
-        await archTab.click();
-        await page.waitForTimeout(500);
-      }
-
-      const ptzTab = page.locator('#main').getByRole('tab', { name: /PTZ/i }).first();
-      if ((await ptzTab.count()) > 0) {
-        await ptzTab.click();
-        await page.waitForTimeout(500);
-
-        const moveBtn = page.locator('#main').getByRole('button', { name: /Вправо|Влево|→|←/i }).first();
-        if ((await moveBtn.count()) > 0) {
-          await moveBtn.click().catch(() => {});
-          await page.waitForTimeout(400);
-        }
-
-        const addPresetBtn = page.locator('#main').getByRole('button', { name: /Добавить пресет|Сохранить пресет|\+ Пресет/i }).first();
-        if ((await addPresetBtn.count()) > 0) {
-          await addPresetBtn.click().catch(() => {});
-          const presetInput = page.locator('#main input[type="text"], [role=dialog] input').first();
-          if ((await presetInput.count()) > 0) {
-            await presetInput.fill('Пресет показа');
-            await presetInput.press('Enter');
-            await page.waitForTimeout(600);
-          }
-          const delPresetBtn = page.locator('#main').getByRole('button', { name: /Удалить/i }).first();
-          if ((await delPresetBtn.count()) > 0) {
-            await delPresetBtn.click().catch(() => {});
-            await page.waitForTimeout(400);
-          }
-        }
-      }
+    if (!ptzCam) {
+      throw new Error(`PTZ-камера «${profile.ptzCamera}» не найдена`);
     }
+    await openUnitByUid(page, opts.baseUrl, ptzCam.uid);
+    await clickCardTab(page, 'Архив');
+    await clickCardTab(page, 'PTZ');
+
+    const moveBtn = page.locator('#main').getByRole('button', { name: /Вправо|Влево|→|←/i }).first();
+    if ((await moveBtn.count()) > 0) {
+      await moveBtn.click();
+      await page.waitForTimeout(400);
+    }
+
+    const presetInput = page.locator('#main').getByLabel(/Имя нового пресета/i).first();
+    await presetInput.waitFor({ state: 'visible', timeout: 10_000 });
+    await presetInput.fill('Пресет показа');
+    const rememberBtn = page.locator('#main').getByRole('button', { name: /^Запомнить$/ }).first();
+    await rememberBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await rememberBtn.click();
+    await page.waitForTimeout(800);
+
+    const delPresetBtn = page.locator('#main').getByRole('button', { name: /Удалить пресет/i }).last();
+    await delPresetBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await delPresetBtn.click();
+    const confirmDlg = page.getByRole('dialog').last();
+    await confirmDlg.waitFor({ state: 'visible', timeout: 10_000 });
+    await confirmDlg.locator('input').first().fill('1');
+    await confirmDlg.getByRole('button', { name: /^Удалить$/ }).first().click();
+    await page.waitForTimeout(500);
   }
 }
 

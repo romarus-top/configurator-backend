@@ -39,6 +39,13 @@ export async function switchRailTab(page, label) {
   await tab.click();
 }
 
+export async function clickCardTab(page, label) {
+  const tab = page.locator('#main .tabs button.tab').filter({ hasText: label }).first();
+  await tab.waitFor({ state: 'visible', timeout: 10_000 });
+  await tab.click();
+  await page.waitForTimeout(350);
+}
+
 export async function switchGrouping(page, label) {
   const exactBtn = page.getByRole('tab', { name: label, exact: true }).or(
     page.getByRole('button', { name: label, exact: true }),
@@ -121,7 +128,7 @@ async function findVisibleTreeItem(page, name) {
   throw new Error(`Tree item "${name}" not found in #tree`);
 }
 
-export async function expandTreePath(page, pathNames) {
+export async function expandTreePath(page, pathNames, { selectLast = true } = {}) {
   let lastItem = null;
   for (let i = 0; i < pathNames.length; i += 1) {
     const name = pathNames[i];
@@ -138,7 +145,7 @@ export async function expandTreePath(page, pathNames) {
         await page.keyboard.press('ArrowRight');
       }
       await page.waitForTimeout(350);
-    } else if (isLast) {
+    } else if (isLast && selectLast) {
       await item.click();
       await page.waitForTimeout(300);
     }

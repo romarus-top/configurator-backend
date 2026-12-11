@@ -82,10 +82,10 @@ export async function run({ page, opts, profile, repoRoot }) {
       await inNetTab.click();
     }
 
-    const dialog = page.getByRole('dialog').last();
-    const foundRow = dialog.getByText('192.0.2.21', { exact: false }).first();
-    await foundRow.waitFor({ state: 'visible', timeout: 20_000 });
-    await foundRow.click();
+    const dialog = page.getByRole('dialog').filter({ hasText: /Добавить устройства/i }).first();
+    const foundCheckbox = dialog.getByRole('checkbox', { name: /192\.0\.2\.21/ }).first();
+    await foundCheckbox.waitFor({ state: 'visible', timeout: 20_000 });
+    await foundCheckbox.check();
 
     const toPlanBtn = dialog.getByRole('button', { name: /В план/i }).first();
     await toPlanBtn.click();

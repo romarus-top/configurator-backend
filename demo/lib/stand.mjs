@@ -54,7 +54,7 @@ export async function resetStand(backendUrl, options = {}) {
     payload.actAs = options.actAs;
   }
   if (options.network !== undefined) {
-    payload.network = options.network;
+    payload.fixturePatch = { network: options.network };
   }
 
   const res = await fetch(`${base}/test/reset`, {
@@ -68,16 +68,17 @@ export async function resetStand(backendUrl, options = {}) {
   }
 }
 
-export async function configureFakeControl(controlUrl, payload) {
+export async function configureFakeControl(controlUrl, payload, endpoint = '/control/discovery') {
   const base = stripTrailingSlash(controlUrl);
-  const res = await fetch(`${base}/control`, {
+  const pathPart = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const res = await fetch(`${base}${pathPart}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(`POST ${base}/control failed with HTTP ${res.status}: ${text}`);
+    throw new Error(`POST ${base}${pathPart} failed with HTTP ${res.status}: ${text}`);
   }
 }
 
@@ -174,7 +175,10 @@ function readWebuiPin(repoRoot) {
   return match[1];
 }
 
-export async function startManagedStand(repoRoot, target, { baseUrl, backendUrl }) {
+export async function startManagedStand(repoRoot, target, { baseUrl, backendUrl, signal } = {}) {
+  if (signal?.aborted) {
+    throw new Error('Stand startup aborted');
+  }
   const pin = readWebuiPin(repoRoot);
   const webuiIndex = path.join(repoRoot, '.run', 'webui', pin, 'index.html');
   if (!fs.existsSync(webuiIndex)) {
@@ -242,12 +246,22 @@ export async function startManagedStand(repoRoot, target, { baseUrl, backendUrl 
 
   const timeoutMs = target === 'stand' ? 300_000 : 60_000;
   const abortController = new AbortController();
+  const onExternalAbort = () => {
+    abortController.abort();
+  };
+  if (signal) {
+    if (signal.aborted) {
+      await stop();
+      throw new Error('Stand startup aborted');
+    }
+    signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
 
-  const earlyExitError = exitPromise.then(({ code, signal }) => {
+  const earlyExitError = exitPromise.then(({ code, signal: exitSig }) => {
     abortController.abort();
     const tail = tailChunks.join('').trim();
     throw new Error(
-      `Stand script ${scriptRel} exited early (code=${code}, signal=${signal}).\n${tail}`,
+      `Stand script ${scriptRel} exited early (code=${code}, signal=${exitSig}).\n${tail}`,
     );
   });
 
@@ -263,6 +277,10 @@ export async function startManagedStand(repoRoot, target, { baseUrl, backendUrl 
     abortController.abort();
     await stop();
     throw err;
+  } finally {
+    if (signal) {
+      signal.removeEventListener('abort', onExternalAbort);
+    }
   }
 
   return { stop };
