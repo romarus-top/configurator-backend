@@ -4,9 +4,25 @@ import * as s21 from '../scenarios/2.1-start-tree.mjs';
 import * as s22 from '../scenarios/2.2-search.mjs';
 import * as s23 from '../scenarios/2.3-cards.mjs';
 import * as s24 from '../scenarios/2.4-status-filters.mjs';
+import * as s25 from '../scenarios/2.5-live-two-tabs.mjs';
+import * as s26 from '../scenarios/2.6-edit-via-plan.mjs';
+import * as s27 from '../scenarios/2.7-bulk-edit.mjs';
+import * as s28 from '../scenarios/2.8-add-camera.mjs';
+import * as s29 from '../scenarios/2.9-delete-folders.mjs';
 
-test('scenarios 2.1-2.4 export valid metadata and run function', () => {
-  for (const [mod, id] of [[s21, '2.1'], [s22, '2.2'], [s23, '2.3'], [s24, '2.4']]) {
+test('scenarios 2.1-2.9 export valid metadata and run function', () => {
+  const mods = [
+    [s21, '2.1'],
+    [s22, '2.2'],
+    [s23, '2.3'],
+    [s24, '2.4'],
+    [s25, '2.5'],
+    [s26, '2.6'],
+    [s27, '2.7'],
+    [s28, '2.8'],
+    [s29, '2.9'],
+  ];
+  for (const [mod, id] of mods) {
     assert.equal(mod.meta.id, id);
     assert.equal(typeof mod.meta.title, 'string');
     assert.equal(typeof mod.run, 'function');
