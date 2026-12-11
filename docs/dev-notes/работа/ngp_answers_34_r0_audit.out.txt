@@ -1,0 +1,176 @@
+== Опорные утверждения ==
+[ok] NBL/TimeZonesManager.cpp:287 ← TimeZoneManager(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, PPermissionChecker permChecker)
+[ok] NBL/TimeZonesManager.cpp:662 ← auto session = m_permChecker->GetReader(ctx.client_metadata());
+[ok] NBL/TimeZonesManager.cpp:663 ← FEATURE_ACCESS_SETTINGS_SETUP
+[ok] NBL/TimeZonesManager.cpp:691 ← ensureHasPermissions(ctx);
+[ok] NBL/TimeZonesManager.cpp:788 ← tzManager->Apply(change, "Changing TimeZones from Native BL.");
+[ok] NBL/TimeZonesManager.cpp:805 ← return std::make_unique<TimeZoneManager>(ctx.GetLogger(), ctx.GetContainer(), ctx.GetPermissionChecker());
+[ok] IS/GlobalManager.h:181 ← virtual void DoApply(const globC::TPackets &raw, const char *comment)
+[ok] IS/GlobalManager.h:200 ← m_repo->Commit(cs.Get(), comment)
+[ok] IS/GlobalManager.h:320 ← virtual void Apply(const globC::TPackets &raw, const char *comment)
+[ok] P/events/Events.proto:226 ← enum EAuditEventType
+[ok] NBL/SecurityService.cpp:1779 ← m_auditor->RoleSetup
+[ok] GH/GrpcServer.cpp:117 ← GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH, NRuntimeConfig::CEnvar::GrpcMaxReceiveMessageLength()
+[ok] RC/Envar.cpp:1052 ← NGP_GRPC_MAX_RECEIVE_MESSAGE_LENGTH
+[ok] RC/Envar.cpp:1070 ← return Get(NGP_GRPC_MAX_RECEIVE_MESSAGE_LENGTH, 4 * 1024 * 1024);
+[ok] IS/ConfigBackendConsul.cpp:134 ← AppendObjectParts(request.created, setRecords, deleteKeys);
+[ok] IS/ConfigBackendConsul.cpp:140 ← m_store.ExecTransaction(setRecords, request.removedKeys
+[ok] CU/KVStore.cpp:458 ← j["Verb"] = "cas";
+[ok] CU/KVStore.cpp:490 ← j["Verb"] = "delete-tree";
+[ok] CU/KVStore.cpp:516 ← IndexedRecords KvStore::Impl::sendTransaction
+[ok] CU/KVStore.cpp:564 ← "{}/v1/txn"
+[ok] IS/ConfigBackendHg.cpp:159 ← WriteFileBytes(path, part.value);
+[ok] IS/ConfigBackendHg.cpp:170 ← if (!hg->ContainsChanges())
+[ok] IS/GlobalSnapshot.h:405 ← Get(objects, versions, m_objName.c_str());
+[ok] IS/GlobalSnapshot.h:406 ← Get(relations, versions, "Relation");
+[ok] LS/TimezonesScheduler.cpp:262 ← for (auto const& sh : m_schedulers)
+[ok] LS/TimezonesScheduler.cpp:304 ← timezones = NTimezone::EnumerateTimezones(container.Get());
+[ok] LS/TimezonesScheduler.cpp:349 ← if (m_lastStatusChangeset == changedEvent->Version.Id.in())
+[ok] IDL/Timezone.cpp:793 ← TTimezoneList EnumerateTimezones(NCorbaHelpers::IContainer* container)
+[ok] IDL/Snapshot.h:36 ← slice->Get(InfraServer::Global::GEN_ALL, 0, 0)
+[ok] IDL/Snapshot.h:81 ← TTimezoneSet Roots()
+[ok] IDL/Snapshot.h:95 ← bool IsRoot(const boost::uuids::uuid& id)
+[ok] IDL/Timezone.cpp:531 ← TIntervalList lhs, rhs;
+[ok] IDL/Timezone.cpp:539 ← m_list[i]->GetIntervals(scope, rhs);
+[ok] IDL/Timezone.cpp:663 ← rhs_periods.clear();
+[ok] SEC/SecurityManagerImpl.cpp:557 ← timezones = NTimezone::EnumerateTimezones(container.Get());
+[ok] SEC/SecurityManagerImpl.cpp:1190 ← NT_TIMEZONE
+[ok] NBL/TimeZonesManager.cpp:112 ← tz->Oper = STimezone::OP_NONE;
+[ok] NBL/TimeZonesManager.cpp:135 ← tz->Oper = STimezone::OP_UNION;
+[ok] NBL/TimeZonesManager.cpp:672 ← if (usedIds.find(blInterval.id()) != usedIds.end())
+[ok] NBL/TimeZonesManager.cpp:703 ← std::set<TGuid> removedIds;
+[ok] NBL/TimeZonesManager.cpp:716 ← if (req.removed_zones_size() > 0)
+[ok] NBL/TimeZonesManager.cpp:747 ← for (const auto& id : req.removed_intervals())
+[ok] NBL/TimeZonesManager.cpp:753 ← for (const bl::tz::TimeZone& z : req.modified_zones())
+[ok] NBL/TimeZonesManager.cpp:759 ← for (const bl::tz::TZInterval& i : req.modified_intervals())
+[ok] NBL/TimeZonesManager.cpp:764 ← std::unordered_set<std::string> intervalIds;
+[ok] NBL/TimeZonesManager.cpp:767 ← for (const bl::tz::TimeZone& z : req.added_zones())
+[ok] NBL/TimeZonesManager.cpp:779 ← for (const auto& iv : req.added_intervals())
+[ok] IS/GlobalConfig.h:156 ← SModifiable() : State(STATE_NONE) {}
+[ok] IS/GlobalManager.h:47 ← if(!m_snapshot.Add(obj))
+[ok] IS/GlobalManager.h:53 ← if(SModifiable::STATE_DEAD == obj->State && DoRemove(obj))
+[ok] IS/GlobalManager.h:57 ← if(SModifiable::STATE_NONE == obj->State && m_snapshot.Modify(obj))
+[ok] IS/GlobalManager.h:62 ← throw globC::XDoesNotExist
+[ok] IS/GlobalManager.h:268 ← if(SModifiable::STATE_NONE == tz->State && HowManyChildren(tz) > 0)
+[ok] IS/ChangeSet.h:34 ← m_changed.erase(name);
+[ok] IS/ChangeSet.h:35 ← m_removed.erase(name);
+[ok] IS/ChangeSet.h:43 ← CChangeSet& Modify(
+[ok] IS/ConfigSnapshot.cpp:393 ← if (incomingVersion != it->second)
+[ok] IS/ConfigSnapshot.cpp:430 ← if (!keys.insert(key).second)
+[ok] IS/ConfigSnapshot.cpp:481 ← if (old == m_cache.end())
+[ok] IS/ConfigBackendConsul.cpp:75 ← rec.ModifyIndex = VersionToModifyIndex(part.version);
+[ok] LS/MacrosManager.cpp:45 ← m_evFilter = CRootMacroEventFilter::Make(
+[ok] LS/MacrosManager.cpp:78 ← if (m_macro->Mode->GetType() == SMacroMode::AUTORULE
+[ok] LS/MacrosManager.cpp:92 ← else if (m_macro->Mode->GetType() == SMacroMode::CONTINUOUS)
+[ok] LS/MacroEventAdapter.cpp:78 ← m_type(ORM::MIT_TimezoneEvent)
+[ok] LS/MacroEventAdapter.cpp:85 ← m_isLocal = evt.Node.in() == GetNgpNodeName();
+[ok] LS/MacroEventFilter.cpp:42 ← if (!onlyLocal || source == s_localNode)
+[ok] LS/MacroEventFilter.cpp:394 ← if (evt->GetType() != ORM::MIT_Keepalive)
+[ok] LS/MacroEventFilter.cpp:401 ← if (!NvrUtils::IsEmptyGuid(pMode->Timezone) && !scheduler->IsActiveTimezone(pMode->Timezone))
+[ok] LS/MacroEventFilter.cpp:420 ← CMacroEventFilter::ProcessMacroEvent(evt);
+[ok] LS/MacroEventFilter.cpp:446 ← if (m_mode->GetType() == SMacroMode::TIMEZONE || m_mode->GetType() == SMacroMode::COMMON)
+[ok] LS/MacroEventFilter.cpp:448 ← c->Node = leader;
+[ok] LS/MacroEventFilter.cpp:493 ← CMacroEventFilter::Subscribe(type, source, true, nodeIsSource);
+[ok] LS/TimezonesScheduler.cpp:172 ← result.Node = NRuntimeConfig::CEnvar::NgpNodeName().c_str();
+[ok] LS/TimezonesScheduler.cpp:241 ← return iter->second->LastBoundary() == NVRBL::TimezonesBoundary::Beginning;
+Всего опор: 74, расхождений: 0
+
+== Ссылки заметки ==
+[ok] заметка:3 → docs/plans/3.4-расписания.md:242-250 | ## 9. Вопросы исследователю NGP
+[ok] заметка:36 → NBL/TimeZonesManager.cpp:287 | TimeZoneManager(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, PPermissionCheck
+[ok] заметка:36 → NBL/TimeZonesManager.cpp:803-806 | REGISTER_GRPC_SERVICE_IMPL(BOOST_STRINGIZE(TimeZoneManager)) (const NNativeBL::NServiceReg
+[ok] заметка:37 → NBL/TimeZonesManager.cpp:691 | ensureHasPermissions(ctx);
+[ok] заметка:37 → NBL/TimeZonesManager.cpp:660-665 | void ensureHasPermissions(NGrpcHelpers::RpcContext const& ctx)
+[ok] заметка:38 → NBL/TimeZonesManager.cpp:788 | tzManager->Apply(change, "Changing TimeZones from Native BL.");
+[ok] заметка:39 → IS/GlobalManager.h:320-331 | virtual void Apply(const globC::TPackets &raw, const char *comment) /*throw(
+[ok] заметка:39 → IS/GlobalManager.h:181-201 | virtual void DoApply(const globC::TPackets &raw, const char *comment)
+[ok] заметка:40 → P/events/Events.proto:226-260 | enum EAuditEventType
+[ok] заметка:40 → NBL/SecurityService.cpp:1779 | m_auditor->RoleSetup(session, peer, oldRole.name(), "TimezonePropertyDescriptor_DisplayNam
+[ok] заметка:59 → GH/GrpcServer.cpp:117 | m_builder.AddChannelArgument(GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH, NRuntimeConfig::CEnvar::
+[ok] заметка:59 → RC/Envar.cpp:1052 | static const char* const NGP_GRPC_MAX_RECEIVE_MESSAGE_LENGTH     = "NGP_GRPC_MAX_RECEIVE_M
+[ok] заметка:59 → RC/Envar.cpp:1067-1071 | int CEnvar::GrpcMaxReceiveMessageLength()
+[ok] заметка:60 → P/tz/TimeZonesManager.proto:10-29 | message TZStartPoint
+[ok] заметка:60 → P/tz/TimeZonesManager.proto:89-98 | message NewIntervalEntry
+[ok] заметка:61 → IS/ConfigBackendConsul.cpp:130-140 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/)
+[ok] заметка:62 → CU/KVStore.cpp:455-513 | for (const auto& s : setList)
+[ok] заметка:62 → CU/KVStore.cpp:516-524 | IndexedRecords KvStore::Impl::sendTransaction(const std::vector<Json::Value>& operations)
+[ok] заметка:62 → CU/KVStore.cpp:564-574 | auto url = fmt::format(FMT_STRING("{}/v1/txn"), m_consulAddress);
+[ok] заметка:63 → NBL/TimeZonesManager.cpp:677-684 | auto intervals = convert(blInterval);
+[ok] заметка:63 → IS/GlobalManager.h:106-117 | const auto name = m_snapshot.GetName(obj);
+[ok] заметка:63 → IS/GlobalManager.h:57-59 | if(SModifiable::STATE_NONE == obj->State && m_snapshot.Modify(obj))
+[ok] заметка:64 → IS/ConfigBackendHg.cpp:137-176 | if (!request.removedKeys.empty())
+[ok] заметка:70 → IS/GlobalManager.h:190 | TSnapshot snapshot(m_objName, m_repo);
+[ok] заметка:70 → IS/GlobalSnapshot.h:397-419 | void Reset()
+[ok] заметка:70 → IS/GlobalSnapshot.h:421-460 | void Get(TCache &cache, TVersions& versions, const std::string &typeName) const
+[ok] заметка:71 → LS/TimezonesScheduler.cpp:333-357 | for (const auto& event : NCorbaHelpers::make_range(events))
+[ok] заметка:72 → LS/TimezonesScheduler.cpp:255-283 | void CTimezonesScheduler::Update(NUtils::StopWatch age)
+[ok] заметка:72 → LS/TimezonesScheduler.cpp:304 | timezones = NTimezone::EnumerateTimezones(container.Get());
+[ok] заметка:73 → IDL/Timezone.cpp:793-825 | TTimezoneList EnumerateTimezones(NCorbaHelpers::IContainer* container)
+[ok] заметка:73 → IDL/Snapshot.h:25-51 | CTimezonesSnapshot(const InfraServer::Global::TimezonesManager_var& tzManager)
+[ok] заметка:73 → IDL/Snapshot.h:81-105 | TTimezoneSet Roots()
+[ok] заметка:74 → LS/TimezonesScheduler.cpp:125-128 | bpt::ptime now = bpt::microsec_clock::local_time();
+[ok] заметка:74 → LS/TimezonesScheduler.cpp:148-159 | if (!bounds.empty())
+[ok] заметка:74 → IDL/Timezone.cpp:531-546 | TIntervalList lhs, rhs;
+[ok] заметка:74 → IDL/Timezone.cpp:663 | rhs_periods.clear();
+[ok] заметка:75 → SEC/SecurityManagerImpl.cpp:557 | timezones = NTimezone::EnumerateTimezones(container.Get());
+[ok] заметка:75 → SEC/SecurityManagerImpl.cpp:1189-1215 | NCorbaHelpers::SNameData::ENameType type = objectName.value.GetNameType();
+[ok] заметка:96 → NBL/TimeZonesManager.cpp:715-788 | // Remove timezones
+[ok] заметка:98 → NBL/TimeZonesManager.cpp:716-744 | if (req.removed_zones_size() > 0)
+[ok] заметка:98 → NBL/TimeZonesManager.cpp:703-713 | std::set<TGuid> removedIds;
+[ok] заметка:99 → NBL/TimeZonesManager.cpp:747-750 | for (const auto& id : req.removed_intervals())
+[ok] заметка:100 → NBL/TimeZonesManager.cpp:753-756 | for (const bl::tz::TimeZone& z : req.modified_zones())
+[ok] заметка:100 → IS/GlobalConfig.h:156 | SModifiable() : State(STATE_NONE) {}
+[ok] заметка:100 → NBL/TimeZonesManager.cpp:129-137 | NGlobal::PTimezone convert(const bl::tz::TimeZone& z)
+[ok] заметка:101 → NBL/TimeZonesManager.cpp:759-762 | for (const bl::tz::TZInterval& i : req.modified_intervals())
+[ok] заметка:101 → NBL/TimeZonesManager.cpp:108-127 | NGlobal::PTimezone convert(const bl::tz::TZInterval& i)
+[ok] заметка:102 → NBL/TimeZonesManager.cpp:767-776 | for (const bl::tz::TimeZone& z : req.added_zones())
+[ok] заметка:102 → NBL/TimeZonesManager.cpp:667-685 | void addInterval(NGlobal::TPackets& changeSet,
+[ok] заметка:102 → NBL/TimeZonesManager.cpp:764 | std::unordered_set<std::string> intervalIds;
+[ok] заметка:103 → NBL/TimeZonesManager.cpp:779-782 | for (const auto& iv : req.added_intervals())
+[ok] заметка:107 → NBL/TimeZonesManager.cpp:703 | std::set<TGuid> removedIds;
+[ok] заметка:107 → NBL/TimeZonesManager.cpp:764 | std::unordered_set<std::string> intervalIds;
+[ok] заметка:108 → IS/GlobalManager.h:193 | std::for_each(packs.begin(), packs.end(), boost::apply_visitor(checker));
+[ok] заметка:109 → IS/GlobalManager.h:53 | if(SModifiable::STATE_DEAD == obj->State && DoRemove(obj))
+[ok] заметка:109 → IS/GlobalManager.h:101-119 | bool DoRemove(const PObject obj)
+[ok] заметка:109 → IS/GlobalSnapshot.h:180-184 | bool Remove(const PObject object)
+[ok] заметка:109 → IS/GlobalManager.h:62 | throw globC::XDoesNotExist(to_string(obj->Id).c_str());
+[ok] заметка:109 → IS/GlobalSnapshot.h:111-139 | nis::SPacketVersion GetVersion(const std::string& name) const
+[ok] заметка:110 → IS/GlobalManager.h:45-50 | case SModifiable::STATE_NEW:
+[ok] заметка:110 → IS/ChangeSet.h:32-40 | CChangeSet& Create(const std::string &name, const TConfig &config, nis::SPacketVersion ver
+[ok] заметка:111 → IS/GlobalManager.h:76-89 | else
+[ok] заметка:112 → IS/ConfigSnapshot.cpp:386-399 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+[ok] заметка:112 → IS/ConfigSnapshot.cpp:425-440 | std::unordered_set<std::string_view> keys;
+[ok] заметка:113 → IS/ConfigBackendHg.cpp:159-165 | WriteFileBytes(path, part.value);
+[ok] заметка:113 → IS/ConfigBackendConsul.cpp:60-80 | void AppendObjectParts(const std::vector<RepoStorageObject>& objects, NConsulUtils::Record
+[ok] заметка:113 → IS/ConfigBackendConsul.cpp:134-140 | AppendObjectParts(request.created, setRecords, deleteKeys);
+[ok] заметка:113 → IS/ConfigSnapshot.cpp:480-497 | auto old = m_cache.find(key);
+[ok] заметка:114 → IS/ConfigBackendHg.cpp:170-171 | if (!hg->ContainsChanges())
+[ok] заметка:118 → NBL/TimeZonesManager.cpp:108-127 | NGlobal::PTimezone convert(const bl::tz::TZInterval& i)
+[ok] заметка:118 → NBL/TimeZonesManager.cpp:759-762 | for (const bl::tz::TZInterval& i : req.modified_intervals())
+[ok] заметка:119 → IS/GlobalManager.h:260-270 | virtual void ExtraControl(const PTimezone tz) const
+[ok] заметка:120 → IS/GlobalSnapshot.h:171-178 | bool Modify(const PObject object)
+[ok] заметка:120 → IS/GlobalManager.h:57-62 | if(SModifiable::STATE_NONE == obj->State && m_snapshot.Modify(obj))
+[ok] заметка:121 → IS/ChangeSet.h:43-51 | CChangeSet& Modify(const std::string &name, const TConfig &config, nis::SPacketVersion ver
+[ok] заметка:124 → IS/GlobalManager.h:47-48 | if(!m_snapshot.Add(obj))
+[ok] заметка:125 → NBL/TimeZonesManager.cpp:672-674 | if (usedIds.find(blInterval.id()) != usedIds.end())
+[ok] заметка:126 → IS/GlobalManager.h:53 | if(SModifiable::STATE_DEAD == obj->State && DoRemove(obj))
+[ok] заметка:126 → IS/GlobalManager.h:62 | throw globC::XDoesNotExist(to_string(obj->Id).c_str());
+[ok] заметка:145 → LS/MacrosManager.cpp:17-24 | PMacroTrigger CMacroTrigger::Make(PAdminClientHelper helper, PMacroEventProcessor processo
+[ok] заметка:145 → LS/MacrosManager.cpp:36-47 | void CMacroTrigger::CheckSubscribtion()
+[ok] заметка:145 → LS/MacrosManager.cpp:72-97 | void CMacroTrigger::CheckForcedLaunch()
+[ok] заметка:146 → LS/TimezonesScheduler.cpp:172 | result.Node = NRuntimeConfig::CEnvar::NgpNodeName().c_str();
+[ok] заметка:146 → LS/MacroEventAdapter.cpp:76-86 | CMacroEventAdapter::CMacroEventAdapter(NUtils::StopWatch age, const NVRBL::TimezonesEvent&
+[ok] заметка:147 → LS/MacroEventFilter.cpp:387-422 | void CRootMacroEventFilter::OnMacroEvent(PMacroEventAdapter evt)
+[ok] заметка:147 → LS/MacroEventFilter.cpp:396-403 | if (m_mode->GetType() == SMacroMode::TIMEZONE || m_mode->GetType() == SMacroMode::AUTORULE
+[ok] заметка:147 → LS/MacroEventFilter.cpp:420 | CMacroEventFilter::ProcessMacroEvent(evt);
+[ok] заметка:148 → LS/MacroEventFilter.cpp:508-515 | void CRootMacroEventFilter::Reset()
+[ok] заметка:148 → LS/MacroEventFilter.cpp:444-475 | auto updateTimezone = [&](PTimezoneMacroCondition c)
+[ok] заметка:148 → LS/MacroEventFilter.cpp:146-151 | case ORM::MIT_TimezoneEvent:
+[ok] заметка:148 → LS/MacroEventFilter.cpp:491-494 | void CRootMacroEventFilter::Subscribe(ORM::MacroInitiatorType type, const std::string& sou
+[ok] заметка:148 → LS/MacroEventFilter.cpp:40-44 | if (type == ORM::MIT_TimezoneEvent)
+[ok] заметка:148 → LS/MacroEventFilter.cpp:424-428 | void CRootMacroEventFilter::OnDomainLeaderChanged()
+[ok] заметка:149 → LS/TimezonesScheduler.cpp:233-242 | bool CTimezonesScheduler::IsActiveTimezone(const Notification::Guid& id) const
+[ok] заметка:149 → LS/TimezonesScheduler.cpp:26 | m_timer(m_reactor->GetIO()),
+[ok] заметка:149 → LS/TimezonesScheduler.cpp:150-156 | m_cycle.reset(new CCycle(
+[ok] заметка:178 → LS/MacroEventFilter.cpp:444-475 | auto updateTimezone = [&](PTimezoneMacroCondition c)
+Всего ссылок: 97, расхождений: 0

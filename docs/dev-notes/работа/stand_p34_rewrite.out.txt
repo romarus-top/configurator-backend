@@ -1,0 +1,80 @@
+узел Node1, адрес 192.168.1.51:12351
+== -p34 2026-12-11T22:43:16+05:00; фазы start,rewrite; узлы Node1, Node2; пояс машины пробы +0500 +05
+[   2.00s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== start
+[   4.02s] ChangeTimeZones added start: OK за 10 мс
+[   4.03s] ChangeMacros added tzstart: OK за 14 мс
+[   4.03s]   чтение условия: {"timezone":{"timezoneId":"298c19d0-5dec-4f08-a4d9-06808f2c537e"}}
+[   4.03s] --- S1 (действие на камере Node1) зона 22:43:40 +20…+30 с; ждём 40 с
+[  43.27s]   N1 +20.0s tz BEGINNING node=Node1 time=17:43:40.000Z
+[  43.27s]   N2 +20.0s tz BEGINNING node=Node2 time=17:43:40.000Z
+[  43.27s]   N2 +30.0s tz ENDING node=Node2 time=17:43:50.000Z
+[  43.27s]   N1 +30.0s tz ENDING node=Node1 time=17:43:50.000Z
+[  43.27s]   N1 +20.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"e819f14f-39bf-419b-8aaa-059880e200a9","timestamp":"20261211T174340.002213","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"7c439613-68f0-4929-9b17-446983abc691","friendlyName":"probe-p33-224316-tzstart"},"initiatorType":"MIT_TIMEZONE_EVENT","eventId":"15abf6b9-578a-4db0-9aba-19046882e58b"},"localization":{"text":"Macro \"probe-p33-224316-tzstart\" activated"},"requiredPermissions":{}}
+[  43.27s]   N2 +20.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"e819f14f-39bf-419b-8aaa-059880e200a9","timestamp":"20261211T174340.002213","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"7c439613-68f0-4929-9b17-446983abc691","friendlyName":"probe-p33-224316-tzstart"},"initiatorType":"MIT_TIMEZONE_EVENT","eventId":"15abf6b9-578a-4db0-9aba-19046882e58b"},"external":true,"localization":{"text":"Macro \"probe-p33-224316-tzstart\" activated"},"requiredPermissions":{}}
+[  43.27s]   N1 +21.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"fc53e00d-a035-4b1a-b0b9-8f141a48dca2","timestamp":"20261211T174341.002507","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"7c439613-68f0-4929-9b17-446983abc691","friendlyName":"probe-p33-224316-tzstart"},"initiatorType":"MIT_TIMEOUT","phase":"AEP_COMPLETED","initiatorName":"Timeout"},"localization":{"text":"Macro \"probe-p33-224316-tzstart\" deactivated"},"requiredPermissions":{}}
+[  43.27s]   N2 +21.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"fc53e00d-a035-4b1a-b0b9-8f141a48dca2","timestamp":"20261211T174341.002507","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"7c439613-68f0-4929-9b17-446983abc691","friendlyName":"probe-p33-224316-tzstart"},"initiatorType":"MIT_TIMEOUT","phase":"AEP_COMPLETED","initiatorName":"Timeout"},"external":true,"localization":{"text":"Macro \"probe-p33-224316-tzstart\" deactivated"},"requiredPermissions":{}}
+[  43.28s] ChangeMacros removed tzstart: OK за 7 мс
+[  43.29s] ChangeTimeZones added start-n2: OK за 10 мс
+[  45.29s] ChangeMacros added tzstart-n2: OK за 1994 мс
+[  45.29s] --- S2 (П-С-135, действие на камере Node2 hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0) зона 22:44:20 +20…+30 с; ждём 40 с
+[  83.27s]   N2 +20.0s tz BEGINNING node=Node2 time=17:44:20.000Z
+[  83.27s]   N1 +20.0s tz BEGINNING node=Node1 time=17:44:20.000Z
+[  83.27s]   N1 +30.0s tz ENDING node=Node1 time=17:44:30.000Z
+[  83.27s]   N2 +30.0s tz ENDING node=Node2 time=17:44:30.000Z
+[  83.27s]   N1 +20.0s macro RAT_ARM_STATE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"3081f877-7540-4819-97b4-18d14bb83b31","timestamp":"20261211T174420.002739","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"9afd0b7a-7864-480a-8c6e-4de6a97729d6","friendlyName":"probe-p33-224316-tzstart-n2"},"initiatorType":"MIT_TIMEZONE_EVENT","actionType":"RAT_ARM_STATE","eventId":"722512ce-b988-4574-992f-100f0ace3853"},"localization":{"text":"Macro \"probe-p33-224316-tzstart-n2\" activated"},"requiredPermissions":{}}
+[  83.27s]   N1 +20.0s macro RAT_ARM_STATE AEP_COMPLETED init=MIT_AUTO raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"29f9a71e-2b03-438b-ae56-53a16f8e868a","timestamp":"20261211T174420.005488","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"9afd0b7a-7864-480a-8c6e-4de6a97729d6","friendlyName":"probe-p33-224316-tzstart-n2"},"initiatorType":"MIT_AUTO","actionType":"RAT_ARM_STATE","phase":"AEP_COMPLETED","initiatorName":"Auto"},"localization":{"text":"Macro \"probe-p33-224316-tzstart-n2\" deactivated"},"requiredPermissions":{}}
+[  83.27s]   N2 +20.0s macro RAT_ARM_STATE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"3081f877-7540-4819-97b4-18d14bb83b31","timestamp":"20261211T174420.002739","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"9afd0b7a-7864-480a-8c6e-4de6a97729d6","friendlyName":"probe-p33-224316-tzstart-n2"},"initiatorType":"MIT_TIMEZONE_EVENT","actionType":"RAT_ARM_STATE","eventId":"722512ce-b988-4574-992f-100f0ace3853"},"external":true,"localization":{"text":"Macro \"probe-p33-224316-tzstart-n2\" activated"},"requiredPermissions":{}}
+[  83.27s]   N2 +20.0s macro RAT_ARM_STATE AEP_COMPLETED init=MIT_AUTO raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"29f9a71e-2b03-438b-ae56-53a16f8e868a","timestamp":"20261211T174420.005488","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"9afd0b7a-7864-480a-8c6e-4de6a97729d6","friendlyName":"probe-p33-224316-tzstart-n2"},"initiatorType":"MIT_AUTO","actionType":"RAT_ARM_STATE","phase":"AEP_COMPLETED","initiatorName":"Auto"},"external":true,"localization":{"text":"Macro \"probe-p33-224316-tzstart-n2\" deactivated"},"requiredPermissions":{}}
+[  83.27s]   N1 +20.0s arm hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 CS_Arm
+[  83.27s]   N2 +20.0s arm hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 CS_Arm
+[  83.28s] ChangeMacros removed tzstart-n2: OK за 7 мс
+
+=== rewrite
+[  84.31s] ChangeTimeZones added pulse-init: OK за 9 мс
+[  84.34s] ChangeTimeZones added rewrite: OK за 23 мс
+[  84.35s] ChangeMacros added rw-n1,rw-n2: OK за 9 мс
+[  84.35s] --- R1 чистая перепись действующей зоны: BEGINNING в 22:45:01 (+20 с, длина 120 с)
+[ 115.29s]   R1 до переписи (+8 с после BEGINNING): срабатывания N1(cam1)=4 N2(cam3)=4 (ждём >0, >0)
+[ 134.28s]   R1 перепись (+30 с после BEGINNING): OK (old=a32d1176-db37-468d-8c8c-0faaf41a08ba new=71f80cd3-63b8-400e-98c2-3c6b59e0b433)
+[ 140.29s]   R1 после переписи: срабатывания N1(cam1)=0 N2(cam3)=0 (ждём 0, 0)
+[ 140.29s]   N1 +0.0s tz ENDING node=Node1 time=17:45:31.041Z
+[ 140.29s]   N2 +0.1s tz ENDING node=Node2 time=17:45:31.083Z
+[ 140.30s] ChangeMacros added rw-dummy: OK за 7 мс
+[ 140.30s] --- R2 перепись одновременно с ChangeMacros чужого макроса (20 повторов)
+[ 154.38s]   R2[01] ok (до: 4/4, после: 0/0)
+[ 168.44s]   R2[02] ok (до: 4/4, после: 0/0)
+[ 182.50s]   R2[03] ok (до: 4/4, после: 0/0)
+[ 196.56s]   R2[04] ok (до: 4/4, после: 0/0)
+[ 210.62s]   R2[05] ok (до: 4/4, после: 0/0)
+[ 224.68s]   R2[06] ok (до: 4/4, после: 0/0)
+[ 238.74s]   R2[07] ok (до: 4/4, после: 0/0)
+[ 252.80s]   R2[08] ok (до: 4/4, после: 0/0)
+[ 266.87s]   R2[09] ok (до: 4/4, после: 0/0)
+[ 280.95s]   R2[10] ok (до: 4/4, после: 0/0)
+[ 296.40s]   R2[11] ok (до: 4/4, после: 0/0)
+[ 312.70s]   R2[12] ok (до: 4/4, после: 0/0)
+[ 327.58s]   R2[13] ok (до: 4/4, после: 0/0)
+[ 342.77s]   R2[14] ok (до: 4/4, после: 0/0)
+[ 358.32s]   R2[15] ok (до: 4/4, после: 0/0)
+[ 374.81s]   R2[16] ok (до: 4/4, после: 0/0)
+[ 390.67s]   R2[17] ok (до: 4/4, после: 0/0)
+[ 406.96s]   R2[18] ok (до: 4/4, после: 0/0)
+[ 421.58s]   R2[19] ok (до: 4/4, после: 0/0)
+[ 436.71s]   R2[20] ok (до: 4/4, после: 0/0)
+[ 436.72s]   R2 контрольный импульс (переименование зоны-импульса): OK
+[ 436.72s]   R2 ИТОГ (20 повторов): openMiss N1=0 N2=0; stuck N1=0 N2=0; pulse healed N1=0/0 N2=0/0
+[ 436.75s] --- R3 макрос time_zone с несуществующей зоной 0bbfc507-46f6-46de-a6f9-e59805e99d0a
+[ 436.76s] ChangeMacros added rw-missing-tz: OK за 17 мс
+[ 441.78s]   R3 охрана камеры 1 (несуществующая зона): срабатывания N1=0 N2=0 (ждём 0, 0)
+[ 443.78s]   R3 ручной LaunchMacro: OK за 2 мс; события N1=2 N2=2
+[ 443.79s] ChangeMacros removed rw-missing-tz: OK за 7 мс
+[ 444.13s] ChangeMacros removed rw-dummy: OK за 342 мс
+[ 445.98s] ChangeMacros removed rw-n1,rw-n2: OK за 1846 мс
+
+=== clean
+[ 446.05s] clean: удалить 8 пробных зон: OK
+[ 446.09s] ChangeMacros removed 3 пробных: OK за 30 мс
+[ 446.09s] BatchGetMacros 0fc9a1a5-6b86-46c8-8207-225dc8e918ac: not_found=[0fc9a1a5-6b86-46c8-8207-225dc8e918ac]

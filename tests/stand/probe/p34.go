@@ -13,8 +13,10 @@ package main
 //           на каждом узле, форма чтения ListTimeZones; затем зона недели (день недели сегодня, ЧЧ:ММ).
 //   gate  — макрос режима time_zone с условием «охрана камеры 1»: охрана до, во время и после зоны —
 //           запускается ли макрос только внутри зоны; ручной LaunchMacro вне зоны.
-//   start — макрос с условием TimeZoneMacroCondition BEGINNING: где и когда он запускается.
-//   clean — удалить зоны probe-p34-* и макросы probe-p33-*, снять охрану.
+//   start   — макрос с условием TimeZoneMacroCondition BEGINNING: где и когда он запускается (Node1 и Node2, П-С-135).
+//   rewrite — П-С-136: перепись листьев действующей зоны (чисто и одновременно с ChangeMacros ×20), зона-импульс,
+//             макрос time_zone со ссылкой на несуществующую зону.
+//   clean   — удалить зоны probe-p34-* и макросы probe-p33-*, снять охрану.
 
 import (
 	"context"
@@ -39,7 +41,7 @@ const p34Prefix = "probe-p34-"
 // и запуск на каждом узле. Включает флаг -p34-raw.
 var p34Raw bool
 
-var p34AllPhases = []string{"read", "zone", "gate", "start", "clean"}
+var p34AllPhases = []string{"read", "zone", "gate", "start", "rewrite", "clean"}
 
 type p34Ev struct {
 	at   time.Time
@@ -51,11 +53,23 @@ type p34Ev struct {
 
 type p34Probe struct {
 	*p33bProbe
+	creds   map[string]string
 	tz, tz2 tzpb.TimeZoneManagerClient
 	dom2    domainpb.DomainServiceClient
 	dom     domainpb.DomainServiceClient
 	mu2     sync.Mutex
 	ev      []p34Ev
+}
+
+func (p *p34Probe) reauth() {
+	c, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	s, err := p.n.conn.Authenticate(c, p.creds["CONFIGURATOR_DEV_NGP_USER"], p.creds["CONFIGURATOR_DEV_NGP_PASSWORD"])
+	if err != nil {
+		p.say("reauth %s: %s", p.n.name, r1Err(err))
+		return
+	}
+	p.n.admin = s.Token
 }
 
 func probeP34(nodes, creds map[string]string, phases, via, via2 string) {
@@ -66,7 +80,8 @@ func probeP34(nodes, creds map[string]string, phases, via, via2 string) {
 	base := &p33Probe{n: n, logic: logicpb.NewLogicServiceClient(n.cc), groups: groupspb.NewGroupManagerClient(n.cc),
 		t0: time.Now(), tag: time.Now().Format("150405")}
 	p := &p34Probe{p33bProbe: &p33bProbe{p33Probe: base, n2: n2, logic2: logicpb.NewLogicServiceClient(n2.cc)},
-		tz: tzpb.NewTimeZoneManagerClient(n.cc), tz2: tzpb.NewTimeZoneManagerClient(n2.cc),
+		creds: creds,
+		tz:    tzpb.NewTimeZoneManagerClient(n.cc), tz2: tzpb.NewTimeZoneManagerClient(n2.cc),
 		dom: domainpb.NewDomainServiceClient(n.cc), dom2: domainpb.NewDomainServiceClient(n2.cc)}
 	want := map[string]bool{"clean": true}
 	if strings.TrimSpace(phases) == "" {
@@ -102,7 +117,10 @@ func probeP34(nodes, creds map[string]string, phases, via, via2 string) {
 				p.gate()
 			case "start":
 				p.start()
+			case "rewrite":
+				p.rewrite()
 			case "clean":
+				p.reauth()
 				p.cleanZones()
 				p.clean()
 				p.disarmAll()
@@ -382,11 +400,293 @@ func (p *p34Probe) start() {
 		b, _ := protojson.Marshal(got.GetConditions()[1])
 		p.say("  чтение условия: %s", string(b))
 	}
-	p.say("--- S зона %s +20…+30 с; ждём 40 с", now.Add(20*time.Second).Format("15:04:05"))
+	p.say("--- S1 (действие на камере Node1) зона %s +20…+30 с; ждём 40 с", now.Add(20*time.Second).Format("15:04:05"))
 	time.Sleep(time.Until(now.Add(40 * time.Second)))
 	p.show(now, "tz", zid)
 	p.show(now, "macro", id)
 	p.change("removed tzstart", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{id}})
+
+	// S2 (П-С-135): то же условие BEGINNING, но действие на камере Node2 (охрана p33bCam3).
+	p.disarmAll()
+	now2 := time.Now().Truncate(time.Second)
+	zid2 := p.addZone("start-n2", &tzpb.TZInterval{Start: p34Abs(now2.Add(20 * time.Second)), LengthSeconds: 10})
+	if zid2 == "" {
+		return
+	}
+	id2 := p32UUID()
+	tzc2 := &logicpb.MacroCondition{Condition: &logicpb.MacroCondition_Timezone{Timezone: &logicpb.TimeZoneMacroCondition{
+		TimezoneId: zid2, BoundaryCase: logicpb.TimeZoneMacroCondition_TB_BEGINING}}}
+	m2 := &logicpb.MacroConfig{Guid: id2, Name: p.name("tzstart-n2"), Mode: p33Common(true),
+		Conditions: map[int32]*logicpb.MacroCondition{1: tzc2},
+		Rules:      map[int32]*logicpb.MacroRule{1: p34ArmAction(p33bCam3, true)}}
+	if p.change("added tzstart-n2", &logicpb.ChangeMacrosRequest{AddedMacros: []*logicpb.MacroConfig{m2}}) != nil {
+		return
+	}
+	p.say("--- S2 (П-С-135, действие на камере Node2 %s) зона %s +20…+30 с; ждём 40 с", p33bCam3, now2.Add(20*time.Second).Format("15:04:05"))
+	time.Sleep(time.Until(now2.Add(40 * time.Second)))
+	p.show(now2, "tz", zid2)
+	p.show(now2, "macro", id2)
+	p.show(now2, "arm", "")
+	p.change("removed tzstart-n2", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{id2}})
+	p.disarmAll()
+}
+
+// --- rewrite (П-С-136) ---
+
+func p34ArmCond(cam string, state eventspb.CameraArmStateEvent_ECameraArmState) *logicpb.MacroCondition {
+	return &logicpb.MacroCondition{Condition: &logicpb.MacroCondition_Arm{Arm: &logicpb.ArmStateCondition{Zone: cam, State: state}}}
+}
+
+func p34ArmAction(cam string, on bool) *logicpb.MacroRule {
+	return &logicpb.MacroRule{Type: &logicpb.MacroRule_Action{Action: &logicpb.MacroActionRule{
+		Action: &logicpb.Action{Type: &logicpb.Action_ArmState{ArmState: &logicpb.ArmStateAction{Zone: cam, NewState: on}}}}}}
+}
+
+func (p *p34Probe) countMacro(since time.Time, id string) (n1, n2 int) {
+	p.mu2.Lock()
+	defer p.mu2.Unlock()
+	for _, e := range p.ev {
+		if e.at.After(since) && e.kind == "macro" && strings.EqualFold(e.id, id) {
+			if e.node == "N1" {
+				n1++
+			} else {
+				n2++
+			}
+		}
+	}
+	return n1, n2
+}
+
+func (p *p34Probe) testGateBoth(m1, m2 string) (f1, f2 int) {
+	t0 := time.Now()
+	p.arm(p33bCam1, true)
+	p.arm(p33bCam3, true)
+	time.Sleep(1500 * time.Millisecond)
+	p.arm(p33bCam1, false)
+	p.arm(p33bCam3, false)
+	time.Sleep(1500 * time.Millisecond)
+	a1, b1 := p.countMacro(t0, m1)
+	a2, b2 := p.countMacro(t0, m2)
+	return a1 + b1, a2 + b2
+}
+
+func (p *p34Probe) rewriteZoneLeaf(zid, oldLeafID string, start time.Time, lengthSec uint32) (string, error) {
+	newLeafID := p32UUID()
+	ctx, cancel := p.tzCtx(p.n)
+	defer cancel()
+	req := &tzpb.ChangeTimeZonesRequest{
+		RemovedIntervals: []string{oldLeafID},
+		AddedIntervals: []*tzpb.ChangeTimeZonesRequest_NewIntervalEntry{{
+			TimezoneId: zid,
+			Value:      &tzpb.TZInterval{Id: newLeafID, Start: p34Abs(start), LengthSeconds: lengthSec},
+		}},
+	}
+	_, err := p.tz.ChangeTimeZones(ctx, req)
+	return newLeafID, err
+}
+
+func (p *p34Probe) pulseRename(pulseZid, label string) error {
+	ctx, cancel := p.tzCtx(p.n)
+	defer cancel()
+	_, err := p.tz.ChangeTimeZones(ctx, &tzpb.ChangeTimeZonesRequest{
+		ModifiedZones: []*tzpb.TimeZone{{Id: pulseZid, Name: p34Prefix + p.tag + "-pulse-" + label}},
+	})
+	return err
+}
+
+func (p *p34Probe) rewrite() {
+	p.reauth()
+	p.disarmAll()
+
+	// Создаём зону-импульс (пустую, для проверки лечения переименованием).
+	pulseZid := p.addZone("pulse-init")
+	if pulseZid == "" {
+		return
+	}
+
+	// --- R1: чистая перепись действующей зоны (без параллельного ChangeMacros) ---
+	now := time.Now().Truncate(time.Second)
+	leaf1 := &tzpb.TZInterval{Start: p34Abs(now.Add(20 * time.Second)), LengthSeconds: 120}
+	zid := p.addZone("rewrite", leaf1)
+	if zid == "" {
+		return
+	}
+	curLeafID := leaf1.GetId()
+
+	m1ID := p32UUID()
+	m2ID := p32UUID()
+	m1 := &logicpb.MacroConfig{Guid: m1ID, Name: p.name("rw-n1"),
+		Mode:       &logicpb.MacroMode{Enabled: true, Type: &logicpb.MacroMode_TimeZone{TimeZone: &logicpb.MacroModeTimeZone{TimezoneId: zid}}},
+		Conditions: map[int32]*logicpb.MacroCondition{1: p34ArmCond(p33bCam1, eventspb.CameraArmStateEvent_CS_Arm)},
+		Rules:      map[int32]*logicpb.MacroRule{1: p33bWrite(1000, 0, nil)}}
+	m2 := &logicpb.MacroConfig{Guid: m2ID, Name: p.name("rw-n2"),
+		Mode:       &logicpb.MacroMode{Enabled: true, Type: &logicpb.MacroMode_TimeZone{TimeZone: &logicpb.MacroModeTimeZone{TimezoneId: zid}}},
+		Conditions: map[int32]*logicpb.MacroCondition{1: p34ArmCond(p33bCam3, eventspb.CameraArmStateEvent_CS_Arm)},
+		Rules:      map[int32]*logicpb.MacroRule{1: p33bWrite(1000, 0, nil)}}
+	if p.change("added rw-n1,rw-n2", &logicpb.ChangeMacrosRequest{AddedMacros: []*logicpb.MacroConfig{m1, m2}}) != nil {
+		return
+	}
+	defer p.change("removed rw-n1,rw-n2", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{m1ID, m2ID}})
+
+	p.say("--- R1 чистая перепись действующей зоны: BEGINNING в %s (+20 с, длина 120 с)", now.Add(20*time.Second).Format("15:04:05"))
+	time.Sleep(time.Until(now.Add(28 * time.Second)))
+	open1, open2 := p.testGateBoth(m1ID, m2ID)
+	p.say("  R1 до переписи (+8 с после BEGINNING): срабатывания N1(cam1)=%d N2(cam3)=%d (ждём >0, >0)", open1, open2)
+
+	time.Sleep(time.Until(now.Add(50 * time.Second)))
+	tRw := time.Now()
+	newLeaf, err := p.rewriteZoneLeaf(zid, curLeafID, time.Now().Truncate(time.Second).Add(600*time.Second), 60)
+	p.say("  R1 перепись (+30 с после BEGINNING): %s (old=%s new=%s)", r1ErrOK(err), curLeafID, newLeaf)
+	if err == nil {
+		curLeafID = newLeaf
+	}
+	time.Sleep(3 * time.Second)
+	after1, after2 := p.testGateBoth(m1ID, m2ID)
+	p.say("  R1 после переписи: срабатывания N1(cam1)=%d N2(cam3)=%d (ждём 0, 0)", after1, after2)
+	p.show(tRw, "tz", zid)
+	if after1 > 0 || after2 > 0 {
+		perr := p.pulseRename(pulseZid, "r1")
+		p.say("  R1 импульс после залипания: %s", r1ErrOK(perr))
+		time.Sleep(2 * time.Second)
+		h1, h2 := p.testGateBoth(m1ID, m2ID)
+		p.say("  R1 после импульса: N1=%d N2=%d", h1, h2)
+	}
+
+	// --- R2: перепись действующей зоны одновременно с ChangeMacros чужого пробного макроса (20 повторов) ---
+	dummyID := p32UUID()
+	dummy := &logicpb.MacroConfig{Guid: dummyID, Name: p.name("rw-dummy-0"), Mode: p33Common(false)}
+	if p.change("added rw-dummy", &logicpb.ChangeMacrosRequest{AddedMacros: []*logicpb.MacroConfig{dummy}}) != nil {
+		return
+	}
+	defer p.change("removed rw-dummy", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{dummyID}})
+
+	const reps = 20
+	var stuckN1, stuckN2, healTryN1, healOkN1, healTryN2, healOkN2, openMissN1, openMissN2 int
+	p.say("--- R2 перепись одновременно с ChangeMacros чужого макроса (%d повторов)", reps)
+	for rep := 1; rep <= reps; rep++ {
+		if rep == 11 {
+			p.reauth()
+		}
+		// 1. Включаем зону (начало через 4 с, длина 120 с).
+		rNow := time.Now().Truncate(time.Second)
+		actLeaf, err := p.rewriteZoneLeaf(zid, curLeafID, rNow.Add(4*time.Second), 120)
+		if err != nil {
+			p.say("  R2[%02d] ошибка открытия зоны: %s", rep, r1Err(err))
+			continue
+		}
+		curLeafID = actLeaf
+		time.Sleep(6 * time.Second)
+
+		o1, o2 := p.testGateBoth(m1ID, m2ID)
+		if o1 == 0 || o2 == 0 {
+			if o1 == 0 {
+				openMissN1++
+			}
+			if o2 == 0 {
+				openMissN2++
+			}
+			p.say("  R2[%02d] ВНИМАНИЕ: до переписи зона не открылась (N1=%d N2=%d), пробуем импульс", rep, o1, o2)
+			_ = p.pulseRename(pulseZid, fmt.Sprintf("open-%d", rep))
+			time.Sleep(2 * time.Second)
+			o1, o2 = p.testGateBoth(m1ID, m2ID)
+			p.say("  R2[%02d] после импульса на открытие: N1=%d N2=%d", rep, o1, o2)
+		}
+
+		// 2. Одновременно: ChangeMacros чужого макроса (на повторах 11..20 — пачка из 3 правок) и перепись зоны на +600 с.
+		startCh := make(chan struct{})
+		var wg sync.WaitGroup
+		var rwLeaf string
+		var rwErr error
+		wg.Add(2)
+		go func(r int) {
+			defer wg.Done()
+			<-startCh
+			burst := 1
+			if r > 10 {
+				burst = 3
+			}
+			for b := 0; b < burst; b++ {
+				dm := &logicpb.MacroConfig{Guid: dummyID, Name: p.name(fmt.Sprintf("rw-dummy-%d-%d", r, b)), Mode: p33Common(false)}
+				ctx, cancel := p.ctx()
+				_, _ = p.logic.ChangeMacros(ctx, &logicpb.ChangeMacrosRequest{ModifiedMacros: []*logicpb.MacroConfig{dm}})
+				cancel()
+			}
+		}(rep)
+		go func() {
+			defer wg.Done()
+			<-startCh
+			rwLeaf, rwErr = p.rewriteZoneLeaf(zid, curLeafID, time.Now().Truncate(time.Second).Add(600*time.Second), 60)
+		}()
+		close(startCh)
+		wg.Wait()
+		if rwErr != nil {
+			p.say("  R2[%02d] ошибка переписи зоны: %s", rep, r1Err(rwErr))
+			continue
+		}
+		curLeafID = rwLeaf
+
+		time.Sleep(2 * time.Second)
+		s1, s2 := p.testGateBoth(m1ID, m2ID)
+		if s1 > 0 || s2 > 0 {
+			if s1 > 0 {
+				stuckN1++
+			}
+			if s2 > 0 {
+				stuckN2++
+			}
+			perr := p.pulseRename(pulseZid, fmt.Sprintf("heal-%d", rep))
+			time.Sleep(2 * time.Second)
+			h1, h2 := p.testGateBoth(m1ID, m2ID)
+			if s1 > 0 {
+				healTryN1++
+				if h1 == 0 {
+					healOkN1++
+				}
+			}
+			if s2 > 0 {
+				healTryN2++
+				if h2 == 0 {
+					healOkN2++
+				}
+			}
+			p.say("  R2[%02d] ЗАЛИП: после переписи N1=%d N2=%d -> импульс (%s) -> N1=%d N2=%d", rep, s1, s2, r1ErrOK(perr), h1, h2)
+		} else {
+			p.say("  R2[%02d] ok (до: %d/%d, после: 0/0)", rep, o1, o2)
+		}
+	}
+	if stuckN1 == 0 && stuckN2 == 0 {
+		perr := p.pulseRename(pulseZid, "final")
+		p.say("  R2 контрольный импульс (переименование зоны-импульса): %s", r1ErrOK(perr))
+	}
+	p.say("  R2 ИТОГ (%d повторов): openMiss N1=%d N2=%d; stuck N1=%d N2=%d; pulse healed N1=%d/%d N2=%d/%d",
+		reps, openMissN1, openMissN2, stuckN1, stuckN2, healOkN1, healTryN1, healOkN2, healTryN2)
+
+	// --- R3: макрос time_zone со ссылкой на несуществующую зону ---
+	p.reauth()
+	missingZoneID := p32UUID()
+	mMissID := p32UUID()
+	mMiss := &logicpb.MacroConfig{Guid: mMissID, Name: p.name("rw-missing-tz"),
+		Mode:       &logicpb.MacroMode{Enabled: true, Type: &logicpb.MacroMode_TimeZone{TimeZone: &logicpb.MacroModeTimeZone{TimezoneId: missingZoneID}}},
+		Conditions: map[int32]*logicpb.MacroCondition{1: p34ArmCond(p33bCam1, eventspb.CameraArmStateEvent_CS_Arm)},
+		Rules:      map[int32]*logicpb.MacroRule{1: p33bWrite(1000, 0, nil)}}
+	p.say("--- R3 макрос time_zone с несуществующей зоной %s", missingZoneID)
+	if err := p.change("added rw-missing-tz", &logicpb.ChangeMacrosRequest{AddedMacros: []*logicpb.MacroConfig{mMiss}}); err == nil {
+		defer p.change("removed rw-missing-tz", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{mMissID}})
+		time.Sleep(2 * time.Second)
+		tArm := time.Now()
+		p.arm(p33bCam1, true)
+		time.Sleep(1500 * time.Millisecond)
+		p.arm(p33bCam1, false)
+		time.Sleep(1500 * time.Millisecond)
+		ma1, ma2 := p.countMacro(tArm, mMissID)
+		p.say("  R3 охрана камеры 1 (несуществующая зона): срабатывания N1=%d N2=%d (ждём 0, 0)", ma1, ma2)
+		tMan := time.Now()
+		d, lerr := p.launchOnce(mMissID)
+		time.Sleep(2 * time.Second)
+		ml1, ml2 := p.countMacro(tMan, mMissID)
+		p.say("  R3 ручной LaunchMacro: %s за %d мс; события N1=%d N2=%d", r1ErrOK(lerr), d.Milliseconds(), ml1, ml2)
+	}
+	p.disarmAll()
 }
 
 // --- clean ---
