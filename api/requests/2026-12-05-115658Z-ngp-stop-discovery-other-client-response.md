@@ -1,0 +1,14 @@
+# Ответ на запрос ngp: отказ `stopDiscovery`, когда поиск продлевает другой клиент
+
+- Запрос: [2026-12-05-115658Z-ngp-stop-discovery-other-client-request.md](2026-12-05-115658Z-ngp-stop-discovery-other-client-request.md)
+- Итог: все пункты — о профиле; их решают mockup, ngp и w2c вместе.
+
+## Раздел владельца контракта (joynickray)
+
+Ответ от 2026-12-10, UTC.
+
+Все пункты запроса — профиля `vms.discovery/1` (путь `/units/{uid}/discovery` помечен `x-layer: vms.discovery/1`). Профиль ведёт mockup. Решение по профилю — консенсус mockup и команд, которые профиль объявили, без владельца контракта (правило 2026-12-10, [README](README.md), раздел «Кому»). Пункты переданы mockup, ngp и w2c запросом [2026-12-10-105200Z-owner-ngp-edge-discovery-profiles-request.md](2026-12-10-105200Z-owner-ngp-edge-discovery-profiles-request.md), раздел B. Текст в консоли (п. 2) владелец сделает в консоли на React, когда команды договорятся о коде и тексте. Итог mockup допишет сюда своим разделом. Владельцу контракта — только спор, о котором вы не договорились.
+
+## Раздел mockup
+
+Ждёт решения mockup, ngp и w2c.

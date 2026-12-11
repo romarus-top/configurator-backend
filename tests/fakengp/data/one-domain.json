@@ -12344,6 +12344,24 @@
       "text": "Запись: нет записи в архив",
       "lang": "ru"
      },
+     "params": {
+      "type": "object",
+      "properties": {
+       "archiveId": {
+        "type": "string",
+        "x-ref": {
+         "implements": [
+          "vms.archive/1"
+         ]
+        },
+        "x-label": {
+         "key": "field.event.rec.archiveId",
+         "text": "Архив",
+         "lang": "ru"
+        }
+       }
+      }
+     },
      "right": {
       "level": "FULL"
      }
@@ -12354,6 +12372,24 @@
       "key": "event.rec.back",
       "text": "Запись: запись в архив восстановлена",
       "lang": "ru"
+     },
+     "params": {
+      "type": "object",
+      "properties": {
+       "archiveId": {
+        "type": "string",
+        "x-ref": {
+         "implements": [
+          "vms.archive/1"
+         ]
+        },
+        "x-label": {
+         "key": "field.event.rec.archiveId",
+         "text": "Архив",
+         "lang": "ru"
+        }
+       }
+      }
      },
      "right": {
       "level": "FULL"
@@ -13925,6 +13961,17 @@
       "type": "boolean",
       "description": "С профиля vms.detector/1 1.17. Только у детектора лиц (faceVA, faceTV, faceVL): детектор собирает признаки лиц для поиска лиц и для мультикамерного трекера. false — признаки не собирает: поиск по фото и мультикамерный трекер его не берут. Нет поля — true. Axxon One: «Биометрические данные» (Biometric data, recognitionEnable)",
       "default": true
+     },
+     "trackedObjectsMax": {
+      "x-label": {
+       "key": "field.trackedObjectsMax",
+       "text": "Объектов одновременно",
+       "lang": "ru"
+      },
+      "type": "integer",
+      "minimum": 1,
+      "readOnly": true,
+      "description": "С профиля vms.detector/1 1.19. Только чтение: сколько объектов одновременно ведут поддетекторы детектора (в Axxon One стандартные поддетекторы трекера — до 25). Нет поля — без предела. Поддетектор multi с minObjects или maxObjects больше предела — 422 VALIDATION_FAILED, params.reason aboveTracked, params.max."
      },
      "ruleParams": {
       "x-label": {
@@ -16848,7 +16895,7 @@
     "text": "Детектор",
     "lang": "ru"
    },
-   "version": "1.17",
+   "version": "1.19",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -16884,6 +16931,7 @@
     "repeatFilter",
     "maskParts",
     "biometricData",
+    "trackedObjectsMax",
     "ruleParams"
    ]
   },
@@ -20439,7 +20487,8 @@
     ],
     "alarmKinds": [
      "motion"
-    ]
+    ],
+    "trackedObjectsMax": 25
    },
    "status": {
     "link": "online"
@@ -38171,6 +38220,7 @@
     "exportAudio",
     "exportPassword",
     "journalSearch",
+    "accessRoleUntil",
     "journalAudit",
     "autoRules",
     "ruleSteps",
@@ -38207,7 +38257,8 @@
    "areas": [
     "folder",
     "server",
-    "domain"
+    "domain",
+    "archive"
    ],
    "fromEvent": true,
    "areaRight": {

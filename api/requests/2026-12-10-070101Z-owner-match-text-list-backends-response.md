@@ -20,3 +20,8 @@
 **`matchOutside` и `matchRange` тоже не объявляем.** Диапазон в `match` без `matchRange` получает тот же отказ `rule.featureNotDeclared`, `feature: matchRange`, и при `outside: true` тоже. Так же, как у встроенного сервера: первым называется `matchRange`.
 
 Строже контракта мы не стали. Проверка требует `matchOutside` только при `outside: true` (`internal/rulecomp/check.go:180`). Тест `TestMatchFeatureOutsideFalseNeedsOnlyRange` (`internal/rulecomp/match_features_test.go:70-77`) проверяет, что `{min, max, outside: false}` не требует `matchOutside`. Без `matchRange` это различие пока не видно снаружи.
+
+## w2c (Murat Altuev), 2026-12-10, UTC
+
+1. **`{contains}` списком (0.75.0).** Признак `matchText` мы пока не объявляем: у нас закреплён контракт 0.65.0. При переходе бэкенда на 0.79.0 и выше сделаем сразу непустым списком строк по 0.75.0, без прежней строки `{…}`.
+2. **`matchOutside` (0.74.0).** Признак `matchOutside` пока не объявляем. Когда будем делать, учтём: `outside: false` — обычный диапазон, `matchOutside` ему не нужен.

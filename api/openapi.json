@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.75.0",
+    "version": "0.79.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -1265,7 +1265,7 @@
           "automation"
         ],
         "summary": "Запустить правило сейчас",
-        "description": "Действия выполняются на устройствах (у «Только журнал» — только запись). Приглушение и окна обслуживания запуск вручную не останавливают",
+        "description": "Действия выполняются на устройствах (у «Только журнал» — только запись). Приглушение и окна обслуживания запуск вручную не останавливают С 0.79.0 человеку нужно право macro FULL на это правило хотя бы у одной его роли: исключение macro:<ruleId> (Role.objectAccess), иначе умолчание роли kindAccess.macro; встроенная «Администратор» может всё. Нет — 403 PERMISSION_DENIED, params.right {class: macro, level: FULL}. Запуск по событию и расписанию права человека не проверяет",
         "parameters": [
           {
             "name": "ruleId",
@@ -1308,6 +1308,9 @@
             "$ref": "#/components/responses/Problem"
           },
           "default": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
             "$ref": "#/components/responses/Problem"
           }
         }
@@ -1373,7 +1376,7 @@
           "automation"
         ],
         "summary": "Повторить невыполненные шаги запуска",
-        "description": "Ещё раз выполняются только отказавшие шаги — такими, какими они были в том запуске",
+        "description": "Ещё раз выполняются только отказавшие шаги — такими, какими они были в том запуске С 0.79.0 человеку нужно право macro FULL на это правило хотя бы у одной его роли: исключение macro:<ruleId> (Role.objectAccess), иначе умолчание роли kindAccess.macro; встроенная «Администратор» может всё. Нет — 403 PERMISSION_DENIED, params.right {class: macro, level: FULL}. Запуск по событию и расписанию права человека не проверяет",
         "parameters": [
           {
             "name": "ruleId",
@@ -1425,6 +1428,9 @@
             "$ref": "#/components/responses/Problem"
           },
           "default": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
             "$ref": "#/components/responses/Problem"
           }
         }
@@ -4843,7 +4849,7 @@
           "access"
         ],
         "summary": "Группы: страницы",
-        "description": "Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}, пустые items при живом nextCursor законны.",
+        "description": "Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}, пустые items при живом nextCursor законны. Группы пользователей необязательны (с 0.77.0): система без групп эту операцию не объявляет, тогда Access.groups пуст, клиент групп не показывает и /access/groups не читает, а изменение kind: group в POST /access/apply — 422 NOT_SUPPORTED, field: changes.",
         "parameters": [
           {
             "name": "limit",
@@ -9151,7 +9157,7 @@
               },
               "to": {
                 "type": "string",
-                "description": "email, push: адрес или получатель"
+                "description": "email: адрес. push: получатель — логин пользователя или роль в виде role:<id роли> (как «Кому» в Axxon One: пользователь или роль). Строка, которая начинается с role:, — всегда роль: логин с такой приставкой получателем push указать нельзя. Другая строка — как раньше: получатель как есть"
               },
               "subject": {
                 "type": "string",
@@ -9732,7 +9738,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "Пояснение к шагу кодом или null. С 0.78.0 код fire.noTrace — система не сообщает ход выполнения (правило исполняет VMS без трассы): шаг остаётся state: waiting, клиент пишет «ход выполнения не известен», а не «ждёт»"
                 },
                 "depth": {
                   "type": "integer",
@@ -10191,7 +10198,7 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Срок назначения: id роли → дата"
+            "description": "Срок назначения: id роли → дата. Только у системы с возможностью accessRoleUntil (с 0.77.0); без неё — пустой объект, непустой — 422 NOT_SUPPORTED, field: roleUntil"
           },
           "lastLoginDate": {
             "type": [
@@ -11203,6 +11210,17 @@
             },
             "description": "Что из логики и расписания правила исполняет система: whenAny — Rule.whenLogic: any, condAny — Rule.condLogic: any, every — Rule.runAt.everyMin и randomShift, matchRange (с 0.58.0) — диапазон {min, max} в RuleTrigger.match (и в событии шага waitEvent). matchOutside (с 0.71.0) — диапазон с outside: true («вне диапазона»), только вместе с matchRange. matchText (с 0.73.0) — «содержит» {contains: [\"<слово>\", …]} у строкового поля в RuleTrigger.match (и в событии шага waitEvent). Чего нет в списке, того форма не предлагает; включённое правило с этим — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature. Нет поля — ничего из перечисленного не исполняется"
           },
+          "ruleStoredOnly": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ratePerMinute",
+                "repeat"
+              ]
+            },
+            "description": "С 0.78.0. Поля правила, которые система хранит, но не исполняет: ratePerMinute — ограничение частоты запусков, repeat — что делать с новым событием во время прежнего запуска. Поле хранится и читается как прежде, отказа нет; клиент показывает его с пометкой «система не исполняет» или прячет. Нет поля или пустой список — система исполняет оба поля, как до 0.78.0"
+          },
           "ruleStarts": {
             "type": "array",
             "items": {
@@ -11237,7 +11255,7 @@
               },
               "areaRight": {
                 "$ref": "#/components/schemas/Right",
-                "description": "Право назвать область (папку, сервер, домен) в цели правила: уровень класса на самой папке или домене (folderAccess по uid), иначе Role.kindAccess; у сервера — только kindAccess. Нет поля — область правом не судится"
+                "description": "Право назвать область (папку, сервер, домен, хранилище) в цели правила: уровень класса на самой папке или домене (folderAccess по uid), иначе Role.kindAccess; у сервера и хранилища (archive и другие области по семейству видов) — только kindAccess: folderAccess по их uid не бывает. Нет поля — область правом не судится"
               },
               "areaLayouts": {
                 "type": "object",
@@ -11370,6 +11388,8 @@
           "accessDepth",
           "accessRestrictions",
           "accessUserRights",
+          "accessLoginRules",
+          "accessRoleUntil",
           "exportVideo",
           "exportFrame",
           "exportLiveFrame",
@@ -11406,6 +11426,8 @@
           "accessDepth": "Глубина просмотра архива: RoleGlobal.depth. Без неё значение не 0 — 422 NOT_SUPPORTED",
           "accessRestrictions": "Запреты роли: RoleGlobal.restr. Без неё непустое значение — 422 NOT_SUPPORTED",
           "accessUserRights": "Права на права пользователей: выбор RoleGlobal.ur. Без неё ur следует за функцией: ALL при USERS_RIGHTS_SETUP, иначе NO; другое значение — 422 NOT_SUPPORTED",
+          "accessRoleUntil": "Сроки назначений ролей (с 0.77.0): AccessUser.roleUntil, UserGroup.rolesUntil. Без неё roleUntil пуст, rolesUntil — null; другое значение в POST /access/apply — 422 NOT_SUPPORTED, field — имя поля",
+          "accessLoginRules": "Требования к логину (с 0.76.0): AccessPolicy.loginMinLength, loginMinDigits, loginNotRoleName. Без неё поля только по умолчанию (0, 0, false), другое значение в PATCH /access/policy — 422 NOT_SUPPORTED, field — имя поля",
           "exportVideo": "Выгрузка видео: видеоформаты и отрезки",
           "exportFrame": "Кадр архива и печать",
           "exportLiveFrame": "Живой кадр",
@@ -12922,7 +12944,7 @@
         "properties": {
           "include": {
             "type": "array",
-            "description": "Объекты и области: {uid} — объект; {area, uid} — папка, сервер (объекты, которые он ведёт), домен",
+            "description": "Объекты и области: {uid} — объект; {area, uid} — папка, сервер (объекты, которые он ведёт), домен, хранилище (archive: его тома и камеры, которые в него пишут). Код области — вид узла uid; вида с таким кодом нет — семейство видов <код>.* (archive — хранилище любого вида archive.*). Узел другого вида — битая цель",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -15924,7 +15946,7 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Срок назначения: id роли → дата"
+            "description": "Срок назначения: id роли → дата. Только у системы с возможностью accessRoleUntil (с 0.77.0); без неё — пустой объект, непустой — 422 NOT_SUPPORTED, field: roleUntil"
           },
           "lastLoginDate": {
             "type": [
@@ -16032,6 +16054,10 @@
           "reason": {
             "type": "string",
             "description": "Почему — словами сервера, форма показывает как есть. У watching пусто"
+          },
+          "code": {
+            "type": "string",
+            "description": "С 0.78.0, необязательно. Причина кодом, для подписи в интерфейсе; reason остаётся текстом и тогда. Известные коды: rule.changedOutside — содержимое правила в системе изменил другой клиент (не через этот API), правило показано в прежнем виде, state: refused. Список открыт: незнакомый код клиент показывает текстом reason. Нет поля — только reason"
           },
           "modeId": {
             "type": [

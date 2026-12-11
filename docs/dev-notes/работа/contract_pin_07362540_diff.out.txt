@@ -1,0 +1,103 @@
+VERSION 94a5291a=0.75.0 07362540=0.79.0
+COUNTS operations 147->147 schemas 224->224
+OPERATIONS added=0 removed=0 moved=0
+  ~ listAccessGroups: description
+  ~ retryRuleFire: responses[+403], description
+  ~ runRule: responses[+403], description
+OPERATIONS changed=3
+SCHEMAS added=0 removed=0
+  ~ AccessUser: properties ~roleUntil
+  ~ AccessUserWrite: properties ~roleUntil
+  ~ Feature: enum +accessLoginRules,accessRoleUntil
+  ~ Reference: properties +ruleStoredOnly; properties ~ruleTargets
+  ~ RuleAction: вложенные ключи, описание или другое
+  ~ RuleFire: properties ~steps
+  ~ RuleStatus: properties +code
+  ~ RuleTarget: properties ~include
+SCHEMAS changed=8
+DECLARED
+  = getMe
+  = getReference
+  = stream
+  = putStreamWatch
+  = getTreeChildren
+  = getTreePaths
+  = listUnits
+  = getUnit
+  = listKinds
+  = getKind
+  = getUnitSchema
+  = patchUnit
+  = listOperations
+  = createOperation
+  = getOperation
+  = cancelOperation
+  = retryFailedOperation
+  = revertOperation
+  = redoOperation
+  = createUnits
+  = deleteUnit
+  = deleteObjects
+  = getCreatable
+  = validateUnits
+  = moveUnit
+  = runUnitAction
+  = runKindAction
+  = getUnitTimeline
+  = getUnitRecordingDays
+  = listUnitBookmarks
+  = createUnitBookmark
+  = fetchUnitArchive
+  = putUnitPtz
+  = deleteUnitPtz
+  = putUnitPreset
+  = deleteUnitPreset
+  = listUnitPosRaw
+  = listLicenses
+  = getExportGrant
+  = getExportReference
+  = checkExport
+  = listExports
+  = createExport
+  = getExport
+  = deleteExport
+  = cancelExport
+  = retryExport
+  = getExportFileLink
+  = getDiscovery
+  = startDiscovery
+  = stopDiscovery
+  = getAccess
+  = listAccessUsers
+  ~ listAccessGroups: description
+  = listAccessHistory
+  = listAccessCellHistory
+  = listRoleObjects
+  = applyAccess
+  = getAccessPolicy
+  = patchAccessPolicy
+  = unlockAccessUser
+  = listRules
+  = getRule
+  = listRuleVersions
+  = createRule
+  = putRule
+  = updateRules
+  = reorderRules
+  ~ runRule: responses[+403], description
+BREAKING declared (сторона: схема.путь — изменение)
+BREAKING declared_operations=0
+FIXTURE units 358->358 added=0 removed=0 changed=1
+FIXTURE added_kinds {}
+FIXTURE changed_kinds {'det': 1}
+FIXTURE sections_changed kinds,profiles,reference,units
+PROFILES count 27->27 added=0 removed=0
+  ~ vms.detector/1 version=1.17->1.19
+REFERENCE capabilities
+  ~ features
+REFERENCE top_level
+  ~ capabilities.features
+  ~ ruleTargets.areas
+SNAPSHOT openapi new_sha256=0df1e79dcc51874881b09739d913f2a5c616cd064849a9a3a4e3211704271a72 current_matches=False
+SNAPSHOT fixture new_sha256=b4a8e9831df9cb971bf3249b4afb054d6a82ceef2d3bff001b23b2d5125f6dbc current_matches=False
+SNAPSHOT reference new_sha256=7d528c8096c509ab1b72b10aba1d5fcf0ddfa4fa4c10dbe1220328c1b5be0e1a current_matches=False
