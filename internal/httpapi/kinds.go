@@ -63,27 +63,6 @@ func getKind(catalog *kinds.Catalog, sessions Sessions) http.Handler {
 	})
 }
 
-// getUnitSchema — GET /units/{uid}/schema. Схема объекта в 0.2 не отдаётся (В-18):
-// объект есть — 422 NOT_SUPPORTED, нет — 404.
-func getUnitSchema(src IndexSource, sessions Sessions) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			idx, err := src.Index(ctx, session)
-			if err != nil {
-				return err
-			}
-			_, err = idx.Get(r.PathValue("uid"))
-			return err
-		})
-		if err != nil {
-			writeIndexProblem(w, err, "Объект")
-			return
-		}
-		problem.Write(w, problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported,
-			"Схема объекта не поддерживается: пределы берутся из описания вида"))
-	})
-}
-
 // etagMatches сравнивает If-None-Match со списком тегов через запятую (RFC 9110, 13.1.2:
 // для GET сравнение слабое, префикс W/ не учитывается).
 func etagMatches(header, etag string) bool {

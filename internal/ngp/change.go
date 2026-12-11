@@ -215,6 +215,8 @@ func changeProperty(name string, value any) (*configpb.Property, error) {
 			return nil, err
 		}
 		property.Value = &configpb.Property_ValueProperties{ValueProperties: &configpb.PropertyGroup{Properties: group}}
+	case StringList:
+		property.StringListValue = &configpb.StringListValue{Values: append([]string(nil), value...)}
 	case SimplePolygon:
 		polygon := &primitivepb.SimplePolygon{}
 		for _, point := range value.Points {

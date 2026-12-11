@@ -151,3 +151,35 @@ func TestImplementsWithoutProfilesIsEmptyArray(t *testing.T) {
 		}
 	}
 }
+
+// TestSchemaPerUnitOnlyCamera — схему объекта объявляет только камера: параметры драйвера NGP (drv.*)
+// пропускает patternProperties схемы вида; остальные виды своей схемы объекта не имеют.
+func TestSchemaPerUnitOnlyCamera(t *testing.T) {
+	var document struct {
+		Items []struct {
+			Kind          string `json:"kind"`
+			SchemaPerUnit bool   `json:"schemaPerUnit"`
+			Schema        struct {
+				AdditionalProperties *bool                     `json:"additionalProperties"`
+				PatternProperties    map[string]map[string]any `json:"patternProperties"`
+			} `json:"schema"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(embeddedKinds, &document); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range document.Items {
+		if item.Kind == "camera" {
+			if !item.SchemaPerUnit {
+				t.Error("camera: нет schemaPerUnit")
+			}
+			if _, ok := item.Schema.PatternProperties[`^drv\.`]; !ok || item.Schema.AdditionalProperties == nil || *item.Schema.AdditionalProperties {
+				t.Errorf("camera: patternProperties %v, additionalProperties %v", item.Schema.PatternProperties, item.Schema.AdditionalProperties)
+			}
+			continue
+		}
+		if item.SchemaPerUnit || item.Schema.PatternProperties != nil {
+			t.Errorf("%s: schemaPerUnit %v, patternProperties %v", item.Kind, item.SchemaPerUnit, item.Schema.PatternProperties)
+		}
+	}
+}

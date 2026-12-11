@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"configurator-backend/internal/drvparams"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
@@ -113,8 +114,9 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 		}
 		uid := r.PathValue("uid")
 		var out patchOutcome
+		var driver []drvparams.Field
 		err = sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			out = patchOutcome{}
+			out, driver = patchOutcome{}, nil
 			p := &patchRun{
 				w: wr, src: src, catalog: catalog, publisher: publisher, session: session, operations: operations,
 				uid: uid, ifMatch: ifMatch, body: body, owner: wr.Instance + "/" + requestID(),
@@ -124,6 +126,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 			}
 			out.entry = readRecordDepth(ctx, wr.NGP, out.idx, out.entry, time.Now())
 			out.entry = readPresets(ctx, wr.NGP, out.entry)
+			driver = cameraDriverValues(ctx, wr.NGP, out.idx, out.entry)
 			return nil
 		})
 		if err != nil {
@@ -138,7 +141,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 			return
 		}
 		w.Header().Set("ETag", `"`+out.entry.Version+`"`)
-		writeHandlerJSON(w, renderUnitWithSummary(out.entry, out.idx, time.Now(), standState(r.Context())))
+		writeHandlerJSON(w, withDriverValues(renderUnitWithSummary(out.entry, out.idx, time.Now(), standState(r.Context())), driver))
 	})
 }
 
@@ -167,6 +170,8 @@ type patchRun struct {
 	body          []byte
 	owner         string
 	streamChanged bool
+	// drv — правка параметров драйвера камеры (drv.*), проверенная по схеме объекта; пишется тем же ChangeConfig.
+	drv []drvparams.Change
 }
 
 // writeTarget — что правка пишет: свойства видеоканала и устройства NGP и props записи SharedKV.
@@ -203,13 +208,18 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		out.problem = denied
 		return err
 	}
+	// Поля драйвера камеры (drv.*) проверяет схема объекта, а не вида: из тела для проверки по виду они уходят.
+	body, drvProps := p.body, map[string]any(nil)
+	if cached.Kind == "camera" {
+		body, drvProps = splitDriverFields(p.body)
+	}
 	lookup := indexLookup{idx: idx, missing: new([]string)}
-	patch, pr := unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, p.body, lookup)
+	patch, pr := unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, body, lookup)
 	if pr != nil {
 		// Ссылка x-ref правки не нашлась: объект мог создать другой экземпляр мгновение назад.
 		if next, waited := p.w.Miss.Await(ctx, p.src, p.session, idx, *lookup.missing); waited {
 			idx = next
-			patch, pr = unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx: idx})
+			patch, pr = unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, body, indexLookup{idx: idx})
 		}
 	}
 	if pr != nil {
@@ -246,6 +256,13 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		p.runSingle(ctx, out, idx, cached, patch)
 		return nil
 	}
+	if cached.Kind == "camera" && len(drvProps) > 0 && (unitpatch.HasRecording(patch) || patch.Folders != nil) {
+		// Запись и папки идут шагом операции (opstep), который параметров драйвера не знает.
+		out.problem = problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported,
+			"параметры драйвера правятся без полей записи и папок")
+		out.problem.Field = "/properties/" + firstKey(drvProps)
+		return nil
+	}
 	if cached.Kind == "camera" {
 		if value, ok := patch.Properties["stream"]; ok && !cameraStreamExists(idx, cached.UID, value) {
 			out.problem = invalid("/properties/stream", "Поток не принадлежит камере")
@@ -276,6 +293,20 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	if !can {
 		out.problem = permissionDenied()
 		return nil
+	}
+	if len(drvProps) > 0 {
+		// Схема объекта — из свежего ListUnits под сессией запроса, не из индекса: пределы и readonly NGP
+		// зависят от модели и прав, а NGP сам пределы не проверяет.
+		fields, err := readCameraDriver(ctx, p.w.NGP, idx, cached)
+		if err != nil {
+			return err
+		}
+		changes, pr := drvparams.Check(fields, drvProps)
+		if pr != nil {
+			out.problem = pr
+			return nil
+		}
+		p.drv = changes
 	}
 
 	// Захват по устройству, если правка меняет поля устройства (ADR-008, шаг 5).
@@ -322,11 +353,12 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 			}
 			// Шаг 4: слияние со свежим объектом; без видимых изменений и секретов — 200 без записи.
 			merged, changed := unitpatch.Merge(current, patch)
-			if !changed {
+			if !changed && len(p.drv) == 0 {
 				out.entry, out.idx = current, idx
 				return nil
 			}
 			target := writeTargets(current, merged, patch, recs[p.uid].Props, fresh[p.uid].ChannelUID, fresh[p.uid].SingleChannel, fresh[p.uid].PrivacyMasks)
+			target.addDriver(p.drv, fresh[p.uid])
 			_, privacyChanged := patch.Properties["privacyMasks"]
 			if (len(target.channel) > 0 || privacyChanged) && fresh[p.uid].ChannelUID == "" {
 				out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
@@ -597,6 +629,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 			}
 		}
 	}
+	changes = mergeUnitChanges(changes)
 	callCtx, cancel := context.WithTimeout(ctx, budget)
 	result, callErr := kv.ChangeConfig(callCtx, target.added, changes, target.removed)
 	cancel()
@@ -729,7 +762,8 @@ func patchFields(entry index.Entry, body json.RawMessage) map[string]any {
 		fields["folders"] = entry.Folders
 	}
 	for name := range patch.Properties {
-		if name != "password" {
+		// drv.*: откат повторяет правку шагом операции по схеме вида, параметров драйвера он не знает.
+		if name != "password" && !drvparams.IsField(name) {
 			fields[name] = entry.Properties[name]
 		}
 	}

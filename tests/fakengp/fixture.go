@@ -69,6 +69,8 @@ type Camera struct {
 	MultiChannel bool
 	// DeviceDisplayID — номер устройства для второго и следующих каналов; пусто — Props["identifier"].
 	DeviceDisplayID string
+	// DriverValues — сохранённые параметры драйвера (driver_params.go): «<объект>/<id>»; нет ключа — умолчание модели.
+	DriverValues map[string]any
 }
 
 // Storage — хранилище на узле.

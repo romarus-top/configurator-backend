@@ -354,9 +354,23 @@ def extract(fixture, pin_fixture=None):
     # описание профиля в наборе есть (контракт-3.1, раздел 1.1): добавляем явно, сразу за core.domain/1.
     domain = next(item for item in items if item["kind"] == "domain")
     domain["implements"].insert(domain["implements"].index("core.domain/1") + 1, "vms.discovery/1")
-    next(item for item in items if item["kind"] == "camera").pop(
-        "dynamicCreate", None
-    )
+    camera = next(item for item in items if item["kind"] == "camera")
+    camera.pop("dynamicCreate", None)
+    # Схема объекта камеры: параметры драйвера NGP (drv.<объект>.<id>) отдаёт GET /units/{uid}/schema.
+    # Набор полей зависит от модели, перечислить их в схеме вида нельзя: patternProperties пропускает
+    # их мимо additionalProperties: false (docs/dev-notes/ngp-параметры-драйвера-камеры.md, раздел 6).
+    camera_items = list(camera.items())
+    camera.clear()
+    for key, value in camera_items:
+        if key == "schema":
+            camera["schemaPerUnit"] = True
+            schema_items = list(value.items())
+            value = {}
+            for name, part in schema_items:
+                value[name] = part
+                if name == "additionalProperties":
+                    value["patternProperties"] = {"^drv\\.": {}}
+        camera[key] = value
 
     add_profile_properties(items, fixture["kinds"], fixture["profiles"])
     if pin_fixture is not None:

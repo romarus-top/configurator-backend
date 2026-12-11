@@ -38,7 +38,7 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		"getUnit":         getUnit(source, sessions, writer, hub),
 		"listKinds":       listKinds(catalog, sessions),
 		"getKind":         getKind(catalog, sessions),
-		"getUnitSchema":   getUnitSchema(source, sessions),
+		"getUnitSchema":   getUnitSchema(source, sessions, catalog, writer),
 		"patchUnit":       patchUnit(source, sessions, catalog, writer, hub, operations),
 	}
 	h["getMe"] = getMe(conn, sessions, source)

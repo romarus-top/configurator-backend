@@ -283,8 +283,9 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest, callerRole
 				topologyChanged = true
 				continue
 			}
-			if group.streamIndex >= 0 {
-				applyStreamChange(s.store, group.cameraIndex, group.streamIndex, unit)
+			// Поток — по uid элемента: в одном пакете с потоком бывают канал и устройство той же камеры.
+			if ref, ok := changeStreamIndex(s.store, unit.GetUid()); ok && ref.camera == group.cameraIndex {
+				applyStreamChange(s.store, group.cameraIndex, ref.stream, unit)
 				continue
 			}
 			if applyUnitChange(s.store, group.cameraIndex, unit) {
@@ -487,6 +488,9 @@ func changeCameraIndex(st *Store, uid string) (int, bool) {
 			(camera.MicrophoneName != "" && uid == microphoneUID(*camera)) {
 			return i, true
 		}
+		if _, ok := driverObjectOf(*camera, uid); ok {
+			return i, true
+		}
 		for _, binding := range st.Bindings {
 			if binding.CameraRef == camera.VideoAP && archiveContextUID(binding.StorageUID, binding.CameraRef) == uid {
 				return i, true
@@ -502,13 +506,34 @@ type streamChangeRef struct {
 }
 
 func changeStreamIndex(st *Store, uid string) (streamChangeRef, bool) {
+	// Точное совпадение uid или точки доступа — раньше совпадения по номеру: иначе «…/Streaming.0» чужой
+	// камеры находил первый поток с номером 0 в наборе.
+	for camera := range st.Cameras {
+		for stream := range st.Cameras[camera].Streams {
+			if st.Cameras[camera].Streams[stream].UID == uid || streamAccessPoint(st.Cameras[camera], st.Cameras[camera].Streams[stream]) == uid {
+				return streamChangeRef{camera: camera, stream: stream}, true
+			}
+		}
+	}
+	for camera := range st.Cameras {
+		channel := videoChannelUID(st.Cameras[camera]) + "/"
+		for stream := range st.Cameras[camera].Streams {
+			position := st.Cameras[camera].Streams[stream].Number
+			if position > 0 {
+				position--
+			}
+			if strings.HasPrefix(uid, channel) && strings.HasSuffix(uid, "/Streaming."+strconv.Itoa(position)) {
+				return streamChangeRef{camera: camera, stream: stream}, true
+			}
+		}
+	}
 	for camera := range st.Cameras {
 		for stream := range st.Cameras[camera].Streams {
 			position := st.Cameras[camera].Streams[stream].Number
 			if position > 0 {
 				position--
 			}
-			if st.Cameras[camera].Streams[stream].UID == uid || streamAccessPoint(st.Cameras[camera], st.Cameras[camera].Streams[stream]) == uid || strings.HasSuffix(uid, "/Streaming."+strconv.Itoa(position)) {
+			if strings.HasSuffix(uid, "/Streaming."+strconv.Itoa(position)) {
 				return streamChangeRef{camera: camera, stream: stream}, true
 			}
 		}
@@ -518,7 +543,11 @@ func changeStreamIndex(st *Store, uid string) (streamChangeRef, bool) {
 
 func applyStreamChange(st *Store, cameraIndex, streamIndex int, unit *configpb.Unit) {
 	stream := &st.Cameras[cameraIndex].Streams[streamIndex]
+	position := stream.Number - 1
 	for _, property := range unit.GetProperties() {
+		if property.GetId() != "folder" && applyDriverChange(&st.Cameras[cameraIndex], drvStream, "Streaming."+strconv.Itoa(position)+"/", property) {
+			continue
+		}
 		switch property.GetId() {
 		// display_name потока NGP не применяет: ChangeVideoStream его не читает
 		// (../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:865-941), имя — по номеру (А-24-1).
@@ -582,7 +611,11 @@ func changeDetectorIndex(st *Store, uid string) (int, bool) {
 func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 	camera := &st.Cameras[cameraIndex]
 	topologyChanged := false
+	object, driverObject := driverObjectOf(*camera, unit.GetUid())
 	for _, property := range unit.GetProperties() {
+		if driverObject && applyDriverChange(camera, object, object+"/", property) {
+			continue
+		}
 		stringValue, isString := property.GetValue().(*configpb.Property_ValueString)
 		boolValue, isBool := property.GetValue().(*configpb.Property_ValueBool)
 		for i := range st.Bindings {

@@ -928,9 +928,13 @@
           "FULL"
         ]
       },
+      "schemaPerUnit": true,
       "schema": {
         "type": "object",
         "additionalProperties": false,
+        "patternProperties": {
+          "^drv\\.": {}
+        },
         "properties": {
           "alarmKinds": {
             "x-label": {

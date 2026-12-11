@@ -40,7 +40,9 @@ type Unit struct {
 	Traits      map[string]any
 	// SecretsSet — имена свойств-секретов ADR-018 с непустым значением; само значение не копируется (ADR-006).
 	SecretsSet map[string]bool
-	Children   []Unit
+	// Driver — параметры драйвера объекта (driver.go): только для схемы объекта камеры, в индекс не идут.
+	Driver   []DriverParam
+	Children []Unit
 }
 
 const (
@@ -328,6 +330,7 @@ func convertUnit(descriptor *configpb.UnitDescriptor) Unit {
 		Properties:  publicProperties(descriptor.GetProperties(), publicNames(descriptor.GetType())),
 		Traits:      publicProperties(descriptor.GetTraits(), nil),
 		SecretsSet:  secretsSet(descriptor.GetProperties()),
+		Driver:      driverParams(descriptor.GetProperties(), publicNames(descriptor.GetType())),
 	}
 	for _, child := range descriptor.GetUnits() {
 		unit.Children = append(unit.Children, convertUnit(child))

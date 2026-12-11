@@ -666,6 +666,10 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 	if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
 		access := s.cameraAccessRoles(roles, *camera)
 		unit := cameraUnit(*camera, access < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, withProperties(mode), st.Hidden[camera.VideoAP])
+		if withProperties(mode) && !unit.Stripped && len(unit.Properties) > 0 {
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:338-351 — параметры драйвера устройства.
+			unit.Properties = append(unit.Properties, driverProperties(cameraDriverParams(*camera, drvDevice), camera.DriverValues, drvDevice+"/", withRanges(mode))...)
+		}
 		if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
 			if storage := idx.embeddedByDevice[uid]; storage != nil {
 				// Стенд: docs/dev-notes/работа/stand_edge.out.txt:24-26 — EmbeddedStorage идёт перед VideoChannel.
@@ -939,6 +943,8 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 		if value := rawChannelDisplayID(camera); value != "" {
 			unit.Properties = append(unit.Properties, stringProperty("display_id", value))
 		}
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:686-699 — параметры драйвера видеоканала.
+		unit.Properties = append(unit.Properties, driverProperties(cameraDriverParams(camera, drvChannel), camera.DriverValues, drvChannel+"/", withRanges(mode))...)
 	}
 	if !withSubunits(mode) {
 		return unit
@@ -969,11 +975,31 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 				stringProperty("resolution", stream.Res),
 				stringProperty("videoCodec", stream.Codec),
 			}
-			if folder, ok := stream.Props["folder"].(string); ok {
+			if params := cameraDriverParams(camera, drvStream); params != nil {
+				// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:227-239 — параметры драйвера потока; путь
+				// к ролику (folder) подделка хранит в свойстве потока набора.
+				values := map[string]any{}
+				prefix := fmt.Sprintf("Streaming.%d/", index)
+				for key, value := range camera.DriverValues {
+					if rest, ok := strings.CutPrefix(key, prefix); ok {
+						values[rest] = value
+					}
+				}
+				if folder, ok := stream.Props["folder"].(string); ok {
+					values["folder"] = folder
+				}
+				child.Properties = append(child.Properties, driverProperties(params, values, "", withRanges(mode))...)
+			} else if folder, ok := stream.Props["folder"].(string); ok {
 				child.Properties = append(child.Properties, stringProperty("folder", folder))
 			}
 		}
 		unit.Units = append(unit.Units, child)
+	}
+	if withRanges(mode) {
+		// Микрофон, динамик, PTZ и входы-выходы стенд отдаёт детьми видеоканала при любой маске с детьми
+		// (.run/drvparams/out.txt, камера 6). Подделка отдаёт их только с флагом ограничений: их читает лишь
+		// схема объекта камеры, а прежние чтения индекса (маски 1 и 5) остаются как были.
+		unit.Units = append(unit.Units, driverChildUnits(camera, mode)...)
 	}
 	for _, mask := range camera.PrivacyMasks {
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560,759-760 — маски читаются как дети канала.

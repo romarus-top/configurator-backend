@@ -3,6 +3,7 @@ package httpapi
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -120,12 +121,36 @@ func TestGetKindNotFound(t *testing.T) {
 }
 
 func TestUnitSchemaNotSupported(t *testing.T) {
-	h := getUnitSchema(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
-	rr := serveWithHeader(h, "/units/"+renderCameraUID+"/schema", "", "", "uid", renderCameraUID)
+	h := getUnitSchema(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, testCatalog(t), nil)
+	rr := serveWithHeader(h, "/units/"+renderNodeUID+"/schema", "", "", "uid", renderNodeUID)
 	requireHandlerProblem(t, rr, http.StatusUnprocessableEntity, "NOT_SUPPORTED", "")
 
 	rr = serveWithHeader(h, "/units/missing/schema", "", "", "uid", "missing")
 	requireHandlerProblem(t, rr, http.StatusNotFound, "NOT_FOUND", "")
+}
+
+// TestUnitSchemaCameraWithoutWriter — запись не настроена: схема камеры — схема вида без условий и без drv.*.
+func TestUnitSchemaCameraWithoutWriter(t *testing.T) {
+	h := getUnitSchema(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, testCatalog(t), nil)
+	rr := serveWithHeader(h, "/units/"+renderCameraUID+"/schema", "", "", "uid", renderCameraUID)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("status = %d; body = %s", rr.Code, rr.Body)
+	}
+	var schema map[string]any
+	if err := json.Unmarshal(rr.Body.Bytes(), &schema); err != nil {
+		t.Fatal(err)
+	}
+	if schema["allOf"] != nil || schema["if"] != nil {
+		t.Fatalf("в схеме объекта остались условия: allOf=%v if=%v", schema["allOf"] != nil, schema["if"] != nil)
+	}
+	etag := rr.Header().Get("ETag")
+	if etag == "" {
+		t.Fatal("нет ETag")
+	}
+	again := serveWithHeader(h, "/units/"+renderCameraUID+"/schema", "If-None-Match", etag, "uid", renderCameraUID)
+	if again.Code != http.StatusNotModified {
+		t.Fatalf("If-None-Match: %d, ожидали 304", again.Code)
+	}
 }
 
 // failingSessions — вход невозможен: NGP недоступен и сессии нет.

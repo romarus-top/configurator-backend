@@ -55,7 +55,8 @@ func TestCardWhenNGPDown(t *testing.T) {
 			t.Errorf("%s при остановленном NGP: статус %d, тело %s", target, rec.Code, rec.Body)
 		}
 	}
-	if rec := doReq(h, http.MethodGet, "/units/"+cameraUID+"/schema", ""); rec.Code != http.StatusUnprocessableEntity {
-		t.Errorf("схема объекта: статус %d, ожидали 422", rec.Code)
+	// Запись не настроена: параметров драйвера не читаем, схема камеры — схема вида (schemaPerUnit).
+	if rec := doReq(h, http.MethodGet, "/units/"+cameraUID+"/schema", ""); rec.Code != http.StatusOK {
+		t.Errorf("схема объекта: статус %d, ожидали 200", rec.Code)
 	}
 }

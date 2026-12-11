@@ -74,6 +74,16 @@ func (i *Index) DeviceCameras(uid string) []string {
 	return slices.Clone(cameras)
 }
 
+// CameraObjects — объекты NGP камеры uid: устройство DeviceIpint и видеоканал VideoChannel. Пустой uid —
+// индекс объекта не знает (узел выпал, пакет видеоканалов не прочитан); ok=false — uid не камера индекса.
+func (i *Index) CameraObjects(uid string) (deviceUID, channelUID string, ok bool) {
+	meta, ok := i.cameraMeta.get(uid)
+	if !ok {
+		return "", "", false
+	}
+	return meta.deviceUID, meta.channelUID, true
+}
+
 // LoadCameras свежо читает камеры uids из NGP мини-снимком: BatchGetCameras, дети узлов камер
 // (устройства), группы и пакет видеоканалов — и собирает их тем же Rebuild, что индекс (план 1.1,
 // раздел 3.1: не пересборка индекса). Домен и узлы берутся из idx. Хранилища не читаются: поля

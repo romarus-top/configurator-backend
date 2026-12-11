@@ -199,6 +199,8 @@ func main() {
 	r1CC := flag.Bool("r1-cc", false, "ЗАПИСЬ (попытка): с -r1 — ChangeConfig changed около 4 МиБ на несуществующие uid DeviceIpint.99999 узлов")
 	licRead := flag.Bool("lic-read", false, "только чтение: волна З3 — GetNodeRestrictions Node1 и Node2, IsPossibleToLaunch DeviceIpint и DeviceNVR")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
+	drvParams := flag.String("drvparams", "", "только чтение: ListUnits с VM_WITH_PROPERTY_RANGES и без по uid через запятую — параметры драйвера, категории и ограничения без значений")
+	drvParamsNew := flag.String("drvparams-new", "", "ЗАПИСЬ: пробное выключенное устройство Virtual этой модели на Node1, его параметры драйвера с VM_WITH_PROPERTY_RANGES до правки; устройство удаляется")
 	factory := flag.String("factory", "", "только чтение: factory объекта (VM_WITH_FACTORY) и перечисления его свойств; пример -factory hosts/Node1 -factory-type DeviceIpint -factory-prop archiveBinding")
 	factoryType := flag.String("factory-type", "", "тип factory для -factory; пусто — все")
 	factoryProp := flag.String("factory-prop", "", "свойство factory для -factory; пусто — все")
@@ -297,6 +299,10 @@ func main() {
 	}
 	if *archCtxProbe {
 		probeArchiveContextUID(nodes, creds)
+		return
+	}
+	if *drvParamsNew != "" {
+		probeDrvParamsNew(nodes, creds, *drvParamsNew)
 		return
 	}
 	if *streamBind {
@@ -537,6 +543,10 @@ func main() {
 			fail("для -backup нужен -backup-out")
 		}
 		probeBackup(actx, maintpb.NewConfigurationManagerClient(cc), *backupNode, *backupOut)
+		return
+	}
+	if *drvParams != "" {
+		probeDrvParams(actx, configpb.NewConfigurationServiceClient(cc), strings.Split(*drvParams, ","))
 		return
 	}
 	if *factory != "" {

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"configurator-backend/internal/drvparams"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
@@ -92,8 +93,10 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var entry index.Entry
 		var idx *index.Index
+		var driver []drvparams.Field
 		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
 			var err error
+			driver = nil
 			idx, err = src.Index(ctx, session)
 			if err != nil {
 				return err
@@ -141,6 +144,7 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 			if err == nil && entry.Kind == "camera" && wr != nil && wr.NGP != nil {
 				entry = readRecordDepth(ctx, wr.NGP, idx, entry, time.Now())
 				entry = readPresets(ctx, wr.NGP, entry)
+				driver = cameraDriverValues(ctx, wr.NGP, idx, entry)
 			}
 			if err == nil && entry.Kind == "server" && wr != nil && wr.NGP != nil {
 				entry = readServerDisks(ctx, wr.NGP, wr.Disks, idx, []index.Entry{entry})[0]
@@ -152,7 +156,7 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 			return
 		}
 		w.Header().Set("ETag", `"`+entry.Version+`"`)
-		writeHandlerJSON(w, renderUnitWithSummary(entry, idx, time.Now(), standState(r.Context())))
+		writeHandlerJSON(w, withDriverValues(renderUnitWithSummary(entry, idx, time.Now(), standState(r.Context())), driver))
 	})
 }
 
