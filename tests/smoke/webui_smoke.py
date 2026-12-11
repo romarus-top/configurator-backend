@@ -234,8 +234,12 @@ def select_targets(list_units, cards):
         export_cameras = EXPORT_CAMERAS
     else:
         ordered = []
+        recorded = [c["uid"] for c in cameras if (c.get("properties") or {}).get("archiveId")]
+        for uid in recorded:
+            if uid not in ordered:
+                ordered.append(uid)
         primary = (cards.get("camera") or {}).get("uid")
-        if primary:
+        if primary and primary not in ordered:
             ordered.append(primary)
         for cam in cameras:
             if cam["uid"] not in ordered:
@@ -334,6 +338,15 @@ def console_report(events):
                         allowed.append(
                             f"INFO допуск: POST {path} → 404 "
                             "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
+                        )
+                        break
+                # На реальном стенде StartSearch зависает в драйвере HikvisionGeneric (П-С-83,
+                # docs/dev-notes/стенд-3.1-пробы.md): повторный POST /discovery из мастера камеры получает 409.
+                if request.get("method") == "POST" and response.get("status") == 409:
+                    if re.fullmatch(r"/units/[^/]+/discovery", path):
+                        discovery = True
+                        allowed.append(
+                            f"INFO допуск: POST {path} → 409 — поиск на стенде ещё идёт (П-С-83)"
                         )
                         break
                 # ../consolem/index.html:38035-38048 — мастер камеры создаёт правило записи по движению
@@ -990,19 +1003,22 @@ def check_export(cdp, session_id, cameras=EXPORT_CAMERAS):
     _, problems = pick_cameras(cdp, session_id, cameras)
     if problems:
         return ["Выгрузка: " + p for p in problems]
-    want = js("""
-        const end = byLabel(document.querySelector('#main'), 'Конец');
-        const m = end?.value.match(/(\\d+)\\.(\\d+)\\.(\\d+) (\\d+):(\\d+):(\\d+)/);
-        if (!m) return null;
-        const shift = Math.round((Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]) - Date.now()) / 9e5) * 9e5;
-        const text = (ms) => { const d = new Date(ms + shift), p = (n) => String(n).padStart(2, '0');
-            return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} `
-                + `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`; };
-        const from = Math.floor(Date.now() / 144e5) * 144e5 - 144e5 + 18e5;
-        return {'Начало': text(from), 'Конец': text(from + 36e5), 'Пароль': """ + json.dumps(secret) + """};
-    """, cdp, session_id)
-    if not want:
-        return ["Выгрузка: нет поля «Конец» со временем."]
+    if cameras == EXPORT_CAMERAS:
+        want = js("""
+            const end = byLabel(document.querySelector('#main'), 'Конец');
+            const m = end?.value.match(/(\\d+)\\.(\\d+)\\.(\\d+) (\\d+):(\\d+):(\\d+)/);
+            if (!m) return null;
+            const shift = Math.round((Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]) - Date.now()) / 9e5) * 9e5;
+            const text = (ms) => { const d = new Date(ms + shift), p = (n) => String(n).padStart(2, '0');
+                return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} `
+                    + `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`; };
+            const from = Math.floor(Date.now() / 144e5) * 144e5 - 144e5 + 18e5;
+            return {'Начало': text(from), 'Конец': text(from + 36e5), 'Пароль': """ + json.dumps(secret) + """};
+        """, cdp, session_id)
+        if not want:
+            return ["Выгрузка: нет поля «Конец» со временем."]
+    else:
+        want = {"Пароль": secret}
     # По одному полю за вызов: поле времени принимает значение по Enter (LateInput, fields.tsx:108), и правка
     # двух полей в одном вызове теряет вторую при перерисовке формы.
     for label, value in want.items():

@@ -418,6 +418,30 @@ class StandTargetsTest(unittest.TestCase):
         self.assertEqual(got["move_folder"], "f-1")
         self.assertEqual(got["export_cameras"], ("cam-b", "cam-a"))
 
+    def test_select_targets_prefers_cameras_with_archive(self):
+        units = {
+            "folder": [{"uid": "f-1", "parentId": "dom"}],
+            "camera": [
+                {"uid": "cam-no-arch", "properties": {"archiveId": None}},
+                {"uid": "cam-rec-1", "properties": {"archiveId": "arc-1"}},
+                {"uid": "cam-rec-2", "properties": {"archiveId": "arc-1"}},
+            ],
+        }
+        got = smoke.select_targets(lambda q: units[q["kind"]], {"camera": {"uid": "cam-no-arch"}})
+        self.assertEqual(got["export_cameras"], ("cam-rec-1", "cam-rec-2"))
+
+    def test_discovery_409_is_allowed_console_entry(self):
+        url = "http://127.0.0.1:8000/backend/units/dom-1/discovery"
+        events = [
+            {"method": "Network.requestWillBeSent", "params": {"requestId": "1", "request": {"method": "POST", "url": url}}},
+            {"method": "Network.responseReceived", "params": {"requestId": "1", "response": {"status": 409, "url": url}}},
+            {"method": "Log.entryAdded", "params": {"entry": {"level": "error", "text": "Failed to load resource: 409", "url": url}}},
+        ]
+        errors, allowed = smoke.console_report(events)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(allowed), 1)
+        self.assertIn("П-С-83", allowed[0])
+
     def test_select_targets_skips_nested_only_folders(self):
         units = {
             "folder": [

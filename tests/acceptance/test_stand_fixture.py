@@ -299,6 +299,18 @@ class StandFixtureMainTests(unittest.TestCase):
                 if self.path == "/me":
                     self.send_json(me)
                     return
+                if self.path == "/access":
+                    self.send_json({"roles": [
+                        {
+                            "id": "80000001-0000-4000-8000-000000000000",
+                            "name": "Администратор",
+                            "comment": "Встроенная роль",
+                            "global": {"unr": True, "feat": [], "ur": "NO"},
+                            "kindAccess": {"cam": "FORBID"},
+                            "objectAccessCount": 0,
+                        },
+                    ]})
+                    return
                 if self.path.startswith("/access/users"):
                     self.send_json({"items": [
                         {"id": NEW_USER, "login": "root", "name": "root", "email": ""},
@@ -367,6 +379,44 @@ class StandFixtureMainTests(unittest.TestCase):
         self.assertIn(("GET", "/me", None), requests)
         self.assertTrue(any(path == "/units?limit=1000" for method, path, _ in requests if method == "GET"))
         self.assertTrue(any(parse_qs(urlparse(path).query).get("cursor") == ["next"] for method, path, _ in requests if method == "GET"))
+
+    def test_builtin_admin_role_synced_from_backend(self):
+        original = original_fixture()
+        original["access"]["roles"] = [
+            {
+                "id": "80000001-0000-4000-8000-000000000000",
+                "name": "Администратор",
+                "comment": "Встроенная роль",
+                "global": {"unr": True, "feat": ["EXPORT", "COMMENT"], "ur": "ALL"},
+                "kindAccess": {"cam": "FULL"},
+                "folderAccess": {"f": {"cam": "FULL"}},
+                "objectAccess": {"o": {"cam": "FULL"}},
+            },
+            {
+                "id": ROLE,
+                "name": "Охрана",
+                "global": {"unr": False, "feat": ["EXPORT"]},
+                "kindAccess": {"cam": "MON"},
+            },
+        ]
+        backend_admin = {
+            "id": "80000001-0000-4000-8000-000000000000",
+            "name": "Администратор",
+            "comment": "Встроенная роль",
+            "global": {"unr": True, "feat": [], "ur": "NO"},
+            "kindAccess": {"cam": "FORBID"},
+            "objectAccessCount": 0,
+        }
+        result = stand_fixture.build_fixture(original, backend_units(), me_body(), backend_admin=backend_admin)
+        admin = result["access"]["roles"][0]
+        self.assertEqual([], admin["global"]["feat"])
+        self.assertEqual("NO", admin["global"]["ur"])
+        self.assertEqual({"cam": "FORBID"}, admin["kindAccess"])
+        self.assertEqual({}, admin["folderAccess"])
+        self.assertEqual({}, admin["objectAccess"])
+        self.assertNotIn("objectAccessCount", admin)
+        # Другие роли не затронуты.
+        self.assertEqual(["EXPORT"], result["access"]["roles"][1]["global"]["feat"])
 
 
 if __name__ == "__main__":

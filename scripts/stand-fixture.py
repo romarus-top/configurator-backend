@@ -91,6 +91,23 @@ def read_access_users(backend):
         raise
 
 
+def read_access_builtin_admin(backend):
+    """Встроенная роль администратора (global.unr == True) по GET /access; None — 404 или не найдена."""
+    try:
+        body = request_json(backend, "GET", "/access")
+    except Refusal as exc:
+        if "HTTP 404" in str(exc):
+            return None
+        raise
+    roles = body.get("roles")
+    if not isinstance(roles, list):
+        return None
+    for role in roles:
+        if (role.get("global") or {}).get("unr") is True:
+            return role
+    return None
+
+
 def read_backend(backend):
     request_json(backend, "POST", "/test/reset", {"fixture": "one-domain", "freezeClock": False})
     me = request_json(backend, "GET", "/me")
@@ -229,6 +246,24 @@ def clear_role_rights(roles):
                 role[name] = {}
 
 
+BUILTIN_ADMIN_SYNC_FIELDS = ("name", "comment", "loginSchedule", "supervision", "global", "kindAccess")
+
+
+def sync_builtin_admin_role(roles, backend_admin):
+    """Подставляет поля встроенной роли администратора из GET /access стенда (ПЗ 0.11.3).
+
+    На реальном NGP у встроенной роли admin global.unr=true и пустые feat/FORBID в kindAccess,
+    а в one-domain.json — полные права; без синхронизации apply(draft()) падает с 409 BUILTIN."""
+    if not backend_admin:
+        return
+    for role in roles:
+        if (role.get("global") or {}).get("unr") is True:
+            for field in BUILTIN_ADMIN_SYNC_FIELDS:
+                if field in backend_admin:
+                    role[field] = copy.deepcopy(backend_admin[field])
+            break
+
+
 # Разделы набора, uid объектов в которых генератор переводит на объекты стенда (ПС-2 приёмки 3.3).
 RULE_SECTIONS = ("rules", "ruleVersions", "ruleFires")
 
@@ -291,7 +326,7 @@ def rule_unit_mapping(original, units):
     return mapping
 
 
-def build_fixture(original, units, me, stand_users=None, backend_users=None):
+def build_fixture(original, units, me, stand_users=None, backend_users=None, backend_admin=None):
     result = copy.deepcopy(original)
     validate_unit_links(units, original)
     result["units"] = copy.deepcopy(units)
@@ -302,7 +337,9 @@ def build_fixture(original, units, me, stand_users=None, backend_users=None):
         if name in result:
             result[name] = replace_strings(result[name], mapping)
 
-    clear_role_rights(result["access"].get("roles", []))
+    roles = result["access"].get("roles", [])
+    sync_builtin_admin_role(roles, backend_admin)
+    clear_role_rights(roles)
     users = result["access"]["users"]
     current = {
         "id": me["userId"],
@@ -435,7 +472,8 @@ def main(argv=None):
         stand_users = json.loads(Path(args.desired).read_text(encoding="utf-8"))["users"]
         units, me = read_backend(args.backend)
         backend_users = read_access_users(args.backend)
-        fixture = build_fixture(original, units, me, stand_users, backend_users)
+        backend_admin = read_access_builtin_admin(args.backend)
+        fixture = build_fixture(original, units, me, stand_users, backend_users, backend_admin)
         write_output(Path(args.out), fixture)
         print_summary(original, fixture)
         return 0
