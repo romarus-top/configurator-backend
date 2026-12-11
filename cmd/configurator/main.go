@@ -34,6 +34,7 @@ import (
 	"configurator-backend/internal/ptz"
 	"configurator-backend/internal/rulecomp"
 	"configurator-backend/internal/rules"
+	"configurator-backend/internal/schedexec"
 	"configurator-backend/internal/schedule"
 	"configurator-backend/internal/schedules"
 	"configurator-backend/internal/serverdisks"
@@ -90,6 +91,7 @@ func main() {
 	var observer *oprun.Observer
 	var exportService *exports.Service
 	var discoveryService *discovery.Service
+	var schedExec *schedexec.Executor
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
@@ -217,6 +219,11 @@ func main() {
 		deps.Rules.Instance = instance
 		deps.Rules.Publisher = deps.Hub
 		deps.Schedules.Publisher = deps.Hub
+		schedExec = schedexec.New(instance, conn, conn, httpapi.SystemDo(system), schedexec.Options{})
+		schedExec.Log = log
+		schedExec.Location = deps.Schedules.Location
+		deps.Schedules.WaitApplied = schedExec.WaitApplied
+		deps.Rules.WaitApplied = schedExec.WaitApplied
 		discoveryOptions := discovery.Options{
 			Instance: instance, Publisher: deps.Hub, Do: httpapi.ExportSessionDo(deps.Sessions), Log: log,
 		}
@@ -281,6 +288,9 @@ func main() {
 			liveIndex.Retire(generation)
 			exportService.ForgetLinkKey()
 			discoveryService.Reset()
+			if schedExec != nil {
+				schedExec.Notify()
+			}
 			select {
 			case rulesPollNow <- struct{}{}:
 			default:
@@ -314,6 +324,9 @@ func main() {
 
 	if deps.Schedules != nil {
 		go deps.Schedules.WatchMode(ctx)
+	}
+	if schedExec != nil {
+		go schedExec.Run(ctx)
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere

@@ -100,11 +100,12 @@ func (ss securityServer) ListUserGlobalPermissions(ctx context.Context, req *emp
 	for _, id := range roles {
 		if role := ss.s.security.Roles[id]; role != nil {
 			permissions := effectiveGlobal(role)
-			if ss.s.opts.NoDeviceSetup || ss.s.opts.NoArchiveSetup {
+			if ss.s.opts.NoDeviceSetup || ss.s.opts.NoArchiveSetup || ss.s.opts.NoSettingsSetup {
 				permissions.UnrestrictedAccess = securitypb.EUnrestrictedAccess_UNRESTRICTED_ACCESS_NO
 			}
 			removeFeature(permissions, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP, ss.s.opts.NoDeviceSetup)
 			removeFeature(permissions, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP, ss.s.opts.NoArchiveSetup)
+			removeFeature(permissions, securitypb.EFeatureAccess_FEATURE_ACCESS_SETTINGS_SETUP, ss.s.opts.NoSettingsSetup)
 			resp.Permissions[id] = permissions
 		}
 	}

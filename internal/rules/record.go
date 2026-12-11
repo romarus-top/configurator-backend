@@ -113,10 +113,13 @@ type Refusal struct {
 }
 
 // Pending — захват записи правила: владелец <экземпляр>/<запрос>, ожидаемое n, срок.
+// NextContent заполняется при Put, если правило получает затвор или запуск по расписанию:
+// исполнитель расписаний создаёт зоны по нему до вызова ChangeMacros (ADR-032, п. 14).
 type Pending struct {
-	Owner    string    `json:"owner"`
-	Expected int       `json:"expected"`
-	Deadline time.Time `json:"deadline"`
+	Owner       string           `json:"owner"`
+	Expected    int              `json:"expected"`
+	Deadline    time.Time        `json:"deadline"`
+	NextContent rulecomp.Content `json:"nextContent,omitempty"`
 }
 
 // HistoryEntry — значение HistoryKey: строка RuleVersion контракта (C/api/openapi.json:13236-13282)

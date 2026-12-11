@@ -69,6 +69,8 @@ type Service struct {
 	ActiveMode func(context.Context, time.Time) (*schedule.ObjectMode, error)
 	// OnRuleDeleted вызывается после удаления правила для каскада в расписаниях и режимах (B1).
 	OnRuleDeleted func(context.Context, string) error
+	// WaitApplied ждёт до W = 5 с, пока исполнитель расписаний применит зоны (ADR-032, п. 14).
+	WaitApplied func(ctx context.Context, writtenAt time.Time) error
 
 	events *eventLog
 }
@@ -112,6 +114,17 @@ func (s *Service) authorizer() Authorizer {
 		return allowAuthor{}
 	}
 	return s.Authorizer
+}
+
+func (s *Service) waitApplied(ctx context.Context, writtenAt time.Time) {
+	if s.WaitApplied == nil {
+		return
+	}
+	waitCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	if err := s.WaitApplied(waitCtx, writtenAt); err != nil {
+		s.Log.Warn("исполнитель расписаний ещё не применил зоны правила", "error", err)
+	}
 }
 
 func notFound() *problem.Problem {

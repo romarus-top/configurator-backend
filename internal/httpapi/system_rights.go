@@ -38,8 +38,13 @@ func CheckSystemRights(ctx context.Context, log *slog.Logger, system Sessions, r
 		log.Warn("у системной учётки нет права настройки архивов FEATURE_ACCESS_ARCHIVES_SETUP: хранилищ в индексе не будет; выдайте право роли учётки в NGP",
 			"right", "FEATURE_ACCESS_ARCHIVES_SETUP")
 	}
+	if !rights.Settings {
+		missing = append(missing, "FEATURE_ACCESS_SETTINGS_SETUP")
+		log.Warn("у системной учётки нет права настройки параметров FEATURE_ACCESS_SETTINGS_SETUP: исполнитель расписаний не сможет обновлять временные зоны; выдайте право роли учётки в NGP",
+			"right", "FEATURE_ACCESS_SETTINGS_SETUP")
+	}
 	if len(missing) == 0 {
-		log.Info("права системной учётки: настройка устройств и архивов есть")
+		log.Info("права системной учётки: настройка устройств, архивов и параметров есть")
 	}
 	return missing, nil
 }

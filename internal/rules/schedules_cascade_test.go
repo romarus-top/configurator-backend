@@ -244,3 +244,67 @@ func TestLegacyCommonMacroMigratesToTimeZoneOnce(t *testing.T) {
 		t.Fatalf("status на повторном чтении = %+v, want watching", st)
 	}
 }
+
+func TestWaitAppliedBeforeChangeMacros(t *testing.T) {
+	e := newRuleEnv(t)
+	var waitCalls int
+	var macroExistedAtWait []bool
+	var createdID string
+	e.service.WaitApplied = func(ctx context.Context, _ time.Time) error {
+		waitCalls++
+		macros, err := e.fake.ListMacros(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, m := range macros {
+			if createdID == "" || m.GetGuid() == createdID {
+				found = true
+			}
+		}
+		macroExistedAtWait = append(macroExistedAtWait, found)
+		return context.DeadlineExceeded // даже при таймауте макрос должен записаться (ADR-032, п. 14)
+	}
+
+	// 1. Создание автоматического правила: WaitApplied вызывается до ChangeMacros.
+	auto := ruleContent(true)
+	auto["start"] = "schedule"
+	auto["runMode"] = "always"
+	auto["runAt"] = map[string]any{"days": []any{1, 3, 5}, "time": "09:00"}
+	created := e.create(t, auto)
+	createdID = created["id"].(string)
+	if waitCalls != 1 || len(macroExistedAtWait) != 1 || macroExistedAtWait[0] {
+		t.Fatalf("Create: waitCalls=%d macroExistedAtWait=%v, ожидали 1 вызов до ChangeMacros", waitCalls, macroExistedAtWait)
+	}
+
+	// 2. Переход ручного правила на автоматическое через Put: WaitApplied вызывается до ChangeMacros (с NextContent в Pending) и после finishWrite.
+	waitCalls = 0
+	e.service.WaitApplied = nil
+	manual := ruleContent(true)
+	mRule := e.create(t, manual)
+	mID := mRule["id"].(string)
+	mVer := mRule["version"].(string)
+
+	var sawPendingNextContent bool
+	e.service.WaitApplied = func(ctx context.Context, _ time.Time) error {
+		waitCalls++
+		rows, err := e.fake.KVGet(ctx, []ngp.KVRecord{{Key: rules.RecordKey(mID)}}, false)
+		if err == nil && len(rows) == 1 {
+			var rec rules.Record
+			if json.Unmarshal(rows[0].Value, &rec) == nil && rec.Pending != nil && rec.Pending.NextContent != nil {
+				sawPendingNextContent = true
+			}
+		}
+		return nil
+	}
+	switched := ruleContent(true)
+	switched["start"] = "schedule"
+	switched["runMode"] = "always"
+	switched["runAt"] = map[string]any{"days": []any{2, 4}, "time": "10:00"}
+	if _, err := e.service.Put(context.Background(), testSession(), mID, mVer, switched, nil, e.idx); err != nil {
+		t.Fatal(err)
+	}
+	if waitCalls < 1 || !sawPendingNextContent {
+		t.Fatalf("Put manual→auto: waitCalls=%d sawPendingNextContent=%v", waitCalls, sawPendingNextContent)
+	}
+}

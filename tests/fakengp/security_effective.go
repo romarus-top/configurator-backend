@@ -14,6 +14,9 @@ func (s *Server) hasFeatureRoles(roleIDs []string, feature securitypb.EFeatureAc
 		if feature == securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP && s.opts.NoArchiveSetup {
 			return false
 		}
+		if feature == securitypb.EFeatureAccess_FEATURE_ACCESS_SETTINGS_SETUP && s.opts.NoSettingsSetup {
+			return false
+		}
 		return true
 	}
 	for _, id := range roleIDs {
@@ -27,6 +30,9 @@ func (s *Server) hasFeatureRoles(roleIDs []string, feature securitypb.EFeatureAc
 					return false
 				}
 				if feature == securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP && s.opts.NoArchiveSetup {
+					return false
+				}
+				if feature == securitypb.EFeatureAccess_FEATURE_ACCESS_SETTINGS_SETUP && s.opts.NoSettingsSetup {
 					return false
 				}
 				return true

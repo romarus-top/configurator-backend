@@ -7,10 +7,11 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-// SetupRights — глобальные права настройки сеанса, которые нужны бакенду (В-Б2).
+// SetupRights — глобальные права настройки сеанса, которые нужны бакенду (В-Б2, ADR-032).
 type SetupRights struct {
 	Devices  bool // FEATURE_ACCESS_DEVICES_SETUP: ChangeConfig устройств, полное чтение устройств
 	Archives bool // FEATURE_ACCESS_ARCHIVES_SETUP: чтение и запись хранилищ, томов и привязок
+	Settings bool // FEATURE_ACCESS_SETTINGS_SETUP: ChangeTimeZones исполнителя расписаний
 }
 
 // UserGlobalPermissions читает глобальные права активных ролей текущего сеанса.
@@ -66,7 +67,7 @@ func setupRightsOf(permissions map[string]*securitypb.GlobalPermissions) SetupRi
 	var rights SetupRights
 	for _, gp := range permissions {
 		if gp.GetUnrestrictedAccess() == securitypb.EUnrestrictedAccess_UNRESTRICTED_ACCESS_YES {
-			return SetupRights{Devices: true, Archives: true}
+			return SetupRights{Devices: true, Archives: true, Settings: true}
 		}
 		for _, f := range gp.GetFeatureAccess() {
 			switch f {
@@ -74,6 +75,8 @@ func setupRightsOf(permissions map[string]*securitypb.GlobalPermissions) SetupRi
 				rights.Devices = true
 			case securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP:
 				rights.Archives = true
+			case securitypb.EFeatureAccess_FEATURE_ACCESS_SETTINGS_SETUP:
+				rights.Settings = true
 			}
 		}
 	}

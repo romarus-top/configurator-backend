@@ -22,8 +22,9 @@ func TestCheckSystemRights(t *testing.T) {
 		{name: "full"},
 		{name: "no-devices", opts: fakengp.Options{NoDeviceSetup: true}, missing: []string{"FEATURE_ACCESS_DEVICES_SETUP"}},
 		{name: "no-archives", opts: fakengp.Options{NoArchiveSetup: true}, missing: []string{"FEATURE_ACCESS_ARCHIVES_SETUP"}},
-		{name: "none", opts: fakengp.Options{NoDeviceSetup: true, NoArchiveSetup: true},
-			missing: []string{"FEATURE_ACCESS_DEVICES_SETUP", "FEATURE_ACCESS_ARCHIVES_SETUP"}},
+		{name: "no-settings", opts: fakengp.Options{NoSettingsSetup: true}, missing: []string{"FEATURE_ACCESS_SETTINGS_SETUP"}},
+		{name: "none", opts: fakengp.Options{NoDeviceSetup: true, NoArchiveSetup: true, NoSettingsSetup: true},
+			missing: []string{"FEATURE_ACCESS_DEVICES_SETUP", "FEATURE_ACCESS_ARCHIVES_SETUP", "FEATURE_ACCESS_SETTINGS_SETUP"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			e := newPatchEnv(t, tc.opts, unitver.Options{})

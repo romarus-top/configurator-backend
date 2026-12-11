@@ -90,6 +90,10 @@ func (s *Service) Create(ctx context.Context, session ngp.Session, input rulecom
 		return nil, busy()
 	}
 	record.Revision = revisionOf(result, RecordKey(id), "")
+	// Сначала зона, затем макрос (ADR-032, п. 14): ждём до W = 5 с, пока исполнитель создаст затвор/run.
+	if hasGate, hasRun := needsScheduleZones(content); hasGate || hasRun {
+		s.waitApplied(ctx, s.now())
+	}
 	_, secondMissing, err := s.macros.BatchGetMacros(ctx, []string{id})
 	if err != nil || len(secondMissing) != 1 {
 		s.release(ctx, id, record)
@@ -217,9 +221,20 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 	if err != nil {
 		return nil, err
 	}
-	captured, err := s.capture(ctx, id, record, owner)
+	oldGate, oldRun := needsScheduleZones(record.Content)
+	newGate, newRun := needsScheduleZones(content)
+	needZoneBeforeMacro := (!oldGate && newGate) || (!oldRun && newRun)
+	var pendingContent rulecomp.Content
+	if needZoneBeforeMacro {
+		pendingContent = content
+	}
+	captured, err := s.captureWithContent(ctx, id, record, owner, pendingContent)
 	if err != nil {
 		return nil, err
+	}
+	if needZoneBeforeMacro {
+		// Сначала зона, затем макрос (ADR-032, п. 14): у правила появился затвор или старт по расписанию.
+		s.waitApplied(ctx, s.now())
 	}
 	second, missing, err := s.batchOne(ctx, id)
 	if err != nil {
@@ -276,6 +291,9 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 	}
 	if err := s.finishWrite(context.WithoutCancel(ctx), id, next, entry, remove); err != nil {
 		return nil, err
+	}
+	if (newGate || newRun) && changed {
+		s.waitApplied(ctx, s.now())
 	}
 	return s.publicRule(id, next, idx, s.activeMode(ctx)), nil
 }
@@ -334,8 +352,12 @@ func (s *Service) freshForWrite(ctx context.Context, id string) (Record, *logic.
 }
 
 func (s *Service) capture(ctx context.Context, id string, record Record, owner string) (Record, error) {
+	return s.captureWithContent(ctx, id, record, owner, nil)
+}
+
+func (s *Service) captureWithContent(ctx context.Context, id string, record Record, owner string, nextContent rulecomp.Content) (Record, error) {
 	next := record
-	next.Pending = &Pending{Owner: owner, Expected: record.N, Deadline: s.now().UTC().Add(s.lease())}
+	next.Pending = &Pending{Owner: owner, Expected: record.N, Deadline: s.now().UTC().Add(s.lease()), NextContent: nextContent}
 	row, err := setRecordFor(id, next)
 	if err != nil {
 		return Record{}, err
@@ -349,6 +371,14 @@ func (s *Service) capture(ctx context.Context, id string, record Record, owner s
 	}
 	next.Revision = revisionOf(result, RecordKey(id), record.Revision)
 	return next, nil
+}
+
+func needsScheduleZones(content rulecomp.Content) (hasGate, hasRun bool) {
+	start, _ := content["start"].(string)
+	runMode, _ := content["runMode"].(string)
+	hasGate = (start == "event" || start == "schedule") && runMode != "manual"
+	hasRun = start == "schedule" && runMode != "manual" && content["runAt"] != nil
+	return hasGate, hasRun
 }
 
 func (s *Service) release(ctx context.Context, id string, record Record) {

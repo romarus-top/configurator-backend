@@ -89,6 +89,8 @@ type Options struct {
 	// NoArchiveSetup — все пользователи без FEATURE_ACCESS_ARCHIVES_SETUP: хранилище, том и привязка
 	// по uid и хранилище по точке доступа — not_found_objects, среди детей узла хранилище остаётся (Ч3-2).
 	NoArchiveSetup bool
+	// NoSettingsSetup — все пользователи без FEATURE_ACCESS_SETTINGS_SETUP: ChangeTimeZones — PERMISSION_DENIED.
+	NoSettingsSetup bool
 	// NoDomainManage — все пользователи без FEATURE_ACCESS_DOMAIN_MANAGING_OPS: AddNode и DropNode —
 	// PERMISSION_DENIED (Д1-3, ../ngp.axxon/BL/NativeBL/DomainManager.cpp:629-635).
 	NoDomainManage     bool
