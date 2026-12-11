@@ -205,6 +205,35 @@ func TestOperationTimingOnlyWithTestSupport(t *testing.T) {
 	}
 }
 
+// T-13 (план 3.4, раздел 4.3): сроки исполнителя расписаний для сценариев — только при TestSupport.
+func TestScheduleExecutorTimingOnlyWithTestSupport(t *testing.T) {
+	env := map[string]string{
+		"CONFIGURATOR_TEST_SUPPORT":         "1",
+		"CONFIGURATOR_TEST_SCHED_LEASE":     "4s",
+		"CONFIGURATOR_TEST_SCHED_SKEW":      "1s",
+		"CONFIGURATOR_TEST_SCHED_POLL":      "500ms",
+		"CONFIGURATOR_TEST_SCHED_HOLD":      "10s",
+		"CONFIGURATOR_TEST_SCHED_RECONCILE": "5s",
+	}
+	cfg, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := SchedTiming{Lease: 4 * time.Second, Skew: time.Second, Poll: 500 * time.Millisecond, Hold: 10 * time.Second, Reconcile: 5 * time.Second}
+	if cfg.TestSched != want {
+		t.Fatalf("сроки исполнителя = %+v, want %+v", cfg.TestSched, want)
+	}
+	env["CONFIGURATOR_TEST_SCHED_HOLD"] = "soon"
+	if _, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081"); err == nil {
+		t.Fatal("CONFIGURATOR_TEST_SCHED_HOLD=soon принят")
+	}
+	env["CONFIGURATOR_TEST_SUPPORT"] = ""
+	cfg, err = Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil || cfg.TestSched != (SchedTiming{}) {
+		t.Fatalf("сроки без ключа стенда = %+v, err=%v", cfg.TestSched, err)
+	}
+}
+
 func TestVersionTimingRejectsInvalidValues(t *testing.T) {
 	for _, value := range []string{"", "0s", "-1s", "soon"} {
 		env := map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_LEASE": value}

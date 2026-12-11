@@ -13,9 +13,11 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	"configurator-backend/tests/fakengp/data"
 )
 
@@ -36,9 +38,11 @@ type controlState struct {
 	holdArmed  bool
 	holdAfter  bool
 	// holdMethod — RPC, который держит hold-change: ChangeConfig (по умолчанию) или ChangeGroups.
-	holdMethod   string
-	holdWaiting  bool
-	holdRelease  chan struct{}
+	holdMethod  string
+	holdWaiting bool
+	holdRelease chan struct{}
+	// holdPeer — адрес вызывающего первого удержанного RPC (сценарий T-13 находит по нему процесс).
+	holdPeer     string
 	offlineNodes map[string]bool
 	// nodeStates — состояние узла в EnumerateNodes после node-offline (О1-1); нет записи — по набору.
 	nodeStates map[string]domainpb.NodeStateEnum_NodeState
@@ -393,9 +397,11 @@ func (s *Server) ControlHandler() http.Handler {
 	})
 	mux.HandleFunc("POST /control/events", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Type     string `json:"type"`
-			DeviceID string `json:"deviceId"`
-			Online   any    `json:"online"`
+			Type        string `json:"type"`
+			DeviceID    string `json:"deviceId"`
+			Online      any    `json:"online"`
+			AccessPoint string `json:"accessPoint"`
+			Armed       any    `json:"armed"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
@@ -403,6 +409,17 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		if body.Type == "device.lost" {
 			s.controlDeviceLost(w, body.DeviceID)
+			return
+		}
+		if body.Type == "camera.arm" {
+			armed, ok := body.Armed.(bool)
+			if body.AccessPoint == "" || !ok {
+				http.Error(w, "camera.arm: нужны accessPoint и логическое armed", http.StatusUnprocessableEntity)
+				return
+			}
+			s.publishCameraArm(body.AccessPoint, armed)
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte("{}"))
 			return
 		}
 		online, ok := body.Online.(bool)
@@ -501,6 +518,17 @@ func (s *Server) ControlHandler() http.Handler {
 		s.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})
+	// UNVERIFIED: снимок зон подделки — управление стендом для сценария T-13 (сравнение до и после поздней записи).
+	mux.HandleFunc("GET /control/timezones", func(w http.ResponseWriter, r *http.Request) {
+		resp, _ := (tzServer{s: s}).ListTimeZones(r.Context(), &tzpb.ListTimeZonesRequest{View: tzpb.ListTimeZonesRequest_VIEW_MODE_FULL})
+		raw, err := protojson.Marshal(resp)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(raw)
+	})
 	mux.HandleFunc("POST /control/timezones/drop-next", func(w http.ResponseWriter, _ *http.Request) {
 		s.DropNextTimezoneUpdate()
 		w.WriteHeader(http.StatusNoContent)
@@ -576,8 +604,8 @@ func (s *Server) ControlHandler() http.Handler {
 		if body.Method == "" {
 			body.Method = holdChangeConfig
 		}
-		if body.Method != holdChangeConfig && body.Method != holdChangeGroups {
-			http.Error(w, "method — ChangeConfig или ChangeGroups", http.StatusBadRequest)
+		if body.Method != holdChangeConfig && body.Method != holdChangeGroups && body.Method != holdChangeTimeZones {
+			http.Error(w, "method — ChangeConfig, ChangeGroups или ChangeTimeZones", http.StatusBadRequest)
 			return
 		}
 		s.setHoldMode(body.On, body.After, body.Method)
@@ -608,12 +636,13 @@ func (s *Server) ControlHandler() http.Handler {
 	})
 	mux.HandleFunc("GET /control/hold-change", func(w http.ResponseWriter, _ *http.Request) {
 		state.mu.Lock()
-		waiting := state.holdWaiting
+		waiting, peer := state.holdWaiting, state.holdPeer
 		state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(struct {
-			Waiting bool `json:"waiting"`
-		}{Waiting: waiting})
+			Waiting bool   `json:"waiting"`
+			Peer    string `json:"peer,omitempty"`
+		}{Waiting: waiting, Peer: peer})
 	})
 	// UNVERIFIED: предел лицензии, длительность форматирования и отказ N-го вызова — управление стендом.
 	mux.HandleFunc("POST /control/license-limit", func(w http.ResponseWriter, r *http.Request) {

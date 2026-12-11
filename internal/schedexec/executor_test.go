@@ -60,7 +60,8 @@ func (m *memKV) KVGet(_ context.Context, keys []ngp.KVRecord, stripped bool) ([]
 		out := make([]ngp.KVRecord, 0, len(m.rows))
 		for _, r := range m.rows {
 			if stripped {
-				r.Value = nil
+				// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216 — по префиксу только имена.
+				r = ngp.KVRecord{Key: r.Key}
 			}
 			out = append(out, r)
 		}
@@ -71,6 +72,10 @@ func (m *memKV) KVGet(_ context.Context, keys []ngp.KVRecord, stripped bool) ([]
 		r, ok := m.rows[k.Key]
 		if !ok {
 			out = append(out, ngp.KVRecord{Key: k.Key})
+			continue
+		}
+		// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:271-279 — совпавшая ревизия исключает запись.
+		if k.Revision != "" && k.Revision == r.Revision {
 			continue
 		}
 		if stripped {
@@ -665,5 +670,50 @@ func TestFakeNGPConvergenceAndBatching(t *testing.T) {
 	// WaitApplied сразу возвращает nil, так как appliedAt >= base.
 	if err := exec.WaitApplied(context.Background(), clock.Now()); err != nil {
 		t.Fatalf("WaitApplied: %v", err)
+	}
+
+	// Без изменений входов периодический шаг не повторяет сверку до R (находка T-13 на make run2:
+	// BatchGetZones и Commit записи ведущего на каждом опросе).
+	srv.ResetCalls()
+	for range 3 {
+		clock.Advance(time.Second)
+		if err := exec.Step(context.Background(), false); err != nil {
+			t.Fatalf("периодический шаг: %v", err)
+		}
+	}
+	if n := srv.Calls()["/axxonsoft.bl.tz.TimeZoneManager/BatchGetZones"]; n != 0 {
+		t.Fatalf("периодический шаг без изменений входов читал зоны %d раз: %v", n, srv.Calls())
+	}
+	// Изменённый вход (ручной режим) — сверка на ближайшем шаге, не дожидаясь R.
+	modeRows, err := schedules.SeedRecords(nil, schedule.Modes{Items: []schedule.ObjectMode{{ID: "f0000000-0000-4000-8000-0000000000aa", Name: "Обслуживание", Off: schedule.ModeOff{All: true}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	current, err := conn.KVGet(sysCtx, []ngp.KVRecord{{Key: schedules.ModesKey}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range modeRows {
+		if modeRows[i].Key == schedules.ModesKey && len(current) > 0 {
+			modeRows[i].Revision = current[0].Revision
+		}
+	}
+	if res, err := conn.KVCommit(sysCtx, modeRows); err != nil || res.Conflict {
+		t.Fatalf("KVCommit режимов: %v, conflict=%v", err, res.Conflict)
+	}
+	clock.Advance(time.Second)
+	if err := exec.Step(context.Background(), false); err != nil {
+		t.Fatalf("шаг после изменения входа: %v", err)
+	}
+	if n := srv.Calls()["/axxonsoft.bl.tz.TimeZoneManager/BatchGetZones"]; n == 0 {
+		t.Fatal("изменение входа не вызвало сверку до R")
+	}
+	srv.ResetCalls()
+	clock.Advance(DefaultReconcile)
+	if err := exec.Step(context.Background(), false); err != nil {
+		t.Fatalf("шаг после R: %v", err)
+	}
+	if n := srv.Calls()["/axxonsoft.bl.tz.TimeZoneManager/BatchGetZones"]; n == 0 {
+		t.Fatal("после R сверка не прошла")
 	}
 }

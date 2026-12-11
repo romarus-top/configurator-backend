@@ -16,6 +16,9 @@ package main
 //   start   — макрос с условием TimeZoneMacroCondition BEGINNING: где и когда он запускается (Node1 и Node2, П-С-135).
 //   rewrite — П-С-136: перепись листьев действующей зоны (чисто и одновременно с ChangeMacros ×20), зона-импульс,
 //             макрос time_zone со ссылкой на несуществующую зону.
+//   gatestart — П-3 (В-157): макрос режима time_zone{затвор} с условием TimeZoneMacroCondition BEGINNING
+//             зоны старта; граница старта при закрытом затворе (+15 с) и при открытом (+40 с).
+//   t14     — сценарий T-14 через бакенд (p34t14.go): только с бакендами scripts/accept-stand.sh (STAND_CMD).
 //   clean   — удалить зоны probe-p34-* и макросы probe-p33-*, снять охрану.
 
 import (
@@ -41,7 +44,7 @@ const p34Prefix = "probe-p34-"
 // и запуск на каждом узле. Включает флаг -p34-raw.
 var p34Raw bool
 
-var p34AllPhases = []string{"read", "zone", "gate", "start", "rewrite", "clean"}
+var p34AllPhases = []string{"read", "zone", "gate", "start", "rewrite", "gatestart", "t14", "clean"}
 
 type p34Ev struct {
 	at   time.Time
@@ -49,6 +52,11 @@ type p34Ev struct {
 	kind string // tz, macro, arm
 	text string
 	id   string
+	// started, evGUID, execNode — у MacroEvent AEP_STARTED: guid события и узел-исполнитель
+	// (одно событие видят подписки обоих узлов, на втором — external).
+	started  bool
+	evGUID   string
+	execNode string
 }
 
 type p34Probe struct {
@@ -119,6 +127,10 @@ func probeP34(nodes, creds map[string]string, phases, via, via2 string) {
 				p.start()
 			case "rewrite":
 				p.rewrite()
+			case "gatestart":
+				p.gateStart()
+			case "t14":
+				p.t14()
 			case "clean":
 				p.reauth()
 				p.cleanZones()
@@ -181,6 +193,7 @@ func (p *p34Probe) add34(now time.Time, node string, it *eventspb.Event) {
 		e.text = fmt.Sprintf("%s node=%s time=%s", m.GetBoundary(), m.GetNodeName(), m.GetTime().AsTime().Format("15:04:05.000Z"))
 	case *eventspb.MacroEvent:
 		e.kind, e.id = "macro", m.GetMacro().GetGuid()
+		e.started, e.evGUID, e.execNode = m.GetPhase() == eventspb.MacroEvent_AEP_STARTED, m.GetGuid(), m.GetNodeInfo().GetName()
 		e.text = fmt.Sprintf("%s %s init=%s", m.GetActionType(), m.GetPhase(), m.GetInitiatorType())
 		if p34Raw {
 			raw, _ := protojson.Marshal(it)
@@ -429,6 +442,65 @@ func (p *p34Probe) start() {
 	p.show(now2, "arm", "")
 	p.change("removed tzstart-n2", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{id2}})
 	p.disarmAll()
+}
+
+// --- gatestart (П-3 для В-157) ---
+
+// gateStart проверяет связку затвора и старта по расписанию (ADR-032, Г2; Н-184): затвор открыт
+// на +30…+55 с, границы старта — +15 с (затвор закрыт) и +40 с (затвор открыт). Ждём один запуск
+// на домен на +40 с и ни одного на +15 с.
+func (p *p34Probe) gateStart() {
+	p.disarmAll()
+	now := time.Now().Truncate(time.Second)
+	gid := p.addZone("gs-gate", &tzpb.TZInterval{Start: p34Abs(now.Add(30 * time.Second)), LengthSeconds: 25})
+	rid := p.addZone("gs-run",
+		&tzpb.TZInterval{Start: p34Abs(now.Add(15 * time.Second)), LengthSeconds: 5},
+		&tzpb.TZInterval{Start: p34Abs(now.Add(40 * time.Second)), LengthSeconds: 5})
+	if gid == "" || rid == "" {
+		return
+	}
+	id := p32UUID()
+	m := &logicpb.MacroConfig{Guid: id, Name: p.name("gatestart"),
+		Mode: &logicpb.MacroMode{Enabled: true, Type: &logicpb.MacroMode_TimeZone{TimeZone: &logicpb.MacroModeTimeZone{TimezoneId: gid}}},
+		Conditions: map[int32]*logicpb.MacroCondition{1: {Condition: &logicpb.MacroCondition_Timezone{Timezone: &logicpb.TimeZoneMacroCondition{
+			TimezoneId: rid, BoundaryCase: logicpb.TimeZoneMacroCondition_TB_BEGINING}}}},
+		Rules: map[int32]*logicpb.MacroRule{1: p33bWrite(1000, 0, nil)}}
+	if p.change("added gatestart", &logicpb.ChangeMacrosRequest{AddedMacros: []*logicpb.MacroConfig{m}}) != nil {
+		return
+	}
+	p.say("--- GS затвор %s +30…+55 с; старт +15 с (затвор закрыт) и +40 с (затвор открыт); ждём 60 с", now.Add(30*time.Second).Format("15:04:05"))
+	time.Sleep(time.Until(now.Add(60 * time.Second)))
+	p.show(now, "tz", gid)
+	p.show(now, "tz", rid)
+	p.show(now, "macro", id)
+	closed1, closed2 := p.countMacroIn(now.Add(10*time.Second), now.Add(28*time.Second), id)
+	open1, open2 := p.countMacroIn(now.Add(35*time.Second), now.Add(55*time.Second), id)
+	verdict := "НЕТ"
+	if closed1+closed2 == 0 && open1+open2 == 1 {
+		verdict = "ДА"
+	}
+	p.say("ИТОГ П-3: запусков при закрытом затворе Node1 %d, другой узел %d; при открытом Node1 %d, другой узел %d; затвор фильтрует старт и один запуск на домен — %s",
+		closed1, closed2, open1, open2, verdict)
+	p.change("removed gatestart", &logicpb.ChangeMacrosRequest{RemovedMacros: []string{id}})
+}
+
+// countMacroIn считает различные запуски (AEP_STARTED) макроса id в окне [from, to) по узлу-исполнителю.
+func (p *p34Probe) countMacroIn(from, to time.Time, id string) (n1, n2 int) {
+	p.mu2.Lock()
+	defer p.mu2.Unlock()
+	seen := map[string]bool{}
+	for _, e := range p.ev {
+		if e.at.Before(from) || !e.at.Before(to) || e.kind != "macro" || !e.started || !strings.EqualFold(e.id, id) || seen[e.evGUID] {
+			continue
+		}
+		seen[e.evGUID] = true
+		if e.execNode == "Node1" {
+			n1++
+		} else {
+			n2++
+		}
+	}
+	return n1, n2
 }
 
 // --- rewrite (П-С-136) ---

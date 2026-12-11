@@ -2,8 +2,6 @@ package schedexec
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"slices"
 	"strings"
@@ -24,7 +22,8 @@ type ruleSpec struct {
 type loadedInputs struct {
 	inputs schedule.Inputs
 	rules  []ruleSpec
-	sig    string
+	// revs — ревизии входных записей прохода: опрос изменений сравнивает с ними (inputsChanged).
+	revs map[string]string
 }
 
 type kvScheduleRecord struct {
@@ -48,21 +47,48 @@ func isInputKey(key string) bool {
 	return ok && number == 0
 }
 
-func computeInputSignature(rows []ngp.KVRecord) string {
-	var parts []string
+func inputRevisions(rows []ngp.KVRecord) map[string]string {
+	revs := map[string]string{}
 	for _, row := range rows {
-		if row.Revision == "" || !isInputKey(row.Key) {
+		if row.Revision != "" && isInputKey(row.Key) {
+			revs[row.Key] = row.Revision
+		}
+	}
+	return revs
+}
+
+// inputsChanged сообщает, изменились ли входные записи с прохода, ревизии которого known.
+// NGP в виде STRIPPED по префиксу отдаёт только имена (../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216),
+// а по items с ревизией — только изменённые записи (../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:271-279).
+func inputsChanged(ctx context.Context, kv KV, known map[string]string) (bool, error) {
+	names, err := kv.KVGet(ctx, nil, true)
+	if err != nil {
+		return false, err
+	}
+	items := make([]ngp.KVRecord, 0, len(known))
+	present := 0
+	for _, row := range names {
+		if !isInputKey(row.Key) {
 			continue
 		}
-		parts = append(parts, row.Key+"="+row.Revision)
+		rev, ok := known[row.Key]
+		if !ok {
+			return true, nil // новая входная запись
+		}
+		present++
+		items = append(items, ngp.KVRecord{Key: row.Key, Revision: rev})
 	}
-	slices.Sort(parts)
-	h := sha256.New()
-	for _, p := range parts {
-		h.Write([]byte(p))
-		h.Write([]byte{0})
+	if present != len(known) {
+		return true, nil // входная запись удалена
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	if len(items) == 0 {
+		return false, nil
+	}
+	changed, err := kv.KVGet(ctx, items, true)
+	if err != nil {
+		return false, err
+	}
+	return len(changed) > 0, nil
 }
 
 func readInputs(ctx context.Context, kv KV) (loadedInputs, error) {
@@ -75,7 +101,7 @@ func readInputs(ctx context.Context, kv KV) (loadedInputs, error) {
 			Schedules: map[string]schedule.Schedule{},
 			Rules:     map[string]schedule.Rule{},
 		},
-		sig: computeInputSignature(rows),
+		revs: inputRevisions(rows),
 	}
 	for _, row := range rows {
 		if row.Revision == "" {

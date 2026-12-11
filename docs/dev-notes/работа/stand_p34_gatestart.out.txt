@@ -1,0 +1,32 @@
+узел Node1, адрес 192.168.1.51:12351
+== -p34 2026-12-12T00:54:39+05:00; фазы gatestart; узлы Node1, Node2; пояс машины пробы +0500 +05
+[   2.00s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== gatestart
+[   4.02s] ChangeTimeZones added gs-gate: OK за 9 мс
+[   4.05s] ChangeTimeZones added gs-run: OK за 30 мс
+[   4.08s] ChangeMacros added gatestart: OK за 27 мс
+[   4.08s] --- GS затвор 00:55:13 +30…+55 с; старт +15 с (затвор закрыт) и +40 с (затвор открыт); ждём 60 с
+[  63.31s]   N2 +30.0s tz BEGINNING node=Node2 time=19:55:13.000Z
+[  63.32s]   N1 +30.0s tz BEGINNING node=Node1 time=19:55:13.000Z
+[  63.32s]   N1 +55.0s tz ENDING node=Node1 time=19:55:38.000Z
+[  63.32s]   N2 +55.0s tz ENDING node=Node2 time=19:55:38.000Z
+[  63.32s]   N2 +15.0s tz BEGINNING node=Node2 time=19:54:58.000Z
+[  63.32s]   N1 +15.0s tz BEGINNING node=Node1 time=19:54:58.000Z
+[  63.32s]   N1 +20.0s tz ENDING node=Node1 time=19:55:03.000Z
+[  63.32s]   N2 +20.0s tz ENDING node=Node2 time=19:55:03.000Z
+[  63.32s]   N2 +40.0s tz BEGINNING node=Node2 time=19:55:23.000Z
+[  63.32s]   N1 +40.0s tz BEGINNING node=Node1 time=19:55:23.000Z
+[  63.32s]   N1 +45.0s tz ENDING node=Node1 time=19:55:28.000Z
+[  63.32s]   N2 +45.0s tz ENDING node=Node2 time=19:55:28.000Z
+[  63.32s]   N1 +40.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent", "subjects":["Node1"], "eventName":"axxonsoft.bl.events.MacroEvent", "body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent", "guid":"71e38a42-15ac-4782-ab91-16c06891e3b5", "timestamp":"20261211T195523.002500", "nodeInfo":{"name":"Node1", "friendlyName":"Node1"}, "macro":{"guid":"bc687aaf-4708-4a78-b968-efb9997d8964", "friendlyName":"probe-p33-005439-gatestart"}, "initiatorType":"MIT_TIMEZONE_EVENT", "eventId":"e1c89c6d-8a78-44e9-a1bf-78f0f7b4786e"}, "localization":{"text":"Macro \"probe-p33-005439-gatestart\" activated"}, "requiredPermissions":{}}
+[  63.32s]   N2 +40.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent", "subjects":["Node1"], "eventName":"axxonsoft.bl.events.MacroEvent", "body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent", "guid":"71e38a42-15ac-4782-ab91-16c06891e3b5", "timestamp":"20261211T195523.002500", "nodeInfo":{"name":"Node1", "friendlyName":"Node1"}, "macro":{"guid":"bc687aaf-4708-4a78-b968-efb9997d8964", "friendlyName":"probe-p33-005439-gatestart"}, "initiatorType":"MIT_TIMEZONE_EVENT", "eventId":"e1c89c6d-8a78-44e9-a1bf-78f0f7b4786e"}, "external":true, "localization":{"text":"Macro \"probe-p33-005439-gatestart\" activated"}, "requiredPermissions":{}}
+[  63.32s]   N1 +41.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT raw={"eventType":"ET_MacroEvent", "subjects":["Node1"], "eventName":"axxonsoft.bl.events.MacroEvent", "body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent", "guid":"f179f8e5-51c8-480b-b856-857f142dc04f", "timestamp":"20261211T195524.002881", "nodeInfo":{"name":"Node1", "friendlyName":"Node1"}, "macro":{"guid":"bc687aaf-4708-4a78-b968-efb9997d8964", "friendlyName":"probe-p33-005439-gatestart"}, "initiatorType":"MIT_TIMEOUT", "phase":"AEP_COMPLETED", "initiatorName":"Timeout"}, "localization":{"text":"Macro \"probe-p33-005439-gatestart\" deactivated"}, "requiredPermissions":{}}
+[  63.32s]   N2 +41.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT raw={"eventType":"ET_MacroEvent", "subjects":["Node1"], "eventName":"axxonsoft.bl.events.MacroEvent", "body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent", "guid":"f179f8e5-51c8-480b-b856-857f142dc04f", "timestamp":"20261211T195524.002881", "nodeInfo":{"name":"Node1", "friendlyName":"Node1"}, "macro":{"guid":"bc687aaf-4708-4a78-b968-efb9997d8964", "friendlyName":"probe-p33-005439-gatestart"}, "initiatorType":"MIT_TIMEOUT", "phase":"AEP_COMPLETED", "initiatorName":"Timeout"}, "external":true, "localization":{"text":"Macro \"probe-p33-005439-gatestart\" deactivated"}, "requiredPermissions":{}}
+[  63.32s] ИТОГ П-3: запусков при закрытом затворе Node1 0, другой узел 0; при открытом Node1 1, другой узел 0; затвор фильтрует старт и один запуск на домен — ДА
+[  63.33s] ChangeMacros removed gatestart: OK за 12 мс
+
+=== clean
+[  63.39s] clean: удалить 2 пробных зон: OK
+[  63.40s] clean: пробных макросов нет; всего макросов 7

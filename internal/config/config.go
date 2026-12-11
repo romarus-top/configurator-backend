@@ -56,6 +56,8 @@ type Config struct {
 	TestOpLease   time.Duration
 	TestOpSkew    time.Duration
 	TestOpResolve time.Duration
+	// TestSched — сроки исполнителя расписаний для сценария T-13 (план 3.4); только при TestSupport.
+	TestSched SchedTiming
 }
 
 // DevLogin — настройки заглушки З-1 (docs/dev-notes/заглушки.md).
@@ -165,6 +167,17 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		if cfg.TestOpResolve, err = testDuration(getenv, "CONFIGURATOR_TEST_OP_RESOLVE"); err != nil {
 			return Config{}, err
 		}
+		for key, field := range map[string]*time.Duration{
+			"CONFIGURATOR_TEST_SCHED_LEASE":     &cfg.TestSched.Lease,
+			"CONFIGURATOR_TEST_SCHED_SKEW":      &cfg.TestSched.Skew,
+			"CONFIGURATOR_TEST_SCHED_POLL":      &cfg.TestSched.Poll,
+			"CONFIGURATOR_TEST_SCHED_HOLD":      &cfg.TestSched.Hold,
+			"CONFIGURATOR_TEST_SCHED_RECONCILE": &cfg.TestSched.Reconcile,
+		} {
+			if *field, err = testDuration(getenv, key); err != nil {
+				return Config{}, err
+			}
+		}
 	}
 	switch {
 	case cfg.TestStand == "":
@@ -217,6 +230,11 @@ func missWait(raw string) (time.Duration, error) {
 }
 
 // testDuration читает положительный срок; пусто — 0.
+// SchedTiming — сроки исполнителя расписаний (L, S, опрос, Q, R; ADR-032); нули — значения по умолчанию.
+type SchedTiming struct {
+	Lease, Skew, Poll, Hold, Reconcile time.Duration
+}
+
 func testDuration(getenv func(string) string, key string) (time.Duration, error) {
 	raw := getenv(key)
 	if raw == "" {

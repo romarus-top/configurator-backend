@@ -830,6 +830,8 @@ func (st *Store) setCameraField(cameraIndex int, field, value string) ([]*events
 const (
 	holdChangeConfig = "ChangeConfig"
 	holdChangeGroups = "ChangeGroups"
+	// holdChangeTimeZones — поздняя запись старого ведущего исполнителя расписаний (T-13, К-50).
+	holdChangeTimeZones = "ChangeTimeZones"
 )
 
 func (s *Server) setHoldChange(on bool) {
@@ -853,6 +855,7 @@ func (s *Server) setHoldMode(on, after bool, method string) {
 	state.holdAfter = false
 	state.holdMethod = ""
 	state.holdWaiting = false
+	state.holdPeer = ""
 	if state.holdRelease != nil {
 		close(state.holdRelease)
 		state.holdRelease = nil
@@ -872,6 +875,11 @@ func (s *Server) holdFor(method string) (held, after bool) {
 }
 
 func (s *Server) waitForChangeRelease() error {
+	return s.waitForChangeReleaseFrom("")
+}
+
+// waitForChangeReleaseFrom — waitForChangeRelease с адресом вызывающего для GET /control/hold-change.
+func (s *Server) waitForChangeReleaseFrom(peer string) error {
 	state := &s.control
 	state.mu.Lock()
 	if !state.holdArmed {
@@ -884,6 +892,7 @@ func (s *Server) waitForChangeRelease() error {
 		return nil
 	}
 	state.holdWaiting = true
+	state.holdPeer = peer
 	release := state.holdRelease
 	state.mu.Unlock()
 

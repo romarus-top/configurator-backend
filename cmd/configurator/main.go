@@ -219,7 +219,7 @@ func main() {
 		deps.Rules.Instance = instance
 		deps.Rules.Publisher = deps.Hub
 		deps.Schedules.Publisher = deps.Hub
-		schedExec = schedexec.New(instance, conn, conn, httpapi.SystemDo(system), schedexec.Options{})
+		schedExec = schedexec.New(instance, conn, conn, httpapi.SystemDo(system), schedOptions(cfg))
 		schedExec.Log = log
 		schedExec.Location = deps.Schedules.Location
 		deps.Schedules.WaitApplied = schedExec.WaitApplied
@@ -465,6 +465,11 @@ func versionOptions(cfg config.Config) unitver.Options {
 
 func operationOptions(cfg config.Config) oprun.Options {
 	return oprun.Options{Lease: cfg.TestOpLease, Skew: cfg.TestOpSkew, Resolve: cfg.TestOpResolve}
+}
+
+func schedOptions(cfg config.Config) schedexec.Options {
+	t := cfg.TestSched
+	return schedexec.Options{Lease: t.Lease, Skew: t.Skew, Poll: t.Poll, Hold: t.Hold, Reconcile: t.Reconcile}
 }
 
 func pollOperations(ctx context.Context, runner *oprun.Runner, observer *oprun.Observer) {

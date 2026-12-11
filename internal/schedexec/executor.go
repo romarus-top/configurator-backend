@@ -35,7 +35,7 @@ type Executor struct {
 
 	mu              sync.Mutex
 	lastReconcileAt time.Time
-	lastInputSig    string
+	lastInputRevs   map[string]string
 
 	// Метрики (ADR-032, «Наблюдаемость»).
 	RightsErrors     atomic.Int64
@@ -237,20 +237,18 @@ func (e *Executor) stepSystem(ctx context.Context, force bool) error {
 
 	e.mu.Lock()
 	lastReconcile := e.lastReconcileAt
-	lastSig := e.lastInputSig
+	lastRevs := e.lastInputRevs
 	e.mu.Unlock()
 
 	if !needReconcile && (lastReconcile.IsZero() || !now.Before(lastReconcile.Add(opts.Reconcile))) {
 		needReconcile = true
 	}
 	if !needReconcile {
-		rows, err := e.KV.KVGet(ctx, nil, true)
+		changed, err := inputsChanged(ctx, e.KV, lastRevs)
 		if err != nil {
 			return err
 		}
-		if computeInputSignature(rows) != lastSig {
-			needReconcile = true
-		}
+		needReconcile = changed
 	}
 	if !needReconcile {
 		return e.renewIfNeeded(ctx, rec, now, opts)
@@ -316,7 +314,7 @@ func (e *Executor) reconcile(ctx context.Context, rec LeaderRecord, pulseDue boo
 		if err != nil || !ok {
 			return err
 		}
-		e.markReconciled(now, loaded.sig)
+		e.markReconciled(now, loaded.revs)
 		return nil
 	}
 
@@ -393,14 +391,14 @@ func (e *Executor) reconcile(ctx context.Context, rec LeaderRecord, pulseDue boo
 	if err != nil || !ok {
 		return err
 	}
-	e.markReconciled(doneNow, loaded.sig)
+	e.markReconciled(doneNow, loaded.revs)
 	return nil
 }
 
-func (e *Executor) markReconciled(at time.Time, sig string) {
+func (e *Executor) markReconciled(at time.Time, revs map[string]string) {
 	e.mu.Lock()
 	e.lastReconcileAt = at
-	e.lastInputSig = sig
+	e.lastInputRevs = revs
 	e.mu.Unlock()
 }
 
