@@ -362,7 +362,15 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 		}
 	}
 	if t.Rules != nil {
-		if err := t.Rules.Reset(r.Context()); err != nil {
+		var err error
+		if patched, ok := t.Rules.(interface {
+			ResetPatch(context.Context, json.RawMessage) error
+		}); ok {
+			err = patched.ResetPatch(r.Context(), req.FixturePatch)
+		} else {
+			err = t.Rules.Reset(r.Context())
+		}
+		if err != nil {
 			slog.Warn("сброс правил не удался", "error", err)
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "правила стенда не загружены"))
 			return

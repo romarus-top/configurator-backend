@@ -147,7 +147,7 @@ func (s *Service) Run(ctx context.Context, session ngp.Session, id string, req R
 func (s *Service) launch(ctx context.Context, id string) error {
 	err := s.Launcher.LaunchMacro(ctx, id)
 	if !errors.Is(err, ngp.ErrLaunchInternal) {
-		return err
+		return launchProblem(err)
 	}
 	select {
 	case <-ctx.Done():
@@ -157,6 +157,20 @@ func (s *Service) launch(ctx context.Context, id string) error {
 	err = s.Launcher.LaunchMacro(ctx, id)
 	if errors.Is(err, ngp.ErrLaunchInternal) {
 		return problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "NGP не принял запуск правила, повторите позже")
+	}
+	return launchProblem(err)
+}
+
+// launchProblem переводит PERMISSION_DENIED от LaunchMacro в 403 с params.right (контракт 0.79.0).
+func launchProblem(err error) error {
+	if err == nil {
+		return nil
+	}
+	var p *problem.Problem
+	if errors.As(err, &p) && p.Code == problem.CodePermissionDenied {
+		denied := problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Нет права на запуск правила")
+		denied.Params = map[string]any{"right": map[string]any{"class": "macro", "level": "FULL"}}
+		return denied
 	}
 	return err
 }
@@ -245,9 +259,12 @@ func fireSteps(content rulecomp.Content, idx *index.Index) []FireStep {
 			if prefix != "" {
 				path = prefix + "." + path
 			}
+			noTrace := func() map[string]any {
+				return map[string]any{"code": "fire.noTrace", "params": map[string]any{}}
+			}
 			if control, _ := step["control"].(string); control != "" {
 				out = append(out, FireStep{Path: path, Control: true, State: "waiting", Depth: depth,
-					Label: map[string]any{"code": "ctl." + control, "params": map[string]any{}}})
+					Label: map[string]any{"code": "ctl." + control, "params": map[string]any{}}, Note: noTrace()})
 				for _, branch := range []string{"yes", "no"} {
 					if _, ok := step[branch]; ok {
 						walk(step[branch], path+"."+branch, depth+1)
@@ -258,11 +275,11 @@ func fireSteps(content rulecomp.Content, idx *index.Index) []FireStep {
 			action := cloneMap(step)
 			devices := stepDevices(step, idx)
 			if len(devices) == 0 {
-				out = append(out, FireStep{Path: path, Action: action, State: "waiting", Depth: depth})
+				out = append(out, FireStep{Path: path, Action: action, State: "waiting", Depth: depth, Note: noTrace()})
 				continue
 			}
 			for _, device := range devices {
-				out = append(out, FireStep{Path: path, DeviceID: &device, Action: cloneMap(step), State: "waiting", Depth: depth})
+				out = append(out, FireStep{Path: path, DeviceID: &device, Action: cloneMap(step), State: "waiting", Depth: depth, Note: noTrace()})
 			}
 		}
 	}

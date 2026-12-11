@@ -25,7 +25,7 @@ var Declared = []string{
 	"getExportGrant", "getExportReference", "checkExport", "listExports", "createExport",
 	"getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink",
 	"getDiscovery", "startDiscovery", "stopDiscovery",
-	"getAccess", "listAccessUsers", "listAccessGroups", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess",
+	"getAccess", "listAccessUsers", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess",
 	"getAccessPolicy", "patchAccessPolicy", "unlockAccessUser",
 	"listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule",
 }

@@ -38,9 +38,6 @@ func accessHandlers(service *access.Service, sessions, system Sessions, source I
 		"listAccessUsers": list(func(ctx context.Context, session ngp.Session, _ *index.Index, page access.Page, _ *http.Request) (any, error) {
 			return service.Users(ctx, session, page)
 		}, false),
-		"listAccessGroups": list(func(ctx context.Context, session ngp.Session, _ *index.Index, page access.Page, _ *http.Request) (any, error) {
-			return service.Groups(ctx, session, page)
-		}, false),
 		"listAccessHistory": list(func(ctx context.Context, session ngp.Session, _ *index.Index, page access.Page, _ *http.Request) (any, error) {
 			return service.History(ctx, session, page)
 		}, false),

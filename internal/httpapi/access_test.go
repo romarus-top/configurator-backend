@@ -65,7 +65,7 @@ func TestAccessHTTPReadModel(t *testing.T) {
 		t.Fatalf("повторный GET изменил версию: %q → %q", snapshot.Version, repeated.Version)
 	}
 
-	for _, path := range []string{"/access/users?limit=100", "/access/groups", "/access/history", "/access/cell-history"} {
+	for _, path := range []string{"/access/users?limit=100", "/access/history", "/access/cell-history"} {
 		rec := call(path)
 		if rec.Code != http.StatusOK {
 			t.Errorf("%s: %d %s", path, rec.Code, rec.Body)
@@ -98,7 +98,7 @@ func TestAccessHTTPReadModel(t *testing.T) {
 		} `json:"capabilities"`
 	}
 	_ = json.Unmarshal(ref.Body.Bytes(), &reference)
-	for _, operation := range []string{"getAccess", "listAccessUsers", "listAccessGroups", "listAccessHistory", "listAccessCellHistory", "listRoleObjects"} {
+	for _, operation := range []string{"getAccess", "listAccessUsers", "listAccessHistory", "listAccessCellHistory", "listRoleObjects"} {
 		found := false
 		for _, declared := range reference.Capabilities.Operations {
 			found = found || declared == operation
@@ -434,5 +434,52 @@ func TestUnlockHTTP(t *testing.T) {
 	}
 	if rec := e.call(http.MethodPost, "/access/users/9fff9999-0000-4000-8000-000000000000/unlock", "", nil); rec.Code != http.StatusNotFound {
 		t.Fatalf("неизвестный: %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestAccessGroupsNotDeclared(t *testing.T) {
+	e := newAccessWriteEnv(t)
+
+	ref := e.call(http.MethodGet, "/reference", "", nil)
+	if ref.Code != http.StatusOK {
+		t.Fatalf("GET /reference: %d %s", ref.Code, ref.Body)
+	}
+	var reference struct {
+		Capabilities struct {
+			Operations []string `json:"operations"`
+		} `json:"capabilities"`
+	}
+	if err := json.Unmarshal(ref.Body.Bytes(), &reference); err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range reference.Capabilities.Operations {
+		if op == "listAccessGroups" {
+			t.Fatalf("listAccessGroups не должна объявляться в capabilities.operations")
+		}
+	}
+
+	if rec := e.call(http.MethodGet, "/access/groups", "", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("GET /access/groups: %d %s, ожидали 404 NO_ROUTE", rec.Code, rec.Body)
+	}
+
+	version := e.version(t, "/access")
+	body, _ := json.Marshal(map[string]any{
+		"version":     version,
+		"history":     []any{},
+		"cellHistory": []any{},
+		"changes": []map[string]any{{
+			"kind":  "group",
+			"id":    "9fff0002-0000-4000-8000-000000000001",
+			"op":    "set",
+			"value": map[string]any{"id": "9fff0002-0000-4000-8000-000000000001", "name": "Смена А"},
+		}},
+	})
+	rec := e.call(http.MethodPost, "/access/apply", string(body), nil)
+	var prob struct {
+		Code  string `json:"code"`
+		Field string `json:"field"`
+	}
+	if rec.Code != http.StatusUnprocessableEntity || json.Unmarshal(rec.Body.Bytes(), &prob) != nil || prob.Code != "NOT_SUPPORTED" || prob.Field != "changes" {
+		t.Fatalf("POST /access/apply kind:group: %d %s, ожидали 422 NOT_SUPPORTED field=changes", rec.Code, rec.Body)
 	}
 }

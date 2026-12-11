@@ -215,3 +215,25 @@ func TestDetectorValidation(t *testing.T) {
 		t.Fatalf("conditions = %+v", m.Conditions)
 	}
 }
+
+func TestWhenAnyRequiresRuleFeature(t *testing.T) {
+	restricted := rulecomp.Builtin()
+	restricted.Reference.RuleFeatures = []string{}
+	rulecomp.SetOverride(&restricted)
+	t.Cleanup(func() { rulecomp.SetOverride(nil) })
+
+	c := content()
+	c["start"] = "event"
+	c["runMode"] = "always"
+	c["whenLogic"] = "any"
+	c["triggers"] = []any{trigger("motion", target(cameraID)), trigger("linecross", target(cameraID))}
+	issues := rulecomp.Check(c, true, newFakeIndex())
+	requireIssue(t, issues, "NOT_SUPPORTED", "triggers", "rule.featureNotDeclared")
+	params, _ := issues[0].Params["params"].(map[string]any)
+	if params["feature"] != "whenAny" {
+		t.Fatalf("feature = %v, ожидали whenAny", params["feature"])
+	}
+	if off := rulecomp.Check(c, false, newFakeIndex()); len(off) != 0 {
+		t.Fatalf("выключенное правило: issues = %+v", off)
+	}
+}

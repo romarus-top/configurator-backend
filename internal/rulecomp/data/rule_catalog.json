@@ -21,6 +21,7 @@
     ],
     "ruleTargets": {"areas": ["folder", "domain"], "fromEvent": true, "areaRight": {"class": "cam", "level": "FULL"}, "areaLayouts": {"folder": "folders"}},
     "ruleFeatures": ["whenAny"],
+    "ruleStoredOnly": ["ratePerMinute", "repeat"],
     "templateVars": [
       {"name": "камера", "label": {"key": "templateVar.камера", "text": "Имя камеры события", "lang": "ru"}},
       {"name": "устройство", "label": {"key": "templateVar.устройство", "text": "Идентификатор объекта события", "lang": "ru"}},

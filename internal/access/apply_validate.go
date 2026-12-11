@@ -155,7 +155,7 @@ func compactDraft(before, next *applyDraft) {
 		for key := range next.changedObjects {
 			objectsChanged = objectsChanged || key.role == id
 		}
-		if !objectsChanged && reflect.DeepEqual(before.roles[id], next.roles[id]) {
+		if !objectsChanged && reflect.DeepEqual(normalizeRoleForCompare(before.roles[id]), normalizeRoleForCompare(next.roles[id])) {
 			delete(next.changedRoles, id)
 		}
 	}
@@ -260,10 +260,28 @@ func validateBuiltin(before, next *applyDraft, model *securityModel) error {
 		}
 	}
 	old, ok := before.roles[adminID]
-	if ok && (!reflect.DeepEqual(old, admin) || !reflect.DeepEqual(before.objects[adminID], next.objects[adminID])) {
+	if ok && (!reflect.DeepEqual(normalizeRoleForCompare(old), normalizeRoleForCompare(admin)) || !reflect.DeepEqual(before.objects[adminID], next.objects[adminID])) {
 		return applyError(http.StatusConflict, "BUILTIN", "У встроенной роли меняются только назначения", "role", adminID)
 	}
 	return nil
+}
+
+// normalizeRoleForCompare выравнивает порядок функций и пропускает COMMENT (есть в one-domain.json,
+// отсутствует в enum NGP, ngpmap.go:63), чтобы неизменённая роль из снимка/набора не считалась правкой.
+func normalizeRoleForCompare(role ContractRole) ContractRole {
+	feat := make([]string, 0, len(role.Global.Feat))
+	for _, code := range role.Global.Feat {
+		if code == "COMMENT" {
+			continue
+		}
+		feat = append(feat, code)
+	}
+	slices.Sort(feat)
+	role.Global.Feat = slices.Compact(feat)
+	if role.Global.Restr == nil {
+		role.Global.Restr = map[string]bool{}
+	}
+	return role
 }
 
 func validateCapabilities(next *applyDraft, model *securityModel, ref accessReference) error {

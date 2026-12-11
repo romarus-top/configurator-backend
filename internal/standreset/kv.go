@@ -483,7 +483,7 @@ func parseStandPatch(patch json.RawMessage, rulesFixture []byte) (standPatch, er
 // standRuleCatalogPatch — ключи reference из fixturePatch, которые применяет rulecomp.Restrict.
 var standRuleCatalogPatch = map[string]bool{
 	"ruleStarts": true, "ruleActions": true, "ruleConditions": true, "ruleControls": true,
-	"ruleChecks": true, "ruleFeatures": true, "templateVars": true, "ruleTargets": true,
+	"ruleChecks": true, "ruleFeatures": true, "ruleStoredOnly": true, "templateVars": true, "ruleTargets": true,
 }
 
 // ruleCatalogValue проверяет форму ключа справочника правил: список, а у ruleTargets —

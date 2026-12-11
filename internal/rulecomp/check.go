@@ -62,6 +62,9 @@ func Check(content Content, enabled bool, idx Index) []Issue {
 			addIssue(&issues, notSupported("triggers", "rule.featureNotDeclared", map[string]any{"feature": "whenAll"}))
 		}
 	}
+	if when == "any" && !contains(Catalog().Reference.RuleFeatures, "whenAny") {
+		addIssue(&issues, notSupported("triggers", "rule.featureNotDeclared", map[string]any{"feature": "whenAny"}))
+	}
 	if when == "any" && window > 0 {
 		addIssue(&issues, invalid("triggers", "rule.extraWindow", nil))
 	}

@@ -702,3 +702,52 @@ func TestApplyPasswordPolicyBeforeWrite(t *testing.T) {
 		t.Fatalf("политика пароля пишет: calls=%v commits=%d", applyCalls(f), f.commits)
 	}
 }
+
+func TestApplyBuiltinUnchangedWithUnsortedFeaturesAndComment(t *testing.T) {
+	_, s, version, idx := applyFixture(t)
+	snap, err := s.Snapshot(context.Background(), applySession(), idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var admin access.Role
+	for _, r := range snap.Roles {
+		if r.Global.Unr {
+			admin = r
+			break
+		}
+	}
+	raw, err := json.Marshal(admin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	global := doc["global"].(map[string]any)
+	// Неотсортированный feat и функция COMMENT (есть в one-domain.json, отсутствует в NGP):
+	// состав поддерживаемых NGP функций встроенной роли не изменился.
+	feat := append([]string{"COMMENT"}, admin.Global.Feat...)
+	if len(feat) > 2 {
+		feat[1], feat[len(feat)-1] = feat[len(feat)-1], feat[1]
+	}
+	global["feat"] = feat
+	changedRaw, _ := json.Marshal(doc)
+	req := applyBody(version,
+		access.Change{Kind: "role", ID: admin.ID, Op: "set", Value: changedRaw},
+		changedUser(t, otherID, "olga", func(u map[string]any) { u["name"] = "Новое имя" }),
+	)
+	if _, err := s.Apply(context.Background(), applySession(), req, idx); err != nil {
+		t.Fatalf("неизменённая встроенная роль с COMMENT/порядком feat отклонена: %v", err)
+	}
+
+	// Настоящее изменение feat встроенной роли по-прежнему даёт 409 BUILTIN.
+	snap2, err := s.Snapshot(context.Background(), applySession(), idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	global["feat"] = []string{"WEB_UI_LOGIN"}
+	spoiledRaw, _ := json.Marshal(doc)
+	_, err = s.Apply(context.Background(), applySession(), applyBody(snap2.Version, access.Change{Kind: "role", ID: admin.ID, Op: "set", Value: spoiledRaw}), idx)
+	assertProblem(t, err, http.StatusConflict, "BUILTIN")
+}

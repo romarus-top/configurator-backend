@@ -92,6 +92,9 @@ func TestBuiltinAdminRoleFixedUUID(t *testing.T) {
 	if permissions.GetPermissions()[builtinAdminRoleID].GetUnrestrictedAccess() != securitypb.EUnrestrictedAccess_UNRESTRICTED_ACCESS_YES {
 		t.Fatalf("глобальные права встроенной роли = %v", permissions.GetPermissions()[builtinAdminRoleID])
 	}
+	if got := permissions.GetPermissions()[builtinAdminRoleID].GetDefaultVideowallAccess(); got != securitypb.EVideowallAccess_VIDEOWALL_ACCESS_FULL {
+		t.Fatalf("DefaultVideowallAccess встроенной роли = %v, ожидали VIDEOWALL_ACCESS_FULL", got)
+	}
 }
 
 func TestListObjectPermissionsUnreachableNode(t *testing.T) {

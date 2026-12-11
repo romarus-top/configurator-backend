@@ -88,7 +88,7 @@ func Reference() ([]byte, error) {
 
 // ruleKeys — ключи Reference, которые задаёт справочник правил среза (план 3.3, раздел 2.3, X23).
 var ruleKeys = []string{"ruleStarts", "ruleActions", "ruleConditions", "ruleControls", "ruleChecks",
-	"ruleTargets", "ruleFeatures", "templateVars"}
+	"ruleTargets", "ruleFeatures", "ruleStoredOnly", "templateVars"}
 
 // PutRuleCatalog заменяет справочник правил набора справочником rulecomp: тот же справочник
 // проверяет правило (rulecomp.Check), поэтому объявленное и принимаемое не расходятся. Справочник

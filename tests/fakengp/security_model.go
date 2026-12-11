@@ -611,7 +611,7 @@ func acfaAccess(value string) securitypb.EAcfaAccess {
 }
 
 func videowallAccess(value string) securitypb.EVideowallAccess {
-	return securitypb.EVideowallAccess(securitypb.EVideowallAccess_value["VIDEWALL_ACCESS_"+value])
+	return securitypb.EVideowallAccess(securitypb.EVideowallAccess_value["VIDEOWALL_ACCESS_"+value])
 }
 
 func pluginAccess(value string) securitypb.EPluginAccess {

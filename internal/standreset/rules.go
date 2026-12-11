@@ -67,6 +67,11 @@ type desiredRule struct {
 
 // Reset приводит макросы правил набора и записи rules/ к набору.
 func (r *Rules) Reset(ctx context.Context) error {
+	return r.ResetPatch(ctx, nil)
+}
+
+// ResetPatch приводит правила к набору с учётом rules/ruleVersions из fixturePatch (JSON Merge Patch).
+func (r *Rules) ResetPatch(ctx context.Context, patch json.RawMessage) error {
 	if r.Store == nil || r.Index == nil {
 		return errors.New("сброс правил: нет RulesStore или индекса")
 	}
@@ -74,15 +79,15 @@ func (r *Rules) Reset(ctx context.Context) error {
 	if do == nil {
 		do = func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }
 	}
-	return do(ctx, r.reset)
+	return do(ctx, func(ctx context.Context) error { return r.reset(ctx, patch) })
 }
 
-func (r *Rules) reset(ctx context.Context) error {
+func (r *Rules) reset(ctx context.Context, patch json.RawMessage) error {
 	idx, err := r.Index(ctx)
 	if err != nil {
 		return fmt.Errorf("сброс правил: индекс: %w", err)
 	}
-	desired, err := parseFixtureRules(r.Fixture, idx)
+	desired, err := parseFixtureRules(r.Fixture, patch, idx)
 	if err != nil {
 		return err
 	}
@@ -215,11 +220,26 @@ func (r *Rules) reset(ctx context.Context) error {
 	return nil
 }
 
-// parseFixtureRules переводит rules и ruleVersions набора в записи бакенда и макросы.
-func parseFixtureRules(fixture []byte, idx rulecomp.Index) ([]desiredRule, error) {
+// parseFixtureRules переводит rules и ruleVersions набора (с учётом fixturePatch) в записи бакенда и макросы.
+func parseFixtureRules(fixture []byte, patch json.RawMessage, idx rulecomp.Index) ([]desiredRule, error) {
 	var fx fixtureRules
 	if err := json.Unmarshal(fixture, &fx); err != nil {
 		return nil, fmt.Errorf("сброс правил: набор: %w", err)
+	}
+	if len(bytes.TrimSpace(patch)) > 0 {
+		var overlay struct {
+			Rules        *[]map[string]any `json:"rules"`
+			RuleVersions *[]map[string]any `json:"ruleVersions"`
+		}
+		if err := json.Unmarshal(patch, &overlay); err != nil {
+			return nil, fmt.Errorf("сброс правил: fixturePatch: %w", err)
+		}
+		if overlay.Rules != nil {
+			fx.Rules = *overlay.Rules
+		}
+		if overlay.RuleVersions != nil {
+			fx.RuleVersions = *overlay.RuleVersions
+		}
 	}
 	versions := map[string][]rules.HistoryEntry{}
 	for i, v := range fx.RuleVersions {

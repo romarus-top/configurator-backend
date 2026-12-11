@@ -150,6 +150,10 @@ func TestRuleExpiredPendingObserved(t *testing.T) {
 	if record.Pending != nil || record.Refused == nil {
 		t.Fatalf("pending=%+v refused=%+v", record.Pending, record.Refused)
 	}
+	status, ok := got["status"].(*rules.RuleStatus)
+	if !ok || status == nil || status.State != "refused" || status.Reason != "изменено вне конфигуратора" || status.Code != "rule.changedOutside" {
+		t.Fatalf("status=%+v, ожидали refused + rule.changedOutside", got["status"])
+	}
 }
 
 func TestRuleHiddenForeignMacro(t *testing.T) {

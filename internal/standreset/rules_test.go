@@ -400,3 +400,19 @@ func TestResetRuleContentHasNoServerFields(t *testing.T) {
 		}
 	}
 }
+
+func TestRulesResetAppliesFixturePatchRules(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	patch := json.RawMessage(`{"rules":[{"id":"70000003-0000-4000-8000-000000000000","name":"Патч","enabled":true,"start":"manual","runMode":"manual","triggers":[],"conditions":[],"windowSec":0,"repeat":"skip","steps":[{"type":"unitAction","action":"arm","target":{"include":[{"area":"device","uid":"30000001-0000-4000-8000-000000000000"}],"exclude":[],"gone":[],"fromEvent":false},"params":{}}],"owner":"admin","purpose":"","serverId":"20000001-0000-4000-8000-000000000000","runAsRoleId":null,"allowChain":true,"createdAt":"2026-09-12T07:30:00Z","createdBy":"admin","changedAt":"2026-10-09T14:12:00Z","changedBy":"admin","mute":null,"order":1,"version":"1"}]}`)
+	if err := reset.ResetPatch(ctx, patch); err != nil {
+		t.Fatal(err)
+	}
+	records, _ := readRuleKV(t, ctx, store.Conn)
+	rec, ok := records["70000003-0000-4000-8000-000000000000"]
+	if !ok {
+		t.Fatalf("правило из fixturePatch.rules не записано: %v", records)
+	}
+	if rec.Content["start"] != "manual" || rec.Content["name"] != "Патч" {
+		t.Fatalf("ожидали патченое правило, получили: name=%v start=%v", rec.Content["name"], rec.Content["start"])
+	}
+}

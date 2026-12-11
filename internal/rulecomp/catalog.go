@@ -24,6 +24,7 @@ type Reference struct {
 	RuleChecks     []CheckCatalog     `json:"ruleChecks"`
 	RuleTargets    TargetCatalog      `json:"ruleTargets"`
 	RuleFeatures   []string           `json:"ruleFeatures"`
+	RuleStoredOnly []string           `json:"ruleStoredOnly"`
 	TemplateVars   []TemplateVariable `json:"templateVars"`
 }
 

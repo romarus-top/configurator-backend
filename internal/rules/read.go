@@ -24,6 +24,7 @@ type Rule map[string]any
 type RuleStatus struct {
 	State  string `json:"state"`
 	Reason string `json:"reason"`
+	Code   string `json:"code,omitempty"`
 }
 
 // RuleVersion — строка истории без служебного was.
@@ -207,7 +208,7 @@ func (s *Service) ruleStatus(record Record, idx *index.Index) *RuleStatus {
 		return nil
 	}
 	if record.Refused != nil {
-		return &RuleStatus{State: "refused", Reason: "изменено вне конфигуратора"}
+		return &RuleStatus{State: "refused", Reason: "изменено вне конфигуратора", Code: "rule.changedOutside"}
 	}
 	if idx == nil {
 		return &RuleStatus{State: "unchecked", Reason: "индекс объектов недоступен"}

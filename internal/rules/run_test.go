@@ -121,3 +121,46 @@ func TestRunInternalAfterCreate503(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRunPermissionDeniedHasMacroRight(t *testing.T) {
+	e := newRuleEnv(t)
+	r := e.create(t, ruleContent(true))
+	e.fake.launchErrs = []error{problem.New(http.StatusForbidden, problem.CodePermissionDenied, "нет права")}
+	_, err := e.service.Run(context.Background(), testSession(), r["id"].(string), runKey(), e.idx)
+	var p *problem.Problem
+	if !errors.As(err, &p) || p.Status != http.StatusForbidden || p.Code != problem.CodePermissionDenied {
+		t.Fatalf("err = %v, ожидали 403 PERMISSION_DENIED", err)
+	}
+	right, _ := p.Params["right"].(map[string]any)
+	if right["class"] != "macro" || right["level"] != "FULL" {
+		t.Fatalf("params.right = %#v, ожидали {class: macro, level: FULL}", p.Params["right"])
+	}
+}
+
+func TestRunFireStepsHaveNoTraceNote(t *testing.T) {
+	e := newRuleEnv(t)
+	c := ruleContent(true)
+	c["steps"] = []any{
+		map[string]any{"control": "wait", "sec": 5},
+		map[string]any{"type": "unitAction", "action": "arm", "target": target(testCameraID), "params": map[string]any{}},
+	}
+	r := e.create(t, c)
+	fire, err := e.service.Run(context.Background(), testSession(), r["id"].(string), runKey(), e.idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fire.Steps) != 2 {
+		t.Fatalf("шагов = %d, ожидали 2", len(fire.Steps))
+	}
+	for i, step := range fire.Steps {
+		if step.State != "waiting" {
+			t.Fatalf("шаг %d: state=%q, ожидали waiting", i, step.State)
+		}
+		if step.Note == nil || step.Note["code"] != "fire.noTrace" {
+			t.Fatalf("шаг %d: note=%#v, ожидали {code: fire.noTrace, params: {}}", i, step.Note)
+		}
+		if params, ok := step.Note["params"].(map[string]any); !ok || len(params) != 0 {
+			t.Fatalf("шаг %d: note.params=%#v, ожидали пустой объект", i, step.Note["params"])
+		}
+	}
+}
