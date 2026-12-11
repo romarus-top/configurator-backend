@@ -1,0 +1,17 @@
+{
+  "name": "configurator-backend-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "tour": "node tour.mjs",
+    "list": "node tour.mjs --list"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}

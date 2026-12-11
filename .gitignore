@@ -25,3 +25,6 @@ tests/acceptance/reports/stand/*.txt
 .obsidian/workspace*.json
 .obsidian/appearance.json
 .obsidian/themes/
+
+demo/node_modules/
+demo/.artifacts/
