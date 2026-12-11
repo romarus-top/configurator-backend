@@ -1,0 +1,21 @@
+docs/plans/3.4-расписания.md	tests/api-automation.js:1809	moved:1809->1854
+docs/plans/3.4-расписания.md	tests/api-automation.js:1198	moved:1198->1243
+docs/plans/3.4-расписания.md	tests/api-automation.js:1212	moved:1212->1257
+docs/plans/3.4-расписания.md	tests/api-automation.js:1306	moved:1306->1351
+docs/plans/3.4-расписания.md	tests/api-automation.js:1029	moved:1029->1076
+docs/plans/3.4-расписания.md	tests/api-automation.js:1002	moved:1002->1049
+docs/plans/3.4-расписания.md	tests/api-automation.js:1316	moved:1316->1361
+# docs/plans/3.4-расписания.md: ссылок 16, коротких `:N` 24
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1075	moved:1075->1122
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1089	moved:1089->1136
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1183	moved:1183->1228
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1183-1199	moved:1183->1228 moved?54:1199->1196
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:882	moved:882->929
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:909	moved:909->956
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1171	moved:1171->1216
+docs/dev-notes/контракт-3.4-расписания.md	tests/api-automation.js:1512	moved:1512->1557
+# docs/dev-notes/контракт-3.4-расписания.md: ссылок 31, коротких `:N` 11
+docs/dev-notes/ngp-ответы-3.4.md	MacroCondition.h:105-115	noold:105->None noold:115->None
+# docs/dev-notes/ngp-ответы-3.4.md: ссылок 5, коротких `:N` 28
+# docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md: ссылок 4, коротких `:N` 2
+# итог: {'moved': 15, 'same': 40, 'noold': 1}

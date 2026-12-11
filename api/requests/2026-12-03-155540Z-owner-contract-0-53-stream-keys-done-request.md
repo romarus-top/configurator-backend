@@ -4,7 +4,7 @@
 
 Кому: mockup, w2c, ngp
 
-**Статус: в работе**
+**Статус: отвечен** — [ответы mockup, w2c, владельца контракта и ngp](2026-12-03-155540Z-owner-contract-0-53-stream-keys-done-response.md)
 
 ## Что мы сделали
 

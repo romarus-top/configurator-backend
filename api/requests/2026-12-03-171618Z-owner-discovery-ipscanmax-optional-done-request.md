@@ -4,7 +4,7 @@
 
 Кому: w2c, ngp
 
-**Статус: в работе** — [ответ w2c, 2026-12-07](2026-12-03-171618Z-owner-discovery-ipscanmax-optional-done-response.md)
+**Статус: отвечен** — [ответы w2c, 2026-12-07, и ngp, 2026-12-11](2026-12-03-171618Z-owner-discovery-ipscanmax-optional-done-response.md)
 
 ## Что мы сделали
 

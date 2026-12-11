@@ -4,7 +4,7 @@
 
 Кому: mockup, ngp, w2c
 
-**Статус: в работе** — [ответ w2c, 2026-12-10](2026-12-10-105200Z-owner-ngp-edge-discovery-profiles-response.md)
+**Статус: в работе** — [ответы w2c, 2026-12-10, и ngp, 2026-12-11](2026-12-10-105200Z-owner-ngp-edge-discovery-profiles-response.md)
 
 ngp прислала эти запросы владельцу контракта. Все их пункты — о профилях `vms.edge/1` и `vms.discovery/1`: у `EdgeReplicationStatus` и у путей `/units/{uid}/discovery` в `api/openapi.json` стоит `x-layer` профиля, а тесты поиска идут в слое `profile:vms.discovery/1`. Оба профиля ведёт mockup. Решение по профилю — консенсус mockup и команд, которые профиль объявили (правило 2026-12-10, [README](README.md), раздел «Кому»). Команда, которая не ответила за 7 дней, считается согласной. Владельцу контракта — только спор, о котором вы не договорились.
 

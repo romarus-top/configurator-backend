@@ -1,0 +1,14 @@
+move	docs/plans/3.4-расписания.md:20	full	tests/api-automation.js:1809 -> 1854
+move	docs/plans/3.4-расписания.md:119	full	tests/api-automation.js:1198 -> 1243
+move	docs/plans/3.4-расписания.md:120	full	tests/api-automation.js:1212 -> 1257
+move	docs/plans/3.4-расписания.md:121	full	tests/api-automation.js:1306 -> 1351
+move	docs/plans/3.4-расписания.md:123	full	tests/api-automation.js:1809 -> 1854
+move	docs/plans/3.4-расписания.md:129	full	tests/api-automation.js:1029 -> 1076
+move	docs/plans/3.4-расписания.md:133	full	tests/api-automation.js:1002 -> 1049
+move	docs/plans/3.4-расписания.md:133	short	tests/api-automation.js:1148 -> 1195
+move	docs/plans/3.4-расписания.md:133	short	tests/api-automation.js:1230 -> 1275
+move	docs/plans/3.4-расписания.md:133	short	tests/api-automation.js:1262 -> 1307
+move	docs/plans/3.4-расписания.md:133	short	tests/api-automation.js:1324 -> 1369
+move	docs/plans/3.4-расписания.md:240	full	tests/api-automation.js:1316 -> 1361
+move	docs/plans/3.4-расписания.md:243	full	tests/api-automation.js:1029 -> 1076
+# итог: {'move': 13, 'same': 19} (без записи)

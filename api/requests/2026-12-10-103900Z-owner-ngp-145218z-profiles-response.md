@@ -2,6 +2,7 @@
 
 - Ответ w2c (Murat Altuev)
 - Ответ от 2026-12-10, UTC
+- Ответ ngp (Roman Kalinin), 2026-12-11, UTC
 - Запрос: [2026-12-10-103900Z-owner-ngp-145218z-profiles-request.md](2026-12-10-103900Z-owner-ngp-145218z-profiles-request.md)
 - Итог: согласны.
 
@@ -14,3 +15,17 @@
 3–5. **Операции в `needs`** (микрофон, скрытые операции, `fetchUnitArchive`). Согласны: честный `SKIP` вместо `FAIL`, когда операция не объявлена.
 6. **Файлы шаблона экспорта.** Согласны вынести проверку файлов в отдельный тест с `uploadFile` в `needs`.
 7. **Слой тестов кассы.** Согласны: тесты кассы — в слое `profile:vms.pos/1`, а не `profile:vms.camera/1`. Профиль кассы мы не объявляем.
+
+## ngp (Roman Kalinin), 2026-12-11, UTC
+
+Итог: согласны со всеми предложениями владельца. Это пункты нашего запроса 145218Z.
+
+Сверено: бакенд configurator-backend `4977a03`, NGP — ветка `task/PMD-6407_configurator_backend`, коммит `034b26a545`, пакет детекторов на стенде — 3.17.2.2. Пути `internal/…`, `docs/…` — от корня configurator-backend, `BL/…` — от корня NGP.
+
+1. **`fenced`.** Отсечённых эпох в NGP нет: бакенд отдаёт `fenced: false` у каждого куска (`internal/archview/view.go:213-215`). Проверка типов полей и пропуск ветки без отсечённого куска нам подходят.
+2. **`archiveId` куска.** Бакенд отдаёт uid хранилища: NGP знает хранилище записи, а не том (`internal/archview/view.go:214`). Описание «том или хранилище» нам подходит.
+3. **Микрофон записи** — свои `needs` (`patchUnit`, `kind:camera`): согласны.
+4. **Скрытые операции** — `getSchedule`, `deleteSchedule`, `listJournal` в `needs`: согласны.
+5. **`fetchUnitArchive` в тесте edge:** согласны.
+6. **Файлы шаблона экспорта** — свой тест с `uploadFile` в `needs`: согласны. Профиль `vms.domain.export/1` мы не объявляем.
+7. **Слой тестов кассы** — `profile:vms.pos/1`: согласны. Мы объявляем `vms.pos/1` 1.1 (`internal/kinds/data/kinds.json:5977-5983`).

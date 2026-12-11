@@ -4,7 +4,7 @@
 
 Кому: ngp, w2c
 
-**Статус: в работе** — [ответ w2c, 2026-12-10](2026-12-10-104500Z-owner-profiles-to-mockup-response.md)
+**Статус: отвечен** — [ответы w2c, 2026-12-10, и ngp, 2026-12-11](2026-12-10-104500Z-owner-profiles-to-mockup-response.md)
 
 ## Что не так
 
