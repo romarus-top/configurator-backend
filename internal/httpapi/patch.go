@@ -211,7 +211,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	// Поля драйвера камеры (drv.*) проверяет схема объекта, а не вида: из тела для проверки по виду они уходят.
 	body, drvProps := p.body, map[string]any(nil)
 	if cached.Kind == "camera" {
-		body, drvProps = splitDriverFields(p.body)
+		body, drvProps = drvparams.SplitBody(p.body)
 	}
 	lookup := indexLookup{idx: idx, missing: new([]string)}
 	patch, pr := unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, body, lookup)
@@ -256,13 +256,6 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		p.runSingle(ctx, out, idx, cached, patch)
 		return nil
 	}
-	if cached.Kind == "camera" && len(drvProps) > 0 && (unitpatch.HasRecording(patch) || patch.Folders != nil) {
-		// Запись и папки идут шагом операции (opstep), который параметров драйвера не знает.
-		out.problem = problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported,
-			"параметры драйвера правятся без полей записи и папок")
-		out.problem.Field = "/properties/" + firstKey(drvProps)
-		return nil
-	}
 	if cached.Kind == "camera" {
 		if value, ok := patch.Properties["stream"]; ok && !cameraStreamExists(idx, cached.UID, value) {
 			out.problem = invalid("/properties/stream", "Поток не принадлежит камере")
@@ -297,7 +290,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	if len(drvProps) > 0 {
 		// Схема объекта — из свежего ListUnits под сессией запроса, не из индекса: пределы и readonly NGP
 		// зависят от модели и прав, а NGP сам пределы не проверяет.
-		fields, err := readCameraDriver(ctx, p.w.NGP, idx, cached)
+		fields, err := drvparams.ReadCamera(ctx, p.w.NGP, idx, cached)
 		if err != nil {
 			return err
 		}
@@ -629,7 +622,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 			}
 		}
 	}
-	changes = mergeUnitChanges(changes)
+	changes = drvparams.MergeUnitChanges(changes)
 	callCtx, cancel := context.WithTimeout(ctx, budget)
 	result, callErr := kv.ChangeConfig(callCtx, target.added, changes, target.removed)
 	cancel()
@@ -672,8 +665,8 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 			}
 		}
 	}
-	applied := !patch.PasswordSet && patchApplied(merged, again[p.uid].Entry, patch)
-	success := ok || applied
+	// Исход неизвестен: правка применена, если свежие поля и параметры драйвера равны желаемым.
+	success := ok || !patch.PasswordSet && patchApplied(merged, again[p.uid].Entry, patch) && p.driverApplied(ctx, idx, fresh.Entry)
 	updates := make(map[string]unitver.Update, len(held))
 	for uid := range held {
 		props := held[uid].Props
@@ -715,9 +708,14 @@ func (p *patchRun) finishRecords(ctx context.Context, held map[string]unitver.Re
 	if p.w.Operations == nil || !success {
 		return p.w.Versions.Finish(ctx, p.w.NGP, held, p.owner, updates)
 	}
+	undoBefore, undoAfter := patchFields(before, p.body), patchFields(after, p.body)
+	// drv.*: значения «до» и «после» — из проверки (drvparams.Check); равное текущему в правку не вошло.
+	for _, change := range p.drv {
+		undoBefore[change.Field], undoAfter[change.Field] = change.Before, change.After
+	}
 	return p.finishItem(ctx, held, updates, oprec.Item{
 		Index: 0, TargetID: p.uid, Action: "patch", Req: redactJSON(p.body), State: "ok",
-		Undo: oprec.Undo{Before: rawJSONValue(patchFields(before, p.body)), After: rawJSONValue(patchFields(after, p.body))},
+		Undo: oprec.Undo{Before: rawJSONValue(undoBefore), After: rawJSONValue(undoAfter)},
 	})
 }
 
@@ -762,12 +760,25 @@ func patchFields(entry index.Entry, body json.RawMessage) map[string]any {
 		fields["folders"] = entry.Folders
 	}
 	for name := range patch.Properties {
-		// drv.*: откат повторяет правку шагом операции по схеме вида, параметров драйвера он не знает.
+		// drv.* в индексе нет: их значения кладёт finishRecords из проверки правки.
 		if name != "password" && !drvparams.IsField(name) {
 			fields[name] = entry.Properties[name]
 		}
 	}
 	return fields
+}
+
+// driverApplied — значения drv.* правки уже в NGP (свежее чтение параметров драйвера); сбой чтения — нет.
+func (p *patchRun) driverApplied(ctx context.Context, idx *index.Index, entry index.Entry) bool {
+	if len(p.drv) == 0 {
+		return true
+	}
+	wanted := make(map[string]any, len(p.drv))
+	for _, change := range p.drv {
+		wanted[change.Field] = change.After
+	}
+	fields, err := drvparams.ReadCamera(ctx, p.w.NGP, idx, entry)
+	return err == nil && drvparams.Matches(fields, wanted)
 }
 
 // release снимает захват без итога (шаг 7: срок истёк) или после внутренней ошибки.

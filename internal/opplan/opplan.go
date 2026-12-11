@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 
+	"configurator-backend/internal/drvparams"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/problem"
@@ -166,7 +167,13 @@ func Validate(req OperationRequest, source Source, selectMax int) (Plan, *proble
 			if previous, ok := mergedByUID[request.UID]; ok {
 				current = previous
 			}
-			patch, validation := unitpatch.Validate(kindJSON, writable, nil, current.Properties, request.Patch, refLookup{source: source})
+			body := request.Patch
+			if entry.Kind == "camera" {
+				// Поля драйвера (drv.*) схема вида не перечисляет; пределы и readonly NGP проверяет шаг
+				// по свежему чтению под сессией операции (opstep, execPatch): план строится без NGP.
+				body, _ = drvparams.SplitBody(request.Patch)
+			}
+			patch, validation := unitpatch.Validate(kindJSON, writable, nil, current.Properties, body, refLookup{source: source})
 			if validation != nil {
 				return Plan{}, requestProblem(validation, base+"/patch", request.UID)
 			}

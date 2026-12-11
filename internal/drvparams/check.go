@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"reflect"
 	"slices"
-	"strings"
 
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
@@ -44,7 +43,7 @@ func Check(fields []Field, props map[string]any) ([]Change, *problem.Problem) {
 	slices.Sort(names)
 	var changes []Change
 	for _, name := range names {
-		pointer := "/properties/" + strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
+		pointer := Pointer(name)
 		field, ok := byName[name]
 		if !ok {
 			return nil, invalid(pointer, "unknown", "additionalProperties", nil)

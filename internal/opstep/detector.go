@@ -484,7 +484,7 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if err != nil {
 		return unknownResult(item)
 	}
-	if !valuesMatch(read.entry, spec, decodeFields(item.Undo.After)) {
+	if !s.matchesWithDriver(ctx, conn, read.entry, spec, decodeFields(item.Undo.After)) {
 		return refused(ctx, conn, op, failResult(item, "VERSION_MISMATCH", nil))
 	}
 	result := s.execPatch(ctx, conn, op, item, false)
@@ -544,7 +544,7 @@ func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 	if err != nil {
 		return unknownResult(item)
 	}
-	if !valuesMatch(read.entry, spec, decodeFields(item.Undo.Before)) {
+	if !s.matchesWithDriver(ctx, conn, read.entry, spec, decodeFields(item.Undo.Before)) {
 		return refused(ctx, conn, op, failResult(item, "VERSION_MISMATCH", nil))
 	}
 	result := s.execPatch(ctx, conn, op, item, false)

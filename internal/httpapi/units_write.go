@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 
+	"configurator-backend/internal/drvparams"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
@@ -953,14 +954,14 @@ func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (
 		return nil, 0, err
 	}
 	var missing []string
-	results, err := s.validateRows(req, idx, &missing)
+	results, err := s.validateRows(r.Context(), req, idx, &missing)
 	if err != nil {
 		return nil, 0, err
 	}
 	// ADR-024: строка ссылается на объект, созданный мгновение назад на другом экземпляре, —
 	// после недавней записи ждём его в индексе и проверяем строки заново, как POST /units.
 	if next, waited := s.Miss.Await(r.Context(), s.Source, session, idx, missing); waited {
-		if results, err = s.validateRows(req, next, nil); err != nil {
+		if results, err = s.validateRows(r.Context(), req, next, nil); err != nil {
 			return nil, 0, err
 		}
 	}
@@ -969,7 +970,7 @@ func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (
 
 // validateRows проверяет строки POST /units/validate по индексу; missing (если не nil) получает
 // uid, которых проверка не нашла.
-func (s *OperationService) validateRows(req unitsValidateRequest, idx *index.Index, missing *[]string) ([]validateRowResult, error) {
+func (s *OperationService) validateRows(ctx context.Context, req unitsValidateRequest, idx *index.Index, missing *[]string) ([]validateRowResult, error) {
 	results := make([]validateRowResult, 0, len(req.Items))
 	for i, row := range req.Items {
 		result := validateRowResult{Index: i}
@@ -995,7 +996,19 @@ func (s *OperationService) validateRows(req unitsValidateRequest, idx *index.Ind
 				result.Errors = []problem.ProblemError{{Code: "NOT_FOUND"}}
 			} else {
 				kindJSON, _ := s.Catalog.Kind(entry.Kind)
-				_, validation := unitpatch.Validate(kindJSON, patchWritable(entry.Kind), nil, entry.Properties, row.Patch, unitRefLookup{idx: idx, catalog: s.Catalog, missing: missing})
+				body, driver := row.Patch, map[string]any(nil)
+				if entry.Kind == "camera" {
+					body, driver = drvparams.SplitBody(row.Patch)
+				}
+				_, validation := unitpatch.Validate(kindJSON, patchWritable(entry.Kind), nil, entry.Properties, body, unitRefLookup{idx: idx, catalog: s.Catalog, missing: missing})
+				if validation == nil && len(driver) > 0 {
+					// drv.* — как в PATCH: по свежему чтению параметров драйвера под сессией запроса.
+					fields, err := drvparams.ReadCamera(ctx, s.Runner.Conn, idx, entry)
+					if err != nil {
+						return nil, err
+					}
+					_, validation = drvparams.Check(fields, driver)
+				}
 				result.OK = validation == nil
 				if validation != nil {
 					result.Errors = validation.Errors

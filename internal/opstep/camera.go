@@ -9,6 +9,7 @@ import (
 	"sort"
 	"time"
 
+	"configurator-backend/internal/drvparams"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/oprec"
@@ -257,6 +258,9 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
+	// Поля драйвера (drv.*) пишутся тем же ChangeConfig, но проверяются и сравниваются отдельно:
+	// в индексе и index.Entry их нет.
+	drvRequest := drvparams.Split(spec.Properties)
 	record := hasRecordSpec(spec)
 	var beforeRead cameraRead
 	if record {
@@ -268,22 +272,36 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		return unknownResult(item)
 	}
 	before := currentValues(beforeRead.entry, spec)
-	var after map[string]any
+	var after, drvWanted map[string]any
 	switch {
 	case op.RevertOf != nil:
 		after = decodeFields(item.Undo.Before)
+		drvWanted = drvparams.Split(after)
 	case op.RedoOf != nil:
 		after = decodeFields(item.Undo.After)
+		drvWanted = drvparams.Split(after)
 	default:
+		drvWanted = drvRequest
 		after = desiredValues(before, spec)
 		if record {
 			desired := mergeRecordValues(beforeRead.entry, after)
 			before = completeRecordValues(beforeRead.entry, before)
 			after = completeRecordValues(desired, after)
 		}
-		item.Undo.Before = rawJSON(before)
-		item.Undo.After = rawJSON(after)
-		if !hasPassword(spec) && valuesMatch(beforeRead.entry, spec, after) {
+	}
+	drvChanges, failed, ok := s.checkDriver(ctx, conn, item, beforeRead.entry, drvWanted)
+	if !ok {
+		return failed
+	}
+	// drvAfter — значения drv.*, которые шаг пишет: в историю и сверку исхода идут только они.
+	drvBefore, drvAfter := map[string]any{}, map[string]any{}
+	for _, change := range drvChanges {
+		drvBefore[change.Field], drvAfter[change.Field] = change.Before, change.After
+	}
+	if op.RevertOf == nil && op.RedoOf == nil {
+		item.Undo.Before = rawJSON(withValues(before, drvBefore))
+		item.Undo.After = rawJSON(withValues(after, drvAfter))
+		if !hasPassword(spec) && len(drvChanges) == 0 && valuesMatch(beforeRead.entry, spec, after) {
 			return s.finishCamera(item, beforeRead, spec, true, false)
 		}
 	}
@@ -334,6 +352,8 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 	if len(deviceProps) > 0 {
 		changes = append(changes, ngp.UnitChange{UID: beforeRead.fresh.DeviceUID, Type: "DeviceIpint", Props: deviceProps})
 	}
+	// Один объект NGP — один элемент changed: имя канала и его параметр драйвера уходят вместе.
+	changes = drvparams.MergeUnitChanges(append(changes, drvparams.UnitChanges(drvChanges)...))
 	writeFailed := false
 	if len(changes) > 0 {
 		result, err := conn.ChangeConfig(ctx, nil, changes, nil)
@@ -365,13 +385,72 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 	if readErr != nil {
 		return unknownResult(item)
 	}
-	if writeFailed && !valuesMatch(afterRead.entry, spec, after) {
+	if writeFailed && (!valuesMatch(afterRead.entry, spec, after) || !s.driverMatches(ctx, conn, afterRead.entry, drvAfter)) {
 		return unknownResult(item)
 	}
 	result := s.finishCamera(item, afterRead, writeSpec, true, true)
 	if record && result.Item.State == "ok" {
-		result.Item.Undo.After = rawJSON(completeRecordValues(afterRead.entry, after))
+		// Откат и повтор пишут все поля из истории, правка — только изменённые drv.*.
+		recorded := drvAfter
+		if op.RevertOf != nil || op.RedoOf != nil {
+			recorded = drvWanted
+		}
+		result.Item.Undo.After = rawJSON(withValues(completeRecordValues(afterRead.entry, after), recorded))
 	}
+	return result
+}
+
+// checkDriver проверяет поля drv.* шага по свежему чтению параметров драйвера под сессией операции, как
+// одиночный PATCH (drvparams.Check): NGP пределы не проверяет. Отказ — fail VALIDATION_FAILED с field
+// и params отказа PATCH; ok=false — вернуть failed. Значение, равное текущему, в правку не входит.
+func (s *Stepper) checkDriver(ctx context.Context, conn *ngp.Conn, item oprec.Item, entry index.Entry, wanted map[string]any) ([]drvparams.Change, oprun.StepResult, bool) {
+	if len(wanted) == 0 {
+		return nil, oprun.StepResult{}, true
+	}
+	if entry.Kind != "camera" {
+		return nil, failResult(item, "VALIDATION_FAILED", map[string]any{
+			"field": drvparams.FirstPointer(wanted), "keyword": "additionalProperties", "reason": "unknown",
+		}), false
+	}
+	fields, err := drvparams.ReadCamera(ctx, conn, s.idx, entry)
+	if err != nil {
+		return nil, unknownResult(item), false
+	}
+	changes, pr := drvparams.Check(fields, wanted)
+	if pr != nil {
+		params := maps.Clone(pr.Params)
+		params["field"] = pr.Field
+		return nil, failResult(item, "VALIDATION_FAILED", params), false
+	}
+	return changes, oprun.StepResult{}, true
+}
+
+// driverMatches — значения drv.* камеры в NGP равны wanted; сбой чтения — нет.
+func (s *Stepper) driverMatches(ctx context.Context, conn *ngp.Conn, entry index.Entry, wanted map[string]any) bool {
+	if len(wanted) == 0 {
+		return true
+	}
+	fields, err := drvparams.ReadCamera(ctx, conn, s.idx, entry)
+	return err == nil && drvparams.Matches(fields, wanted)
+}
+
+// matchesWithDriver — valuesMatch с полями drv.*: их значения — из свежего чтения параметров драйвера,
+// в index.Entry их нет.
+func (s *Stepper) matchesWithDriver(ctx context.Context, conn *ngp.Conn, entry index.Entry, spec patchSpec, wanted map[string]any) bool {
+	spec.Properties = maps.Clone(spec.Properties)
+	drvparams.Split(spec.Properties)
+	wanted = maps.Clone(wanted)
+	driver := drvparams.Split(wanted)
+	return valuesMatch(entry, spec, wanted) && s.driverMatches(ctx, conn, entry, driver)
+}
+
+// withValues — копия values с добавленными extra.
+func withValues(values, extra map[string]any) map[string]any {
+	result := maps.Clone(values)
+	if result == nil {
+		result = map[string]any{}
+	}
+	maps.Copy(result, extra)
 	return result
 }
 
@@ -437,10 +516,24 @@ func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op,
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
+	drvparams.Split(spec.Properties)
 	record := hasRecordSpec(spec)
 	read, err := s.readCamera(ctx, conn, item.TargetID)
 	if record {
 		read, err = s.readCameraFull(ctx, conn, item.TargetID)
+	}
+	after := decodeFields(item.Undo.After)
+	before := decodeFields(item.Undo.Before)
+	var current map[string]any
+	if err == nil {
+		current = comparisonValues(read.entry, spec)
+		// drv.* сверяются по свежему чтению параметров драйвера: в индексе их нет.
+		if hasDriverField(after) || hasDriverField(before) {
+			var fields []drvparams.Field
+			if fields, err = drvparams.ReadCamera(ctx, conn, s.idx, read.entry); err == nil {
+				maps.Copy(current, drvparams.Values(fields))
+			}
+		}
 	}
 	if err != nil {
 		if now.Before(waitUntil) {
@@ -457,9 +550,6 @@ func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op,
 		}
 		return reexecResult()
 	}
-	current := comparisonValues(read.entry, spec)
-	after := decodeFields(item.Undo.After)
-	before := decodeFields(item.Undo.Before)
 	if len(after) == 0 || len(before) == 0 {
 		if now.Before(waitUntil) {
 			return waitResult(item, waitUntil)
@@ -530,4 +620,13 @@ func (s *Stepper) resolveFolders(ctx context.Context, conn *ngp.Conn, item oprec
 		return waitResult(item, waitUntil)
 	}
 	return reexecResult()
+}
+
+func hasDriverField(values map[string]any) bool {
+	for name := range values {
+		if drvparams.IsField(name) {
+			return true
+		}
+	}
+	return false
 }
