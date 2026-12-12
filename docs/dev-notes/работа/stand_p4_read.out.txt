@@ -1,0 +1,168 @@
+узел Node1, адрес 192.168.1.51:12351
+== -p4 2026-12-12T19:52:22+05:00; фазы "read"; через Node1; u1 вошла: true
+
+=== read
+t=   2.3s 30 суток, по возрастанию, limit 0, без фильтра: записей 38402, порций 40, 2.332s, ошибка ok; по узлам: Node1=37021 Node2=1381
+      #0 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=57ms
+      #1 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=72ms
+      #2 n=381 узлы=[Node2] порядок=true unreachable=[] next_offset="1381" t=115ms
+      #3 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=121ms
+      #4 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="3000" t=170ms
+      #5 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="4000" t=179ms
+      #6 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="5000" t=223ms
+      #7 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="6000" t=277ms
+      #8 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="7000" t=330ms
+      #9 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="8000" t=383ms
+      #10 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="9000" t=435ms
+      #11 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="10000" t=542ms
+      … ещё 26 порций
+      #38 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="37000" t=2.319s
+      #39 n=21 узлы=[Node1] порядок=true unreachable=[] next_offset="37021" t=2.331s
+t=   4.7s 30 суток, по убыванию, limit 0, без фильтра: записей 38402, порций 40, 2.338s, ошибка ok; по узлам: Node1=37021 Node2=1381
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=103ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=115ms
+      #2 n=381 узлы=[Node2] порядок=true unreachable=[] next_offset="1381" t=129ms
+      #3 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=134ms
+      #4 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="3000" t=168ms
+      #5 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="4000" t=220ms
+      #6 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="5000" t=271ms
+      #7 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="6000" t=326ms
+      #8 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="7000" t=378ms
+      #9 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="8000" t=430ms
+      #10 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="9000" t=534ms
+      #11 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="10000" t=586ms
+      … ещё 26 порций
+      #38 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="37000" t=2.321s
+      #39 n=21 узлы=[Node1] порядок=true unreachable=[] next_offset="37021" t=2.338s
+t=   4.7s типы: Alert=1 AlertState=2 ArchiveReplicationProgressEvent=9 Audit=27035 CameraArmStateEvent=878 DetectorEvent=5177 ExportEvent=19 HidEvent=22 IntegrityEvent=65 IpDeviceStateChangedEvent=3514 LoosingVmdaData=18 MacroEvent=750 PTZEvent=46 StateControlStateChangeEvent=468 StorageVolumeHealth=396 UserLockedEvent=2
+t=   4.7s формат timestamp: len15=12 len22=38390; пример "20261212T145039.696545"
+t=   4.7s равные timestamp: на одном узле — 41 значений, на разных узлах — 1; примеры: [20261127T073703.417171 Node1=1 Node2=1]
+t=   4.7s guid CameraArmStateEvent: записей 878, разных guid 878, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid IpDeviceStateChangedEvent: записей 3514, разных guid 3492, повторяющихся guid 22 (наибольший повтор 2)
+t=   4.7s guid IntegrityEvent: записей 65, разных guid 65, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid DetectorEvent: записей 5177, разных guid 5177, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid HidEvent: записей 22, разных guid 22, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid StorageVolumeHealth: записей 396, разных guid 396, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid LoosingVmdaData: записей 18, разных guid 18, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid AlertState: записей 2, разных guid 2, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid ArchiveReplicationProgressEvent: записей 9, разных guid 9, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid Audit: записей 27035, разных guid 27035, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid MacroEvent: записей 750, разных guid 750, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid Alert: записей 1, разных guid 1, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid StateControlStateChangeEvent: записей 468, разных guid 464, повторяющихся guid 4 (наибольший повтор 2)
+t=   4.7s guid PTZEvent: записей 46, разных guid 46, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid ExportEvent: записей 19, разных guid 19, повторяющихся guid 0 (наибольший повтор 1)
+t=   4.7s guid UserLockedEvent: записей 2, разных guid 2, повторяющихся guid 0 (наибольший повтор 1)
+      повтор guid IpDeviceStateChangedEvent e76a850e-a694-46e7-b975-02c98c49698c ts=20261207T190700.382529 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.IpDeviceStateChangedEvent","object_id_deprecated":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","timestamp":"20261207T190700.382529","state":"IPDS_SIGNAL_RESTORED","guid":"e76a850e-a694-46e7-b975-02c98c49698c","object_id_ext":{"access_point":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","friendly_name":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"},"node_info":{"name":"Node1","friendly_name":"Node1"},"prev_timestamp":"2026120…
+      повтор guid IpDeviceStateChangedEvent e76a850e-a694-46e7-b975-02c98c49698c ts=20261207T190700.382529 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.IpDeviceStateChangedEvent","object_id_deprecated":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","timestamp":"20261207T190700.382529","state":"IPDS_SIGNAL_RESTORED","guid":"e76a850e-a694-46e7-b975-02c98c49698c","object_id_ext":{"access_point":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","friendly_name":"2.Камера 2"},"node_info":{"name":"Node1","friendly_name":"Node1"},"prev_timestamp":"20261207T190700.206754"}
+      повтор guid StateControlStateChangeEvent ef2b6f34-f457-4996-bcf5-b561541079dd ts=20261207T190700.328492 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.StateControlStateChangeEvent","guid":"ef2b6f34-f457-4996-bcf5-b561541079dd","timestamp":"20261207T190700.328492","object_id":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370","friendly_name":"Archive AliceBlue"},"parent_source":{"access_point":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","friendly_name":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"},"node_info":{"name":"Node1…
+      повтор guid StateControlStateChangeEvent ef2b6f34-f457-4996-bcf5-b561541079dd ts=20261207T190700.328492 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.StateControlStateChangeEvent","guid":"ef2b6f34-f457-4996-bcf5-b561541079dd","timestamp":"20261207T190700.328492","object_id":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370","friendly_name":"Archive AliceBlue"},"parent_source":{"access_point":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","friendly_name":"2.Камера 2"},"node_info":{"name":"Node1","friendly_name":"Node1"}}
+      повтор guid IpDeviceStateChangedEvent aa93c095-3a7b-4a5d-a47c-274c477633df ts=20261207T190700.205469 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.IpDeviceStateChangedEvent","object_id_deprecated":"hosts/Node1/DeviceIpint.2","timestamp":"20261207T190700.205469","guid":"aa93c095-3a7b-4a5d-a47c-274c477633df","object_id_ext":{"access_point":"hosts/Node1/DeviceIpint.2","friendly_name":"hosts/Node1/DeviceIpint.2"},"node_info":{"name":"Node1","friendly_name":"Node1"}}
+      повтор guid IpDeviceStateChangedEvent aa93c095-3a7b-4a5d-a47c-274c477633df ts=20261207T190700.205469 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.IpDeviceStateChangedEvent","object_id_deprecated":"hosts/Node1/DeviceIpint.2","timestamp":"20261207T190700.205469","guid":"aa93c095-3a7b-4a5d-a47c-274c477633df","object_id_ext":{"access_point":"hosts/Node1/DeviceIpint.2","friendly_name":"2.Камера 2"},"node_info":{"name":"Node1","friendly_name":"Node1"}}
+      повтор guid StateControlStateChangeEvent 63ac1c17-09e2-48f7-9db2-9d50de498c10 ts=20261207T190653.747404 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.StateControlStateChangeEvent","guid":"63ac1c17-09e2-48f7-9db2-9d50de498c10","timestamp":"20261207T190653.747404","object_id":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50","friendly_name":"Archive AliceBlue"},"parent_source":{"access_point":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","friendly_name":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"},"node_info":{"name":"Node1…
+      повтор guid StateControlStateChangeEvent 63ac1c17-09e2-48f7-9db2-9d50de498c10 ts=20261207T190653.747404 узел=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.StateControlStateChangeEvent","guid":"63ac1c17-09e2-48f7-9db2-9d50de498c10","timestamp":"20261207T190653.747404","object_id":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50","friendly_name":"Archive AliceBlue"},"parent_source":{"access_point":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","friendly_name":"1.Главный вход"},"node_info":{"name":"Node1","friendly_name":"Node1"…
+t=   4.7s время записей окна: от 20261123T184640.075828 до 20261212T145222.633151
+t=   4.7s узел Node1: разных первых AP 789, частая hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 (8140)
+t=   4.7s узел Node2: разных первых AP 18, частая hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 (430)
+      пример CameraArmStateEvent: subjects[0]=hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0 {"@type":"type.googleapis.com/axxonsoft.bl.events.CameraArmStateEvent","guid":"b5656db8-1600-4f34-b3a8-2b402b48412d","timestamp":"20261212T145039.696545","node_info":{"name":"Node2","friendly_name":"Node2"},"camera":{"access_point":"hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0","friendly_name":"4.Камера 4"}}
+      пример IpDeviceStateChangedEvent: subjects[0]=hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 {"@type":"type.googleapis.com/axxonsoft.bl.events.IpDeviceStateChangedEvent","object_id_deprecated":"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0","timestamp":"20261212T144935.217095","state":"IPDS_SIGNAL_RESTORED","guid":"c6cbf1eb-05af-4b3e-b8a1-8fde477b51e1","object_id_ext":{"access_point":"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0","friendly_name":"hosts/Node2/DeviceIpint.3/Sourc…
+      пример IntegrityEvent: subjects[0]=Node2 {"@type":"type.googleapis.com/axxonsoft.bl.events.IntegrityEvent","guid":"b2cb3099-d38d-4b1d-acf0-cba661c5b37b","timestamp":"20261212T144933.326067","state":"SI_TRUSTED","node_info":{"name":"Node2","friendly_name":"Node2"},"manifests":[{"tag":"Core","state":"SI_MANIFEST_TRUSTED","files_checked":407}]}
+      пример Audit: subjects[0]=Node2 {"@type":"type.googleapis.com/axxonsoft.bl.events.AuditEvent","guid":"20144ccd-b19e-8844-a552-5f64ae98c7b3","timestamp":"20261212T114952.706033","operation":"AE_DEVICE_SETUP","node_info":{"name":"Node2","friendly_name":"Node2"},"user":{"name":"root","role_name":"Администратор"},"ip_address":"ipv4:192.168.1.51:44662","params":[{"name":"device","value":"4.Б"},{"name":"setting","value":…
+      пример MacroEvent: subjects[0]=Node2 {"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"f672fe6c-c6a2-441d-a361-352a33e7ac73","timestamp":"20261211T175025.335700","node_info":{"name":"Node2","friendly_name":"Node2"},"macro":{"guid":"b0c60fb6-7556-4cf4-b82b-8205842dac9b","friendly_name":"probe-p33-224316-rw-n2"},"initiator_type":"MIT_TIMEOUT","phase":"AEP_COMPLETED","initiator_name":"Timeout"}
+      пример LoosingVmdaData: subjects[0]=hosts/Node2/VMDA_DB.0 {"@type":"type.googleapis.com/axxonsoft.bl.events.LoosingVmdaData","guid":"9613279d-1625-4096-8e89-c51f7eeb3216","timestamp":"20261211T094342.597551","node_info":{"name":"Node2","friendly_name":"Node2"},"object_id":{"access_point":"hosts/Node2/VMDA_DB.0","friendly_name":"hosts/Node2/VMDA_DB.0"}}
+      пример DetectorEvent: subjects[0]=hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 {"@type":"type.googleapis.com/axxonsoft.bl.events.DetectorEvent","guid":"4f13f6d5-a15a-4d49-b08e-67aef2cf7301","timestamp":"20261210T191656.935000","state":"ENDED","origin_deprecated":"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0","origin_ext":{"access_point":"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0","friendly_name":"3.Камера 3"},"detector_deprecated":"hosts/Node2/AppDataDet…
+      пример HidEvent: subjects[0]=Node2 {"@type":"type.googleapis.com/axxonsoft.bl.events.HidEvent","guid":"dc9ac4e3-51dd-4c01-9277-bdea98830572","timestamp":"20261202T113109.324999","node_info":{"name":"Node2","friendly_name":"Node2"},"state":"HES_VOLUME_ADD"}
+      пример AlertState: subjects[0]=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 {"@type":"type.googleapis.com/axxonsoft.bl.events.AlertState","guid":"78fa9c9e-e3ad-493d-885c-a04246995866","timestamp":"20261212T144635.725425","node_info":{"name":"Node1","friendly_name":"Node1"},"camera":{"access_point":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","friendly_name":"1.Главный вход"},"alert_id":"def6021c-fe00-48d2-bf82-10af3249cef1","state":"ST_CLOSED","severity…
+      пример Alert: subjects[0]=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 {"@type":"type.googleapis.com/axxonsoft.bl.events.Alert","guid":"def6021c-fe00-48d2-bf82-10af3249cef1","timestamp":"20261212T144633.661056","node_info":{"name":"Node1","friendly_name":"Node1"},"camera":{"access_point":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","friendly_name":"1.Главный вход"},"archive":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage…
+      пример StateControlStateChangeEvent: subjects[0]=hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 {"@type":"type.googleapis.com/axxonsoft.bl.events.StateControlStateChangeEvent","guid":"eb843221-7a97-4392-a289-ceda6c8a0287","timestamp":"20261212T115118.311719","object_id":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370","friendly_name":"Archive AliceBlue"},"parent_source":{"access_point":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0…
+      пример StorageVolumeHealth: subjects[0]=hosts/Node1/MultimediaStorage.AliceBlue {"@type":"type.googleapis.com/axxonsoft.bl.events.StorageVolumeHealth","guid":"69cd1ef3-8195-4448-920f-901d1bd94330","timestamp":"20261212T114904.249077","archive":{"access_point":"hosts/Node1/MultimediaStorage.AliceBlue","friendly_name":"Archive AliceBlue"},"node_info":{"name":"Node1","friendly_name":"Node1"},"volume_id":"98423085-d64f-4159-b0e7-a70401375526","state":"UNKNOWN"}
+      пример PTZEvent: subjects[0]=hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0 {"@type":"type.googleapis.com/axxonsoft.bl.events.PTZEvent","guid":"66033946-7ed5-49c2-b3b0-e45176db7cb6","timestamp":"20261212T114841.616998","node_info":{"name":"Node1","friendly_name":"Node1"},"camera":{"access_point":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0","friendly_name":"6.Камера 6 (TestDevice)"},"telemetry":{"access_point":"hosts/Node1/DeviceIpint.6/TelemetryControl.0","f…
+      пример ExportEvent: subjects[0]=hosts/Node1/8a1dafdf-1fe3-41df-8cb9-9ff1eba6810b {"@type":"type.googleapis.com/axxonsoft.bl.mmexport.ExportEvent","guid":"37bacbee-3a8f-406c-ac25-b71f3d68b136","timestamp":"20261211T162305.487266","session":{"id":"hosts/Node1/8a1dafdf-1fe3-41df-8cb9-9ff1eba6810b","options":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"},{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"}],"start_timestamp":"2026…
+      пример UserLockedEvent: subjects[0]=probe-lk-172510.718897052 {"@type":"type.googleapis.com/axxonsoft.bl.events.UserLockedEvent","guid":"f4e03d70-e494-5c48-ba77-efc94f629999","timestamp":"20261206T122529.948399","node_info":{"name":"Node1","friendly_name":"Node1"},"username":"probe-lk-172510.718897052","attempts_number":"3"}
+      пример ArchiveReplicationProgressEvent: subjects[0]=hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.CB29913D-C0C7-E2C8-4215-8712CC77AC9B {"@type":"type.googleapis.com/axxonsoft.bl.events.ArchiveReplicationProgressEvent","object_id":"hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.CB29913D-C0C7-E2C8-4215-8712CC77AC9B","timestamp":"20261201T142246","position_ts":"20261201T141856.527000","state":"BSP_NO_DATA","begin_time":"20261201T141856.527000","end_time":"20261201T141956.527000","guid":"2b2176e7-996b-4dfa-83c0-c2c07edc5357","so…
+t=   4.7s последовательность порций по убыванию: Node2(1000) Node1(1000) Node2(381) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(1000) Node1(21)
+t=   4.7s по убыванию, limit 1: записей 2, порций 4, 8ms, ошибка ok; по узлам: Node1=1 Node2=1
+      #0 n=1 узлы=[Node2] порядок=true unreachable=[] next_offset="1" t=7ms
+      #1 n=1 узлы=[Node1] порядок=true unreachable=[] next_offset="1" t=8ms
+      #2 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=8ms
+      #3 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=8ms
+t=   4.7s по убыванию, limit 5: записей 10, порций 4, 7ms, ошибка ok; по узлам: Node1=5 Node2=5
+      #0 n=5 узлы=[Node2] порядок=true unreachable=[] next_offset="5" t=7ms
+      #1 n=5 узлы=[Node1] порядок=true unreachable=[] next_offset="5" t=7ms
+      #2 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=7ms
+      #3 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=7ms
+t=   4.8s по убыванию, limit 999: записей 1998, порций 4, 83ms, ошибка ok; по узлам: Node1=999 Node2=999
+      #0 n=999 узлы=[Node2] порядок=true unreachable=[] next_offset="999" t=54ms
+      #1 n=999 узлы=[Node1] порядок=true unreachable=[] next_offset="999" t=70ms
+      #2 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=83ms
+      #3 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=83ms
+t=   4.9s по убыванию, limit 1000: записей 2000, порций 4, 82ms, ошибка ok; по узлам: Node1=1000 Node2=1000
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=61ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=71ms
+      #2 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=82ms
+      #3 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=82ms
+t=   5.0s по убыванию, limit 1001: записей 2002, порций 4, 80ms, ошибка ok; по узлам: Node1=1001 Node2=1001
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=53ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=69ms
+      #2 n=1 узлы=[Node1] порядок=true unreachable=[] next_offset="1001" t=80ms
+      #3 n=1 узлы=[Node2] порядок=true unreachable=[] next_offset="1001" t=80ms
+t=   7.3s по убыванию, limit 2500: записей 38402, порций 40, 2.353s, ошибка ok; по узлам: Node1=37021 Node2=1381
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=54ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=106ms
+      #2 n=381 узлы=[Node2] порядок=true unreachable=[] next_offset="1381" t=119ms
+      #3 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=126ms
+      #4 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="3000" t=209ms
+      #5 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="4000" t=262ms
+      … ещё 32 порций
+      #38 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="37000" t=2.336s
+      #39 n=21 узлы=[Node1] порядок=true unreachable=[] next_offset="37021" t=2.353s
+t=   7.4s по убыванию, limit 1000, offset 1000: записей 1381, порций 3, 66ms, ошибка ok; по узлам: Node1=1000 Node2=381
+      #0 n=381 узлы=[Node2] порядок=true unreachable=[] next_offset="1381" t=49ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=55ms
+      #2 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=66ms
+t=   9.7s node_descriptions Node1: записей 37021, порций 38, 2.291s, ошибка ok; по узлам: Node1=37021
+      #0 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=104ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=156ms
+      #2 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="3000" t=209ms
+      #3 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="4000" t=263ms
+      … ещё 32 порций
+      #36 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="37000" t=2.281s
+      #37 n=21 узлы=[Node1] порядок=true unreachable=[] next_offset="37021" t=2.291s
+t=   9.8s node_descriptions Node2: записей 1381, порций 2, 71ms, ошибка ok; по узлам: Node2=1381
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=53ms
+      #1 n=381 узлы=[Node2] порядок=true unreachable=[] next_offset="1381" t=67ms
+t=   9.8s node_descriptions Node3: записей 0, порций 1, 2ms, ошибка ok; по узлам: 
+      #0 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=2ms
+t=   9.8s пустой интервал (завтра): записей 0, порций 2, 3ms, ошибка ok; по узлам: 
+      #0 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=3ms
+      #1 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=3ms
+t=   9.8s без end_time: записей 0, порций 2, 2ms, ошибка ok; по узлам: 
+      #0 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=2ms
+      #1 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=2ms
+t=  10.7s отбор subjects [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]: записей 8429, порций 9, 937ms, ошибка ok; по узлам: Node1=8429
+      #0 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=104ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=208ms
+      #2 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="3000" t=372ms
+      #3 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="4000" t=482ms
+      … ещё 3 порций
+      #7 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="8000" t=890ms
+      #8 n=429 узлы=[Node1] порядок=true unreachable=[] next_offset="8429" t=930ms
+t=  10.8s отбор subjects [hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]: записей 463, порций 1, 38ms, ошибка ok; по узлам: Node2=463
+      #0 n=463 узлы=[Node2] порядок=true unreachable=[] next_offset="463" t=33ms
+t=  11.7s два фильтра — AP Node1 и AP Node2: записей 8892, порций 10, 938ms, ошибка ok; по узлам: Node1=8429 Node2=463
+      #0 n=463 узлы=[Node2] порядок=true unreachable=[] next_offset="463" t=53ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=106ms
+      #2 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="2000" t=210ms
+      #3 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="3000" t=367ms
+      … ещё 4 порций
+      #8 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="8000" t=889ms
+      #9 n=429 узлы=[Node1] порядок=true unreachable=[] next_offset="8429" t=932ms
+t=  11.7s граница (ts=20261212T145039.696545): [ts, ts+1мкс) — 1; [ts-1с, ts) — 1; [ts до мс, +1мс) в формате .000 — 2

@@ -68,7 +68,44 @@
 [ok] C/api/openapi.json:3325 — "exportJournal"
 [ok] C/api/openapi.json:3534 — "listJournalKinds"
 [ok] C/tests/api-journal.js:208 — "jexport"
-Опор: 69
+[ok] DB/SchemaController.cpp:60 — NEW.event->'body'->'guid'
+[ok] ../ngp.axxon/mmss/DetectorEx/src/DetectorExImpl.cpp:514 — je.Id = Notification::GenerateUUID()
+[ok] ../ngp.axxon/mmss/DetectorEx/src/DetectorExImpl.cpp:530 — ITV8_DETECTOR_EVENT_UUID
+[ok] NBL/EventTransform.cpp:827 — set_multi_phase_id
+[ok] NBL/EventTransform.cpp:949 — ITV8_DETECTOR_FACE_UUID
+[ok] ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1617 — GenerateGUID(ev.Id)
+[ok] ../ngp.axxon/BL/LogicServer/AlertInfo.h:100 — GenerateGUID(ev.Id)
+[ok] NBL/EventTransform.cpp:1887 — !in.Initial
+[ok] NBL/EventTransform.cpp:2185 — set_guid(ToString(in.Id))
+[ok] NBL/SmsNotifierClient.cpp:285 — ORM::JsonEvent json
+[ok] NBL/EventTypeTraits.h:287 — ET_StorageVolumeHealth
+[ok] ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:1012 — je.Id
+[ok] NBL/ExportService.cpp:1570 — ev.set_guid(NCrypto::GenerateUUIDString())
+[ok] NBL/EventTransform.cpp:2988 — mutable_timestamp()->set_seconds
+[ok] NBL/Localizer.h:60 — WPLocalizer l
+[ok] internal/kinds/rules.go:41 — event["rule"]
+[ok] C/api/server.js:791 — jLevelOfSeverity(ev.severity)
+[ok] C/tests/api-journal.js:122 — FX.kinds
+[ok] NBL/EventHistoryService.cpp:354 — description.node_name(), req
+[ok] NBL/EventHistoryService.cpp:363 — GetNodeName(filter.subjects())
+[ok] NBL/EventHistoryService.cpp:235 — m_writer->Write(resp)
+[ok] NBL/EventHistoryService.cpp:272 — m_makeErrorResponseFunc(req)
+[ok] NBL/EventHistoryService.cpp:773 — return;
+[ok] NBL/FanoutCall.h:87 — m_handler.onError
+[ok] GH/ConnectionManager.cpp:804 — unknown node
+[ok] GH/ConnectionManager.cpp:888 — keys(m_nodeInfoMap)
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/detail/ServerSideStreamingRpcServerImpl.h:59 — Finish(::grpc::Status{}
+[ok] NBL/NodeEventHistoryService.cpp:849 — if (nextOffset > offset)
+[ok] DB/EventDatabase.cpp:865 — m_eventReader->ReadEvents
+[ok] NBL/audit/src/AuditController.cpp:16 — TIMEOUT{ 2 }
+[ok] NBL/audit/src/AuditController.cpp:328 — appendParameter(p, "start", start)
+[ok] NBL/audit/src/AuditController.cpp:329 — appendParameter(p, "end", end)
+[ok] NBL/audit/src/AuditController.cpp:525 — m_events.push_back
+[ok] NBL/EventTransform.cpp:438 — parameter.set_value
+[ok] NBL/Localizer.cpp:1791 — {"start", "end"}
+[ok] DB/CEventWriter.h:23 — seconds(2)
+[ok] DB/CEventWriter.cpp:72 — m_rows.push_back(row)
+Опор: 106
 
 == Типы и поля ==
 ET_ACFAEvent | t_event | P/events/Events.proto:1815-1868 | guid, uid, timestamp, node_info, object_id, root_object_id, event, state, phase, description, localized_string
@@ -100,9 +137,71 @@ ET_UserLockedEvent | t_event | P/events/Events.proto:372-379 | guid, timestamp, 
 Хранимых типов в явной подписке: 24 (t_event: 21, t_internal: 3, t_text: 1)
 RPC EventHistoryService: 14
 
+== Проекция Н-213 ==
+[ok] число хранимых типов по brief
+[ok] тела в таблице Н-213 без пропусков и повторов
+Тел в таблице Н-213: 24
+[ok] число строк FX.journal по brief
+[ok] строки FX.journal в таблице без пропусков и повторов
+[ok] c0000004 kind/category/source
+[ok] c0000004 ссылка на UUID
+[ok] c0000004 использует одно из 24 тел
+[ok] c0000005 kind/category/source
+[ok] c0000005 ссылка на UUID
+[ok] c0000005 использует одно из 24 тел
+[ok] c0000006 kind/category/source
+[ok] c0000006 ссылка на UUID
+[ok] c0000006 использует одно из 24 тел
+[ok] c0000007 kind/category/source
+[ok] c0000007 ссылка на UUID
+[ok] c0000007 использует одно из 24 тел
+[ok] c0000008 kind/category/source
+[ok] c0000008 ссылка на UUID
+[ok] c0000009 kind/category/source
+[ok] c0000009 ссылка на UUID
+[ok] c0000009 использует одно из 24 тел
+[ok] c0000010 kind/category/source
+[ok] c0000010 ссылка на UUID
+[ok] c0000010 использует одно из 24 тел
+[ok] c0000011 kind/category/source
+[ok] c0000011 ссылка на UUID
+[ok] c0000011 использует одно из 24 тел
+[ok] c0000012 kind/category/source
+[ok] c0000012 ссылка на UUID
+[ok] c0000014 kind/category/source
+[ok] c0000014 ссылка на UUID
+[ok] c0000015 kind/category/source
+[ok] c0000015 ссылка на UUID
+[ok] c0000016 kind/category/source
+[ok] c0000016 ссылка на UUID
+[ok] c0000016 использует одно из 24 тел
+[ok] c0000017 kind/category/source
+[ok] c0000017 ссылка на UUID
+[ok] c0000017 использует одно из 24 тел
+[ok] c0000018 kind/category/source
+[ok] c0000018 ссылка на UUID
+[ok] c0000019 kind/category/source
+[ok] c0000019 ссылка на UUID
+[ok] c0000019 использует одно из 24 тел
+[ok] c0000020 kind/category/source
+[ok] c0000020 ссылка на UUID
+[ok] c0000020 использует одно из 24 тел
+[ok] c0000022 kind/category/source
+[ok] c0000022 ссылка на UUID
+[ok] c0000022 использует одно из 24 тел
+[ok] c0000024 kind/category/source
+[ok] c0000024 ссылка на UUID
+Строк FX.journal: 18. Без собственного тела NGP: 6
+Каталог бакенда: 50 дескрипторов, 50 кодов
+FX.kinds: 105 дескрипторов, 99 кодов
+Кодов FX.kinds вне каталога бакенда: 49
+audio, audio.aggression, audio.babyCry, audio.dogBark, audio.glassBreak, audio.gunshot, audio.lost, audio.noise, audio.signal, audio.siren, audio.smokeAlarm, barcode, count, face.mask, fight, floating, handrail, hands.up, indoor.over, io.input, light.changed, meta.match, money, neural.similar, neural.triggered, object.attributes, object.presence, output.off, output.on, people.close, person.down, person.sitting, plate.unknown, pose, ppe, ppe.body, ppe.feet, ppe.hands, ppe.head, ppe.legs, ppe.other, queue, replication.started, shooter, unit, vehicle.recognized, visitor.in, visitor.out, water
+
 == Ссылки ==
+[ok] docs/plans/4-журнал.md:224-226 — | Н-213 | Таблица 24 хранимых типов: уникален ли GUID тела на запись (или общий у фаз одного события), где AP объекта и камеры, где автор, время события, локализованный текст, `severity`; какой `kind`, `category`, `source` им соответствуют в каталоге consolem | A1, В-161 |
 [ok] notes/14-архитектура-и-решения.md:120 — | 19 | 8.5 не нужна (`:311-326`) | Убрать 8.5 из плана правок. Вместо неё — проверка на стенде передачи доверенного адреса клиента от HttpPlugin через бакенд в metadata (`x-forwarded-for` нормализует доверенная граница) | 1б |
 [ok] notes/14-архитектура-и-решения.md:213 — Одного прототипа достаточно. Показываем журнал NGP в WebUI: страницы, отборы, выгрузку CSV, аудит NGP с адресом клиента. Срез — `ReadEvents` с курсором, раскрытие отрицаний в список subjects. Запуск — стенд, события порождаются действиями на стенде. Тесты — `api-journal` без поиска и `journalAudit`; проверка передачи адреса клиента вместо правки 8.5 (раздел 3, п. 19). Этап не зависит от записи и может идти параллельно с этапом 1 после прототипа 0.3.
+[ok] NBL/audit/src/AuditController.cpp:697-717 — std::string CAuditController::parsePeer(const std::string& peer)
 [ok] NBL/EventHistoryService.cpp:752-786 — void ReadEventsHandler(
 [ok] NBL/EventHistoryService.cpp:817-850 — void ReadTextEventsHandler(
 [ok] NBL/NodeEventHistoryService.cpp:768-851 — void ReadEventsHandler(
@@ -133,7 +232,7 @@ RPC EventHistoryService: 14
 [ok] P/events/Events.proto:355-369 — string guid = 1;
 [ok] P/events/Events.proto:443-451 — message DetectorEvent //JE_Type = 0
 [ok] P/events/Events.proto:1156-1175 — message LDAPSynchronizationStateChangedEvent
-[ok] P/events/Events.proto:1273-1291 — 
+[ok] P/events/Events.proto:1273-1291
 [ok] P/events/Events.proto:1870-1893 — message TextEvent
 [ok] NBL/audit/src/AuditController.cpp:528-541 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
 [ok] DB/SchemaController.cpp:299-307 — tran.exec(
@@ -144,8 +243,8 @@ RPC EventHistoryService: 14
 [ok] NBL/EventHistoryService.cpp:460-488 — void splitCountRequestByNode(
 [ok] NBL/EventHistoryService.cpp:853-914 — void ReadCountHandler(
 [ok] NBL/NodeEventHistoryService.cpp:947-1006 — void ReadCountInternalHandler(
-[ok] DB/EventDatabase.cpp:313-352 — 
-[ok] DB/EventDatabase.cpp:376-403 — 
+[ok] DB/EventDatabase.cpp:313-352
+[ok] DB/EventDatabase.cpp:376-403
 [ok] NBL/EventHistoryService.cpp:636-749 — void ReadLprEventsHandler(
 [ok] NBL/EventHistoryService.cpp:789-814 — void ReadBookmarksHandler(
 [ok] NBL/NodeEventHistoryService.cpp:406-449 — void ReadLprEventsHandler(
@@ -322,7 +421,7 @@ RPC EventHistoryService: 14
 [ok] C/api/BACKEND.md:198-200 — - **Аудит и автор (0.9.0, возможность `journalAudit`).** Объявили возможность — каждое изменение через API с ответом 2xx даёт запись `level: audit`, `kind: api.<operationId>`, `actor` — пользователь сессии, `fields.ip`, `fields.operation`, `method`, `path`, для `PUT` и `PATCH` — `change` и `changes` (было и стало по изменённым полям); в ответе `GET /journal` — `prevCursor` и `offset`. Не объявили — всё это можно не делать: клиент не ждёт. `actor` с 0.14.0 обязателен у каждой записи, с возможностью и без неё: логин или «система» (события оборудования, расписаний, правил без человека, старые записи без автора). Подробности:
 [ok] C/tests/api-journal.js:53-72 — test("Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)", async () => {
 [ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:313-322 — **Дополнительная находка этой проверки:** правка 8.5 документа 11 предлагает чтение адреса клиента из metadata. В NGP это уже реализовано:
-[ok] NBL/EventTransform.cpp:2649-2650 — 
+[ok] NBL/EventTransform.cpp:2649-2650
 [ok] GH/NgpMetadata.cpp:14-23 — constexpr auto* ACCEPT_LANGUAGE = "accept-language";
 [ok] GH/NgpMetadata.cpp:45-54 — boost::optional<grpc::string_ref> getMetadataField(
 [ok] GH/NgpMetadata.cpp:139-165 — auto metadata = extractMetadata(parentRpc.client_metadata());
@@ -335,9 +434,9 @@ RPC EventHistoryService: 14
 [ok] NBL/audit/src/AuditController.cpp:20-40 — boost::optional<boost::asio::ip::address> findLastIp(const std::string& input)
 [ok] NBL/audit/src/AuditController.cpp:469-478 — void CAuditController::appendCommon(Json::Value& v, AuditEventType type, const PSessionReader& session, const std::string& peer, const std::string& nodeName)
 [ok] NBL/audit/src/AuditController.cpp:697-717 — std::string CAuditController::parsePeer(const std::string& peer)
-[ok] NBL/EventTransform.cpp:2649-2654 — 
+[ok] NBL/EventTransform.cpp:2649-2654
 [ok] NBL/AuthenticateService.cpp:124-134 — std::string getPeerHost(const NGrpcHelpers::RpcContext& ctx)
-[ok] NBL/AuthenticateService.cpp:842-856 — 
+[ok] NBL/AuthenticateService.cpp:842-856
 [ok] NBL/AuthenticateService.cpp:964-974 — const auto remoteHost = getPeerHost(ctx);
 [ok] C/api/BACKEND.md:199 — - **Адрес** — адрес сокета клиента. За своим прокси — адрес, который дописал этот прокси (последний в `X-Forwarded-For`), а не первый: первый присылает клиент, и он может написать любой. Встроенный сервер берёт последний.
 [ok] GH/NgpMetadata.cpp:158-165 — grpc::string_ref GetOriginAddress(std::multimap<grpc::string_ref, grpc::string_ref> const& clientMetadata) noexcept
@@ -414,7 +513,7 @@ RPC EventHistoryService: 14
 [ok] C/api/openapi.json:3325-3330 — "operationId": "exportJournal",
 [ok] C/tests/api-journal.js:192-210 — test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
 [ok] C/api/BACKEND.md:197-200 — - **Выгрузка CSV (0.9.0, `exportJournal`).** `GET /journal/export` — все записи отбора потоком, без предела и курсора; столбцы и формат — в описании операции в `openapi.json`. Время — ISO 8601 со смещением пояса `tz` (умолчание — `Me.timezone`), а не местное время без пояса: иначе при переходе на летнее время и у читателя в другом поясе время неоднозначно. Отдавайте файл потоком из курсора БД, не собирайте его в памяти. Выгрузка — запись аудита `jexport`.
-[ok] NBL/AuthenticateService.cpp:842-856 — 
+[ok] NBL/AuthenticateService.cpp:842-856
 [ok] NBL/AuthenticateService.cpp:1019-1038 — if (error != NSecurityManager::AuthenticateCode::Ok)
 [ok] NBL/ConfigurationService.cpp:2615-2623 — waitConfigRepoInSync(ctx, commitStatus->Result, loader);
 [ok] NBL/IpintChangeUnit.cpp:244-255 — void auditProperty(const ::axxonsoft::bl::config::Property& property,
@@ -432,7 +531,7 @@ RPC EventHistoryService: 14
 [ok] ../ngp.axxon/BL/LogicServer/Zone.cpp:209-257 — bool CZone::RaiseUserAlertEx(const NVRBL::RaiseUserAlertData& data, ORM::AlertFull_out alertFull)
 [ok] P/audit/Audit.proto:56-113 — }
 [ok] NBL/audit/src/AuditController.cpp:528-541 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
-[ok] P/detectors/ExternalDetectorService.proto:10-26 — 
+[ok] P/detectors/ExternalDetectorService.proto:10-26
 [ok] NBL/src/services/ExternalDetectorService.cpp:93-133 — auto operation = [&]()
 [ok] ../ngp.axxon/mmss/DetectorEx/src/DetectorExImpl.cpp:443-477 — if (!validateEvent(detectorEventType, "DetectorOnePhaseEventType"))
 [ok] NBL/DomainNotificationService.cpp:425-466 — void OnPushDiagnosticEvents(const bl::events::PushDiagnosticEventsRequest& req) override
@@ -481,7 +580,7 @@ RPC EventHistoryService: 14
 [ok] DB/CEventReader.cpp:303-325 — if (filters.size() > 0)
 [ok] DB/CEventReader.cpp:382-394 — if (filter.indexedValues.size() > 0)
 [ok] P/events/Notification.proto:53-70 — message Event
-[ok] NBL/EventTransform.cpp:2649-2681 — 
+[ok] NBL/EventTransform.cpp:2649-2681
 [ok] NBL/EventTransform.cpp:2742-2769 — case AuditEvent_EAuditEventType_AE_DEVICE_SETUP:
 [ok] NBL/NodeEventHistoryService.cpp:162-190 — CORBA::ULong count = 0ul;
 [ok] NBL/NodeEventHistoryService.cpp:947-977 — void ReadCountInternalHandler(
@@ -491,8 +590,326 @@ RPC EventHistoryService: 14
 [ok] C/api/openapi.json:3534-3540 — "operationId": "listJournalKinds",
 [ok] NBL/EventHistoryService.cpp:265-294 — void onError(std::string const& node,
 [ok] NBL/AuditInjectionService.cpp:98-106 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] docs/plans/4-журнал.md:224-226 — | Н-213 | Таблица 24 хранимых типов: уникален ли GUID тела на запись (или общий у фаз одного события), где AP объекта и камеры, где автор, время события, локализованный текст, `severity`; какой `kind`, `category`, `source` им соответствуют в каталоге consolem | A1, В-161 |
+[ok] docs/plans/4-журнал.md:232 — | В-161 (П-4-1) | `at`, `id` и курсор без времени записи в NGP | а) `at` = время события, `id` из GUID тела или UUIDv5, порядок и курсор по `(at, id)`, поздние вставки — компромисс; б) `at` — время первого чтения бакендом; в) сначала ADR с вариантами | а) — **принято 2026-12-12**. Уточнение плана: `id` = GUID тела, если тип даёт уникальный GUID на запись, иначе UUIDv5 (нужно для В-165) |
+[ok] docs/dev-notes/работа/stand_p4_read.out.txt:41 — t=   4.7s guid IpDeviceStateChangedEvent: записей 3514, разных guid 3492, повторяющихся guid 22 (наибольший повтор 2)
+[ok] DB/SchemaController.cpp:25-26 — NEW.timestamp = NEW.event->'body'->>'timestamp';
+[ok] DB/SchemaController.cpp:334-349 — tran.exec(
+[ok] NBL/Events.cpp:299-315 — for (const auto& event : value["events"])
+[ok] DB/EventDatabase.cpp:958-970 — void CEventDatabase::processTransferedEvent(const axxonsoft::bl::events::TransferedEvent& ev)
+[ok] ../ngp.axxon/mmss/DetectorEx/src/DetectorExImpl.cpp:465-467 — ORM::JsonEvent je = ORM::CreateEmptyJsonEvent();
+[ok] ../ngp.axxon/mmss/MMClient/DetectorEventFactory.cpp:1427 — NCommonNotification::GenerateGUID(je->Id);
+[ok] ../ngp.axxon/mmss/DetectorEx/src/DetectorExImpl.cpp:512-533 — ORM::JsonEvent je = ORM::CreateEmptyJsonEvent();
+[ok] NBL/EventTransform.cpp:824-827 — }
+[ok] NBL/EventTransform.cpp:941-950 — else if (
+[ok] DB/SchemaController.cpp:27-66 — IF NEW.type = 1
+[ok] DB/SchemaController.cpp:348-349 — tran.exec("CREATE UNIQUE INDEX IF NOT EXISTS t_event_macro_guid_idx ON t_event USING btree((event->'body'->>'guid')) WHERE type = 9;");
+[ok] DB/CFormalizer.cpp:340-352 — bool CFormalizer::formalizeDetectorEvent(const axxonsoft::bl::events::Event& event, SEventRow& row)
+[ok] DB/SchemaController.cpp:68-73 — IF NEW.subjects = '{}' THEN
+[ok] P/events/Notification.proto:12-15 — message Localization
+[ok] P/events/Notification.proto:59-80
+[ok] NBL/Localizer.h:50-70 — {
+[ok] NBL/Localizer.cpp:1879-1894 — break;
+[ok] DB/CFormalizer.cpp:90-100 — bool CFormalizer::FormalizeEvent(const axxonsoft::bl::events::Event& ev, SEventRow& row)
+[ok] NBL/NodeEventHistoryService.cpp:716-742 — template<typename TResult>
+[ok] C/api/openapi.json:10851-10864 — "actor": {
+[ok] C/api/openapi.json:10731-10768 — "JournalEvent": {
+[ok] C/api/openapi.json:19111-19141 — "EventDescriptor": {
+[ok] C/api/openapi.json:3534-3540 — "operationId": "listJournalKinds",
+[ok] C/api/BACKEND.md:188-192 — - **Журнал.** `GET /journal` отбирает по `deviceId` (`uid` объекта), `from`, `to`, `source`, `limit`, время — `occurredAt`; в записи ещё `kind`, `fields`; в ответе `truncated`, `withheldCount`. Встроенный сервер права не проверяет, `withheldCount` у него 0.
+[ok] C/api/server.js:764-767 — const J_LEVELS = ["alarm", "error", "audit", "info", "service"];
+[ok] C/api/server.js:775-794 — // Виды событий стенда без объекта и с ним (stand.journal); подписи событий объектов — из описаний видов
+[ok] C/api/server.js:974-976 — journalAdd({ id: uuid("journal"), at: iso(now()), occurredAt: iso(now()), category: "audit", level: "audit", kind: "jexport", source: "backend",
+[ok] C/api/server.js:1123-1128 — let deviceId = null, cameraId = null, ruleId = null;
+[ok] C/api/server.js:1972-1978 — function unitEvent(u, eventId, match, fields) {
+[ok] internal/kinds/catalog.go:36-46 — var embeddedCatalog = func() *Catalog {
+[ok] internal/kinds/rules.go:26-47 — for _, item := range items {
+[ok] docs/plans/4-журнал.md:80 — * **Каталог видов.** События видов объектов — из `events[]` каталога видов бакенда (`internal/kinds/data/kinds.json`: 50 событий, 50 кодов), плюс виды без объекта и `jexport`. Строка `C/tests/api-journal.js:115` требует все 99 кодов `FX.kinds`; 49 из них в каталоге бакенда нет (ответы-4, `:247`; проверено скриптом 2026-12-12). Источник этих кодов — В-169. `level` вида — по таблице проекции; неизвестное — `info`.
+[ok] C/tests/api-journal.js:115-124 — test("Журнал: каталог видов — код, подпись Text, группа; коды не повторяются", async () => {
+[ok] ../ngp.axxon/mmss/ACFA2/EventSupplier.cpp:135-145 — {
+[ok] DB/EventSubscription.h:93-105 — else if (event.body().Is<axxonsoft::bl::events::ACFAEvent>())
+[ok] NBL/EventTransform.cpp:2876-2899 — bool Converter::transform(const ACFA::AcfaEvent& in, ::axxonsoft::bl::events::ACFAEvent& out) const
+[ok] NBL/EventTransform.cpp:2934-2945 — try
+[ok] NBL/Localizer.cpp:2016-2024 — void CLocalizer::LocalizeEvent(const bl::events::ACFAEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1815-1868 — message ACFAEvent
+[ok] ../ngp.axxon/BL/LogicServer/AlertInfo.h:36-48 — ORM::JsonEvent MakeEvent()
+[ok] ../ngp.axxon/BL/LogicServer/AlertInfo.h:177-181 — SAlertInfo()
+[ok] NBL/EventTransform.cpp:1884-1909 — bool Converter::transform(const ORM::AlertFull& in, ::axxonsoft::bl::events::Alert& out, bool onlyInitialEvent /*=true*/) const
+[ok] NBL/EventTransform.cpp:1920-1940 — bool Converter::transform(const ORM::AlertFull& in, ::axxonsoft::bl::events::AlertState& out, bool skipInitialEvent /*= true*/) const
+[ok] NBL/EventTransform.cpp:3001-3029 — bool Converter::transformAlertBase(const ORM::JsonEvent& in, ::axxonsoft::bl::events::Alert& out, WPTopologyProvider t) const
+[ok] ../ngp.axxon/BL/LogicServer/Zone.cpp:225-237 — alInfo->Alert.WritingArchiveSource = ab->Archive();
+[ok] ../ngp.axxon/BL/LogicServer/Zone.cpp:301-315 — PAlertInfo alInfo(new SAlertInfo());
+[ok] NBL/Localizer.cpp:1423-1449 — void CLocalizer::LocalizeEvent(const bl::events::Alert& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1493-1517 — message Alert
+[ok] internal/kinds/data/kinds.json:3500 — "id": "alarm.raised",
+[ok] ../ngp.axxon/BL/LogicServer/AlertInfo.h:94-110 — ORM::JsonEvent MakeAlertStateEvent(const SAlert* alert = nullptr)
+[ok] NBL/EventTransform.cpp:3062-3087 — bool Converter::transformAlertState(const ORM::JsonEvent& in, ::axxonsoft::bl::events::AlertState& out, WPTopologyProvider t) const
+[ok] NBL/EventTransform.cpp:3092-3098 — if (anyValues.isMember("changed_by"))
+[ok] NBL/Localizer.cpp:704-746 — void CLocalizer::LocalizeEvent(const bl::events::AlertState& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1443-1471 — enum ESeverity
+[ok] internal/kinds/data/kinds.json:3511-3566 — "id": "alarm.taken",
+[ok] ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:280-301 — }
+[ok] ../ngp.axxon/mmss/MMServer/StorageReplicationSource.cpp:175-195 — NStatisticsAggregator::StatPoint(NStatisticsAggregator::ReplicaChannelProgress, m_object, StorageConstance::REPLICATION_PROGRESS_REPORTING_INTERVAL)
+[ok] NBL/EventTransform.cpp:2218-2248 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::ArchiveReplicationProgressEvent& out) const
+[ok] DB/CFormalizer.cpp:108-117 — if (ev.body().Is<axxonsoft::bl::events::ArchiveReplicationProgressEvent>())
+[ok] NBL/Localizer.cpp:1451-1483 — void CLocalizer::LocalizeEvent(const bl::events::ArchiveReplicationProgressEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1528-1550 — message ArchiveReplicationProgressEvent
+[ok] internal/kinds/data/kinds.json:4384-4405 — "id": "replication.done",
+[ok] NBL/audit/src/AuditController.cpp:521-541 — void CAuditController::send(const Json::Value& v)
+[ok] NBL/EventTransform.cpp:392-425 — void addAuditComponents(const Json::Value& anyValues, ::axxonsoft::bl::events::AuditEvent& out, WPTopologyProvider t, boost::optional<const NNativeBL::PTranslationContext&> translationCtx)
+[ok] NBL/EventTransform.cpp:2838-2859 — // to support archaic audit events
+[ok] NBL/EventTransform.cpp:2629-2654 — out.set_guid(ToString(in.Id));
+[ok] NBL/Localizer.cpp:1536-1555 — void CLocalizer::LocalizeEvent(const bl::events::AuditEvent& ev, bl::events::Event& out) const
+[ok] NBL/Localizer.cpp:1879-1894 — break;
+[ok] C/api/server.js:782-792 — ["login", "audit", "Вход в систему"], ["logout", "audit", "Выход из системы"], ["login.fail", "audit", "Неудачный вход"], ["cam.set", "audit", "Изменение камеры"],
+[ok] ../ngp.axxon/BL/LogicServer/Zone.cpp:114-131 — }
+[ok] DB/EventSubscription.h:43-48 — for (const auto& event : events.items())
+[ok] DB/EventSubscription.h:108-116 — else if (!event.body().Is<axxonsoft::bl::events::CacheableEvent>()
+[ok] NBL/EventTransform.cpp:1528-1539 — const std::string node = NRuntimeConfig::CEnvar::NgpNodeName();
+[ok] NBL/EventTransform.cpp:1521-1525 — Json::Value anyValues = ORM::ExtractAnyValues(in);
+[ok] ../ngp.axxon/BL/LogicServer/Zone.cpp:119-129 — je.Type = ORM::JE_ZoneState;
+[ok] NBL/Localizer.cpp:1485-1502 — void CLocalizer::LocalizeEvent(const bl::events::CameraArmStateEvent& ev, bl::events::Event& out) const
+[ok] internal/kinds/data/kinds.json:3621-3652 — "id": "arm.on",
+[ok] ../ngp.axxon/BL/LogicServer/CountersManager.cpp:686-711 — ORM::JsonEvent PublishState(EEventReason reason, PMacroEventAdapter evt = PMacroEventAdapter())
+[ok] NBL/EventTransform.cpp:1560-1593 — out.set_guid(ToString(in.Id));
+[ok] P/events/Events.proto:1318-1339 — message CounterEvent
+[ok] DB/EventSubscription.h:77-90 — else if (event.body().Is<axxonsoft::bl::events::CounterEvent>())
+[ok] NBL/gRpcEventsFactory.cpp:10-25
+[ok] NBL/Localizer.cpp:601-612 — void CLocalizer::LocalizeEvent(const bl::events::CpuOverloadedEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:381-394 — message CpuOverloadedEvent
+[ok] internal/kinds/data/kinds.json:684 — "id": "load.high",
+[ok] NBL/EventTransform.cpp:733-772 — out.set_guid(ToString(in.Id));
+[ok] NBL/Localizer.cpp:1267-1316 — }
+[ok] P/events/Events.proto:443-451 — message DetectorEvent //JE_Type = 0
+[ok] P/events/Events.proto:950-980 — ListedItemDetectedInfo listed_item_detected_result = 12;
+[ok] internal/kinds/data/kinds.json:3018-3058 — "events": [
+[ok] internal/kinds/data/kinds.json:4101-4109 — {
+[ok] docs/dev-notes/ngp-ответы-3.3.md:468-471 — | `camera:motion` (+ `detector`) | `detector`: `MotionDetected`; у Virtual также `motion`; `BEGAN`, конец `ENDED` (`MM/MMIDL/MMVideo.idl:28-36`, `DRV/Ipint.Virtual.rep:164-170`) | AP детектора; `detector` выбирает его напрямую | есть | да: `detector`, камера и источник | **пара**; aliases других драйверов остаются открытым словарём |
+[ok] NBL/ExportService.cpp:1567-1581 — void sendExportEvent(PExportSession session)
+[ok] NBL/ExportService.cpp:1165-1174 — void FillInfo(bl::mmexport::Session* out) const
+[ok] P/mmexport/Export.proto:288-325 — message LiveMode
+[ok] NBL/Localizer.cpp:546-562 — const auto& options = ev.session().options();
+[ok] NBL/Localizer.cpp:539-565 — void CLocalizer::LocalizeEvent(const bl::mmexport::ExportEvent& ev, bl::events::Event& out) const
+[ok] P/mmexport/ExportService.proto:14-50 — enum EState
+[ok] C/api/server.js:782-784 — ["login", "audit", "Вход в систему"], ["logout", "audit", "Выход из системы"], ["login.fail", "audit", "Неудачный вход"], ["cam.set", "audit", "Изменение камеры"],
+[ok] ../ngp.axxon/CIS/InfraServer/SystemEventListeningService.cpp:37-46 — source.append(NRuntimeConfig::CEnvar::NgpNodeName());
+[ok] ../ngp.axxon/CIS/InfraServer/SerialPortDiscovery.cpp:81-89 — if (m_cache->replace(NUnicode::FromUtf8(Json::writeString(writer, anyValues)).c_str()))
+[ok] NBL/EventTransform.cpp:2493-2515 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::HidEvent& out) const
+[ok] NBL/Localizer.cpp:1906-1972 — void CLocalizer::LocalizeEvent(const bl::events::HidEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1946-1968 — message HidEvent
+[ok] ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:179-192 — std::string source("hosts/");
+[ok] NBL/EventTransform.cpp:2524-2539 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::IntegrityEvent& out) const
+[ok] NBL/Localizer.cpp:589-599 — void CLocalizer::LocalizeEvent(const bl::events::IntegrityEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1905-1944 — message IntegrityEvent
+[ok] ../ngp.axxon/mmss/MMClient/GrabberCallback.cpp:159-176 — void OnNotify(const char* unitId, NMMSS::EIpDeviceState state, const char* when, const char* prev, Json::Value&& additionalData)
+[ok] DB/SchemaController.cpp:26 — DELETE FROM t_event WHERE type = NEW.type AND timestamp = NEW.timestamp AND event = NEW.event;
+[ok] NBL/EventTransform.cpp:1322-1359 — if (in.Type != ORM::JE_Device)
+[ok] NBL/Localizer.cpp:1336-1371 — void CLocalizer::LocalizeEvent(const bl::events::IpDeviceStateChangedEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1177-1211 — message IpDeviceStateChangedEvent //Deprecated, use ObjectActivatedEvent
+[ok] internal/kinds/data/kinds.json:3289-3362 — "id": "device.lost",
+[ok] P/events/Events.proto:1156-1175 — message LDAPSynchronizationStateChangedEvent
+[ok] NBL/EventTransform.cpp:2981-2991 — bool Converter::transform(
+[ok] NBL/Localizer.cpp:1516-1534 — void CLocalizer::LocalizeEvent(const bl::events::LDAPSynchronizationStateChangedEvent& ev, bl::events::Event& out) const
+[ok] ../ngp.axxon/vmda/Database.cpp:103-115 — auto const EVENT_DELAY = boost::posix_time::minutes(15);
+[ok] NBL/EventTransform.cpp:2384-2403 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::LoosingVmdaData& out) const
+[ok] P/events/Events.proto:1807-1813 — message LoosingVmdaData
+[ok] internal/kinds/data/kinds.json:3253-3287 — "id": "segment.lost",
+[ok] ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1595-1629 — void CMacroActionRuleHandler::PublishEvent(ORM::ActionExecutionPhase state)
+[ok] NBL/EventTransform.cpp:1374-1421 — out.set_guid(ToString(in.Id));
+[ok] ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:659-670 — PMacroEventAdapter evt;
+[ok] ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1620-1634 — Json::Value anyValues;
+[ok] ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1633-1650 — anyValues["action_type"] = (int)m_rule->Action->GetType();
+[ok] NBL/Localizer.cpp:1406-1421 — void CLocalizer::LocalizeEvent(const bl::events::MacroEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1256-1291 — RAT_GROUP_ACTION = 11;
+[ok] C/api/server.js:775-779 — // Виды событий стенда без объекта и с ним (stand.journal); подписи событий объектов — из описаний видов
+[ok] NBL/SmsNotifierClient.cpp:283-302 — return;
+[ok] NBL/EventTransform.cpp:2179-2207 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::NotificationExternal& out) const
+[ok] NBL/EventTypeTraits.h:283-292 — struct EventTypeTraits<::axxonsoft::bl::events::NotificationExternal>
+[ok] NBL/Localizer.cpp:1319-1334 — void CLocalizer::LocalizeEvent(const bl::events::NotificationExternal& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1003-1022 — message NotificationExternal
+[ok] ../ngp.axxon/mmss/MMClient/TelemetryServant.cpp:664-685 — void SendPTZEvent(CORBA::Long sessionId, Equipment::PtzEventReason reason, CORBA::Long pos)
+[ok] NBL/EventTransform.cpp:1474-1495 — out.set_guid(ToString(in.Id));
+[ok] NBL/EventTransform.cpp:1497-1501 — out.set_reason(convertPTZEventReason(anyValues["reason"].asInt()));
+[ok] P/events/Events.proto:1360-1392 — message PTZEvent
+[ok] NBL/Localizer.cpp:1373-1404 — void CLocalizer::LocalizeEvent(const bl::events::PTZEvent& ev, bl::events::Event& out) const
+[ok] internal/kinds/data/kinds.json:3654-3685 — "id": "ptz.moved",
+[ok] ../ngp.axxon/mmss/MMServer/OfflineAnalytics.cpp:922-939
+[ok] NBL/EventTransform.cpp:2302-2327 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::ReplicationStateEvent& out) const
+[ok] P/events/Events.proto:1768-1782 — message ReplicationStateEvent
+[ok] DB/EventSubscription.h:72-75 — else if (event.body().Is<axxonsoft::bl::events::ReplicationStateEvent>())
+[ok] ../ngp.axxon/Notification/CommonNotificationCpp/src/StateControlImpl.cpp:97-109 — return;
+[ok] ../ngp.axxon/mmss/MMClient/GrabberCallback.cpp:120-136
+[ok] DB/SchemaController.cpp:26 — DELETE FROM t_event WHERE type = NEW.type AND timestamp = NEW.timestamp AND event = NEW.event;
+[ok] NBL/EventTransform.cpp:2002-2050 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::StateControlStateChangeEvent& out) const
+[ok] NBL/EventTransform.cpp:2052-2094 — if (auto strong = m_t.lock())
+[ok] NBL/Localizer.cpp:663-702 — void CLocalizer::LocalizeEvent(const bl::events::StateControlStateChangeEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:1041-1067 — message StateControlStateChangeEvent
+[ok] internal/kinds/data/kinds.json:3577-3598 — "id": "rec.started",
+[ok] ../ngp.axxon/mmss/MMServer/Storage.cpp:251-268 — }
+[ok] NBL/EventTransform.cpp:2105-2135 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::StorageVolumeHealth& out) const
+[ok] NBL/Localizer.cpp:614-661 — void CLocalizer::LocalizeEvent(const bl::events::StorageVolumeHealth& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:982-1001 — message StorageVolumeHealth
+[ok] internal/kinds/data/kinds.json:5140-5160 — "id": "volume.error",
+[ok] ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:683-690 — if (!m_groupBegins)
+[ok] ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:1006-1025 — void CTextEventSource::eventGroupEnded()
+[ok] DB/EventSubscription.h:185-186 — //pos
+[ok] NBL/EventTransform.cpp:2407-2424 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::TextEvent& out) const
+[ok] NBL/EventTransform.cpp:2468-2482 — for (const auto& l : anyValues["links"])
+[ok] NBL/EventTransform.cpp:2433-2465 — auto tupleClass = static_cast<::axxonsoft::bl::events::TextEvent::EEntirety>(anyValues["entirety"].asInt());
+[ok] P/events/Events.proto:1870-1903 — message TextEvent
+[ok] internal/kinds/data/kinds.json:5678 — "id": "text",
+[ok] NBL/TimeZonesManager.cpp:478-487 — ORM::TimeSyncEvent e{};
+[ok] NBL/EventTransform.cpp:1267-1276 — bool Converter::transform(const ORM::TimeSyncEvent& in, ::axxonsoft::bl::events::TimeSyncEvent& out) const
+[ok] NBL/Localizer.cpp:1896-1904 — void CLocalizer::LocalizeEvent(const bl::events::TimeSyncEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.Internal.proto:58-64 — message TimeSyncEvent
+[ok] C/api/server.js:778-781 — ["rec.start", "info", "Начало записи"], ["rec.stop", "info", "Конец записи"], ["cam.online", "info", "Камера в сети"],
+[ok] ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1663-1670 — const auto& event = InfraServer::SecurityManager::SUserLockedEvent {
+[ok] NBL/EventTransform.cpp:1284-1293 — bool Converter::transform(const InfraServer::SecurityManager::SUserLockedEvent& in, ::axxonsoft::bl::events::UserLockedEvent& out) const
+[ok] NBL/Localizer.cpp:578-587 — void CLocalizer::LocalizeEvent(const bl::events::UserLockedEvent& ev, bl::events::Event& out) const
+[ok] P/events/Events.proto:372-379 — message UserLockedEvent
+[ok] NBL/Localizer.h:59-70 — template<typename TGrpcEvent>
+[ok] NBL/Localizer.h:75-247 — inline void LocalizeEvent<axxonsoft::bl::events::UserLockedEvent>(const axxonsoft::bl::events::UserLockedEvent& ev, axxonsoft::bl::events::Event& out, WPLocalizer l)
+[ok] NBL/NodeEventHistoryService.cpp:806-831 — auto readLambda = [&](CORBA::ULong limit, CORBA::ULong offset) -> ORM::WStringSeq_var
+[ok] DB/EventSubscription.h:45-58 — if (event.body().Is<axxonsoft::bl::events::CameraArmStateEvent>())
+[ok] C/api/fixtures/one-domain.json:37421-37635 — "journal": [
+[ok] NBL/EventTypeTraits.h:36-57 — struct EventTypeTraits<::axxonsoft::bl::events::DetectorEvent>
+[ok] NBL/EventTypeTraits.h:661-683 — struct EventTypeTraits<::axxonsoft::bl::events::AuditEvent>
+[ok] P/events/Notification.proto:59-80
+[ok] DB/CFormalizer.cpp:90-100 — bool CFormalizer::FormalizeEvent(const axxonsoft::bl::events::Event& ev, SEventRow& row)
+[ok] docs/plans/4-журнал.md:77 — * **Ключ и порядок (В-161).** `at` = `occurredAt` = время события NGP. `id` = GUID тела, если тип даёт уникальный GUID на запись (таблица Н-213); иначе UUIDv5 от «тип, узел, время, хэш тела». Порядок — `(at, id)` по убыванию. Курсор — base64 JSON `{list: "journal", f: <хэш отбора>, at, id, exp}`: ключ, а не смещение, поэтому новые записи страницу не сдвигают и курсор читается на любом экземпляре (ADR-024). Поздняя запись NGP со временем позади курсора в текущий обход не попадает — компромисс К-52.
+[ok] docs/plans/4-журнал.md:199 — **F1. Поддельный NGP.** Файлы кода: `tests/fakengp/textevents.go:113-160` (образец `ReadTextEvents` с узлами и `offset`), `tests/fakengp/server.go:202`, `:461` (регистрация `EventHistoryService`), `tests/fakengp/fixture.go`. Поведение — ответы-4, `:24-87`, `:156-188` и итог S1. Набор `FX.journal` (18 записей, `C/api/fixtures/one-domain.json:37421-37649`) кладётся при сбросе телами тех типов, чей GUID даёт `id` записи набора; других записей подделка в ходе приёмки сама не порождает, кроме `/test/events` и `jexport`. Критерий: модульные тесты подделки; проба `-p4 -p4-phases read` проходит против подделки. Шесть строк набора без нативной пары (`c0000008`, `c0000012`, `c0000014`, `c0000015`, `c0000018`, `c0000024`; ответы-4, `:287-304`) подделка кладёт ближайшим хранимым телом (`IpDeviceStateChangedEvent`, `StorageVolumeHealth`, `AuditEvent`) с `guid` = `id` и `localization.text` = `text` набора: строка `api-read.js:298` сверяет число записей, ID и отбор, а не все поля (ответы-4, `:310`). Уточнение плана, не решение владельца.
+[ok] C/tests/api-read.js:298-305 — test("Журнал: новые первыми, фильтр по категории", async () => {
+[ok] C/tests/api-read.js:384-396 — test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+[ok] C/api/fixtures/one-domain.json:37423-37434 — "id": "c0000004-0000-4000-8000-000000000000",
+[ok] NBL/ArchiveConfigurator.cpp:1251-1266 — auto evType = bl::events::AuditEvent_EAuditEventType_AE_ARCHIVE_SETUP;
+[ok] NBL/ArchiveConfigurator.cpp:1297-1300 — TAuditValues auditValues {SAuditValue {std::string(), "archive", displayName, NNativeBL::SAuditValue::AlreadyLocalizedValue::YES},
+[ok] C/api/fixtures/one-domain.json:37436-37445 — "id": "c0000005-0000-4000-8000-000000000000",
+[ok] docs/dev-notes/ngp-ответы-3.3.md:468 — | `camera:motion` (+ `detector`) | `detector`: `MotionDetected`; у Virtual также `motion`; `BEGAN`, конец `ENDED` (`MM/MMIDL/MMVideo.idl:28-36`, `DRV/Ipint.Virtual.rep:164-170`) | AP детектора; `detector` выбирает его напрямую | есть | да: `detector`, камера и источник | **пара**; aliases других драйверов остаются открытым словарём |
+[ok] C/api/fixtures/one-domain.json:37448-37457 — "id": "c0000006-0000-4000-8000-000000000000",
+[ok] NBL/EventTransform.cpp:1267-1276 — bool Converter::transform(const ORM::TimeSyncEvent& in, ::axxonsoft::bl::events::TimeSyncEvent& out) const
+[ok] NBL/TimeZonesManager.cpp:474-485 — try
+[ok] C/api/fixtures/one-domain.json:37459-37470 — "id": "c0000007-0000-4000-8000-000000000000",
+[ok] NBL/audit/src/AuditController.cpp:78-85
+[ok] C/api/fixtures/one-domain.json:37472-37481 — "id": "c0000008-0000-4000-8000-000000000000",
+[ok] C/api/fixtures/one-domain.json:37483-37492 — "id": "c0000009-0000-4000-8000-000000000000",
+[ok] P/mmexport/ExportService.proto:8-50 — message Session
+[ok] NBL/ExportService.cpp:1567-1581 — void sendExportEvent(PExportSession session)
+[ok] C/api/fixtures/one-domain.json:37494-37505 — "id": "c0000010-0000-4000-8000-000000000000",
+[ok] NBL/audit/src/AuditController.cpp:141-151 — void CAuditController::RoleSetup(const PSessionReader& session, const std::string& peer, const std::string& role
+[ok] C/api/fixtures/one-domain.json:37507-37516 — "id": "c0000011-0000-4000-8000-000000000000",
+[ok] docs/dev-notes/ngp-ответы-3.3.md:469 — | `camera:linecross` (+ `detector`) | `detector`: `oneLine`, `BEGAN`, конец `ENDED` (`DP/SituationDetector.rep:65-79`) | AP детектора | есть | да: `detector`, камера и источник | **пара** |
+[ok] C/api/fixtures/one-domain.json:37519-37528 — "id": "c0000012-0000-4000-8000-000000000000",
+[ok] C/api/fixtures/one-domain.json:37530-37539 — "id": "c0000014-0000-4000-8000-000000000000",
+[ok] C/api/fixtures/one-domain.json:37542-37551 — "id": "c0000015-0000-4000-8000-000000000000",
+[ok] C/api/fixtures/one-domain.json:37553-37564 — "id": "c0000016-0000-4000-8000-000000000000",
+[ok] NBL/audit/src/AuditController.cpp:259-264
+[ok] NBL/EventTransform.cpp:392-404 — void addAuditComponents(const Json::Value& anyValues, ::axxonsoft::bl::events::AuditEvent& out, WPTopologyProvider t, boost::optional<const NNativeBL::PTranslationContext&> translationCtx)
+[ok] C/api/fixtures/one-domain.json:37566-37575 — "id": "c0000017-0000-4000-8000-000000000000",
+[ok] docs/dev-notes/ngp-ответы-3.3.md:470-471 — | `camera:abandoned` (+ `detector`) | `detector`: `lostObject`, `HAPPENED` (`DP/SituationDetector.rep:390-406`) | AP детектора | есть | да: `detector`, камера и источник | **частично**: поле `details`, отличающее оставленный предмет, не найдено |
+[ok] C/api/fixtures/one-domain.json:37578-37587 — "id": "c0000018-0000-4000-8000-000000000000",
+[ok] C/api/fixtures/one-domain.json:37589-37600 — "id": "c0000019-0000-4000-8000-000000000000",
+[ok] NBL/EventTransform.cpp:2704-2726 — case AuditEvent_EAuditEventType_AE_USER_SETUP:
+[ok] C/api/fixtures/one-domain.json:37602-37611 — "id": "c0000020-0000-4000-8000-000000000000",
+[ok] P/events/Events.proto:1815-1868 — message ACFAEvent
+[ok] NBL/EventTransform.cpp:2876-2945 — bool Converter::transform(const ACFA::AcfaEvent& in, ::axxonsoft::bl::events::ACFAEvent& out) const
+[ok] DB/EventSubscription.h:93-105 — else if (event.body().Is<axxonsoft::bl::events::ACFAEvent>())
+[ok] C/api/fixtures/one-domain.json:37613-37625 — "id": "c0000022-0000-4000-8000-000000000000",
+[ok] NBL/ArchiveConfigurator.cpp:1261-1314 — const auto subUnitIt = parsedId.UnitPath.begin();
+[ok] NBL/audit/src/AuditController.cpp:551-565 — auto& components = v["components"];
+[ok] P/events/Events.proto:1041-1067 — message StateControlStateChangeEvent
+[ok] C/api/fixtures/one-domain.json:37627-37635 — "id": "c0000024-0000-4000-8000-000000000000",
+[ok] P/events/Events.proto:1177-1211 — message IpDeviceStateChangedEvent //Deprecated, use ObjectActivatedEvent
+[ok] P/events/Events.proto:982-1001 — message StorageVolumeHealth
+[ok] P/events/Events.proto:39-45 — // Message type: CloudConfigurationChangedEvent
+[ok] P/events/Events.proto:89-98 — // System error event, one of the following:
+[ok] DB/EventSubscription.h:159-195 — NNativeBL::NGrpcNotification::FilterBuilder filter;
+[ok] NBL/ConfigurationManager.cpp:174-207 — InfraServer::BackupParameters bp;
+[ok] NBL/ConfigurationManager.cpp:277-297 — std::string applied;
+[ok] C/tests/api-read.js:298-307 — test("Журнал: новые первыми, фильтр по категории", async () => {
+[ok] C/tests/api-read.js:384-403 — test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+[ok] NBL/EventPermissions.h:20-25 — using RestrictedEvents_t = boost::mpl::list<
+[ok] DB/CEventReader.cpp:305-327 — int vocabularyCounter = 0;
+[ok] docs/plans/4-журнал.md:197-201 — **A1. Проекция.** Файлы кода: `internal/ngp/textevents.go` (образец разбора тел), `internal/kinds/catalog.go`, `internal/unitid/` (AP → ID объекта). Поведение — ответы-4, `:88-140`, таблица Н-213. Тесты: `TestProjectEveryStoredType` (24 типа), `TestIDFromBodyGUID`, `TestIDv5Deterministic`, `TestActorLoginOrSystem`, `TestHiddenValueMasked`, `TestLevelBySeverity`, `TestKindsCover99FixtureCodes`, `TestKindsUniqueAndLabeled`, `TestOrderAtThenID`. Критерий: тесты зелёные, покрытие пакета ≥ 90 %. `DetectorEvent`: `id` = GUID хранимой строки — `SPECIFIED` обновляет ту же строку и GUID сохраняет (ответы-4, `:241`); UUIDv5 — только для тел без GUID (`LDAPSynchronizationStateChangedEvent`, `NotificationExternal`). Повторы `id` отбрасывает слияние B1 (S1, ADR-034, п. 3).
+[ok] NBL/EventHistoryService.cpp:19-28 — template<typename TRequest, typename TResponse>
+[ok] NBL/EventHistoryService.cpp:265-273 — void onError(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:351-381 — for (const auto& description : nd)
+[ok] NBL/EventHistoryService.cpp:351-381 — for (const auto& description : nd)
+[ok] GH/ConnectionManager.cpp:792-807 — if (m_throttler->IsBanned(node))
+[ok] GH/ConnectionManager.cpp:885-889 — std::vector<std::string> GetAvailableNodes() const override
+[ok] NBL/FanoutCall.h:55-68 — m_requestsPending.store(perNodeRequests.size());
+[ok] NBL/FanoutCall.h:82-98 — void onResponse(TRequest const& request, std::string const& nodeId, std::shared_ptr<TResponse> response,
+[ok] NBC/FilterBuilder.h:48-66 — {
+[ok] NBL/EventHistoryService.cpp:19-28 — template<typename TRequest, typename TResponse>
+[ok] NBL/EventHistoryService.cpp:265-273 — void onError(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:305-329 — for (;;)
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/detail/ServerSideStreamingRpcServerImpl.h:55-65 — virtual void ProcessRequest(RpcContext& rpcContext) override
+[ok] NBL/EventHistoryService.cpp:351-381 — for (const auto& description : nd)
+[ok] NBL/EventHistoryService.cpp:762-786 — std::map<std::string, TRequest> partitionedRequests;
+[ok] GH/ConnectionManager.cpp:798-807 — auto addrcit = m_specialRoutes.find(node);
+[ok] GH/ConnectionManager.cpp:885-889 — std::vector<std::string> GetAvailableNodes() const override
+[ok] NBL/EventHistoryService.cpp:230-273 — void onResponse(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:305-329 — for (;;)
+[ok] NBL/NodeEventHistoryService.cpp:162-190 — CORBA::ULong count = 0ul;
+[ok] NBL/NodeEventHistoryService.cpp:845-850 — const auto limit = static_cast<CORBA::ULong>(req.body().limit());
+[ok] NBL/EventHistoryService.cpp:357-372 — filters->Clear();
+[ok] DB/CEventReader.cpp:415-430 — std::string query = !qwFiltersTsVector.empty() && !qwFiltersQwWords.empty()
+[ok] DB/EventDatabase.cpp:856-876 — ORM::WStringSeq* CEventDatabase::readEvents(const EFilterClass fClass, const Notification::Guid& session, const ORM::TimeRange& range, const wchar_t* filtersRaw, CORBA::ULong limit, CORBA::ULong offset, const ORM::StringSeq& groupBy, bool orderByDesc)
+[ok] NBL/NodeEventHistoryService.cpp:806-823 — auto readLambda = [&](CORBA::ULong limit, CORBA::ULong offset) -> ORM::WStringSeq_var
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/detail/ServerSideStreamingRpcServerImpl.h:55-65 — virtual void ProcessRequest(RpcContext& rpcContext) override
+[ok] NBL/EventHistoryService.cpp:317-329 — nodeRequests.swap(handler.GetNewResponsesMap());
+[ok] docs/dev-notes/работа/stand_p4_down.out.txt:88-106 — t= 123.6s Node2 пропал из чтения: Node1=37015, ошибка ok
+[ok] docs/plans/4-журнал.md:78 — * **Полнота (В-162).** Признака неполноты в контракте нет, поэтому частичный ответ не отдаём, как в ADR-022: узел домена не `online` в индексе до или после чтения, узел в `unreachable_subjects`, обрыв потока или `UNAVAILABLE` — `503 UPSTREAM_UNAVAILABLE` с `Retry-After: 5`. Проверка по индексу нужна потому, что при чтении без AP NGP об остановленном узле молчит (S1, `W/stand_p4_down.out.txt:88-106`; ADR-034, п. 5). CSV: отказ до первого байта — `503`; после начала — обрыв ответа без завершающего фрагмента, ошибка в лог.
+[ok] docs/plans/4-журнал.md:201 — **B1. Чтение и HTTP.** Файлы кода: `internal/archview/view.go:550-570` (образец курсора), `internal/httpapi/tree.go:117-120` (`INVALID_CURSOR`), `internal/index/list.go:68` (видимость и дети объекта). Нормы — контракт-4, `:71-89`. Тесты: `TestMergeNodesEqualTimes`, `TestCursorStableOnInsert`, `TestCursorOtherFilterInvalid`, `TestUnreachableNode503`, `TestNodeOfflineInIndex503`, `TestMidStreamFailure503`, `TestDuplicateIDDropped`, `TestNoJournalRight403`, `TestDeviceRelated`, `TestToInclusive`, `TestLimitTruncated`. Критерий: строки 4.1 зелёные на подделке.
+[ok] docs/plans/4-журнал.md:233 — | В-162 (П-4-2) | Узел не ответил | а) `503` целиком, CSV — `503` до первого байта, обрыв после; б) отдавать прочитанное | а) — **принято 2026-12-12** |
+[ok] NBL/AuditInjectionService.cpp:98-107 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] NBL/audit/src/AuditController.cpp:322-331 — void CAuditController::NgpJournalExport(const PSessionReader& session, const std::string& peer
+[ok] NBL/audit/src/AuditController.cpp:521-541 — void CAuditController::send(const Json::Value& v)
+[ok] P/audit/Audit.proto:32-36 — message InjectNgpJournalExportEventRequest
+[ok] P/events/Events.proto:280-287 — AE_LAYOUT_VIEWING = 51;
+[ok] NBL/AuditInjectionService.cpp:98-107 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] NBL/audit/src/AuditController.cpp:322-331 — void CAuditController::NgpJournalExport(const PSessionReader& session, const std::string& peer
+[ok] NBL/audit/src/AuditController.cpp:686-695 — void CAuditController::appendParameter(Json::Value& parameters, const std::string& name,
+[ok] NBL/EventTransform.cpp:428-439 — void addAuditParameters(const Json::Value& anyValues, ::axxonsoft::bl::events::AuditEvent& out)
+[ok] NBL/AuditInjectionService.cpp:164-168 — private:
+[ok] NBL/audit/src/AuditController.cpp:469-498 — void CAuditController::appendCommon(Json::Value& v, AuditEventType type, const PSessionReader& session, const std::string& peer, const std::string& nodeName)
+[ok] NBL/EventTransform.cpp:2632-2650 — auto auditType = static_cast<::axxonsoft::bl::events::AuditEvent::EAuditEventType>(anyValues["type"].asInt());
+[ok] docs/dev-notes/работа/stand_p4_late.out.txt:11-15 — {"@type":"type.googleapis.com/axxonsoft.bl.events.AuditEvent", "guid":"b4bc6590-cb49-d54f-a1a6-58b6f6e0841b", "timestamp":"20261212T144623.954809", "operation":"AE_JOURNAL_EXPORT", "node_info":{"name":"Node1", "friendly_name":"Node1"}, "user":{"name":"root", "role_name":"Администратор"}, "ip_address":"ipv4:192.168.1.51:58586", "params":[{"name":"start", "value":"2026-12-12T13:46:23Z"}, {"name":"end", "value":"2026-12-12T14:46:23Z"}]}
+[ok] GH/NgpMetadata.cpp:158-167 — grpc::string_ref GetOriginAddress(std::multimap<grpc::string_ref, grpc::string_ref> const& clientMetadata) noexcept
+[ok] GH/RpcContext.cpp:48-55 — std::string RpcContext::originAddress() const noexcept
+[ok] NBL/audit/src/AuditController.cpp:20-39 — boost::optional<boost::asio::ip::address> findLastIp(const std::string& input)
+[ok] NBL/audit/src/AuditController.cpp:469-477 — void CAuditController::appendCommon(Json::Value& v, AuditEventType type, const PSessionReader& session, const std::string& peer, const std::string& nodeName)
+[ok] NBL/audit/src/AuditController.cpp:697-717 — std::string CAuditController::parsePeer(const std::string& peer)
+[ok] NBL/EventTransform.cpp:2653-2654 — if (anyValues.isMember("ip_address"))
+[ok] NBL/audit/src/AuditController.cpp:322-331 — void CAuditController::NgpJournalExport(const PSessionReader& session, const std::string& peer
+[ok] NBL/audit/src/AuditController.cpp:528-541 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
+[ok] NBL/EventTransform.cpp:2629-2667 — out.set_guid(ToString(in.Id));
+[ok] NBL/EventTypeTraits.h:668-682 — static void SetEventSubjects(google::protobuf::RepeatedPtrField<std::string>& subjects, const ::axxonsoft::bl::events::AuditEvent& t)
+[ok] NBL/Localizer.cpp:1536-1545 — void CLocalizer::LocalizeEvent(const bl::events::AuditEvent& ev, bl::events::Event& out) const
+[ok] NBL/Localizer.cpp:1790-1792 — case bl::events::AuditEvent_EAuditEventType_AE_JOURNAL_EXPORT:
+[ok] NBL/Localizer.cpp:1889-1894 — insertQuotedValue(value, "{role}", ev.user().role_name());
+[ok] P/audit/Audit.proto:9-11 — message AuditClientResponse
+[ok] NBL/AuditInjectionService.cpp:98-107 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] NBL/audit/src/AuditController.cpp:16 — const boost::posix_time::seconds SEND_AUDIT_EVENTS_TIMEOUT{ 2 };
+[ok] NBL/audit/src/AuditController.cpp:426-444 — void CAuditController::setTimer()
+[ok] NBL/audit/src/AuditController.cpp:521-541 — void CAuditController::send(const Json::Value& v)
+[ok] DB/EventSubscription.h:168-173 — filter.Include("", axxonsoft::bl::events::ET_StorageVolumeHealth);
+[ok] DB/EventDatabase.cpp:934-948 — void CEventDatabase::processEvent(const axxonsoft::bl::events::Event& ev)
+[ok] DB/CEventWriter.cpp:54-73 — void CEventWriter::Write(const boost::any& row)
+[ok] DB/CEventWriter.h:23 — const boost::posix_time::time_duration DEFAULT_TRANSACTION_TIMEOUT = boost::posix_time::seconds(2);
+[ok] DB/CEventWriter.cpp:172-180 — void CEventWriter::onTimer(const boost::system::error_code& error)
+[ok] DB/CEventWriter.cpp:246 — m_bulkInsertManager.ExecAndCommit();
+[ok] docs/plans/4-журнал.md:81 — * **CSV (В-164).** Верхняя граница отбора фиксируется моментом запроса. Бакенд пишет `jexport` через `InjectNgpJournalExportEvent`, когда первый пакет прочитан и заголовки ответа отправлены: попытка выгрузки видна и при обрыве, а в сам файл запись не попадает. Ошибка записи аудита — в лог, выгрузка продолжается. Файл — UTF-8 с BOM, CRLF, `text/csv`, имя `journal-ГГГГММДД-ЧЧММ.csv`, защита от формул (контракт-4, `:90-96`).
+[ok] docs/plans/4-журнал.md:205 — **C1. CSV.** Нормы — контракт-4, `:90-96`, `C/api/openapi.json:3323-3378`, `:3473-3528`. Тесты: `TestCSVHeaderByLang`, `TestCSVTimeWithOffset`, `TestCSVFormulaEscape`, `TestCSVStreamsWithoutBuffer`, `TestJexportAfterFirstPacket`, `TestJexportNotInFile`, `TestUnknownTZ422`. Критерий: T-CSV зелёный.
+[ok] docs/plans/4-журнал.md:235 — | В-164 (П-4-4) | Когда писать `jexport` | а) при начале отдачи, граница отбора — момент запроса; б) после успешного конца; в) до чтения, иначе отказ | а) — **принято 2026-12-12** |
+[ok] DB/CEventReader.cpp:293-297 — {
+[ok] NBL/audit/src/AuditController.cpp:322-331 — void CAuditController::NgpJournalExport(const PSessionReader& session, const std::string& peer
+[ok] NBL/audit/src/AuditController.cpp:528-539 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
 [ok] docs/dev-notes/ngp-ответы-3.2.md:263-270 — NGP формирует `AuditEvent` для пользователей, ролей, назначений, LDAP и `Set*Permissions` (`NBL/SecurityService.cpp:1738-1801`, `NBL/SecurityService.cpp:1941-2034`, `NBL/SecurityService.cpp:2037-2074`). `EventHistoryService.ReadEvents` читает сохранённые события с фильтром типа и диапазоном (`P/events/EventHistory.proto:206-222`, `P/events/EventHistory.proto:511-518`).
 [ok] NBL/AuthenticateService.cpp:124-134 — std::string getPeerHost(const NGrpcHelpers::RpcContext& ctx)
+[ok] docs/plans/4-журнал.md:197-201 — **A1. Проекция.** Файлы кода: `internal/ngp/textevents.go` (образец разбора тел), `internal/kinds/catalog.go`, `internal/unitid/` (AP → ID объекта). Поведение — ответы-4, `:88-140`, таблица Н-213. Тесты: `TestProjectEveryStoredType` (24 типа), `TestIDFromBodyGUID`, `TestIDv5Deterministic`, `TestActorLoginOrSystem`, `TestHiddenValueMasked`, `TestLevelBySeverity`, `TestKindsCover99FixtureCodes`, `TestKindsUniqueAndLabeled`, `TestOrderAtThenID`. Критерий: тесты зелёные, покрытие пакета ≥ 90 %. `DetectorEvent`: `id` = GUID хранимой строки — `SPECIFIED` обновляет ту же строку и GUID сохраняет (ответы-4, `:241`); UUIDv5 — только для тел без GUID (`LDAPSynchronizationStateChangedEvent`, `NotificationExternal`). Повторы `id` отбрасывает слияние B1 (S1, ADR-034, п. 3).
+[ok] docs/plans/4-журнал.md:236 — | В-165 | `C/tests/api-read.js:298`, `:384` | а) `known_fail` и запрос владельцу контракта; б) набор `FX.journal` в поддельном NGP, на стенде `stand_known_fail` | **б) — принято 2026-12-12** |
+[ok] C/tests/api-journal.js:115-124 — test("Журнал: каталог видов — код, подпись Text, группа; коды не повторяются", async () => {
+[ok] DB/CEventWriter.cpp:249-252 — catch (const pqxx::unique_violation& e)
 [ok] proto/ngp/PIN:1 — commit=034b26a545
-Ссылок: 393 (291 уникальных)
+Ссылок: 713 (534 уникальных)
 Расхождений: 0

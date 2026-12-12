@@ -1,0 +1,20 @@
+узел Node1, адрес 192.168.1.51:12351
+== -p4 2026-12-12T19:46:23+05:00; фазы "late"; через Node1; u1 вошла: true
+
+=== late
+t=   0.0s окно 10 мин до вызова: записей 8, порций 2, 10ms, ошибка ok; по узлам: Node1=8
+      #0 n=0 узлы=[] порядок=true unreachable=[] next_offset="" t=9ms
+      #1 n=8 узлы=[Node1] порядок=true unreachable=[] next_offset="8" t=9ms
+t=   0.0s InjectNgpJournalExportEvent start=2026-12-12T13:46:23Z end=2026-12-12T14:46:23Z (RFC3339 UTC), вызов в 20261212T144623.954 UTC: ok
+t=   2.0s новые записи через 2s после вызова: 3
+      Audit узел=Node1 ts=20261212T144623.954809 guid=b4bc6590-cb49-d54f-a1a6-58b6f6e0841b subjects[0]=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.AuditEvent", "guid":"b4bc6590-cb49-d54f-a1a6-58b6f6e0841b", "timestamp":"20261212T144623.954809", "operation":"AE_JOURNAL_EXPORT", "node_info":{"name":"Node1", "friendly_name":"Node1"}, "user":{"name":"root", "role_name":"Администратор"}, "ip_address":"ipv4:192.168.1.51:58586", "params":[{"name":"start", "value":"2026-12-12T13:46:23Z"}, {"name":"end", "value":"2026-12-12T14:46:23Z"}]}
+      Audit узел=Node1 ts=20261212T144623.942890 guid=7f37ed37-0e7c-ee4c-b6d0-dd3c6b956dc5 subjects[0]=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.AuditEvent", "guid":"7f37ed37-0e7c-ee4c-b6d0-dd3c6b956dc5", "timestamp":"20261212T144623.942890", "operation":"AE_USER_LOGIN", "node_info":{"name":"Node1", "friendly_name":"Node1"}, "user":{"name":"u1", "role_name":"Оператор"}, "ip_address":"192.168.1.51"}
+      Audit узел=Node1 ts=20261212T144623.931392 guid=2a4d6d8a-98fe-c34b-9dd9-19d5538d81bf subjects[0]=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.AuditEvent", "guid":"2a4d6d8a-98fe-c34b-9dd9-19d5538d81bf", "timestamp":"20261212T144623.931392", "operation":"AE_USER_LOGIN", "node_info":{"name":"Node1", "friendly_name":"Node1"}, "user":{"name":"root", "role_name":"Администратор"}, "ip_address":"192.168.1.51"}
+t=   2.1s второй вызов start=20261212T134623.954 end=20261212T144623.954 (формат NGP): ok
+t=   4.1s новые записи через 2s после вызова: 1
+      Audit узел=Node1 ts=20261212T144625.997244 guid=521dcf99-99d9-a949-8025-089d912431e8 subjects[0]=Node1
+        {"@type":"type.googleapis.com/axxonsoft.bl.events.AuditEvent", "guid":"521dcf99-99d9-a949-8025-089d912431e8", "timestamp":"20261212T144625.997244", "operation":"AE_JOURNAL_EXPORT", "node_info":{"name":"Node1", "friendly_name":"Node1"}, "user":{"name":"root", "role_name":"Администратор"}, "ip_address":"ipv4:192.168.1.51:58586", "params":[{"name":"start", "value":"20261212T134623.954"}, {"name":"end", "value":"20261212T144623.954"}]}
+t=   4.1s перечитывание окна: из 8 записей первого чтения пропало или изменило ключ (тип, guid, время, узел) 0

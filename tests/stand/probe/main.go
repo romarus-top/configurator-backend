@@ -179,6 +179,8 @@ func main() {
 	p33b := flag.Bool("p33b", false, "ЗАПИСЬ: проба перед 3.4 — запись по событию (post_event_timeout_ms), П-С-121, П-С-114 и П-С-117 (часть); макросы probe-p33-*, группа probe-p33b-*, охрана камер набора ставится и снимается")
 	p33bPhases := flag.String("p33b-phases", "", "фазы -p33b через запятую: rec,canon,chk,area; clean всегда последняя; пусто — все")
 	p33bVia2 := flag.String("p33b-via2", "Node2", "второй узел (наблюдатель) для -p33b")
+	p4 := flag.Bool("p4", false, "проба этапа 4 «Журнал» (S1): ReadEvents домена; фазы read, rights — чтение; late, emit — ЗАПИСЬ аудита и тревоги; down — ЗАПИСЬ: остановка и запуск Node2")
+	p4Phases := flag.String("p4-phases", "", "фазы -p4 через запятую: read,late,rights,emit,down; пусто — read,late,rights,emit")
 	p34 := flag.Bool("p34", false, "ЗАПИСЬ: проба 3.4 — временные зоны NGP: события границ, режим time_zone макроса, старт по границе; зоны probe-p34-*, макросы probe-p33-*, охрана камеры 1 ставится и снимается")
 	flag.BoolVar(&p34Raw, "p34-raw", false, "-p34: печатать MacroEvent целиком")
 	flag.StringVar(&p34Backend, "p34-backend", "http://127.0.0.1:18081", "-p34 t14: экземпляр A бакенда на стенде")
@@ -273,6 +275,10 @@ func main() {
 	}
 	if *p33 {
 		probeP33(nodes, creds, *p33Phases, *p33Via)
+		return
+	}
+	if *p4 {
+		probeP4(nodes, creds, *p4Phases)
 		return
 	}
 	if *p34 {

@@ -1,0 +1,24 @@
+узел Node1, адрес 192.168.1.51:12351
+== -p4 2026-12-12T19:46:28+05:00; фазы "rights"; через Node1; u1 вошла: true
+
+=== rights
+t=   4.7s администратор: записей 38379, порций 40, 2.386s, ошибка ok; по узлам: Node1=37003 Node2=1376
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=112ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=130ms
+      #2 n=376 узлы=[Node2] порядок=true unreachable=[] next_offset="1376" t=150ms
+      … ещё 35 порций
+      #38 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="37000" t=2.372s
+      #39 n=3 узлы=[Node1] порядок=true unreachable=[] next_offset="37003" t=2.385s
+t=   4.7s u1: записей 38379, порций 40, 2.35s, ошибка ok; по узлам: Node1=37003 Node2=1376
+      #0 n=1000 узлы=[Node2] порядок=true unreachable=[] next_offset="1000" t=53ms
+      #1 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="1000" t=106ms
+      #2 n=376 узлы=[Node2] порядок=true unreachable=[] next_offset="1376" t=119ms
+      … ещё 35 порций
+      #38 n=1000 узлы=[Node1] порядок=true unreachable=[] next_offset="37000" t=2.339s
+      #39 n=3 узлы=[Node1] порядок=true unreachable=[] next_offset="37003" t=2.35s
+t=   4.7s типы администратора: ArchiveReplicationProgressEvent=9 Audit=27024 CameraArmStateEvent=876 DetectorEvent=5173 ExportEvent=19 HidEvent=22 IntegrityEvent=64 IpDeviceStateChangedEvent=3512 LoosingVmdaData=18 MacroEvent=750 PTZEvent=46 StateControlStateChangeEvent=468 StorageVolumeHealth=396 UserLockedEvent=2
+t=   4.7s типы u1:             ArchiveReplicationProgressEvent=9 Audit=27024 CameraArmStateEvent=876 DetectorEvent=5173 ExportEvent=19 HidEvent=22 IntegrityEvent=64 IpDeviceStateChangedEvent=3512 LoosingVmdaData=18 MacroEvent=750 PTZEvent=46 StateControlStateChangeEvent=468 StorageVolumeHealth=396 UserLockedEvent=2
+t=   4.7s точки доступа, где u1 видит меньше: []
+t=   4.7s admin: FEATURE_ACCESS_SYSTEM_JOURNAL в ответе — false
+t=   4.7s u1: FEATURE_ACCESS_SYSTEM_JOURNAL в ответе — false
+      {"permissions":{"80000003-0000-4000-8000-000000000000":{"unrestrictedAccess":"UNRESTRICTED_ACCESS_NO", "mapsAccess":"MAP_ACCESS_VIEW_ONLY", "featureAccess":["FEATURE_ACCESS_WEB_UI_LOGIN", "FEATURE_ACCESS_LAYOUTS_TAB", "FEATURE_ACCESS_ALLOW_BUTTON_MENU_CAMERA", "FEATURE_ACCESS_ALLOW_SHOW_TITLES", "FEATURE_ACCESS_GROUP_PANEL", "FEATURE_ACCESS_OBJECT_PANEL_AND_CAMERA_SEARCH_PANEL", "FEATURE_ACCESS_SEARCH", "FEATURE_ACCESS_EXPORT"], "restrictions":{"forceUsernameWatermarking":false, "personalData":{"prohibitFaceRecognition":false, "prohibitLicensePlateRecognition":false, "prohibitSimilaritySearch":false, "prohibitVehicleRecognition":false}, "prohibitPasswordChange":false}, "alertAccess":"ALERT_ACCESS_FULL", "bookmarkAccess":"BOOKMARK_ACCESS_CREATE_PROTECT", "userRightsSetupAccess":"USER_RIGHTS_SETUP_ACCESS_NO", "defaultCameraAccess":"CAMERA_ACCESS_MONITORING", "defaultMicrophoneAccess":"MICROPHONE_ACCESS_FORBID", "defaultTelemetryPriority":"TELEMETRY_PRIORITY_NO_ACCESS", "defaultArchiveAccess":"ARCHIVE_ACCESS_FULL", "defaultAcfaAccess":"ACFA_ACCESS_FORBID", "defaultVideowallAccess":"VIDEOWALL_ACCESS_FORBID", "defaultPluginAccess":"PLUGIN_ACCESS_FORBID", "archiveViewRestrictions":{"depthHours":"0"}, "defaultMacrosAccess":"MACROS_ACCESS_FORBID"}}}
