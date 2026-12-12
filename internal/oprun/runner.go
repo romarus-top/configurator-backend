@@ -226,6 +226,7 @@ func (r *Runner) run(ctx context.Context, operation oprec.Op) (oprec.Op, error) 
 }
 
 func (r *Runner) runStep(ctx context.Context, op *oprec.Op, hint *time.Time) (bool, error) {
+	ctx = ngp.WithOrigin(ctx, op.Origin)
 	var stopped bool
 	err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
 		item, _ := nextItem(*op)

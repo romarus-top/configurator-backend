@@ -75,6 +75,11 @@ func Project(ev *events.Event, ctx ProjectCtx) (Entry, bool) {
 	}
 	entry.DeviceID = ctx.resolve(entry.AccessPoint)
 	entry.CameraID = ctx.resolve(entry.CameraAccessPoint)
+	// Движение и другие виды камеры относятся к каналу. У события
+	// det.triggered объектом остаётся детектор, а камера идёт отдельной связью.
+	if entry.Kind != "det.triggered" && body.MessageIs(&events.DetectorEvent{}) {
+		entry.DeviceID = cmp.Or(entry.CameraID, entry.DeviceID)
+	}
 	return entry, true
 }
 

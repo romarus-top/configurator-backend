@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -391,5 +392,33 @@ func TestStandRulesFixtureDefaultsToStandFixture(t *testing.T) {
 	}
 	if cfg.TestStandRules != ".run/stand-c/api/fixtures/one-domain.json" || cfg.TestStandFixture != "tests/fakengp/data/one-domain.json" {
 		t.Fatalf("TestStandRules = %q, TestStandFixture = %q", cfg.TestStandRules, cfg.TestStandFixture)
+	}
+}
+
+// TestTrustedProxies: CONFIGURATOR_TRUSTED_PROXIES — сети и адреса через запятую (G1).
+func TestTrustedProxies(t *testing.T) {
+	cfg, err := Load(func(k string) string {
+		if k == "CONFIGURATOR_TRUSTED_PROXIES" {
+			return "127.0.0.1, 10.0.0.0/8,::1"
+		}
+		return ""
+	}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := fmt.Sprint(cfg.TrustedProxies)
+	if got != "[127.0.0.1/32 10.0.0.0/8 ::1/128]" {
+		t.Fatalf("TrustedProxies = %s", got)
+	}
+	if _, err := Load(func(k string) string {
+		if k == "CONFIGURATOR_TRUSTED_PROXIES" {
+			return "proxy.local"
+		}
+		return ""
+	}, ""); err == nil || !strings.Contains(err.Error(), "CONFIGURATOR_TRUSTED_PROXIES") {
+		t.Fatalf("ошибка для имени вместо адреса: %v", err)
+	}
+	if cfg, _ := Load(func(string) string { return "" }, ""); len(cfg.TrustedProxies) != 0 {
+		t.Fatalf("по умолчанию доверенных прокси нет: %v", cfg.TrustedProxies)
 	}
 }

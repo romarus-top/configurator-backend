@@ -79,7 +79,10 @@ type Op struct {
 	Holds           map[string]time.Time `json:"holds,omitempty"`
 	Items           []Item               `json:"items"`
 	Pre             []Item               `json:"pre,omitempty"`
-	Revision        string               `json:"-"`
+	// Origin — адрес клиента запроса, создавшего операцию: шаги идут позже и, возможно, на другом
+	// экземпляре, а вызовы NGP должны нести x-ngp-request-origin-address (план 4, G1).
+	Origin   string `json:"origin,omitempty"`
+	Revision string `json:"-"`
 }
 
 // Idem — значение ключа идемпотентности. Key заполняет вызывающий через IdemKey.

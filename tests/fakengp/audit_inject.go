@@ -3,6 +3,7 @@ package fakengp
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -70,8 +71,6 @@ func (s *Server) InjectNgpJournalExportEvent(ctx context.Context, req *auditpb.I
 
 func requestOriginAddress(ctx context.Context) string {
 	md, _ := metadata.FromIncomingContext(ctx)
-	if values := md.Get(originAddressHeader); len(values) > 0 {
-		return values[0]
-	}
-	return ""
+	// Все значения через запятую: тест бакенда ловит задвоенный адрес (G1).
+	return strings.Join(md.Get(originAddressHeader), ",")
 }

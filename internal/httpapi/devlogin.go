@@ -168,7 +168,7 @@ func NewSystemLogin(conn *ngp.Conn, login, password string, now func() time.Time
 // становится известна только из этого состояния.
 func SystemDo(sessions Sessions) func(ctx context.Context, fn func(ctx context.Context) error) error {
 	return func(ctx context.Context, fn func(ctx context.Context) error) error {
-		return sessions.Do(metadata.NewOutgoingContext(ctx, metadata.MD{}), func(ctx context.Context, _ ngp.Session) error { return fn(ctx) })
+		return sessions.Do(ngp.WithOrigin(metadata.NewOutgoingContext(ctx, metadata.MD{}), ngp.Origin(ctx)), func(ctx context.Context, _ ngp.Session) error { return fn(ctx) })
 	}
 }
 
@@ -209,7 +209,8 @@ type devLogin struct {
 // (cachedIndexSource.Index), без него — индекс поколения 0, устаревший после сброса (ПЗ-К1).
 // Учётку состояние не подменяет: fn идёт от автора.
 func (d *devLogin) DoAs(ctx context.Context, login string, fn func(context.Context, ngp.Session) error) error {
-	ctx = metadata.NewOutgoingContext(ctx, metadata.MD{})
+	// Метаданные сбрасываются, чтобы не задвоить токен; адрес клиента (G1) возвращается.
+	ctx = ngp.WithOrigin(metadata.NewOutgoingContext(ctx, metadata.MD{}), ngp.Origin(ctx))
 	if _, ok := ctx.Value(standRequestKey{}).(standRequest); !ok && d.stand != nil && !d.system {
 		state, err := d.stand.State(ctx)
 		if err != nil {

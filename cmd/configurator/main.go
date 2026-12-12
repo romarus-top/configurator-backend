@@ -470,6 +470,7 @@ func newDeps(table *caps.Table, cfg config.Config) (httpapi.Deps, error) {
 		Kinds:            kinds.Default(),
 		LocalOriginsOnly: cfg.DevLogin.Enabled,
 		LoopbackHostOnly: cfg.DevLogin.Enabled || cfg.TestSupport,
+		TrustedProxies:   cfg.TrustedProxies,
 		Stream: sse.Options{
 			Keepalive: 15 * time.Second, NewClientID: sse.RandomClientID, WatchMax: watchMax,
 		},

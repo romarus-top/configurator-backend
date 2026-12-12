@@ -156,6 +156,9 @@ func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs ma
 		op.V = FormatV
 		op.State = "running"
 		op.FinishedAt = nil
+		if op.Origin == "" {
+			op.Origin = ngp.Origin(ctx)
+		}
 		if op.Lease == nil {
 			op.Lease = &Lease{Gen: 1, Deadline: op.CreatedAt.Add(15 * time.Second)}
 		}

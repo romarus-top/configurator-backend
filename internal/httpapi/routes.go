@@ -13,6 +13,7 @@ import (
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/discovery"
 	"configurator-backend/internal/exports"
+	"configurator-backend/internal/journal"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
@@ -72,6 +73,8 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 	}
 	h["listUnitPosRaw"] = listUnitPosRaw(conn, sessions, source)
 	h["listLicenses"] = listLicenses(conn, sessions, source)
+	h["listJournal"] = listJournal(journal.Reader{Events: conn, Index: source}, conn, sessions)
+	h["listJournalKinds"] = listJournalKinds(catalog, conn, sessions)
 	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}

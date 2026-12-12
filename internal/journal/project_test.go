@@ -86,8 +86,12 @@ func TestProjectEveryStoredType(t *testing.T) {
 				got.Actor != "система" || got.Text != "Описание" || got.At != testAt || got.OccurredAt != testAt {
 				t.Fatalf("проекция %#v, ok=%v", got, ok)
 			}
-			if want := ctx.resolve(tc.object); got.DeviceID != want || got.AccessPoint != tc.object {
-				t.Fatalf("объект %q %q, ожидался %q (%q)", got.DeviceID, got.AccessPoint, want, tc.object)
+			wantDevice := ctx.resolve(tc.object)
+			if tc.kind == "motion" {
+				wantDevice = ctx.resolve(tc.camera)
+			}
+			if got.DeviceID != wantDevice || got.AccessPoint != tc.object {
+				t.Fatalf("объект %q %q, ожидался %q (%q)", got.DeviceID, got.AccessPoint, wantDevice, tc.object)
 			}
 			if want := ctx.resolve(tc.camera); got.CameraID != want || got.CameraAccessPoint != tc.camera {
 				t.Fatalf("камера %q %q, ожидалась %q (%q)", got.CameraID, got.CameraAccessPoint, want, tc.camera)
@@ -343,5 +347,29 @@ func TestProjectUsesBodyTypeAndFallbackLanguage(t *testing.T) {
 	if !ok || !alsoOK || russian.Kind != "notification.external" || russian.Text != "Внешнее уведомление" ||
 		english.Text != "notification.external" || russian.ID != english.ID {
 		t.Fatalf("телу уведомления соответствуют %#v и %#v", russian, english)
+	}
+}
+
+func TestDetectorCameraKindsUseCameraDeviceID(t *testing.T) {
+	const (
+		detectorAP = "motion-detector"
+		cameraAP   = "video-channel"
+	)
+	ctx := ProjectCtx{DeviceID: func(ap string) string { return "id:" + ap }}
+	body := &events.DetectorEvent{
+		Guid: testGUID, Timestamp: testTimestamp, DetectorDeprecated: detectorAP,
+		OriginDeprecated: cameraAP, EventType: "MotionDetected",
+	}
+	entry, ok := Project(wrapped(t, body, ""), ctx)
+	if !ok || entry.DeviceID != "id:"+cameraAP || entry.CameraID != "id:"+cameraAP ||
+		entry.AccessPoint != detectorAP || entry.CameraAccessPoint != cameraAP {
+		t.Fatalf("событие движения камеры = %+v", entry)
+	}
+
+	body.EventType = "vendor-specific"
+	body.OriginDeprecated = detectorAP
+	entry, ok = Project(wrapped(t, body, ""), ctx)
+	if !ok || entry.Kind != "det.triggered" || entry.DeviceID != "id:"+detectorAP {
+		t.Fatalf("событие самого детектора = %+v", entry)
 	}
 }

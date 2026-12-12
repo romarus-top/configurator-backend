@@ -4,7 +4,9 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/netip"
 	"strconv"
+	"strings"
 	"time"
 
 	"configurator-backend/internal/netutil"
@@ -33,6 +35,10 @@ type Config struct {
 	MissWait time.Duration
 	// IPScanMax — CONFIGURATOR_IP_SCAN_MAX: предел адресов команды probe сервера; по умолчанию 1024.
 	IPScanMax int
+	// TrustedProxies — CONFIGURATOR_TRUSTED_PROXIES: адреса и сети (CIDR) через запятую, от которых
+	// бакенд берёт адрес клиента из X-Forwarded-For / X-Real-IP для x-ngp-request-origin-address.
+	// Пусто — адрес сокета (план 4, G1).
+	TrustedProxies []netip.Prefix
 	// TestSupport — CONFIGURATOR_TEST_SUPPORT=1: служебные операции /test/*; только на loopback.
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
@@ -125,6 +131,21 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			return Config{}, fmt.Errorf("CONFIGURATOR_IP_SCAN_MAX: нужно положительное целое, получено %q", raw)
 		}
 		cfg.IPScanMax = value
+	}
+	for _, raw := range strings.Split(getenv("CONFIGURATOR_TRUSTED_PROXIES"), ",") {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			continue
+		}
+		prefix, err := netip.ParsePrefix(raw)
+		if err != nil {
+			addr, addrErr := netip.ParseAddr(raw)
+			if addrErr != nil {
+				return Config{}, fmt.Errorf("CONFIGURATOR_TRUSTED_PROXIES: %q — не адрес и не сеть", raw)
+			}
+			prefix = netip.PrefixFrom(addr.Unmap(), addr.Unmap().BitLen())
+		}
+		cfg.TrustedProxies = append(cfg.TrustedProxies, prefix.Masked())
 	}
 	if cfg.NGP.Node == "" {
 		cfg.NGP.Node = cfg.NGP.ServerName

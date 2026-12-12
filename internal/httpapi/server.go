@@ -4,6 +4,7 @@ package httpapi
 import (
 	"context"
 	"net/http"
+	"net/netip"
 
 	"configurator-backend/internal/access"
 	"configurator-backend/internal/archfetch"
@@ -32,6 +33,9 @@ type Deps struct {
 	// (защита от DNS rebinding); включается при CONFIGURATOR_DEV_LOGIN=1 или
 	// CONFIGURATOR_TEST_SUPPORT=1.
 	LoopbackHostOnly bool
+	// TrustedProxies — сети доверенных обратных прокси (CONFIGURATOR_TRUSTED_PROXIES): только
+	// от них берётся адрес клиента из X-Forwarded-For / X-Real-IP; иначе — адрес сокета.
+	TrustedProxies []netip.Prefix
 	// Sessions — источник сеанса NGP. nil — входа нет: продуктовые операции отвечают 401.
 	Sessions Sessions
 	// Conn — соединение с NGP для обработчиков, которым нужны вызовы вне Sessions.
@@ -81,7 +85,7 @@ func New(d Deps) http.Handler {
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}
-	return h
+	return withClientOrigin(d.TrustedProxies, h)
 }
 
 // NewHub создаёт реестр потоков, где поток принадлежит пользователю сеанса NGP. Нужен снаружи

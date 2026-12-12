@@ -34,7 +34,7 @@ func getReferenceBody(t *testing.T) map[string]json.RawMessage {
 	return m
 }
 
-func TestReferenceDeclares77(t *testing.T) {
+func TestReferenceDeclaredOperations(t *testing.T) {
 	m := getReferenceBody(t)
 	var c struct {
 		Operations []string        `json:"operations"`
@@ -46,7 +46,7 @@ func TestReferenceDeclares77(t *testing.T) {
 	want := []string{"getMe", "getReference", "stream", "putStreamWatch", "getTreeChildren", "getTreePaths", "listUnits", "getUnit", "listKinds", "getKind", "getUnitSchema", "patchUnit", "listOperations", "createOperation", "getOperation", "cancelOperation", "retryFailedOperation", "revertOperation", "redoOperation", "createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits", "moveUnit", "runUnitAction", "runKindAction", "getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive", "putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw", "listLicenses", "getExportGrant", "getExportReference", "checkExport", "listExports", "createExport", "getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink", "getDiscovery", "startDiscovery", "stopDiscovery", "getAccess", "listAccessUsers", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess", "getAccessPolicy", "patchAccessPolicy", "unlockAccessUser"}
 	want = append(want, "listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule")
 	want = append(want, "listSchedules", "createSchedule", "getSchedule", "putSchedule", "deleteSchedule",
-		"getModes", "putModes", "getModeCurrent", "setModeCurrent")
+		"getModes", "putModes", "getModeCurrent", "setModeCurrent", "listJournal", "listJournalKinds")
 	if !reflect.DeepEqual(c.Operations, want) {
 		t.Errorf("operations = %v, ожидали %v", c.Operations, want)
 	}
@@ -89,7 +89,7 @@ func TestReferenceHasRequiredFields(t *testing.T) {
 	}
 }
 
-func TestReferenceSectionsObjectsAndExport(t *testing.T) {
+func TestReferenceSectionsObjectsExportAndJournal(t *testing.T) {
 	m := getReferenceBody(t)
 	var c struct {
 		Sections []struct {
@@ -103,8 +103,8 @@ func TestReferenceSectionsObjectsAndExport(t *testing.T) {
 	for _, s := range c.Sections {
 		got = append(got, s.ID)
 	}
-	// Объявлены операции разделов «Объекты», «Автоматизация», «Права» и «Выгрузка»; настроек и журнала нет.
-	if want := []string{"objects", "automation", "access", "vms.export"}; !reflect.DeepEqual(got, want) {
+	// Объявлены операции разделов «Объекты», «Автоматизация», «Права», «Выгрузка» и «Журнал».
+	if want := []string{"objects", "automation", "access", "vms.export", "journal"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("sections = %v, ожидали %v", got, want)
 	}
 }
