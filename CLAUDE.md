@@ -67,8 +67,8 @@
 | Роль | Тело роли | Основной исполнитель | Запасной |
 | --- | --- | --- | --- |
 | `implementer` — реализация по карточке плана | `.agents/roles/implementer.md` | Codex (`scripts/codex-run.sh`) | Kimi (`scripts/kimi-run.sh`) |
-| `researcher` — исследователь NGP | `.kimi-code/agents/researcher.md` | Kimi (`KIMI_AGENT=researcher`) | агент Claude `ngp-explorer` |
-| `contract-analyst` — аналитик контракта | `.kimi-code/agents/contract-analyst.md` | Kimi (`KIMI_AGENT=contract-analyst`) | агент Claude `contract-analyst` |
+| `researcher` — исследователь NGP | `.agents/roles/researcher.md` | Codex (`CODEX_AGENT=researcher`; решение владельца 2026-12-12) | Kimi (`KIMI_AGENT=researcher`), агент Claude `ngp-explorer` |
+| `contract-analyst` — аналитик контракта | `.agents/roles/contract-analyst.md` | Codex (`CODEX_AGENT=contract-analyst`; решение владельца 2026-12-12) | Kimi (`KIMI_AGENT=contract-analyst`), агент Claude `contract-analyst` |
 
 ### Общие правила для всех исполнителей
 
@@ -86,9 +86,9 @@
 
 ### Codex
 
-Codex (OpenAI, `gpt-6.2-sol`) — основной исполнитель `implementer`; других ролей у него нет.
+Codex (OpenAI, `gpt-6.2-sol`) — основной исполнитель всех трёх ролей. Kimi в ролях `researcher` и `contract-analyst` не запускай без просьбы владельца (решение 2026-12-12); разделы «Исследователь NGP — Kimi» и «Аналитик контракта — Kimi» ниже действуют для Codex так же, кроме строки запуска.
 
-- Запуск: `CODEX_EFFORT=<уровень> scripts/codex-run.sh <slug> <brief.md>`. Сессия продолжается через `codex exec resume`.
+- Запуск: `CODEX_AGENT=<роль> CODEX_EFFORT=<уровень> scripts/codex-run.sh <slug> <brief.md>` (`CODEX_AGENT` по умолчанию `implementer`; роль задаётся при создании сессии). Сессия продолжается через `codex exec resume`. Исследование и анализ контракта — effort `high`.
 - Effort (`low`/`medium`/`high`/`xhigh`, по умолчанию `medium`) — начальное правило, уточняй по `agent-usage.py`:
   - `low` — механическая правка по точному описанию, раунд исправлений с замечаниями «файл:строка → что сделать»;
   - `medium` — модуль по карточке плана;

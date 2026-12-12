@@ -1,0 +1,343 @@
+Скан: 3, обход: 4, операций в OpenAPI: 7
+  listArchiveWatches GET /archive-watches | 200, 401, default
+  createArchiveWatch POST /archive-watches | 201, 401, default, 422
+  patchArchiveWatch PATCH /archive-watches/{id} | 200, 403, 401, default, 404, 412, 422, 428
+  deleteArchiveWatch DELETE /archive-watches/{id} | 204, 403, 404, 412, 428, 401, default
+  listArchiveScans GET /archive-scans | 200, 401, default
+  createArchiveScan POST /archive-scans | 201, 401, default, 422
+  deleteArchiveScan DELETE /archive-scans/{id} | 204, 403, 404, 401, default
+Схем: 6
+  ArchiveWatch: обязательны id, deviceId, detectorKind, start, keep, archiveId, preSec, postSec, joinSec, enabled, alarms, labels, through, overrunSec, version | прочие params, mask
+  ArchiveWatchCreate: обязательны deviceId, detectorKind | прочие start, keep, archiveId, preSec, postSec, joinSec, enabled, params, mask, alarms, labels
+  ArchiveWatchPatch: обязательны — | прочие start, keep, archiveId, preSec, postSec, joinSec, enabled, params, mask, alarms, labels
+  ArchiveScanResult: обязательны end, covered, asked, events | прочие partial, why
+  ArchiveScan: обязательны id, deviceId, archiveId, detectorKind, from, to, alarms, labels, state, result, version | прочие params, mask
+  ArchiveScanCreate: обязательны deviceId, archiveId, detectorKind, from, to | прочие params, mask, alarms, labels
+Манифест: {'declared': 11, 'planned': 79, 'owner-pending': 39, 'excluded': 11, 'test-support': 7}
+Срезы: base 77, scan 80, watch 84
+Строк этапа: 5, needs clock: 0, ветка env.frozen: 1
+Features этапа: [], унаследованы: ['exportVideo', 'exportFrame', 'exportLiveFrame', 'exportMultiCamera', 'exportSingleFile', 'exportPassword']
+  api-archive.js:430 | video | — | createArchiveWatch | Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+  api-archive.js:588 | video | — | createArchiveWatch, kind:storage | Обход архива: завести, умолчания, правка, снять; отказы
+  api-archive.js:610 | video | — | createArchiveWatch, deleteUnit, kind:storage | Обход архива: снята камера — снят и он; снят архив — только ищет
+  api-archive.js:621 | video | — | kind:camera | Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+  api-automation.js:382 | mechanism | — | kind:camera, ruleAction:camera.detect, ruleAction:camera.scan | Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске
+  api-automation.js:395 | mechanism | — | kind:camera, ruleAction:camera.detect, ruleAction:camera.scan | Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится
+  api-automation.js:408 | mechanism | — | kind:camera, ruleAction:camera.scan | Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится
+  api-pages.js:29 | mechanism | — | — | Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор
+Чтение и признак: тестов 1, новых операций 2
+Скан: тестов 1, новых операций 2
+Обход без сохранения: тестов 1, новых операций 3
+Обход с сохранением: тестов 2, новых операций 0
+Без обхода: 3 операции, строк 2
+one-domain: {'archiveScans': 1, 'archiveWatches': 0, 'archiveJobs:false': 0, 'storage (units)': 0, 'storage (kinds)': 0}
+  скан f0000001-0007-4000-8000-000000000000 | done | {'end': 'done', 'covered': 3540, 'asked': 3600, 'events': 7, 'partial': []}
+demo: {'archiveScans': 1, 'archiveWatches': 1, 'archiveJobs:false': 1, 'storage (units)': 37, 'storage (kinds)': 1}
+  скан f0000001-0007-4000-8000-000000000000 | done | {'end': 'done', 'covered': 3540, 'asked': 3600, 'events': 7, 'partial': []}
+
+Прогоны
+simulate_caps.p34-plan.07362540.out.txt: операций 78, строк 688, PASS 304, FAIL 18, SKIP 366
+  операции относительно base: +['listAccessGroups'], −[]
+simulate_caps.p35-base.07362540.out.txt: операций 77, строк 688, PASS 296, FAIL 25, SKIP 367
+simulate_caps.p35-scan.07362540.out.txt: операций 80, строк 688, PASS 297, FAIL 25, SKIP 366
+simulate_caps.p35-watch.07362540.out.txt: операций 84, строк 688, PASS 297, FAIL 26, SKIP 365
+p34 → base: сменили статус: 9, строки храповика с изменением: 9
+  статус api-access.js:57: PASS@558 → FAIL@558 | Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+  статус api-access.js:76: PASS@559 → FAIL@559 | Права: dryRun — проверка без записи
+  статус api-access.js:103: PASS@561 → FAIL@561 | Права: защита от самоблокировки — без администраторов и без себя нельзя
+  статус api-access.js:119: PASS@562 → FAIL@562 | Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой и снятие — 422
+  статус api-access.js:145: PASS@563 → FAIL@563 | Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT
+  статус api-access.js:161: PASS@564 → FAIL@564 | Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе
+  статус api-access.js:178: PASS@566 → FAIL@566 | Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY
+  статус api-access.js:259: PASS@569 → FAIL@569 | Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля можно
+  статус api-access.js:363: FAIL@576 → SKIP@576 | Группы без listAccessGroups (0.77.0): группа в POST /access/apply — 422 NOT_SUPPORTED, field changes; без групп — 200
+  храповик api-pages.js:556: FAIL@403 → FAIL@403 | Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412
+  храповик api-access.js:103: PASS@561 → FAIL@561 | Права: защита от самоблокировки — без администраторов и без себя нельзя
+  храповик api-access.js:161: PASS@564 → FAIL@564 | Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе
+  храповик api-access.js:223: FAIL@567 → FAIL@567 | Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+  храповик api-access.js:247: FAIL@568 → FAIL@568 | Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»
+  храповик api-access.js:295: FAIL@571 → FAIL@571 | Без функции «Настройка прав пользователей» применить нельзя — 403
+  храповик api-access.js:654: FAIL@587 → FAIL@587 | Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422
+  храповик harness.js:560: PASS@694 → PASS@694 | Ответы соответствуют openapi.json
+  храповик harness.js:571: PASS@695 → PASS@695 | Неподдержанные операции отвечают 404 NO_ROUTE
+base → scan: сменили статус: 1, строки храповика с изменением: 2
+  статус api-archive.js:621: SKIP@206 → PASS@206 | Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+  храповик harness.js:560: PASS@694 → PASS@694 | Ответы соответствуют openapi.json
+  храповик harness.js:571: PASS@695 → PASS@695 | Неподдержанные операции отвечают 404 NO_ROUTE
+scan → watch: сменили статус: 1, строки храповика с изменением: 3
+  статус api-archive.js:430: SKIP@195 → FAIL@195 | Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+  храповик harness.js:560: PASS@694 → PASS@694 | Ответы соответствуют openapi.json
+  храповик harness.js:571: PASS@695 → PASS@695 | Неподдержанные операции отвечают 404 NO_ROUTE
+  храповик harness.js:587: FAIL@696 → FAIL@696 | Каждая объявленная операция покрыта тестами
+base → watch: сменили статус: 2, строки храповика с изменением: 3
+  статус api-archive.js:430: SKIP@195 → FAIL@195 | Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+  статус api-archive.js:621: SKIP@206 → PASS@206 | Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+  храповик harness.js:560: PASS@694 → PASS@694 | Ответы соответствуют openapi.json
+  храповик harness.js:571: PASS@695 → PASS@695 | Неподдержанные операции отвечают 404 NO_ROUTE
+  храповик harness.js:587: FAIL@696 → FAIL@696 | Каждая объявленная операция покрыта тестами
+base → scan: новых маршрутов без тестов 0: —
+scan → watch: новых маршрутов без тестов 3: DELETE /archive-watches/{id}, GET /archive-watches, PATCH /archive-watches/{id}
+
+Целевые строки и проверки храповика
+api-archive.js:430 | в храповике нет
+  base:195: SKIP Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — система не умеет: createArchiveWatch
+  scan:195: SKIP Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — система не умеет: createArchiveWatch
+  watch:195: FAIL Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — TypeError: Cannot read properties of undefined (reading 'id')     at test.needs [as fn] (file:///home/roman/Work/consolem/tests/api-archiv
+api-archive.js:588 | в храповике нет
+  base:204: SKIP Обход архива: завести, умолчания, правка, снять; отказы — система не умеет: createArchiveWatch, kind:storage
+  scan:204: SKIP Обход архива: завести, умолчания, правка, снять; отказы — система не умеет: createArchiveWatch, kind:storage
+  watch:204: SKIP Обход архива: завести, умолчания, правка, снять; отказы — система не умеет: kind:storage
+api-archive.js:610 | в храповике нет
+  base:205: SKIP Обход архива: снята камера — снят и он; снят архив — только ищет — система не умеет: createArchiveWatch, kind:storage
+  scan:205: SKIP Обход архива: снята камера — снят и он; снят архив — только ищет — система не умеет: createArchiveWatch, kind:storage
+  watch:205: SKIP Обход архива: снята камера — снят и он; снят архив — только ищет — система не умеет: kind:storage
+api-archive.js:621 | в храповике нет
+  base:206: SKIP Скан архива: итог приходит по часам, поля задачи, отказы, отмена — система не объявила операцию createArchiveScan; тест не назвал её в needs
+  scan:206: PASS Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+  watch:206: PASS Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+api-automation.js:382 | в храповике нет
+  base:487: SKIP Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске — система не умеет: ruleAction:camera.detect, ruleAction:camera.scan
+  scan:487: SKIP Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске — система не умеет: ruleAction:camera.detect, ruleAction:camera.scan
+  watch:487: SKIP Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске — система не умеет: ruleAction:camera.detect, ruleAction:camera.scan
+api-automation.js:395 | в храповике нет
+  base:488: SKIP Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится — система не умеет: ruleAction:camera.detect, ruleAction:camera.scan
+  scan:488: SKIP Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится — система не умеет: ruleAction:camera.detect, ruleAction:camera.scan
+  watch:488: SKIP Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится — система не умеет: ruleAction:camera.detect, ruleAction:camera.scan
+api-automation.js:408 | в храповике нет
+  base:489: SKIP Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится — система не умеет: ruleAction:camera.scan
+  scan:489: SKIP Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится — система не умеет: ruleAction:camera.scan
+  watch:489: SKIP Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится — система не умеет: ruleAction:camera.scan
+api-pages.js:29 | в храповике нет
+  base:378: SKIP Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор — система не объявила операцию listJournal; тест не назвал её в needs
+  scan:378: SKIP Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор — система не объявила операцию listJournal; тест не назвал её в needs
+  watch:378: SKIP Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор — система не объявила операцию listJournal; тест не назвал её в needs
+api-read.js:240 | в храповике нет
+  base:25: FAIL Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","putStreamWatch","getTreeChildren","getTreePaths","listUnits","getUnit","listKin
+  scan:25: FAIL Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","putStreamWatch","getTreeChildren","getTreePaths","listUnits","getUnit","listKin
+  watch:25: FAIL Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","putStreamWatch","getTreeChildren","getTreePaths","listUnits","getUnit","listKin
+harness.js:560 | в храповике да
+  base:694: PASS Ответы соответствуют openapi.json — 5890 ответов и сообщений потока
+  scan:694: PASS Ответы соответствуют openapi.json — 5907 ответов и сообщений потока
+  watch:694: PASS Ответы соответствуют openapi.json — 5911 ответов и сообщений потока
+harness.js:571 | в храповике да
+  base:695: PASS Неподдержанные операции отвечают 404 NO_ROUTE — 62
+  scan:695: PASS Неподдержанные операции отвечают 404 NO_ROUTE — 59
+  watch:695: PASS Неподдержанные операции отвечают 404 NO_ROUTE — 55
+harness.js:587 | в храповике да
+  base:696: FAIL Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+  scan:696: FAIL Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+  watch:696: FAIL Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery, GET /archive-watches, PATCH /archive-watches/{id}, DELETE /archive-watches/{id}
+
+Ссылки заметки
+  C/api/BACKEND.md:107 | - **Версии и 412.** У каждой изменяемой записи есть `version` — **непрозрачная строка**. Клиент сравнивает её только на равенство и возвращает как есть; он не разбирает её, не упор
+  C/api/BACKEND.md:122-126 | - **Поток событий и досылка.** `GET /stream` — SSE. На сообщение — строки `id:` и `data:` (JSON по схеме `StreamMessage`), без `event:`.
+  C/api/BACKEND.md:127-130 | - **Удаление и отмена.** Отсчёт «Отменить» ведёт клиент. `DELETE` приходит, когда отсчёт закончился, поэтому мягкое удаление серверу не нужно. Каскады — на сервере:
+  C/api/BACKEND.md:128 | - **объект** — с дочерними по `parentId` (камера — с потоками и детекторами), из всех папок и из `recordDetectorIds` камер. У `ipsrv` с записью устройства камеры остаются: `parentI
+  C/api/BACKEND.md:128-130 | - **объект** — с дочерними по `parentId` (камера — с потоками и детекторами), из всех папок и из `recordDetectorIds` камер. У `ipsrv` с записью устройства камеры остаются: `parentI
+  C/api/BACKEND.md:230 | - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: 
+  C/api/BACKEND.md:235 | - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. О
+  C/api/BACKEND.md:559 | | `journal` | механизм | `listJournal` | журнал |
+  C/api/BACKEND.md:585-587 | - **Часы:** `&clock=real` — часы идут по-настоящему, `/test/clock` не вызывается. Тест, который ждёт итог (операция, форматирование, поиск, синхронизация), спрашивает четыре раза в
+  C/api/BACKEND.md:587 | - **Возможности:** перед тестами страница читает `capabilities`. Тест неподдержанного пропускается (`SKIP` с тем, чего не хватило; тест профиля, которого система не объявила, — тож
+  C/api/fixtures/demo.json:41779 | "archiveJobs": false,
+  C/api/fixtures/demo.json:75257-75280 | "archiveWatches": [
+  C/api/fixtures/one-domain.json:16871 | "archiveJobs",
+  C/api/fixtures/one-domain.json:20089 | "uid": "30000013-0000-4000-8000-000000000000",
+  C/api/fixtures/one-domain.json:38734 | "archiveWatches": [],
+  C/api/fixtures/one-domain.json:38735-38757 | "archiveScans": [
+  C/api/openapi.json:11567-11571 | "x-enum-descriptions": {
+  C/api/openapi.json:11589-11605 | "at": {
+  C/api/openapi.json:11705-11737 | "TestClockResponse": {
+  C/api/openapi.json:15408-15534 | "ArchiveWatch": {
+  C/api/openapi.json:15434-15441 | "deviceId": {
+  C/api/openapi.json:15438-15441 | "detectorKind": {
+  C/api/openapi.json:15450-15482 | "keep": {
+  C/api/openapi.json:15486-15500 | "params": {
+  C/api/openapi.json:15501-15514 | "alarms": {
+  C/api/openapi.json:15515-15527 | "through": {
+  C/api/openapi.json:15528-15532 | "version": {
+  C/api/openapi.json:15536-15625 | "ArchiveWatchCreate": {
+  C/api/openapi.json:15610-15623 | "alarms": {
+  C/api/openapi.json:15617-15623 | "labels": {
+  C/api/openapi.json:15627-15707 | "ArchiveWatchPatch": {
+  C/api/openapi.json:15691-15704 | "alarms": {
+  C/api/openapi.json:15708-15751 | "ArchiveScanResult": {
+  C/api/openapi.json:15735-15738 | "events": {
+  C/api/openapi.json:15753-15849 | "ArchiveScan": {
+  C/api/openapi.json:15775-15808 | "deviceId": {
+  C/api/openapi.json:15842-15846 | "version": {
+  C/api/openapi.json:15850-15912 | "ArchiveScanCreate": {
+  C/api/openapi.json:15869-15894 | "detectorKind": {
+  C/api/openapi.json:15896-15909 | "alarms": {
+  C/api/openapi.json:4071-4146 | "operationId": "listArchiveWatches",
+  C/api/openapi.json:4149-4193 | "operationId": "createArchiveWatch",
+  C/api/openapi.json:4154 | "description": "Камера без архива устройства — 422 NOT_SUPPORTED, field: deviceId. Второй обход той же камеры и вида — 422 VALIDATION_FAILED, field: detectorKind. keep: hits без ар
+  C/api/openapi.json:4196-4269 | "operationId": "patchArchiveWatch",
+  C/api/openapi.json:4196-4321 | "operationId": "patchArchiveWatch",
+  C/api/openapi.json:4272-4321 | "operationId": "deleteArchiveWatch",
+  C/api/openapi.json:4326-4401 | "operationId": "listArchiveScans",
+  C/api/openapi.json:4404-4447 | "operationId": "createArchiveScan",
+  C/api/openapi.json:4409 | "description": "Итог приходит событием entity.changed с kind: archiveScan. Архив не этой камеры — 422 VALIDATION_FAILED, field: archiveId; from не раньше to — field: to. У камеры a
+  C/api/openapi.json:4451-4486 | "operationId": "deleteArchiveScan",
+  C/api/openapi.json:8910-8943 | "Problem": {
+  C/api/openapi.json:8920-8928 | "field": {
+  C/api/openapi.json:8920-8934 | "field": {
+  C/api/profiles.js:681-693 | // Параметр удаления keepFiles (0.44.0) хранилище передаёт каждому своему тому
+  C/api/profiles.js:687-692 | // Минуты из обхода сохранять больше некуда: обход остаётся и только ищет
+  C/api/profiles/vms.camera.md:69 | | `archiveJobs` | boolean | false — скан и обход камере недоступны (камера-кластер, чужая камера); нет поля — доступны | 1.0 |
+  C/api/server.js:1265-1277 | // Версия из If-Match: нет заголовка — 428, не совпала — 412 с актуальной записью; над записью идёт
+  C/api/server.js:1331 | const SCAN_MS = 1500;
+  C/api/server.js:1377-1380 | const names = new Map(db.devices.filter((d) => gone.has(d.id)).map((d) => [d.id, d.name]));
+  C/api/server.js:1377-1393 | const names = new Map(db.devices.filter((d) => gone.has(d.id)).map((d) => [d.id, d.name]));
+  C/api/server.js:1519-1527 | function dropWatch(w) {
+  C/api/server.js:1530-1541 | const fieldBad = (field, text) => problem(422, "VALIDATION_FAILED", text, { field });
+  C/api/server.js:1530-1560 | const fieldBad = (field, text) => problem(422, "VALIDATION_FAILED", text, { field });
+  C/api/server.js:1543-1560 | function watchProblem(w, was) {
+  C/api/server.js:1562-1568 | // Встроенный сервер записей не смотрит: итог считается от длины отрезка, камера без связи — неудача
+  C/api/server.js:1562-1570 | // Встроенный сервер записей не смотрит: итог считается от длины отрезка, камера без связи — неудача
+  C/api/server.js:1563-1570 | function finishScan(x) {
+  C/api/server.js:2315 | const cameraAdmin = () => holdsAdmin(db.access, me) || hasFeat(db.access, me, "DEVICES_SETUP");
+  C/api/server.js:2792-2798 | scanning.forEach((at, id) => {
+  C/api/server.js:444-456 | // Набор со старыми разделами для тестов и инструментов старых путей: выведены из units, исходный набор не меняется
+  C/api/server.js:6179 | ["GET", "/archive-watches", (p, q) => pageList(q, "archive-watches", db.archiveWatches.filter((w) => !q.deviceId || w.deviceId === q.deviceId), (w) => partKey(w.id), clone)],
+  C/api/server.js:6184 | const w = Object.assign({ start: "now", keep: "none", archiveId: null, preSec: 5, postSec: 5, joinSec: 30, enabled: true, alarms: [], labels: [] }, clone(body), { through: null, ov
+  C/api/server.js:6187-6233 | w.id = uuid("archiveWatch");
+  C/api/server.js:6198-6206 | const w = byId("archiveWatches", p.id);
+  C/api/server.js:6198-6244 | const w = byId("archiveWatches", p.id);
+  C/api/server.js:6200-6217 | if (!cameraAdmin()) return problem(403, "PERMISSION_DENIED", "Менять может администратор камеры");
+  C/api/server.js:6222 | ["GET", "/archive-scans", (p, q) => pageList(q, "archive-scans", db.archiveScans.filter((x) => !q.deviceId || x.deviceId === q.deviceId), (x) => partKey(x.id), clone)],
+  C/api/server.js:6227-6233 | const bad = scanProblem(body);
+  C/api/server.js:6229 | const x = Object.assign({ alarms: [], labels: [] }, clone(body), { id: uuid("archiveScan"), state: "running", result: null, version: newVersion() });
+  C/api/server.js:86-93 | const OLD_TABLES = ["domains", "servers", "devices", "folders", "archives", "volumes"];
+  C/js/schema-forms.js:1492 | if(m.kind==="archiveWatch"||m.kind==="archiveScan"){rwReload();return}
+  C/js/storage.js:1769-1785 | function rwLoad(id){
+  C/js/storage.js:1780-1783 | function rwMaskOpts(n,cur){
+  C/js/storage.js:1790-1798 | function rwSet(k,v){
+  C/js/storage.js:1819-1856 | function rwWatchEdit(id,wid){
+  C/tests/api-archive.js:282-287 | 
+  C/tests/api-archive.js:41 | const field = (res, code, name, msg) => { assert.status(res, 422, code, msg); assert.eq(res.body.field, name, `${msg}: поле`); };
+  C/tests/api-archive.js:430 | test("Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+  C/tests/api-archive.js:430-449 | test("Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+  C/tests/api-archive.js:432-439 | const off = FX.devices.find((d) => d.archiveJobs === false);
+  C/tests/api-archive.js:432-449 | const off = FX.devices.find((d) => d.archiveJobs === false);
+  C/tests/api-archive.js:440-449 | const adm = FX.access.roles.find((r) => r.global.unr);
+  C/tests/api-archive.js:444-447 | const w = FX.archiveWatches[0], x = FX.archiveScans[0];
+  C/tests/api-archive.js:445-448 | assert.status(await low.call("PATCH", `/archive-watches/${w.id}`, { enabled: !w.enabled }, { "If-Match": `"${w.version}"` }), 403, "PERMISSION_DENIED", "правка обхода");
+  C/tests/api-archive.js:449 | }, { needs: ["createArchiveWatch"] });
+  C/tests/api-archive.js:585-608 | const watched = FX.archiveWatches?.[0];
+  C/tests/api-archive.js:588 | test("Обход архива: завести, умолчания, правка, снять; отказы", async () => {
+  C/tests/api-archive.js:588-619 | test("Обход архива: завести, умолчания, правка, снять; отказы", async () => {
+  C/tests/api-archive.js:588-641 | test("Обход архива: завести, умолчания, правка, снять; отказы", async () => {
+  C/tests/api-archive.js:590-607 | const list = (await env.ok("GET", `/archive-watches?deviceId=${watched.deviceId}`)).items;
+  C/tests/api-archive.js:591-593 | assert.eq([list.length, list[0].through, list[0].overrunSec], [1, list[0].through, 120], "в наборе: дошёл, стёрто 120 с");
+  C/tests/api-archive.js:592-593 | const w = await env.ok("POST", "/archive-watches", wbody({ params: "plate=ru", alarms: ["lpr"], labels: ["gpu"], mask: { shape: "rect", points: [[0, 0], [1, 1]] } }));
+  C/tests/api-archive.js:592-599 | const w = await env.ok("POST", "/archive-watches", wbody({ params: "plate=ru", alarms: ["lpr"], labels: ["gpu"], mask: { shape: "rect", points: [[0, 0], [1, 1]] } }));
+  C/tests/api-archive.js:592-600 | const w = await env.ok("POST", "/archive-watches", wbody({ params: "plate=ru", alarms: ["lpr"], labels: ["gpu"], mask: { shape: "rect", points: [[0, 0], [1, 1]] } }));
+  C/tests/api-archive.js:594 | field(await env.call("POST", "/archive-watches", wbody()), "VALIDATION_FAILED", "detectorKind", "тот же вид у той же камеры");
+  C/tests/api-archive.js:594-604 | field(await env.call("POST", "/archive-watches", wbody()), "VALIDATION_FAILED", "detectorKind", "тот же вид у той же камеры");
+  C/tests/api-archive.js:596-607 | field(await env.call("POST", "/archive-watches", wbody({ detectorKind: "motion", keep: "hits" })), "VALIDATION_FAILED", "archiveId", "сохранять некуда");
+  C/tests/api-archive.js:6-19 | ApiTest.fileLayer("profile:vms.camera/1");
+  C/tests/api-archive.js:600 | field(await env.call("POST", "/archive-watches", wbody({ deviceId: bare.id, detectorKind: "motion" })), "NOT_SUPPORTED", "deviceId", "нет архива устройства");
+  C/tests/api-archive.js:601-605 | const up = await env.ok("PATCH", `/archive-watches/${w.id}`, { keep: "hits", archiveId: free.archiveId, enabled: false }, v(w));
+  C/tests/api-archive.js:601-607 | const up = await env.ok("PATCH", `/archive-watches/${w.id}`, { keep: "hits", archiveId: free.archiveId, enabled: false }, v(w));
+  C/tests/api-archive.js:608 | }, { needs: ["createArchiveWatch", "kind:storage"] });
+  C/tests/api-archive.js:610 | test("Обход архива: снята камера — снят и он; снят архив — только ищет", async () => {
+  C/tests/api-archive.js:610-619 | test("Обход архива: снята камера — снят и он; снят архив — только ищет", async () => {
+  C/tests/api-archive.js:612-615 | const a = await get(env, watched.archiveId);
+  C/tests/api-archive.js:616-618 | const c = await get(env, watched.deviceId);
+  C/tests/api-archive.js:619 | }, { needs: ["createArchiveWatch", "deleteUnit", "kind:storage"] });
+  C/tests/api-archive.js:621 | test("Скан архива: итог приходит по часам, поля задачи, отказы, отмена", async () => {
+  C/tests/api-archive.js:621-641 | test("Скан архива: итог приходит по часам, поля задачи, отказы, отмена", async () => {
+  C/tests/api-archive.js:623-626 | const c = FX.devices.find((d) => d.type === "camera" && d.archiveId && d.online);
+  C/tests/api-archive.js:623-635 | const c = FX.devices.find((d) => d.type === "camera" && d.archiveId && d.online);
+  C/tests/api-archive.js:624-638 | const span = { deviceId: c.id, archiveId: c.archiveId, detectorKind: "motion", from: "2026-10-28T10:00:00Z", to: "2026-10-28T12:00:00Z" };
+  C/tests/api-archive.js:625-626 | const x = await env.ok("POST", "/archive-scans", { ...span, params: "p", alarms: ["motion"], labels: ["gpu"], mask: { shape: "rect", points: [[0, 0], [1, 1]] } });
+  C/tests/api-archive.js:625-635 | const x = await env.ok("POST", "/archive-scans", { ...span, params: "p", alarms: ["motion"], labels: ["gpu"], mask: { shape: "rect", points: [[0, 0], [1, 1]] } });
+  C/tests/api-archive.js:625-641 | const x = await env.ok("POST", "/archive-scans", { ...span, params: "p", alarms: ["motion"], labels: ["gpu"], mask: { shape: "rect", points: [[0, 0], [1, 1]] } });
+  C/tests/api-archive.js:627-635 | if (env.frozen) {
+  C/tests/api-archive.js:631-635 | const done = await env.until(async () => {
+  C/tests/api-archive.js:635 | assert.eq([done.state, done.result.end, done.result.asked, done.result.covered, done.result.events], ["done", "done", 7200, 7200, 12], "итог");
+  C/tests/api-archive.js:636-638 | field(await env.call("POST", "/archive-scans", { ...span, archiveId: FX.archives.find((a) => a.id !== c.archiveId).id }), "VALIDATION_FAILED", "archiveId", "архив не этой камеры");
+  C/tests/api-archive.js:639-640 | assert.status(await env.call("DELETE", `/archive-scans/${x.id}`), 204);
+  C/tests/api-archive.js:641 | }, { needs: ["kind:camera"] });
+  C/tests/api-automation.js:382-393 | test("Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске", async () => {
+  C/tests/api-automation.js:382-416 | test("Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске", async () => {
+  C/tests/api-automation.js:395-406 | test("Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится", async () => {
+  C/tests/api-automation.js:408-416 | test("Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится", async () => {
+  C/tests/api-pages.js:13-14 | ["/archive-watches", "listArchiveWatches"], ["/archive-scans", "listArchiveScans"],
+  C/tests/api-pages.js:29 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", async () => {
+  C/tests/api-pages.js:29-33 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", async () => {
+  C/tests/api-pages.js:29-46 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", async () => {
+  C/tests/api-pages.js:29-47 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", async () => {
+  C/tests/api-pages.js:4-14 | ApiTest.fileLayer("mechanism");
+  C/tests/api-pages.js:49-54 | test("Страницы: курсор живёт круг вида, просроченный — 422 INVALID_CURSOR", async () => {
+  C/tests/api-pages.js:9-14 | // Перечень → как читается. У каждого из таблицы предложения: limit, cursor, порядок не меняется, чужой курсор отвергается
+  C/tests/api-pages.js:9-47 | // Перечень → как читается. У каждого из таблицы предложения: limit, cursor, порядок не меняется, чужой курсор отвергается
+  C/tests/api-read.js:240-250 | test("Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", async () => {
+  C/tests/harness.js:109-135 | const resetBody = (opts) => ({
+  C/tests/harness.js:183-208 | // Время идёт вперёд, сервер выполняет всё, что за это время должно было сработать. Только при
+  C/tests/harness.js:19-27 | const spec = window.CONSOLEM_OPENAPI;
+  C/tests/harness.js:229-235 | // needs — что тесту нужно от системы: operationId, "type:<вид устройства>", "feature:<возможность>",
+  C/tests/harness.js:250-268 | function test(name, fn, opts) {
+  C/tests/harness.js:278-288 | // Вид, с которым тест может работать: система его объявила (GET /kinds), и объект этого вида можно завести (create) или он
+  C/tests/harness.js:405 | openStream((message) => recorded.push({ method: "GET", template: "/stream", status: 200, body: message, kind: "stream" }), FX.domains.map((d) => d.id).concat(FX.servers.map((s) => 
+  C/tests/harness.js:469-479 | stat(t).skip += 1;
+  C/tests/harness.js:53-62 | // Каждый ответ запоминается вместе с операцией контракта — для сверки схем и покрытия
+  C/tests/harness.js:554-560 | // Поток: последние сообщения могли ещё не дойти
+  C/tests/harness.js:554-572 | // Поток: последние сообщения могли ещё не дойти
+  C/tests/harness.js:580-591 | // Покрытие — по объявленным операциям; служебные стенда — те, что нужны в этом режиме часов
+  C/tests/ui-archive.js:140-167 | // Обход и скан — на вкладке «Архив»
+  C/tests/ui-kinds.js:221-240 | // Скан и обход: archiveJobs false — кнопок нет, строка вместо них; 403 на правке — понятный отказ, список перечитан
+  N/.agent-runs/briefs/ngp-p35.md:11-12 | - **Н-186. Что такое VMDA.** Что делают `VMDAService.ExecuteQueryTyped`, `ExecuteQuery`, `EnumerateSchemes`, `Cleanup` (`P/vmda/VMDA.proto:25-72`, реализация `NBL/VMDAService.cpp`,
+  N/.agent-runs/briefs/ngp-p35.md:12 | - **Н-187. Офлайн-аналитика.** Что такое `offline_detectors` (`P/domain/Domain.proto:358-359`), `offline_analytics_source` события (`P/events/Events.proto:463`) и `NBL/OfflineAnaly
+  N/.agent-runs/briefs/ngp-p35.md:13 | - **Н-188. Встроенное хранилище как источник.** Может ли детектор или запрос VMDA читать архив встроенного хранилища камеры или регистратора (`DRV/Ipint.Virtual.rep:505-541`, модел
+  N/.agent-runs/briefs/ngp-p35.md:17 | - **Н-189. `keep: hits`.** Есть ли в NGP способ скопировать в архив сервера отрезок записи встроенного хранилища (минуты вокруг находки): репликация по интервалам, `BackupSource` (
+  N/.agent-runs/briefs/ngp-p35.md:18 | - **Н-190. Курсор и перезапуск.** Есть ли у задачи NGP (Н-186 или Н-187) устойчивое состояние «докуда просмотрено» (`through`), которое переживает перезапуск узла и бакенда? Если н
+  N/.agent-runs/briefs/ngp-p35.md:19 | - **Н-191. Находки как события.** Как бакенд узнаёт о находках: события `PullEvents` или иной подписки, поля времени (время в архиве или время обработки), `offline_analytics_source
+  N/.agent-runs/briefs/ngp-p35.md:20 | - **Н-192. Маска и параметры.** Чем в NGP задаются `mask` (зона того же вида, что `zone` детектора камеры) и `params` (строка) для прогона по архиву; совпадают ли они с полями живо
+  N/.agent-runs/briefs/ngp-p35.md:24-26 | - **Н-193. Права.** Какие права нужны вызывающему на запуск, правку и снятие задач (Н-186, Н-187, Н-189); есть ли право на камеру или только глобальное. Контракт требует: создание 
+  N/.agent-runs/briefs/ngp-p35.md:25-26 | - **Н-194. Пределы и частичный итог.** Сколько задач одновременно на узел или камеру; что при пробелах архива (как получить `covered` против `asked`, `partial`); что при недоступно
+  N/.agent-runs/briefs/ngp-p35.md:9-26 | *Детекция по архиву*
+  W/simulate_caps.p34-plan.07362540.out.txt:1 | # simulate_caps.py: consolem /home/roman/Work/consolem rev=07362540; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds',
+  W/simulate_caps.p34-plan.07362540.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem rev=07362540; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds',
+  W/simulate_caps.p34-plan.07362540.out.txt:3 | # строк PASS 304, FAIL 18, SKIP 366; 255 с
+  W/simulate_caps.p34-plan.07362540.out.txt:558-576 | PASS  [механизм] Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+  W/simulate_caps.p35-base.07362540.out.txt:206 | SKIP  [API видео] Скан архива: итог приходит по часам, поля задачи, отказы, отмена — система не объявила операцию createArchiveScan; тест не назвал её в needs
+  W/simulate_caps.p35-base.07362540.out.txt:3 | # строк PASS 296, FAIL 25, SKIP 367; 249 с
+  W/simulate_caps.p35-base.07362540.out.txt:558-576 | FAIL  [механизм] Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1 — ответ: 422 NOT_SUPPORTED вместо 200 — Система этого не п
+  W/simulate_caps.p35-scan.07362540.out.txt:195 | SKIP  [API видео] Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — система не умеет: createArchiveWatch
+  W/simulate_caps.p35-scan.07362540.out.txt:206 | PASS  [API видео] Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+  W/simulate_caps.p35-scan.07362540.out.txt:3 | # строк PASS 297, FAIL 25, SKIP 366; 251 с
+  W/simulate_caps.p35-scan.07362540.out.txt:696 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+  W/simulate_caps.p35-watch.07362540.out.txt:195 | FAIL  [API видео] Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — TypeError: Cannot read properties of undefined (reading 'id')     at t
+  W/simulate_caps.p35-watch.07362540.out.txt:204-206 | SKIP  [API видео] Обход архива: завести, умолчания, правка, снять; отказы — система не умеет: kind:storage
+  W/simulate_caps.p35-watch.07362540.out.txt:25 | FAIL  [механизм] Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","putStreamWat
+  W/simulate_caps.p35-watch.07362540.out.txt:3 | # строк PASS 297, FAIL 26, SKIP 365; 251 с
+  W/simulate_caps.p35-watch.07362540.out.txt:378 | SKIP  [механизм] Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор — система не объявила операцию listJournal; тест не назвал её в ne
+  W/simulate_caps.p35-watch.07362540.out.txt:694-695 | PASS  Ответы соответствуют openapi.json — 5911 ответов и сообщений потока
+  W/simulate_caps.p35-watch.07362540.out.txt:696 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery, GET /archive-watches, PATCH /archive-watches/{id}, DELETE /archive-watches/{id}
+  W/simulate_caps.py:176-204 | path = urllib.parse.urlsplit(self.path).path
+  W2C/VMS/11-backend/data/mapping.tsv:537-550 | ArchiveScan	—	detjob/jobs	—	both	of its own cluster; outside the stack (V/11.4 N1.20)
+  W2C/VMS/11-backend/ru/spec/11.4-backend.norms.md:589-598 | ### N1.20 Скан и обход архива
+  W2C/VMS/11-backend/ru/spec/11.4-backend.norms.md:598 | - **Каскады.** `DELETE` камеры снимает её обходы в том же пакете. Всякое снятие строки `rec/recordings` в пакете `backend`, том, смена основной, правка `extraArchives`: у обходов с
+  internal/caps/caps.go:13-36 | var Declared = []string{
+  internal/caps/caps.go:36 | var Features = []string{"exportVideo", "exportFrame", "exportLiveFrame", "exportMultiCamera", "exportSingleFile", "exportPassword"}
+  notes/13-проверка-документа-11-и-сравнение-с-10.md:147 | | F-23 | VMDA + скользящие окна полностью реализует ArchiveWatch | Не доказано | Не показаны источник edge-детекции, keep:hits, through и overrun |
+  notes/14-архитектура-и-решения.md:118 | | 17 | ArchiveWatch поверх VMDA не доказан (`:364-372`, F-23) | Объявлять только после вертикального сценария keep:hits с перезапуском. Тест T-16 | 3.6 |
+  notes/14-архитектура-и-решения.md:236 | | 3.6 Обход и скан архива | Задание обхода edge-архива с сохранением найденного | Вертикальный сценарий keep:hits (п. 17) | Часть `api-automation`, T-16 |
+  prompts/разработка-бакенда-конфигуратора.md:81-84 | 5. Не объявляем в `capabilities`, пока владелец не назовёт, кто отвечает за поведение:
+  tests/acceptance/manifest.yaml:1-4 | # ссылки consolem — 0736254
+  tests/acceptance/manifest.yaml:1348-1352 | known_fail:
+  tests/acceptance/manifest.yaml:1678 | - {test: "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", until: owner, reason: "П-10, В-5: решение 4.2.5 запрещает объявлять часть операци
+  tests/acceptance/manifest.yaml:32-50 | listSchedules: {prototype: "3.4", status: planned}
+  tests/acceptance/manifest.yaml:4 | run: {fixture: one-domain, clock: real}
+  tests/acceptance/manifest.yaml:60-65 | listJournal: {prototype: "1б", status: planned}
+  tests/acceptance/manifest.yaml:67-69 | testReset: {status: test-support}
+  tests/acceptance/manifest.yaml:68 | testClock: {status: excluded, reason: "стенд на настоящих часах, BACKEND.md:559"}
+  tests/acceptance/manifest.yaml:73-79 | listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
+  tests/acceptance/manifest.yaml:84-87 | listAccessUsers: {prototype: "3.2", status: planned}
+  tests/acceptance/passed-3.4.txt:28 | Каждая объявленная операция покрыта тестами
+  tests/acceptance/passed-3.4.txt:40 | Неподдержанные операции отвечают 404 NO_ROUTE
+  tests/acceptance/passed-3.4.txt:64 | Ответы соответствуют openapi.json
+Опор: 31, ссылок: 210, расхождений ссылок и опор: 0
+Расхождений: 0

@@ -10,8 +10,10 @@
 # поэтому пути ../consolem, ../ngp.axxon, ../server-vms-course работают как есть).
 # Ветка: codex/<slug> от base-ref (по умолчанию HEAD). Codex не коммитит.
 #
-# Роль одна — implementer: правила в .agents/roles/implementer.md, общие для всех
-# исполнителей (Kimi берёт то же тело роли со своей шапкой профиля). Codex роль-профилей
+# Роль — CODEX_AGENT: implementer (по умолчанию), researcher, contract-analyst; правила —
+# в .agents/roles/<роль>.md, общие для всех исполнителей (Kimi берёт то же тело роли со
+# своей шапкой профиля). Роль задаётся при создании сессии (файл <slug>.agent), другая
+# роль для продолженной сессии — ошибка. Codex роль-профилей
 # не знает: скрипт кладёт текст роли и строку «исполнитель codex, slug» в начало промпта
 # первого раунда; продолжённая сессия (codex exec resume) помнит их из истории.
 # Проектные правила: AGENTS.md в корне — ядро общей памяти исполнителей (Codex
@@ -60,10 +62,9 @@ for c in jq setsid pgrep flock codex go; do
 done
 
 agent_args "$@"
-ROLE="$REPO/.agents/roles/implementer.md"
-[[ -s "$ROLE" ]] || { echo "нет роли $ROLE" >&2; exit 2; }
 agent_worktree
 EFF_FILE="$SESSIONS/$SLUG.effort"
+AGENT_FILE="$SESSIONS/$SLUG.agent"
 agent_stand_env
 # Роль сюда не входит: скрипт читает её из основного репозитория ($ROLE).
 agent_sync_memory "${AGENT_MEMORY_FILES[@]}"
@@ -72,6 +73,17 @@ session_id=""
 [[ -s "$SID_FILE" ]] && session_id=$(<"$SID_FILE")
 session_effort=""
 [[ -n "$session_id" && -s "$EFF_FILE" ]] && session_effort=$(<"$EFF_FILE")
+
+# Роль сессии. Сессии до появления ролей без файла .agent — implementer.
+session_agent=""
+[[ -n "$session_id" ]] && session_agent=$( [[ -s "$AGENT_FILE" ]] && cat "$AGENT_FILE" || echo implementer )
+agent=${CODEX_AGENT:-${session_agent:-implementer}}
+ROLE="$REPO/.agents/roles/$agent.md"
+[[ "$agent" =~ ^[a-z][a-z-]*$ && -s "$ROLE" ]] || { echo "CODEX_AGENT: нет роли $ROLE" >&2; exit 2; }
+if [[ -n "$session_agent" && "$agent" != "$session_agent" ]]; then
+  echo "CODEX_AGENT=$agent, а сессия $SLUG создана с ролью $session_agent: роль продолженной сессии не меняется. Дай задаче свой slug или --new-session" >&2
+  exit 2
+fi
 
 effort=${CODEX_EFFORT:-${session_effort:-medium}}
 [[ "$effort" =~ ^(low|medium|high|xhigh)$ ]] || { echo "CODEX_EFFORT: low, medium, high или xhigh" >&2; exit 2; }
@@ -129,7 +141,7 @@ new_id=$(jq -Rr 'fromjson? | objects | select(.type=="thread.started") | .thread
 if [[ -n "$new_id" && "$new_id" != "$session_id" ]]; then
   printf '%s\n' "$new_id" >"$SID_FILE"
 fi
-[[ -n "$new_id" || -n "$session_id" ]] && printf '%s\n' "$effort" >"$EFF_FILE"
+[[ -n "$new_id" || -n "$session_id" ]] && { printf '%s\n' "$effort" >"$EFF_FILE"; printf '%s\n' "$agent" >"$AGENT_FILE"; }
 
 # Кэш и обрыв: turn.completed.usage {input_tokens, cached_input_tokens, …}; turn.failed / error.
 cache_line=$(jq -Rrs '
@@ -153,7 +165,7 @@ jq -Rrs '[split("\n")[] | fromjson? | objects | select(.type=="item.completed" a
   || echo "(лог не разобран; см. $LOG и $LOG.err)"
 agent_git_report
 
-echo "== codex rc=$RC$([[ -n "$STOP_REASON" ]] && echo " (СНЯТ СТОРОЖЕМ: $STOP_REASON)")  agent=implementer  model=${CODEX_MODEL:-gpt-6.2-sol}  effort=$effort  sandbox=$sandbox  worktree=$WT  log=$LOG"
+echo "== codex rc=$RC$([[ -n "$STOP_REASON" ]] && echo " (СНЯТ СТОРОЖЕМ: $STOP_REASON)")  agent=$agent  model=${CODEX_MODEL:-gpt-6.2-sol}  effort=$effort  sandbox=$sandbox  worktree=$WT  log=$LOG"
 echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$effort_note"
 echo "== кэш: $cache_line"
 [[ -n "$turn_line" ]] && echo "== раунд оборван: $turn_line  (после устранения причины — тот же slug и короткий brief «продолжи с места остановки»)"

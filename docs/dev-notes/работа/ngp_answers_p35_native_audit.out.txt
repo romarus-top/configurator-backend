@@ -1,0 +1,309 @@
+ОПОРА DRV/Ipint.Virtual.rep:127 — id="supportsRecordingSearch"
+ОПОРА DRV/Ipint.Virtual.rep:527 — <detectorRef id="motion_detection-test"
+ОПОРА DRV/Ipint.Virtual.rep:541 — <embeddedStorageRef id="NVR"
+ОПОРА DRV/Ipint.Hikvision.rep:175690 — <name>DS-2TD4167-50/WY</name>
+ОПОРА DRV/Ipint.Hikvision.rep:175717 — <embeddedStorageRef
+ОПОРА DRV/Ipint.HikvisionNvr.rep:1503 — id="supportsRecordingPlayback"
+ОПОРА MM/DeviceInfo/src/DataParsers.cpp:1600 — .detectors.push_back
+ОПОРА MM/DeviceIpint_3/CVideoAnalytics.cpp:464 — device->CreateVideoAnalytics
+ОПОРА MM/DeviceIpint_3/StorageSource.cpp:224 — EMetadataTrack
+ОПОРА MM/DeviceIpint_3/StorageSource.cpp:356 — EVideoTrack
+ОПОРА MM/DeviceIpint_3/StorageSource.cpp:361 — tracks.push_back(trackName)
+ОПОРА MM/DeviceIpint_3/StorageSource.cpp:918 — makeHistoryIntervalSet
+ОПОРА MM/DeviceIpint_3/RecordingPlayback.cpp:119 — m_eventCallback(true
+ОПОРА MM/DeviceIpint_3/StorageEndpoint.cpp:210 — m_eventFactory->BeginOccasionalEventRaising
+ОПОРА NBL/NodeService.cpp:422 — m_device.add_detectors()
+ОПОРА NBL/NodeEventHistoryService.cpp:818 — m_asipDatabase->ReadEvents
+ОПОРА NBL/ArchiveConfigurator.cpp:809 — PROP_CONSTANT_REPLICATION
+ОПОРА NBL/ArchiveConfigurator.cpp:1920 — constantReplication || settings.MainConf().storageType == ST_BlockStorage
+ОПОРА NBL/ArchiveConfigurator.cpp:3488 — RESERVE_SOURCE_PROP, s.Reserve
+ОПОРА P/logic/Macro.proto:577 — offset_ms = 4
+ОПОРА NBL/LogicService.cpp:3863 — milliseconds(repl.offset_ms())
+ОПОРА LS/MacroEventFilter.cpp:155 — Subscribe(ORM::MIT_DetectorEvent, cond.Source)
+ОПОРА LS/MacroEventAdapter.cpp:176 — from_iso_string(ev.Timestamp.value.in())
+ОПОРА LS/ReplicationHandler.cpp:140 — baseTime - m_origins.Offset
+ОПОРА LS/ReplicationHandler.cpp:141 — baseTime + m_origins.Span - m_origins.Offset
+ОПОРА LS/ReplicationHandler.cpp:199 — bcp->MakeBackup(m_intervals)
+ОПОРА LS/NativeBLHelper.h:238 — !pair.second.IsEmbeddedStorage
+ОПОРА MM/MMServer/StorageBackupSource.cpp:345 — tasks.add
+ОПОРА MM/MMServer/StorageBackupSource.cpp:621 — BSP_NoData
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:26 — PROP_STORAGE_SOURCE = "source"
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:68 — STARTUP_TYPE_AUTO
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:215 — UNIT_STATUS_ACTIVE
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:256 — current.displayName =
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:273 — MarkRemoved()
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:334 — archive.IsEmbedded()
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:358 — GetComponent<NComponents::StorageSource>
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:373 — detector->IsEmbedded()
+ОПОРА NBL/OfflineAnalyticsConfig.cpp:462 — state->MarkRemoved()
+ОПОРА MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:83 — "settings_providers"
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:248 — passEvent(messages, m_db)
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:263 — eventGetter->PassEvents(messages)
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:490 — m_eventWriterName.c_str()
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:685 — source->GetSourceReaderEndpoint
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:855 — FromMainConfig(packet.Main, settings)
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:893 — scheduleStart
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:943 — "19700101T000001"
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:957 — ET_ReplicationStateEvent
+ОПОРА MM/MMServer/OfflineAnalytics.cpp:1119 — reportPosition()
+ОПОРА MM/MMServer/StorageSource.cpp:282 — CreateStorageSourceRestrainer
+ОПОРА NBL/ArchiveSupport.cpp:557 — GetHistory2Response::PARTIAL
+ОПОРА NOT/EventDatabase/EventDatabase.cpp:948 — m_eventWriter->Write(row)
+ОПОРА NOT/EventDatabase/CEventWriter.cpp:72 — m_rows.push_back(row)
+ОПОРА NOT/EventDatabase/CEventWriter.cpp:119 — commitPortion
+ОПОРА NBL/ConfigurationService.cpp:2077 — InheritNGPAuthToken
+ОПОРА NBL/ConfigurationService.cpp:2728 — PrepareAddUnit(parentUnit.uid()
+ОПОРА NBL/NodesConfigurator.cpp:300 — FEATURE_ACCESS_DEVICES_SETUP
+ОПОРА NBL/NodesConfigurator.cpp:344 — return AddOfflineAnalyticsUnit
+ОПОРА NBL/LogicService.cpp:1858 — MACROS_ACCESS_FULL
+ОПОРА C/api/BACKEND.md:230 — Создание требует `edit` на камеру, правка и снятие — `admin`
+ОПОРА C/api/BACKEND.md:235 — поток на сервер не идёт
+ССЫЛКА `docs/dev-notes/ngp-ответы-3.5.md:159-192` — ## 12. Итог для планировщика
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `C/api/BACKEND.md:235` — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+ССЫЛКА `C/api/openapi.json:15408-15912` — "ArchiveWatch": {
+ССЫЛКА `docs/dev-notes/контракт-3.5-обход-архива.md:44-72` — |---|---|---|
+ССЫЛКА `DRV/Ipint.Virtual.rep:126-132` — <embeddedStorage id="NVR">
+ССЫЛКА `DRV/Ipint.Virtual.rep:145-153` — <detector id="motion_detection-test" name="Motion Detection">
+ССЫЛКА `DRV/Ipint.Virtual.rep:514-541` — <model>
+ССЫЛКА `DRV/Ipint.Hikvision.rep:175688-175717` — <model>
+ССЫЛКА `DRV/Ipint.HikvisionNvr.rep:1501-1505` — <embeddedStorage id="NVR">
+ССЫЛКА `DRV/Ipint.HikvisionNvr.rep:1704-1707` — <audioDestinationRef id="audio_destination_default_for_device"/>
+ССЫЛКА `MM/DeviceInfo/src/DataParsers.cpp:1595-1605` — else if (XMLString::equals(localname, XMLID_detectorRef))
+ССЫЛКА `MM/DeviceInfo/src/DataParsers.cpp:1630-1633` — else if (XMLString::equals(localname, XMLID_embeddedStorageRef))
+ССЫЛКА `MM/DeviceIpint_3/CVideoAnalytics.cpp:122-138` — m_accessPointSuffix(boost::str(boost::format(DETECTOR_EVENT_SUPPLIER_ID)%m_videoChannel%getId()%settings.name)),
+ССЫЛКА `MM/DeviceIpint_3/CVideoAnalytics.cpp:151-162` — ITV8::Analytics::IDetectorEventRaiser* CVideoAnalytics::BeginOccasionalEventRaising(
+ССЫЛКА `MM/DeviceIpint_3/CVideoAnalytics.cpp:229-251` — return eventFactory->BeginOccasionalEventRaising(sender, name, time, phase);
+ССЫЛКА `MM/DeviceIpint_3/CVideoAnalytics.cpp:442-475` — const auto iter = std::find_if(m_settings.metaParams.begin(), m_settings.metaParams.end(), [](const TDetectorParams::value_type& p)
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:219-234` — auto accessPointSuffix = objectId + "/analytics:0:0";
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:354-375` — ITV8::Utility::tracksList_t tracks;
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:893-922` — std::string trackName;
+ССЫЛКА `MM/DeviceIpint_3/RecordingPlaybackFactory.h:52-64` — IRecordingPlaybackSP doCreate(ITV8::MFF::IMultimediaFrameFactory* factory,
+ССЫЛКА `MM/DeviceIpint_3/RecordingPlayback.cpp:116-126` — ITV8::Analytics::IDetectorEventRaiser* RecordingPlayback::BeginOccasionalEventRaising(ITV8::IContract* sender,
+ССЫЛКА `MM/DeviceIpint_3/StorageEndpoint.cpp:206-225` — ITV8::Analytics::IDetectorEventRaiser* StorageEndpoint::handleOccasionalEventRaising(ITV8::IContract* sender, const char* name, ITV8::timestamp_t time, ITV8::uint32_t phase)
+ССЫЛКА `MM/DeviceIpint_3/StorageEndpoint.cpp:313-321` — boost::mutex::scoped_lock lock(m_endpointMutex);
+ССЫЛКА `MM/ItvSdkUtil/CDetectorEventRaiser.cpp:187-192` — void CDetectorEventRaiser::Commit()
+ССЫЛКА `NBL/IpintListUnit.cpp:399-422` — auto const& serviceNameQualified = settings.GetServiceName().Qualify();
+ССЫЛКА `NBL/IpintListUnit.cpp:1828-1838` — const std::string accessPoint = composeMultimediaStorageAP(NCorbaHelpers::CObjectName::FromString(reqUnit.id), s.displayId);
+ССЫЛКА `NBL/NodeService.cpp:339-377` — virtual void operator()(const NComponents::StorageSource& s)
+ССЫЛКА `NBL/NodeService.cpp:418-425` — void operator()(const NComponents::Detector& d)
+ССЫЛКА `P/config/ConfigurationService.proto:412-430` — // Deprecated. Use ListUnitsStream.
+ССЫЛКА `P/domain/Domain.proto:1070-1075` — rpc ListCameras (ListCamerasRequest) returns (stream ListCamerasResponse) {
+ССЫЛКА `NBL/NodeEventHistoryService.cpp:800-823` — auto range = copy_to<ORM::TimeRange>::from(req.body().range());
+ССЫЛКА `P/events/Notification.proto:180-190` — rpc PullEvents(PullEventsRequest) returns (stream Events) {
+ССЫЛКА `MM/ONVIFServer/onvifserverlib/ServicesImpl/SearchBindingServiceImpl.cpp:205-217` — if(recordingConfig)
+ССЫЛКА `MM/ONVIFServer/onvifserverlib/ServicesImpl/SearchBindingServiceImpl.cpp:236-253` — auto tsk = std::dynamic_pointer_cast<ISearchTask>(m_taskCommander->GetTask(tse__GetEventSearchResults->SearchToken));
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:614-637` — {
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:791-810` — void fillBackupContextUnit(DECLARE_LOGGER_ARG,
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:1875-1934` — auto const& replicationArchiveAP = getPropertyString(added->properties(), PROP_REPLICATION_ARCHIVE);
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:2747-2761` — const auto& props = changed->properties();
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:3478-3500` — else
+ССЫЛКА `P/logic/Macro.proto:317-323` — message WriteArchiveAction
+ССЫЛКА `LS/MacrosManager.cpp:832-877` — void CMacrosManager::ResetPrerecording(const std::string& archive)
+ССЫЛКА `LS/WriteArchiveHandler.cpp:41-54` — void CWriteArchiveHandler::startImpl()
+ССЫЛКА `LS/WriteArchiveHandler.cpp:118-139` — void CWriteArchiveHandler::Finish(const NSystem::CError& ec, bool autocomplete)
+ССЫЛКА `P/logic/Macro.proto:74-81` — message DetectorMacroCondition
+ССЫЛКА `P/logic/Macro.proto:273-281` — oneof condition {
+ССЫЛКА `P/logic/Macro.proto:698-712` — message Action
+ССЫЛКА `P/logic/LogicService.proto:512-518` — rpc ChangeMacros(ChangeMacrosRequest) returns (ChangeMacrosResponse) {
+ССЫЛКА `LS/MacroEventFilter.cpp:152-163` — case ORM::MIT_DetectorEvent:
+ССЫЛКА `LS/ActiveMacro.cpp:1461-1465` — case ORM::RAT_Replication:
+ССЫЛКА `LS/ReplicationHandler.cpp:14-33` — auto domain = helper->GetDomain();
+ССЫЛКА `LS/ReplicationHandler.cpp:186-201` — void CReplicationHandler::StartReplication()
+ССЫЛКА `LS/NativeBLHelper.h:206-244` — bool GetTypedArchiveBinding(Domain::ArchiveBinding& binding, const std::string& camera, const std::string& storage)
+ССЫЛКА `P/archive/BackupSource.proto:35-56` — message BackupTimeInterval
+ССЫЛКА `NBL/BackupSourceService.cpp:226-243` — MMSS::BackupSource_var bs = NCorbaHelpers::ResolveServant<MMSS::BackupSource>(cont.Get(), req.access_point(), TIMEOUT);
+ССЫЛКА `P/logic/Macro.proto:562-582` — message ReplicationAction
+ССЫЛКА `NBL/LogicService.cpp:3856-3868` — case bl::logic::Action::kReplication:
+ССЫЛКА `LS/MacroEventAdapter.cpp:173-177` — CMacroEventAdapter::CMacroEventAdapter(NUtils::StopWatch age, PAdminClientHelper admin, const ORM::JsonEvent& ev, const Json::Value& anyValues)
+ССЫЛКА `LS/ReplicationHandler.cpp:62-80` — void CReplicationHandler::Finish(const NSystem::CError& ec, bool autocomplete)
+ССЫЛКА `LS/ReplicationHandler.cpp:100-160` — void CReplicationHandler::BuildIntervals()
+ССЫЛКА `LS/NativeBLHelper.cpp:1045-1077` — void Domain::GetOfflineIntervals(const std::string& camera, const boost::posix_time::ptime& begin, const boost::posix_time::ptime& end, MMSS::StorageSource::IntervalSeq& intervals)
+ССЫЛКА `LS/NativeBLHelper.cpp:1093-1118` — }
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:74-105` — MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:327-389` — bool CBackupSource::NextInterval(boost::posix_time::ptime& beginTime, boost::posix_time::ptime& endTime)
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:436-466` — try
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:583-623` — void CBackupSource::Continue()
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:637-688` — void CBackupSource::UpdateTasks(NMMSS::NExport::EMakeExportResult backupResult)
+ССЫЛКА `LS/ReplicationHandler.cpp:36-49` — void CReplicationHandler::startImpl()
+ССЫЛКА `LS/ReplicationHandler.cpp:244-280` — CORBA::LongLong tail = m_intervals[m_intervals.length() - 1].endTime;
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:354-357` — const char* const SERVER_EVENT_CHANNEL = "EventChannel.1/EventConsumer";
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:454-458` — result.factory = NMMSS::CreateDetectorEventFactoryForAppDataOfflineAnalytics(
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:488-492` — result.factory = NMMSS::CreateDetectorEventFactory(
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:230-272` — virtual void ProcessEvents(const Notification::Events& events)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:923-939` — void sendReplicationStateEvent(MMSS::EReplicationState newState, ::uint64_t pos)
+ССЫЛКА `LS/MacroEventFilter.cpp:152-156` — case ORM::MIT_DetectorEvent:
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:65-77` — void saveMetaConf(nis::SMetaConfig& out) const
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:320-361` — void AddOfflineAnalyticsFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* nodeUnit,
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:408-417` — if (settings.MainConf.settingsProviders.empty())
+ССЫЛКА `NBL/ConfigurationService.cpp:2533-2549` — auto const& changeSet = ch.changeSet;
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:941-1015` — boost::posix_time::ptime requestLastTs(NCorbaHelpers::PContainerNamed cont)
+ССЫЛКА `P/events/Events.proto:62` — ET_ReplicationStateEvent = 31; // JE_Type = 12 (JE_Internal, type: EJEI_ReplicationState)
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:206-217` — bl::config::UnitDescriptor* unit = resp.add_units();
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:347-377` — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:26` — const char* const PROP_STORAGE_SOURCE = "source";
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:353-369` — const auto* const inputType = findStringPropertyOrThrow(added->properties(), PROP_STORAGE_SOURCE);
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:1018-1035` — std::string getCameraAccessPoint(NCorbaHelpers::IContainer* c, const std::string& storageSource) const
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:363-405` — TraverseDevicesComponents(scopedAccess, ssource->BindingName, [&](const NComponents::Component& c)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-686` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:941-1015` — boost::posix_time::ptime requestLastTs(NCorbaHelpers::PContainerNamed cont)
+ССЫЛКА `MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85` — struct SOfflineAnalyticsSettings
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:65-77` — void saveMetaConf(nis::SMetaConfig& out) const
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:212-224` — Settings& current = loader.AcquireExistingState<OAConfigState>(serviceName.GetObjectTypeId(), yield)->Get();
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:240-257` — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `LS/ServiceStateHandler.cpp:88-101` — else
+ССЫЛКА `EX/ExecutionManager.cpp:257-279` — void Start(const ::InfraServer::ServiceName& theName, ::InfraServer::EStartStopType type) override
+ССЫЛКА `EX/ExecutionManager.cpp:291-314` — void Stop(const ::InfraServer::ServiceName& theName, ::InfraServer::EStartStopType type) override
+ССЫЛКА `MM/DetectorSettings/include/DetectorSettings/DetectorSettings.h:25-32` — std::string name;
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:850-878` — InfraServer::New::TConfigPackets_var packets = configRepo->GetSeveralConfigs(names);
+ССЫЛКА `MM/DetectorSettings/include/DetectorSettings/DetectorSettings.h:25-32` — std::string name;
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:850-878` — InfraServer::New::TConfigPackets_var packets = configRepo->GetSeveralConfigs(names);
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:248-272` — passEvent(messages, m_db);
+ССЫЛКА `LS/ReplicationHandler.cpp:186-201` — void CReplicationHandler::StartReplication()
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:422-463` — class RemoveOfflineAnalyticsOnBindingRemove : public IOffersChangeInterceptor, public NLogging::WithLogger
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:1870-1905` — std::string addReplication(const std::string& archiveServiceName,
+ССЫЛКА `LS/NativeBLHelper.h:206-244` — bool GetTypedArchiveBinding(Domain::ArchiveBinding& binding, const std::string& camera, const std::string& storage)
+ССЫЛКА `NBL/LogicService.cpp:3856-3868` — case bl::logic::Action::kReplication:
+ССЫЛКА `LS/ReplicationHandler.cpp:134-142` — else if (m_origins.Mode == SReplicationAction::RM_SPECIFIED_FRAGMENT)
+ССЫЛКА `LS/ReplicationHandler.cpp:134-142` — else if (m_origins.Mode == SReplicationAction::RM_SPECIFIED_FRAGMENT)
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:436-453` — try
+ССЫЛКА `P/logic/Macro.proto:562-582` — message ReplicationAction
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:340-346` — TIntervalSet tasks;
+ССЫЛКА `P/logic/Macro.proto:74-81` — message DetectorMacroCondition
+ССЫЛКА `MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85` — struct SOfflineAnalyticsSettings
+ССЫЛКА `NBL/ConfigurationService.cpp:176-188` — NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::config::ChangeConfigRequest& req, const std::string& defaultNode)
+ССЫЛКА `NBL/ConfigurationService.cpp:2062-2081` — void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+ССЫЛКА `NBL/NodesConfigurator.cpp:288-314` — bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `NBL/NodesConfigurator.cpp:342-345` — else if (added->type() == UNIT_TYPE_OFFLINE_ANALYTICS)
+ССЫЛКА `MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85` — struct SOfflineAnalyticsSettings
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:660-690` — // Create EndOffStreanHandlerFilter - this filter calls special callback when
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:1104-1123` — ::NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder)
+ССЫЛКА `NBL/EventTransform.cpp:2314-2327` — out.set_guid(ToString(in.Id));
+ССЫЛКА `NBL/ArchiveSupport.cpp:553-585` — auto toGRPCResult = [](MMSS::HistoryResult hr) {
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:212-224` — Settings& current = loader.AcquireExistingState<OAConfigState>(serviceName.GetObjectTypeId(), yield)->Get();
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:240-257` — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `P/config/ConfigurationService.proto:108-123` — // Parameters to set, if any
+ССЫЛКА `C/api/openapi.json:15528-15532` — "version": {
+ССЫЛКА `P/config/ConfigurationService.proto:412-439` — // Deprecated. Use ListUnitsStream.
+ССЫЛКА `P/logic/LogicService.proto:506-518` — rpc BatchGetMacros(BatchGetMacrosRequest) returns (BatchGetMacrosResponse) {
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:887-939` — void handleEndOfStream(::uint64_t pos)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:941-1015` — boost::posix_time::ptime requestLastTs(NCorbaHelpers::PContainerNamed cont)
+ССЫЛКА `MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-90` — struct SOfflineAnalyticsSettings
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:195-224` — virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:259-274` — virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:347-417` — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:377-384` — ~OfflineAnalytics()
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:545-591` — void doStart(const boost::system::error_code& error)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:850-878` — InfraServer::New::TConfigPackets_var packets = configRepo->GetSeveralConfigs(names);
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:887-899` — void handleEndOfStream(::uint64_t pos)
+ССЫЛКА `MM/MMServer/StorageSource.cpp:249-289` — ::MMSS::StorageEndpoint_ptr CStorageSource::GetSourceReaderEndpoint2(::CORBA::LongLong startTime,
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:297-318` — ::MMSS::StorageEndpoint_ptr StorageSource::GetSourceReaderEndpoint2(::CORBA::LongLong startTime,
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:366-375` — RecordingPlaybackFactory playbackFactory(m_storageDevice, m_dynExec, m_recordingsInfo->id, tracks, m_parent);
+ССЫЛКА `P/config/ConfigurationService.proto:108-123` — // Parameters to set, if any
+ССЫЛКА `P/config/ConfigurationService.proto:199-224` — message ChangeConfigRequest
+ССЫЛКА `P/events/Events.proto:1768-1782` — message ReplicationStateEvent
+ССЫЛКА `NBL/EventTransform.cpp:2302-2329` — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::ReplicationStateEvent& out) const
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:583-591` — catch (const CORBA::Exception& ex)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:887-920` — void handleEndOfStream(::uint64_t pos)
+ССЫЛКА `MM/DeviceIpint_3/StorageEndpointImpl.cpp:110-118` — m_withAudio = withAudio;
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:1104-1123` — ::NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder)
+ССЫЛКА `NBL/ArchiveSupport.cpp:553-585` — auto toGRPCResult = [](MMSS::HistoryResult hr) {
+ССЫЛКА `MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85` — struct SOfflineAnalyticsSettings
+ССЫЛКА `C/api/openapi.json:15725-15734` — "covered": {
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:230-272` — virtual void ProcessEvents(const Notification::Events& events)
+ССЫЛКА `NOT/EventDatabase/EventDatabase.cpp:804-816` — void CEventDatabase::PassEvents(const ORM::JsonEventSeq& seq)
+ССЫЛКА `NOT/EventDatabase/CEventWriter.cpp:54-73` — void CEventWriter::Write(const boost::any& row)
+ССЫЛКА `NBL/ArchiveSupport.cpp:553-585` — auto toGRPCResult = [](MMSS::HistoryResult hr) {
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:675-690` — // Get StorageSource reader
+ССЫЛКА `C/api/openapi.json:15739-15745` — "partial": {
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:583-591` — catch (const CORBA::Exception& ex)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:675-683` — // Get StorageSource reader
+ССЫЛКА `C/api/openapi.json:15746-15748` — "why": {
+ССЫЛКА `C/api/BACKEND.md:235` — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+ССЫЛКА `C/api/openapi.json:15823-15840` — "state": {
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:660-690` — // Create EndOffStreanHandlerFilter - this filter calls special callback when
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:1104-1138` — ::NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:230-272` — virtual void ProcessEvents(const Notification::Events& events)
+ССЫЛКА `NOT/EventDatabase/EventDatabase.cpp:804-816` — void CEventDatabase::PassEvents(const ORM::JsonEventSeq& seq)
+ССЫЛКА `NOT/EventDatabase/EventDatabase.cpp:934-949` — void CEventDatabase::processEvent(const axxonsoft::bl::events::Event& ev)
+ССЫЛКА `NOT/EventDatabase/CEventWriter.cpp:54-73` — void CEventWriter::Write(const boost::any& row)
+ССЫЛКА `NOT/EventDatabase/CEventWriter.cpp:94-149` — void CEventWriter::InsertEvents()
+ССЫЛКА `NBL/ArchiveSupport.cpp:553-585` — auto toGRPCResult = [](MMSS::HistoryResult hr) {
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:893-922` — std::string trackName;
+ССЫЛКА `P/events/Events.proto:1768-1782` — message ReplicationStateEvent
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:952-1015` — ///// feel free to move this functionality to EventHistory.Internal proto interface and call through NativeBLClient //////
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:195-224` — virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+ССЫЛКА `C/api/openapi.json:15515-15532` — "through": {
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `NBL/ConfigurationService.cpp:2062-2081` — void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+ССЫЛКА `NBL/ConfigurationService.cpp:2695-2741` — void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+ССЫЛКА `NBL/NodesConfigurator.cpp:288-314` — bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `NBL/NodesConfigurator.cpp:342-345` — else if (added->type() == UNIT_TYPE_OFFLINE_ANALYTICS)
+ССЫЛКА `NBL/PermissionsChecker.cpp:1245-1259` — bool HasFeatureAccess(bl::security::EFeatureAccess feature, NSecurityManager::ISessionReader::RolesRange const& roles) const /*override*/
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:347-377` — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `NBL/ConfigurationService.cpp:2800-2820` — void scheduleChangeUnits(const bl::config::ChangeConfigRequest& req,
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:240-257` — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `NBL/ConfigurationService.cpp:2823-2861` — void scheduleRemoveUnits(
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:259-274` — virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85` — struct SOfflineAnalyticsSettings
+ССЫЛКА `NBL/NodeService.cpp:65-88` — bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session,
+ССЫЛКА `NBL/NodeService.cpp:339-349` — virtual void operator()(const NComponents::StorageSource& s)
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:1018-1035` — bool PrepareAddUnit(const std::string& parent, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `NBL/ArchiveConfigurator.cpp:1864-1868` — void prepareAddReplication(bl::config::Unit const* added, BatchLoader& loader) const
+ССЫЛКА `NBL/BatchLoader.cpp:424-449` — // Calling for archives
+ССЫЛКА `NBL/NodeService.cpp:1538-1556` — const auto& archives = topology.Archives();
+ССЫЛКА `NBL/LogicService.cpp:1363-1374` — void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+ССЫЛКА `NBL/LogicService.cpp:1856-1886` — bool hasFullMacrosAccess(const std::string& macrosId, PSessionReader const& session) const
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:65-77` — void saveMetaConf(nis::SMetaConfig& out) const
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:342-375` — // TODO: replace with CObjectName
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:65-77` — void saveMetaConf(nis::SMetaConfig& out) const
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:887-939` — void handleEndOfStream(::uint64_t pos)
+ССЫЛКА `LS/ReplicationHandler.cpp:186-201` — void CReplicationHandler::StartReplication()
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:230-272` — virtual void ProcessEvents(const Notification::Events& events)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:545-591` — void doStart(const boost::system::error_code& error)
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:347-417` — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+ССЫЛКА `NOT/EventDatabase/CEventWriter.cpp:54-73` — void CEventWriter::Write(const boost::any& row)
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:354-375` — ITV8::Utility::tracksList_t tracks;
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `P/archive/BackupSource.proto:35-66` — message BackupTimeInterval
+ССЫЛКА `C/api/openapi.json:15408-15912` — "ArchiveWatch": {
+ССЫЛКА `MM/DeviceIpint_3/CVideoAnalytics.cpp:455-475` — m_eventFactory =
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:219-234` — auto accessPointSuffix = objectId + "/analytics:0:0";
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:354-375` — ITV8::Utility::tracksList_t tracks;
+ССЫЛКА `LS/ReplicationHandler.cpp:134-142` — else if (m_origins.Mode == SReplicationAction::RM_SPECIFIED_FRAGMENT)
+ССЫЛКА `docs/dev-notes/ngp-ответы-3.5.md:159-175` — ## 12. Итог для планировщика
+ССЫЛКА `LS/ReplicationHandler.cpp:100-160` — void CReplicationHandler::BuildIntervals()
+ССЫЛКА `LS/ReplicationHandler.cpp:186-201` — void CReplicationHandler::StartReplication()
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:230-272` — virtual void ProcessEvents(const Notification::Events& events)
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:219-234` — auto accessPointSuffix = objectId + "/analytics:0:0";
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:354-375` — ITV8::Utility::tracksList_t tracks;
+ССЫЛКА `C/api/BACKEND.md:235` — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:887-920` — void handleEndOfStream(::uint64_t pos)
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `C/api/BACKEND.md:235` — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+ССЫЛКА `docs/dev-notes/ngp-ответы-3.5.md:177-184` — ## 13. Проверить на стенде
+ССЫЛКА `C/api/BACKEND.md:235` — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `MM/DeviceIpint_3/StorageSource.cpp:354-375` — ITV8::Utility::tracksList_t tracks;
+ССЫЛКА `C/api/openapi.json:15452-15481` — "enum": [
+ССЫЛКА `C/api/openapi.json:15515-15526` — "through": {
+ССЫЛКА `NOT/EventDatabase/CEventWriter.cpp:54-73` — void CEventWriter::Write(const boost::any& row)
+ССЫЛКА `MM/MMServer/StorageBackupSource.cpp:596-623` — void CBackupSource::Finalize(NMMSS::NExport::EMakeExportResult backupResult)
+ССЫЛКА `C/api/BACKEND.md:230` — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+ССЫЛКА `NBL/OfflineAnalyticsConfig.cpp:240-274` — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+ССЫЛКА `MM/MMServer/OfflineAnalytics.cpp:652-692` — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+ССЫЛКА `proto/ngp/PIN:1` — commit=034b26a545
+ПОЛЯ ArchiveWatch — 17/17
+ПОЛЯ ArchiveScanResult — 6/6
+ВАРИАНТЫ Н-202 — 4/4
+ОТВЕТЫ Н-196…Н-202 — 7/7
+ИТОГ: опор 60, ссылок 244, расхождений 0

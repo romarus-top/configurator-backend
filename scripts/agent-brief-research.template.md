@@ -15,6 +15,6 @@
 - самопроверка скриптом: расхождений 0;
 - <особые требования: пример строки, число RPC, таблица для поддельного NGP>
 
-<!-- Запуск: KIMI_AGENT=researcher KIMI_EFFORT=high KIMI_TIMEOUT=1800 scripts/kimi-run.sh <slug> <brief.md>
-Правила роли и форма заметки — в .kimi-code/agents/researcher.md и навыке ngp-research: в brief их не повторяй.
+<!-- Запуск: CODEX_AGENT=researcher CODEX_EFFORT=high scripts/codex-run.sh <slug> <brief.md> (запасной — KIMI_AGENT=researcher scripts/kimi-run.sh)
+Правила роли и форма заметки — в .agents/roles/researcher.md и навыке ngp-research: в brief их не повторяй.
 Раунд исправлений (тот же slug): только «Раунд N: замечания» — «заметка:строка → что сделать» — и приёмка. -->

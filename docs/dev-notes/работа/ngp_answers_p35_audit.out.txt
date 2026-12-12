@@ -1,0 +1,326 @@
+Ревизия ngp.axxon: 034b26a545f19018177856361cca760f75912461
+Ревизия consolem: 07362540c4e7d698b8c2236117bb2a22abc6a42a
+Ревизия server-vms-course: 81244832f6dbdf05003466ee0ab4e82e5beccd5b
+tests/acceptance/manifest.yaml:73-79 — listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
+prompts/разработка-бакенда-конфигуратора.md:78-84 — 2. Данные, которых нет в NGP, хранятся в SharedKV под `configurator/`.
+prompts/разработка-бакенда-конфигуратора.md:163 — | **3.5 Обход и скан архива** (решение владельца 2026-12-09: перед учётками потоков) | Задание обхода edge-архива с сохранением найденного | Условие начала — вертикальный сценарий keep:hits с перезапуском: ArchiveWatch поверх VMDA не доказан, объявлять только после него (`notes/14-архитектура-и-решения.md`, раздел 3, п. 17) | Часть `api-automation`, T-16 |
+C/api/openapi.json:4071 — "operationId": "listArchiveWatches",
+C/api/openapi.json:4149 — "operationId": "createArchiveWatch",
+C/api/openapi.json:4196 — "operationId": "patchArchiveWatch",
+C/api/openapi.json:4272 — "operationId": "deleteArchiveWatch",
+P/vmda/VMDA.proto:25-53 — message ExecuteQueryRequest
+NBL/VMDAService.cpp:199-242 — void ExecuteQueryHandler(
+NBL/VMDAService.cpp:257-301 — const auto vmdaSourceAp = NCorbaHelpers::CObjectName::FromString(req.camera_id()).Unqualify().ToString();
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:25-28 — constexpr double VMDA2_PERCENT_PER_FRACTION = 100.0;
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:343-349 — m_iterator = db->ExecuteQuery(
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:489-549 — NVMDA::PQueryResultsIterator ExecuteQuery(
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:584-597 — boost::optional<vmda::Database_var> resolveVmdaDb(NCorbaHelpers::PContainer const& cont)
+NGP/vmda/Database.cpp:1850-1884 — m_statisticsCollector->OnError();
+NGP/vmda2/vmda2.cpp:268-280 — ::vmda2::QueryResultIndex ExecuteQuery(const char * sourceAP, const ::vmda2::Queries::Request & request) override
+NGP/vmda2/SearchSession.cpp:120-154 — SearchCompletionCode doExecQueryUnsafe(const std::string& tableName,
+NBL/DetectorConfigurator.cpp:1358-1375 — if (hasSpecificEvent(detectorInfo, INPUT_TYPE_TARGET_LIST))
+NBL/DetectorConfigurator.cpp:1761-1785 — void SetObjectsTrackingSources(DECLARE_LOGGER_ARG, NGrpcHelpers::YieldContext const& yield,
+NBL/DetectorConfigurator.cpp:1795-1820 — void AppendAppDataSourcesOffers(NInfraServer::TOffers& offers,
+NBL/VMDAConfigurator.cpp:879-900 — virtual bool PrepareOfferAdded(const Offer& offer, BatchLoader& loader) override
+NBL/VMDA2Configurator.cpp:650-671 — virtual bool PrepareOfferAdded(const Offer& offer, BatchLoader& loader) override
+docs/dev-notes/ngp-ответы-стенд-п1.md:68-77 — ## 2. Н-91. Чем толкнуть watch локальной конфигурации
+NBL/VMDAService.cpp:85-141 — void EnumerateSchemesHandler(
+NBL/VMDAService.cpp:148-187 — void CleanupHandler(
+NGP/vmda/Database.cpp:1749-1800 — void EnumerateSchemes(const char* /* sLanguage */
+NGP/vmda/Database.cpp:1915-1922 — CORBA::Boolean Cleanup(const char* sCameraID, const char* sSchemaID)
+NGP/vmda/Database.cpp:2054-2061 — vmda_db::PStorageChannel GetStorageChannel(std::unique_lock<boost::shared_mutex> lock, const char* sCameraID,
+P/vmda/Query.proto:9-23 — message ObjectVal
+NBL/VMDAService.cpp:266-285 — std::string progress = req.dt_posix_start_time();
+NBL/VMDAService.cpp:305-354 — auto getNextPortionOp = [&]()
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:427-471 — CompletionCode GetNextPortion(const std::function<void(bl::vmda::Interval&)>& cb, size_t limit) override
+NBL/TrackDataSource.cpp:28-46 — boost::optional<const std::string&> getAppDataSourceOrigin(const NNativeBL::PTopologyProvider& topology, const std::string& appDataAccessPoint)
+NBL/OfflineAnalyticsConfig.cpp:106-120 — for (const auto& appDataSourceType: sp.appDataSourceTypes)
+NBL/VMDAService.cpp:290-301 — auto queryExecutor = NVMDA::CreateQueryExecutor(cont.Get());
+NBL/VMDAService.cpp:330-359 — try
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:267-287 — ~Vmda2Query()
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:394-409 — ~VmdaQuery()
+P/vmda/VMDA.proto:37-72 — message ExecuteQueryTypedRequest
+NBL/VMDAService.cpp:170-187 — ensureHasPrivileges(ctx);
+NBL/VMDAService.cpp:330-359 — try
+NBL/ConfigurationService.cpp:176-195 — NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::config::ChangeConfigRequest& req, const std::string& defaultNode)
+NBL/ConfigurationService.cpp:2719-2734 — PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+NBL/NodesConfigurator.cpp:288-313 — bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/NodesConfigurator.cpp:336-345 — else if (added->type() == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+NBL/OfflineAnalyticsConfig.cpp:51-76 — void saveToPacketFull(nis::SConfigPacket& packet) const override
+NBL/OfflineAnalyticsConfig.cpp:227-237 — virtual bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/OfflineAnalyticsConfig.cpp:320-417 — void AddOfflineAnalyticsFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* nodeUnit,
+MM/MMServer/StorageBackupSource.h:60-66 — class CBackupSource : public virtual CStorageSource
+MM/MMServer/StorageBackupSource.h:83-119 — 
+MM/MMServer/StorageSource.cpp:210-238 — ::MMSS::StorageEndpoint_ptr CStorageSource::GetSourceReaderEndpoint(const char* ptBeginTime,
+MM/MMServer/StorageBackupSource.cpp:535-566 — MMSS::Endpoint_var CBackupSource::RetrieveEndpoint(const boost::posix_time::ptime& beginTime)
+MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-84 — struct SOfflineAnalyticsSettings
+MM/MMServer/OfflineAnalytics.cpp:545-591 — void doStart(const boost::system::error_code& error)
+MM/MMServer/OfflineAnalytics.cpp:652-692 — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+MM/MMServer/OfflineAnalytics.cpp:850-899 — InfraServer::New::TConfigPackets_var packets = configRepo->GetSeveralConfigs(names);
+MM/MMServer/OfflineAnalytics.cpp:418-451 — {
+MM/AnalyzerWrapperImpl.cpp:215-235 — void OnRequested(NMMSS::DetectorV2::AppDataType type, unsigned int count) override
+NBL/ArchiveInterceptors.cpp:214-240 — const bool isOfflineAnalytics = IsOfflineAnalytics(offer.AccessPoint);
+P/domain/Domain.proto:358-359 — // Offline analytics
+NBL/NodeService.cpp:418-425 — void operator()(const NComponents::Detector& d)
+NBL/OfflineAnalyticsConfig.cpp:195-224 — virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+NBL/OfflineAnalyticsConfig.cpp:240-274 — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/OfflineAnalyticsConfig.cpp:425-462 — RemoveOfflineAnalyticsOnBindingRemove(DECLARE_LOGGER_ARG) : NLogging::WithLogger(GET_LOGGER_PTR) {}
+P/events/Events.proto:62 — ET_ReplicationStateEvent = 31; // JE_Type = 12 (JE_Internal, type: EJEI_ReplicationState)
+P/events/Events.proto:1768-1782 — message ReplicationStateEvent
+MM/MMServer/OfflineAnalytics.cpp:913-1015 — void notifyReplicationState(bool inProgress, ::uint64_t pos)
+DP/CoreDetector.rep:47 — <detector id="MotionDetection" name="MotionDetection">
+DP/CoreDetector.rep:82-93 — <visualElement id="MotionDetection_mask">
+NBL/DetectorConfigurator.cpp:1818-1828 — if (hasSpecificEvent(detectorInfo, INPUT_TYPE_TARGET_LIST))
+NBL/OfflineAnalyticsConfig.cpp:363-404 — TraverseDevicesComponents(scopedAccess, ssource->BindingName, [&](const NComponents::Component& c)
+MM/DeviceIpint_3/CIpInt30.cpp:248-251 — bool isOfflineAnalytics = (m_settingsPtr->vendor == "AxxonSoft" || m_settingsPtr->vendor == "Virtual") && m_settingsPtr->driverName == "Virtual"; // magic criteria for offline analytics functionality with external files
+MM/DeviceIpint_3/EmbeddedStorage.cpp:174-200 — void EmbeddedStorage::SwitchEnabled()
+NBL/OfflineAnalyticsConfig.cpp:80-124 — void saveOffers(nis::TOffers& out) const
+NBL/OfflineAnalyticsConfig.cpp:195-224 — virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+MM/MMServer/OfflineAnalytics.cpp:887-938 — void handleEndOfStream(::uint64_t pos)
+DRV/Ipint.Virtual.rep:514-517 — <model>
+DRV/Ipint.Virtual.rep:525-541 — <videoSourceRef id="vs-virtual">
+NBL/IpintConfiguratorHelper.cpp:2998-3025 — // A storage for each channel.
+MM/DeviceIpint_3/StorageSource.cpp:320-375 — ::MMSS::StorageEndpoint_ptr StorageSource::GetSourceReaderEndpoint(const char * ptBeginTime,
+NBL/OfflineAnalyticsConfig.cpp:320-374 — void AddOfflineAnalyticsFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* nodeUnit,
+MM/MMServer/OfflineAnalytics.cpp:560-576 — try
+MM/MMServer/OfflineAnalytics.cpp:673-690 — _inf_ << m_serviceName << " Analyzing Archive track=" <<  m_settings.source << " from timestamp:" << timeStamp;
+NGP/vmda2/vmda2.cpp:268-274 — ::vmda2::QueryResultIndex ExecuteQuery(const char * sourceAP, const ::vmda2::Queries::Request & request) override
+docs/dev-notes/ngp-ответы-стенд-встроенные-хранилища.md:80-87 — `ArchiveContext` принадлежит пакету обычного `MultimediaStorage` и хранит `constant_recording`, глубину, предзапись и поток (`NBL/ArchiveConfigurator.cpp:1805-1824`). Встроенный uid обслуживает `DeviceIpintConfigurator`, а `ArchiveConfigurator` принимает только корневой тип `MultimediaStorage` (`NBL/IpintConfigurator.cpp:128-131`, `NBL/ArchiveConfigurator.cpp:837-847`). Поэтому создать такую привязку под `EmbeddedStorage` нельзя. Его `Unit` также не имеет детей `ArchiveContext` (`NBL/IpintListUnit.cpp:1886-1913`).
+NBL/NodeService.cpp:339-377 — virtual void operator()(const NComponents::StorageSource& s)
+NBL/ComponentConverter.cpp:189-204 — const Camera& c,
+NBL/ComponentConverter.cpp:263-278 — void fillArchive(
+NBL/ComponentConverter.cpp:624-634 — void ConvertComponent(const StorageSource& in, bl::domain::StorageSource* storage_source) const override
+NBL/ComponentModel.cpp:965-984 — {
+C/api/BACKEND.md:230 — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+C/api/openapi.json:4154 — "description": "Камера без архива устройства — 422 NOT_SUPPORTED, field: deviceId. Второй обход той же камеры и вида — 422 VALIDATION_FAILED, field: detectorKind. keep: hits без архива этой камеры — 422 VALIDATION_FAILED, field: archiveId. У камеры archiveJobs: false — 422 NOT_SUPPORTED, field: deviceId",
+C/api/openapi.json:4409 — "description": "Итог приходит событием entity.changed с kind: archiveScan. Архив не этой камеры — 422 VALIDATION_FAILED, field: archiveId; from не раньше to — field: to. У камеры archiveJobs: false — 422 NOT_SUPPORTED, field: deviceId",
+api/requests/2026-12-07-125319Z-mockup-replica-on-demand-done-response.md:39 — 1. **Смысл поля.** Возражений нет. Умеет ли NGP забирать записи «архив → архив» только по команде, мы не исследовали — `UNKNOWN`.
+NBL/ArchiveConfigurator.cpp:1864-1934 — void prepareAddReplication(bl::config::Unit const* added, BatchLoader& loader) const
+NBL/ArchiveConfigurator.cpp:3317-3353 — bool embedded = IsEmbedded(replication.StorageAccessPoint);
+NBL/ArchiveConfigurator.cpp:3451-3500 — for (auto const& item : m_replications)
+NBL/ComponentModel.cpp:987-993 — auto* replication = f.Desc.Get<ReferenceProperty>(OffersConsts::REPLICATION_SOURCE_PROP);
+NBL/ComponentConverter.cpp:624-634 — void ConvertComponent(const StorageSource& in, bl::domain::StorageSource* storage_source) const override
+P/archive/BackupSource.proto:35-56 — message BackupTimeInterval
+MM/MMServer/StorageBackupSource.cpp:74-105 — MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+NBL/BackupSourceService.cpp:112-198 — std::map<std::string, std::pair<MMSS::BackupSource_var, Notification::Guid>> bundle;
+NBL/BackupSourceService.cpp:201-256 — void MakeBackupHandler(
+NBL/BackupSourceService.cpp:259-389 — void IsBackupInProgressHandler(
+MM/MMServer/StorageBackupSource.cpp:24-35 — , m_reserveSourceName(reserveSourceName)
+MM/MMServer/StorageBackupSource.cpp:108-178 — void CBackupSource::CancelBackup(const Notification::Guid& id)
+MM/MMServer/StorageBackupSource.cpp:433-469 — m_currentInterval = boost::posix_time::time_period(beginTime, endTime);
+MM/MMServer/StorageBackupSource.cpp:535-566 — MMSS::Endpoint_var CBackupSource::RetrieveEndpoint(const boost::posix_time::ptime& beginTime)
+P/events/Events.proto:1784-1803 — message ReplicationProgressEvent
+NBL/EventTypeTraits.h:340-351 — template<>
+MM/MMServer/StorageBackupSource.cpp:145-172 — MMSS::GetRestProgressReply CBackupSource::GetRestProgress(CORBA::LongLong time)
+MM/MMServer/StorageBackupSource.cpp:282-304 — void CBackupSource::SendProgressEvent(boost::posix_time::ptime progressTime, MMSS::EBackupProgressState state)
+MM/MMServer/StorageBackupSource.cpp:327-389 — bool CBackupSource::NextInterval(boost::posix_time::ptime& beginTime, boost::posix_time::ptime& endTime)
+MM/MMServer/StorageBackupSource.cpp:596-650 — void CBackupSource::Finalize(NMMSS::NExport::EMakeExportResult backupResult)
+NBL/ArchiveConfigurator.cpp:1915-1922 — const bool constantReplication = getPropertyBoolOrDefault(added->properties(), PROP_CONSTANT_REPLICATION, false);
+C/api/openapi.json:15450-15481 — "keep": {
+P/archive/BackupSource.proto:46-86 — message MakeBackupRequest
+MM/MMServer/StorageBackupSource.cpp:145-172 — MMSS::GetRestProgressReply CBackupSource::GetRestProgress(CORBA::LongLong time)
+MM/MMServer/StorageBackupSource.cpp:327-389 — bool CBackupSource::NextInterval(boost::posix_time::ptime& beginTime, boost::posix_time::ptime& endTime)
+NBL/VMDAService.cpp:290-316 — auto queryExecutor = NVMDA::CreateQueryExecutor(cont.Get());
+NBL/OfflineAnalyticsConfig.cpp:351-354 — Settings settings(NCrypto::GenerateUUIDString());
+MM/MMServer/OfflineAnalytics.cpp:652-690 — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+MM/MMServer/OfflineAnalytics.cpp:923-1015 — void sendReplicationStateEvent(MMSS::EReplicationState newState, ::uint64_t pos)
+MM/MMServer/OfflineAnalytics.cpp:1104-1137 — ::NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder)
+NGP/Notification/EventDatabase/EventSubscription.h:72-75 — else if (event.body().Is<axxonsoft::bl::events::ReplicationStateEvent>())
+NGP/Notification/EventDatabase/EventSubscription.h:181-183 — //internal
+NGP/Notification/EventDatabase/EventDatabase.cpp:611-616 — ORM::WStringSeq* CEventDatabase::ReadConfigEvents(const Notification::Guid& session, const wchar_t* filtersRaw, CORBA::ULong limit, CORBA::ULong offset)
+NGP/Notification/EventDatabase/EventDatabase.cpp:973-984 — void CEventDatabase::processConfiguartionExstensionEvent(const axxonsoft::bl::events::Event& ev)
+NGP/Notification/EventDatabase/CEventWriter.cpp:54-72 — void CEventWriter::Write(const boost::any& row)
+P/events/EventHistory.proto:206-222 — message ReadEventsRequest
+NBL/EventHistoryService.cpp:752-786 — void ReadEventsHandler(
+NBL/NodeEventHistoryService.cpp:800-848 — auto range = copy_to<ORM::TimeRange>::from(req.body().range());
+NBL/EventTypeTraits.h:327-337 — struct EventTypeTraits<::axxonsoft::bl::events::ReplicationStateEvent>
+MM/MMServer/OfflineAnalytics.cpp:221-272 — class CEventWriter : public NCommonNotification::IEventConsumerSink, public NUtils::CRefcountedImpl
+MM/MMServer/OfflineAnalytics.cpp:660-690 — // Create EndOffStreanHandlerFilter - this filter calls special callback when
+MM/MMServer/OfflineAnalytics.cpp:1104-1120 — ::NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder)
+C/api/openapi.json:15515-15527 — "through": {
+NBL/ArchiveSupport.cpp:536-585 — void GetHistory2Handler(
+MM/DeviceIpint_3/StorageSource.cpp:486-529 — ::MMSS::HistoryResult StorageSource::GetHistory2(::MMSS::HistoryScanMode mode, ::CORBA::LongLong timeFrom,
+MM/MMServer/OfflineAnalytics.cpp:887-905 — void handleEndOfStream(::uint64_t pos)
+MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-84 — struct SOfflineAnalyticsSettings
+MM/MMServer/OfflineAnalytics.cpp:923-1015 — void sendReplicationStateEvent(MMSS::EReplicationState newState, ::uint64_t pos)
+MM/MMClient/DetectorEventFactory.cpp:1424-1429 — // The ownership of this object will be transferred to `CDetectorEvent`.
+MM/MMServer/OfflineAnalytics.cpp:221-272 — class CEventWriter : public NCommonNotification::IEventConsumerSink, public NUtils::CRefcountedImpl
+MM/MMServer/OfflineAnalytics.cpp:454-492 — result.factory = NMMSS::CreateDetectorEventFactoryForAppDataOfflineAnalytics(
+MM/MMServer/OfflineAnalytics.cpp:1018-1043 — std::string getCameraAccessPoint(NCorbaHelpers::IContainer* c, const std::string& storageSource) const
+NGP/Notification/EventDatabase/EventDatabase.cpp:804-815 — void CEventDatabase::PassEvents(const ORM::JsonEventSeq& seq)
+NBL/EventTransform.cpp:733-772 — out.set_guid(ToString(in.Id));
+NBL/EventTypeTraits.h:35-49 — template<>
+NBL/EventTypeTraits.h:327-337 — struct EventTypeTraits<::axxonsoft::bl::events::ReplicationStateEvent>
+NBL/NodeEventHistoryService.cpp:800-848 — auto range = copy_to<ORM::TimeRange>::from(req.body().range());
+P/events/Notification.proto:20-27 — EEventType event_type = 1;
+P/events/Notification.proto:124-132 — message PullEventsRequest
+NBL/NotifierImpl.h:192-219 — void runPullEventsWriter(
+MM/MMServer/OfflineAnalytics.cpp:248-263 — passEvent(messages, m_db);
+MM/MMServer/OfflineAnalytics.cpp:923-938 — void sendReplicationStateEvent(MMSS::EReplicationState newState, ::uint64_t pos)
+NBL/EventPermissions.cpp:57-71 — boost::optional<::axxonsoft::bl::security::EventPermissions> doBuildPermissions(::axxonsoft::bl::events::DetectorEvent const& t)
+MM/Detector2/FrameFactory.cpp:81-95 — ITV8::MFF::IMultimediaBuffer* FrameFactory::Create(ISample* sample)
+MM/MMClient/DetectorEventFactory.cpp:1404-1405 — std::string timestampStr(boost::posix_time::to_iso_string(timestamp));
+MM/MMClient/DetectorEventFactory.cpp:1424-1429 — // The ownership of this object will be transferred to `CDetectorEvent`.
+MM/MMClient/DetectorEventFactory.cpp:1554-1572 — void CDetectorEventFactory::SendContextReset()
+P/events/Events.proto:443-474 — message DetectorEvent //JE_Type = 0
+NBL/EventPermissions.cpp:74-92 — boost::optional<::axxonsoft::bl::security::EventPermissions> doBuildPermissions(::axxonsoft::bl::events::Alert const& t)
+C/api/openapi.json:15501-15513 — "alarms": {
+P/vmda/Query.proto:103-104 — // Filter by track label (case-insensitive substring match).
+MM/MMServer/OfflineAnalytics.cpp:230-272 — virtual void ProcessEvents(const Notification::Events& events)
+MM/MMClient/DetectorEventFactory.cpp:1424-1429 — // The ownership of this object will be transferred to `CDetectorEvent`.
+DP/CoreDetector.rep:91-93 — <event id="MotionDetected" name="MotionDetected" xsi:type="DetectorTwoPhaseEventType"/>
+NGP/Notification/EventDatabase/CEventWriter.h:21-22 — const size_t DEQUE_ROWS_LIMIT = 52000;
+NGP/Notification/EventDatabase/CEventWriter.cpp:54-72 — void CEventWriter::Write(const boost::any& row)
+C/api/BACKEND.md:235 — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+C/api/BACKEND.md:235 — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+MM/MMServer/OfflineAnalytics.cpp:566-569 — if (!m_analyzersInitialized)
+MM/MMServer/OfflineAnalytics.cpp:454-468 — result.factory = NMMSS::CreateDetectorEventFactoryForAppDataOfflineAnalytics(
+MM/MMServer/OfflineAnalytics.cpp:479-513 — Analyzer createAnalyzerNoAppData(NCorbaHelpers::IContainerNamed* container,
+MM/MMServer/OfflineAnalytics.cpp:837-884 — for (const auto& p : m_settings.settingsProviders)
+NBL/DetectorConfigurator.cpp:1295-1336 — if (!parsedUnitId.UnitPath.empty())
+DP/CoreDetector.rep:82-88 — <visualElement id="MotionDetection_mask">
+NBL/OfflineAnalyticsConfig.cpp:249-257 — virtual void ChangeUnit(const bl::config::Unit* changed,
+P/vmda/Query.proto:107-116 — // Search for objects moving in specified area.
+C/api/openapi.json:15881-15894 — "params": {
+NBL/DetectorConfigurator.cpp:1273-1301 — const auto parsedUnitId = FullUnitId::FromString(changed->uid());
+NBL/OfflineAnalyticsConfig.cpp:249-257 — virtual void ChangeUnit(const bl::config::Unit* changed,
+C/api/openapi.json:4404-4410 — "operationId": "createArchiveScan",
+NBL/VMDAService.cpp:78-107 — void ensureHasPrivileges(NGrpcHelpers::RpcContext const& ctx)
+NBL/VMDAService.cpp:148-187 — void CleanupHandler(
+NBL/VMDAService.cpp:199-222 — void ExecuteQueryHandler(
+NBL/VMDAService.cpp:225-301 — void ExecuteQueryTypedHandler(
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:516-580 — NVMDA::PQueryResultsIterator ExecuteQuery(
+NBL/NodesConfigurator.cpp:288-313 — bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/NodesConfigurator.cpp:342-345 — else if (added->type() == UNIT_TYPE_OFFLINE_ANALYTICS)
+NBL/OfflineAnalyticsConfig.cpp:347-410 — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+NBL/ConfigurationService.cpp:2695-2734 — void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+NBL/ConfigurationService.cpp:2800-2855 — void scheduleChangeUnits(const bl::config::ChangeConfigRequest& req,
+NBL/OfflineAnalyticsConfig.cpp:240-274 — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/ArchiveConfigurator.cpp:1018-1034 — bool PrepareAddUnit(const std::string& parent, const bl::config::Unit* added, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/ArchiveConfigurator.cpp:1088-1097 — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/ArchiveConfigurator.cpp:1164-1174 — virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/ArchiveConfigurator.cpp:1864-1905 — void prepareAddReplication(bl::config::Unit const* added, BatchLoader& loader) const
+NBL/NodeService.cpp:1536-1556 — auto session = m_permissions->GetReader(ctx.client_metadata());
+NBL/BackupSourceService.cpp:70-110 — void ensureHasPrivileges(const google::protobuf::RepeatedPtrField<std::string>& accessPoints, NGrpcHelpers::RpcContext const& ctx) const
+NBL/BackupSourceService.cpp:201-217 — void MakeBackupHandler(
+NBL/BackupSourceService.cpp:259-275 — void IsBackupInProgressHandler(
+NBL/BackupSourceService.cpp:301-317 — void CancelBackupHandler(
+NBL/BackupSourceService.cpp:346-362 — void GetRestProgressHandler(
+C/api/BACKEND.md:230 — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+NBL/ConfigurationService.cpp:2695-2734 — void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+NBL/BackupSourceService.cpp:70-110 — void ensureHasPrivileges(const google::protobuf::RepeatedPtrField<std::string>& accessPoints, NGrpcHelpers::RpcContext const& ctx) const
+NBL/OfflineAnalyticsConfig.cpp:347-417 — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+NGP/vmda2/vmda2.cpp:219-237 — const auto numCores = std::max(NRuntimeConfig::CEnvar::NgpHardwareConcurrency(), 4U);
+NGP/vmda2/SearchSession.cpp:53-69 — m_statisticsCollector->OnQueryStarted();
+NGP/vmda2/SearchSession.cpp:120-129 — SearchCompletionCode doExecQueryUnsafe(const std::string& tableName,
+NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:275-308 — CompletionCode GetNextPortion(std::function<void(axxonsoft::bl::vmda::Interval&)> const& resultCb, size_t limit)
+NBL/VMDAService.cpp:305-320 — auto getNextPortionOp = [&]()
+MM/DeviceIpint_3/EmbeddedStorage.cpp:27 — const uint32_t MAX_SUPPORTED_ENDPOINTS_COUNT = 1000u;
+MM/DeviceIpint_3/EmbeddedStorage.cpp:68-89 — class CEndpointConnectionsManager : public virtual NLogging::WithLogger
+MM/DeviceIpint_3/EmbeddedStorage.cpp:419-424 — auto requester = ITV8::contract_cast<ITV8::GDRV::IAllowedConnectionsRequester>(storageDevice);
+MM/DeviceIpint_3/StorageSource.cpp:850-885 — std::string StorageSource::checkAbilityToRegisterReader(const std::string& readreserName, MMSS::EEndpointReaderPriority priority)
+NBL/ArchiveSupport.cpp:536-585 — void GetHistory2Handler(
+NBL/ArchiveSupport.cpp:619-707 — void GetHistoryStreamHandler(
+MM/DeviceIpint_3/StorageSource.cpp:486-529 — ::MMSS::HistoryResult StorageSource::GetHistory2(::MMSS::HistoryScanMode mode, ::CORBA::LongLong timeFrom,
+NGP/vmda/Database.cpp:1860-1865 — const auto lowTime(
+C/api/openapi.json:15717-15748 — "properties": {
+NGP/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:35-63 — auto cm = client->GetConnectionManager();
+NGP/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:77-124 — auto cm = client->GetConnectionManager();
+NBL/ArchiveSupport.cpp:564-585 — auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+NBL/ConfigurationService.cpp:146-174 — std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRequest const&)> on_changeconfig_error(
+MM/MMServer/OfflineAnalytics.cpp:560-591 — try
+docs/plans/большой-домен.md:103-108 — Сейчас загрузчик читает детей всех узлов одним потоковым запросом через обёртку `ListUnits` (`internal/index/load.go:65`) и каналы всех камер одним запросом через `ListUnitsByAccessPoints` (`internal/index/load.go:297`); обёртка склеивает порции в один ответ, и предел 4 МиБ у бакенда действует на каждое сообщение, а не на склейку. На 10 000 камер ответ с детьми узлов больше 4 МиБ, и адаптер получает `ResourceExhausted` (`docs/dev-notes/журнал-исполнителей/2026-11.md:355`). В замере A3 на 250 000 камер текст ошибки был другой — «NGP недоступен» (`W/a3-замер.out.txt:4`). **Повтор 2026-11-21 снял эту загадку:** загрузка детей узлов падает с `ResourceExhausted` (`W/bd-замер-до.out.txt:4`), то есть причина в пределе 4 МиБ, а не в сроке 3 с. Прежняя гипотеза о сроке (для истории): срок 3 с: унарные вызовы получают его от `timeoutInterceptor` (`internal/ngp/conn.go:24`, `:112-121`), пачку каналов ограничивает `context.WithTimeout(ctx, 3*time.Second)` (`internal/index/load.go:296`); адаптер переводит истечение срока в этот текст (`internal/ngp/errors.go:45-46`). Срок остаётся задачей БД-5, но не причиной отказа.
+NGP/Primitives/GrpcHelpers/src/ConnectionManager.cpp:66-67 — channelArgs.SetMaxReceiveMessageSize(NRuntimeConfig::CEnvar::GrpcMaxReceiveMessageLength());
+NGP/Vendor/RuntimeConfig/src/Envar.cpp:1067-1078 — int CEnvar::GrpcMaxReceiveMessageLength()
+NBL/VMDAService.cpp:25-27 — const int VMDA_REQUEST_TIMEOUT = 50000;
+NBL/VMDAService.cpp:305-320 — auto getNextPortionOp = [&]()
+P/vmda/Query.proto:18-23 — message Interval
+NBL/EventSender.cpp:33-62 — std::deque<PEvents> SplitToChunksImpl(PEvents in)
+NGP/Notification/CommonNotificationCpp/src/EventSendWorker.cpp:55-59 — size_t GetChunkedEventsMaxLength()
+C/api/openapi.json:15717-15748 — "properties": {
+NBL/ArchiveSupport.cpp:655-706 — auto sleepIfTryLater = NUtils::CreateConstantTimeoutGenerator(10s);
+NBL/VMDAService.cpp:305-359 — auto getNextPortionOp = [&]()
+notes/13-проверка-документа-11-и-сравнение-с-10.md:147 — | F-23 | VMDA + скользящие окна полностью реализует ArchiveWatch | Не доказано | Не показаны источник edge-детекции, keep:hits, through и overrun |
+notes/14-архитектура-и-решения.md:118 — | 17 | ArchiveWatch поверх VMDA не доказан (`:364-372`, F-23) | Объявлять только после вертикального сценария keep:hits с перезапуском. Тест T-16 | 3.6 |
+notes/10-путь-к-единому-openapi-v2.md:364-370 — | `ArchiveWatch` | Новый ArchiveWatchService.Watch | id/deviceId/detectorKind/start/keep/enabled/params/mask/alarms/labels/archiveId/timings — конфигурация; through/overrunSec — курсор; version — только конфигурация. | доработка NativeBL | /id (required); /deviceId (required); /detectorKind (required); /start (required, enum="now"/"earliest"); /keep (required, enum="none"/"hits"); /archiveId (required); /preSec (required); /postSec (required); /joinSec (required); /enabled (required); /params; /mask; /alarms (required); /labels (required); /through (required); /overrunSec (required); /version (required) | `/home/roman/Work/consolem/api/openapi.json:13409` |
+W2C/VMS/11-backend/data/mapping.tsv:537-560 — ArchiveScan	—	detjob/jobs	—	both	of its own cluster; outside the stack (V/11.4 N1.20)
+W2C/VMS/11-backend/ru/spec/11.4-backend.norms.md:589-598 — ### N1.20 Скан и обход архива
+NBL/OfflineAnalyticsConfig.cpp:320-417 — void AddOfflineAnalyticsFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* nodeUnit,
+MM/MMServer/OfflineAnalytics.cpp:652-692 — bool EstablishSourceConenction(const NCorbaHelpers::PContainerNamed& cont, NMMSS::IPullStyleSink* sink)
+MM/MMServer/OfflineAnalytics.cpp:887-910 — void handleEndOfStream(::uint64_t pos)
+NBL/ArchiveSupport.cpp:379-429 — void CreateReaderEndpointHandler(
+NBL/ArchiveSupport.cpp:439-459 — MMSS::StorageSource_var storage = NCorbaHelpers::ResolveServant<MMSS::StorageSource>(cont.Get(), req.access_point(), TIMEOUT);
+C/api/BACKEND.md:235 — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+NBL/OfflineAnalyticsConfig.cpp:320-374 — void AddOfflineAnalyticsFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* nodeUnit,
+MM/DeviceIpint_3/StorageSource.cpp:320-375 — ::MMSS::StorageEndpoint_ptr StorageSource::GetSourceReaderEndpoint(const char * ptBeginTime,
+MM/MMServer/OfflineAnalytics.cpp:560-576 — try
+MM/MMServer/OfflineAnalytics.cpp:923-1015 — void sendReplicationStateEvent(MMSS::EReplicationState newState, ::uint64_t pos)
+P/archive/BackupSource.proto:46-86 — message MakeBackupRequest
+MM/MMServer/StorageBackupSource.cpp:74-105 — MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+MM/MMServer/StorageBackupSource.cpp:327-389 — bool CBackupSource::NextInterval(boost::posix_time::ptime& beginTime, boost::posix_time::ptime& endTime)
+docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md:78-92 — ### Исполнитель (П1)
+docs/adr/032-schedule-executor-gate-zones/032-schedule-executor-gate-zones.md:105-109 — ### Личность исполнителя
+MM/MMServer/StorageBackupSource.cpp:74-105 — MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+NBL/NodesConfigurator.cpp:336-345 — else if (added->type() == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+NBL/OfflineAnalyticsConfig.cpp:320-374 — void AddOfflineAnalyticsFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* nodeUnit,
+MM/MMServer/OfflineAnalytics.cpp:560-576 — try
+MM/MMServer/OfflineAnalytics.cpp:230-263 — virtual void ProcessEvents(const Notification::Events& events)
+MM/MMServer/OfflineAnalytics.cpp:454-492 — result.factory = NMMSS::CreateDetectorEventFactoryForAppDataOfflineAnalytics(
+NBL/NodeEventHistoryService.cpp:800-848 — auto range = copy_to<ORM::TimeRange>::from(req.body().range());
+NBL/ArchiveConfigurator.cpp:1915-1922 — const bool constantReplication = getPropertyBoolOrDefault(added->properties(), PROP_CONSTANT_REPLICATION, false);
+NBL/BackupSourceService.cpp:201-256 — void MakeBackupHandler(
+NBL/ArchiveSupport.cpp:536-585 — void GetHistory2Handler(
+MM/MMServer/StorageBackupSource.cpp:327-389 — bool CBackupSource::NextInterval(boost::posix_time::ptime& beginTime, boost::posix_time::ptime& endTime)
+NBL/OfflineAnalyticsConfig.cpp:65-76 — void saveMetaConf(nis::SMetaConfig& out) const
+MM/MMServer/OfflineAnalytics.cpp:941-1015 — boost::posix_time::ptime requestLastTs(NCorbaHelpers::PContainerNamed cont)
+MM/MMServer/StorageBackupSource.cpp:24-35 — , m_reserveSourceName(reserveSourceName)
+MM/MMServer/StorageBackupSource.cpp:74-119 — MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+MM/MMServer/StorageBackupSource.h:125-139 — private:
+MM/MMServer/OfflineAnalytics.cpp:660-690 — // Create EndOffStreanHandlerFilter - this filter calls special callback when
+MM/MMServer/OfflineAnalytics.cpp:1104-1120 — ::NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder)
+MM/MMClient/DetectorEventFactory.cpp:1424-1429 — // The ownership of this object will be transferred to `CDetectorEvent`.
+MM/MMServer/StorageBackupSource.cpp:145-172 — MMSS::GetRestProgressReply CBackupSource::GetRestProgress(CORBA::LongLong time)
+NBL/OfflineAnalyticsConfig.cpp:195-224 — virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+NBL/ArchiveSupport.cpp:439-459 — MMSS::StorageSource_var storage = NCorbaHelpers::ResolveServant<MMSS::StorageSource>(cont.Get(), req.access_point(), TIMEOUT);
+NBL/ArchiveSupport.cpp:572-585 — MMSS::StorageSource_var storage = NCorbaHelpers::ResolveServant<MMSS::StorageSource>(cont.Get(), req.access_point(), TIMEOUT);
+NBL/OfflineAnalyticsConfig.cpp:347-417 — std::string AddOfflineAnalyticsUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const ::axxonsoft::bl::config::Unit* added,
+NBL/VMDAService.cpp:330-354 — try
+NBL/OfflineAnalyticsConfig.cpp:259-274 — virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/ArchiveSupport.cpp:564-585 — auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+NBL/EventTypeTraits.h:35-49 — template<>
+NBL/NodeEventHistoryService.cpp:800-848 — auto range = copy_to<ORM::TimeRange>::from(req.body().range());
+NBL/ArchiveSupport.cpp:553-585 — auto toGRPCResult = [](MMSS::HistoryResult hr) {
+MM/MMServer/OfflineAnalytics.cpp:887-920 — void handleEndOfStream(::uint64_t pos)
+MM/MMServer/OfflineAnalytics.cpp:923-1015 — void sendReplicationStateEvent(MMSS::EReplicationState newState, ::uint64_t pos)
+NBL/ArchiveSupport.cpp:572-585 — MMSS::StorageSource_var storage = NCorbaHelpers::ResolveServant<MMSS::StorageSource>(cont.Get(), req.access_point(), TIMEOUT);
+MM/MMServer/OfflineAnalytics.cpp:941-1015 — boost::posix_time::ptime requestLastTs(NCorbaHelpers::PContainerNamed cont)
+P/archive/BackupSource.proto:35-56 — message BackupTimeInterval
+NBL/OfflineAnalyticsConfig.cpp:240-257 — virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+NBL/ArchiveConfigurator.cpp:2747-2761 — const auto& props = changed->properties();
+NBL/OfflineAnalyticsConfig.cpp:259-274 — virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+P/archive/BackupSource.proto:58-66 — message CancelBackupResponse
+NBL/ComponentConverter.cpp:263-278 — void fillArchive(
+NBL/NodeService.cpp:339-377 — virtual void operator()(const NComponents::StorageSource& s)
+C/api/openapi.json:4071 — "operationId": "listArchiveWatches",
+C/api/openapi.json:4149-4155 — "operationId": "createArchiveWatch",
+C/api/openapi.json:4196 — "operationId": "patchArchiveWatch",
+C/api/openapi.json:4272 — "operationId": "deleteArchiveWatch",
+C/api/openapi.json:4326 — "operationId": "listArchiveScans",
+C/api/openapi.json:4404-4410 — "operationId": "createArchiveScan",
+C/api/openapi.json:4451 — "operationId": "deleteArchiveScan",
+C/api/openapi.json:15408-15912 — "ArchiveWatch": {
+C/api/BACKEND.md:230-235 — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+tests/acceptance/manifest.yaml:77-79 — listArchiveScans: {prototype: "3.5", status: planned}
+C/api/BACKEND.md:235 — - **Обход и скан архива.** Обход — задача без конца: детектор смотрит архив устройства, поток на сервер не идёт, поэтому камере нужно встроенное хранилище, своё или регистратора. Один на камеру и вид. `keep: hits` сохраняет минуты вокруг находок в `archiveId` этой камеры; архив сняли — обход остаётся с `keep: none`. Скан кончается: `result {end, covered, asked, events, partial}`, итог — `entity.changed` с `kind: archiveScan`. У обоих `mask`, `alarms`, `labels`, `params`. `mask` — зона того же вида, что `zone` детектора, форма берёт её у детектора камеры; `labels` по умолчанию пусты, значение ставит бэкенд. Встроенный сервер считает итог от длины отрезка: 1 событие на 10 минут. В стопку отката задачи не входят: это не настройка оборудования.
+notes/14-архитектура-и-решения.md:118 — | 17 | ArchiveWatch поверх VMDA не доказан (`:364-372`, F-23) | Объявлять только после вертикального сценария keep:hits с перезапуском. Тест T-16 | 3.6 |
+C/api/BACKEND.md:230 — - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы живут в кластере записи, `POST` — `422 NOT_SUPPORTED`, `field: deviceId`. Создание требует `edit` на камеру, правка и снятие — `admin`: иначе `403 PERMISSION_DENIED`, признака в контракте нет, форма показывает отказ и перечитывает список. Встроенный сервер права на камеру не считает: `admin` — администратор или `DEVICES_SETUP`.
+NBL/ArchiveConfigurator.cpp:1915-1922 — const bool constantReplication = getPropertyBoolOrDefault(added->properties(), PROP_CONSTANT_REPLICATION, false);
+P/events/Events.proto:443-474 — message DetectorEvent //JE_Type = 0
+MM/MMClient/DetectorEventFactory.cpp:1424-1429 — // The ownership of this object will be transferred to `CDetectorEvent`.
+proto/ngp/PIN:1 — commit=034b26a545
+api/PIN:1-2 — commit=0736254
+P/vmda/VMDA.proto: 4 RPC
+P/archive/BackupSource.proto: 5 RPC
+DetectorPack: 4 файлов .rep, совпадений с offline/archive/off-line: 0
+Контракт: 7 операций, 6 схем
+Итог: опор 95, ссылок 318, расхождений 0

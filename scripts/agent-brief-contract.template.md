@@ -18,6 +18,6 @@
 - самопроверка скриптом: расхождений 0;
 - <особые требования: таблица тестов, прогон `simulate_caps.py`, список данных без источника в NGP>
 
-<!-- Запуск: KIMI_AGENT=contract-analyst KIMI_EFFORT=high KIMI_TIMEOUT=1800 scripts/kimi-run.sh contract-<прототип> <brief.md>
-Правила роли и форма заметки — в .kimi-code/agents/contract-analyst.md и навыке contract-research: в brief их не повторяй.
+<!-- Запуск: CODEX_AGENT=contract-analyst CODEX_EFFORT=high scripts/codex-run.sh contract-<прототип> <brief.md> (запасной — KIMI_AGENT=contract-analyst scripts/kimi-run.sh)
+Правила роли и форма заметки — в .agents/roles/contract-analyst.md и навыке contract-research: в brief их не повторяй.
 Раунд исправлений (тот же slug): только «Раунд N: замечания» — «заметка:строка → что сделать» — и приёмка. -->
