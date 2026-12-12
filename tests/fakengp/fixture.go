@@ -208,6 +208,7 @@ type Store struct {
 	Licenses         []License
 	Files            []FoundFile // файлы и папки томов вне конфигурации (findVolumes)
 	PosDevices       []PosDevice // кассы: DeviceIpint с TextEventSource (X9)
+	journal          []journalRecord
 	// HistoryBegin — начало записи StorageSource привязки по depthDays набора, мс NGP.
 	HistoryBegin map[string]int64
 	depthDays    map[string]float64 // status.observed.depthDays камер набора
@@ -244,8 +245,9 @@ type fixtureRole struct {
 }
 
 type fixtureFile struct {
-	Timezone   string `json:"timezone"`
-	CapturedAt string `json:"capturedAt"`
+	Timezone   string                `json:"timezone"`
+	CapturedAt string                `json:"capturedAt"`
+	Journal    []fixtureJournalEntry `json:"journal"`
 	Reference  struct {
 		Capabilities struct {
 			Features []string `json:"features"`
@@ -485,6 +487,9 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 		}
 	}
 	if err := st.buildTree(f.Stand.HiddenIDs); err != nil {
+		return nil, err
+	}
+	if err := st.seedJournal(f.Journal, shift); err != nil {
 		return nil, err
 	}
 	st.seedFoundFiles()

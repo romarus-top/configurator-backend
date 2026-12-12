@@ -24,6 +24,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 
 	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	auditpb "configurator-backend/gen/ngp/axxonsoft/bl/audit"
 	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	bookmarkspb "configurator-backend/gen/ngp/axxonsoft/bl/bookmarks"
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
@@ -179,6 +180,11 @@ type token struct {
 	expires time.Time
 }
 
+type callOrigin struct {
+	Method  string `json:"method"`
+	Address string `json:"address"`
+}
+
 // Server — состояние поддельного NGP: учётки, пароль и выданные токены.
 // Токены лежат в Server, а не в gRPC-сервере: они переживают перезагрузку набора.
 type Server struct {
@@ -200,6 +206,7 @@ type Server struct {
 	mmexport.UnimplementedExportServiceServer
 	ptz.UnimplementedTelemetryServiceServer
 	eventspb.UnimplementedEventHistoryServiceServer
+	auditpb.UnimplementedAuditEventInjectorServer
 	logicpb.UnimplementedLogicServiceServer
 
 	opts     Options
@@ -214,6 +221,7 @@ type Server struct {
 	// currentNode — узел, заданный /control/current-node; пусто — по набору. Под mu.
 	currentNode string
 	calls       map[string]int
+	callOrigins []callOrigin
 	kv          map[string]sharedKVEntry
 	kvSeq       uint64
 	control     controlState
@@ -252,6 +260,8 @@ type Server struct {
 	telemetryPresets map[string]map[int32]*ptz.Preset
 	// textEvents — журнал текстовых событий POS; под mu.
 	textEvents []*eventspb.TextEvent
+	// journal — история ReadEvents и ручки неполноты; под mu.
+	journal journalState
 	// textSamples — источники, у которых в журнале пока только пример чека; под mu.
 	textSamples map[string]bool
 	// security — модель SecurityService и объектные ACL по узлам; под mu.
@@ -311,6 +321,7 @@ func New(opts Options) *Server {
 		tokens:           map[string]token{},
 		users:            append([]User(nil), opts.Users...),
 		calls:            map[string]int{},
+		journal:          journalState{auditDelay: defaultJournalAuditDelay},
 		kv:               map[string]sharedKVEntry{},
 		notifier:         newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
 		replica:          newReplicaState(),
@@ -337,6 +348,10 @@ func New(opts Options) *Server {
 func (s *Server) Calls() map[string]int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.copyCallsLocked()
+}
+
+func (s *Server) copyCallsLocked() map[string]int {
 	calls := make(map[string]int, len(s.calls))
 	for method, count := range s.calls {
 		calls[method] = count
@@ -356,6 +371,7 @@ func (s *Server) ResetCalls() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	clear(s.calls)
+	s.callOrigins = nil
 }
 
 // Load заменяет данные набором атомарно. Выданные токены не сбрасываются.
@@ -366,6 +382,7 @@ func (s *Server) Load(st *Store) error {
 	}
 	s.mu.Lock()
 	s.store = st
+	s.journal = journalState{records: append([]journalRecord(nil), st.journal...), auditDelay: defaultJournalAuditDelay}
 	s.resetSecurityLocked(st)
 	s.seedPosSamplesLocked()
 	st.seedConfigETags()
@@ -459,6 +476,7 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	mmexport.RegisterExportServiceServer(gs, s)
 	ptz.RegisterTelemetryServiceServer(gs, s)
 	eventspb.RegisterEventHistoryServiceServer(gs, s)
+	auditpb.RegisterAuditEventInjectorServer(gs, s)
 	eventspb.RegisterDomainNotifierServer(gs, s.notifier)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
 	logicpb.RegisterLogicServiceServer(gs, logicServer{s: s})
@@ -493,7 +511,7 @@ func (s *Server) unaryAuth(ctx context.Context, req any, info *grpc.UnaryServerI
 	if err := s.check(ctx, info.FullMethod); err != nil {
 		return nil, err
 	}
-	s.recordCall(info.FullMethod)
+	s.recordCall(ctx, info.FullMethod)
 	if err := s.consumeFailNext(info.FullMethod); err != nil {
 		return nil, err
 	}
@@ -507,7 +525,7 @@ func (s *Server) streamAuth(srv any, ss grpc.ServerStream, info *grpc.StreamServ
 	if err := s.check(ss.Context(), info.FullMethod); err != nil {
 		return err
 	}
-	s.recordCall(info.FullMethod)
+	s.recordCall(ss.Context(), info.FullMethod)
 	if err := s.consumeFailNext(info.FullMethod); err != nil {
 		return err
 	}
@@ -517,10 +535,14 @@ func (s *Server) streamAuth(srv any, ss grpc.ServerStream, info *grpc.StreamServ
 	return h(srv, ss)
 }
 
-func (s *Server) recordCall(method string) {
+func (s *Server) recordCall(ctx context.Context, method string) {
+	origin := requestOriginAddress(ctx)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.calls[method]++
+	if origin != "" {
+		s.callOrigins = append(s.callOrigins, callOrigin{Method: method, Address: origin})
+	}
 }
 
 func (s *Server) delay(ctx context.Context) error {

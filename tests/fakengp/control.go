@@ -166,9 +166,20 @@ func (s *Server) ControlHandler() http.Handler {
 		state.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})
-	mux.HandleFunc("GET /control/calls", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /control/calls", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(s.Calls()); err != nil {
+		var calls any
+		if r.URL.Query().Get("details") == "1" {
+			s.mu.Lock()
+			calls = struct {
+				Counts  map[string]int `json:"counts"`
+				Origins []callOrigin   `json:"origins"`
+			}{s.copyCallsLocked(), append([]callOrigin{}, s.callOrigins...)}
+			s.mu.Unlock()
+		} else {
+			calls = s.Calls()
+		}
+		if err := json.NewEncoder(w).Encode(calls); err != nil {
 			slog.Error("fakengp: не удалось записать счётчики RPC", "error", err)
 		}
 	})
@@ -176,6 +187,7 @@ func (s *Server) ControlHandler() http.Handler {
 		s.ResetCalls()
 		w.WriteHeader(http.StatusNoContent)
 	})
+	s.registerJournalControls(mux)
 	// UNVERIFIED: управление временем и внешним читателем поиска — интерфейс подделки, не NGP.
 	mux.HandleFunc("POST /control/discovery", s.controlDiscovery)
 	mux.HandleFunc("POST /control/license", s.controlLicense)

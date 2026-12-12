@@ -1,0 +1,394 @@
+[
+  {
+    "id": "audio",
+    "label": {
+      "key": "event.audio",
+      "text": "Детектор: звук",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.aggression",
+    "label": {
+      "key": "event.audio.aggression",
+      "text": "Звук: агрессия",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.babyCry",
+    "label": {
+      "key": "event.audio.babyCry",
+      "text": "Звук: плач ребёнка",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.dogBark",
+    "label": {
+      "key": "event.audio.dogBark",
+      "text": "Звук: лай собаки",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.glassBreak",
+    "label": {
+      "key": "event.audio.glassBreak",
+      "text": "Звук: бьётся стекло",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.gunshot",
+    "label": {
+      "key": "event.audio.gunshot",
+      "text": "Звук: выстрел",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.lost",
+    "label": {
+      "key": "event.audio.lost",
+      "text": "Звук пропал",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.noise",
+    "label": {
+      "key": "event.audio.noise",
+      "text": "Шум",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.signal",
+    "label": {
+      "key": "event.audio.signal",
+      "text": "Звуковой сигнал",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.siren",
+    "label": {
+      "key": "event.audio.siren",
+      "text": "Звук: сирена",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "audio.smokeAlarm",
+    "label": {
+      "key": "event.audio.smokeAlarm",
+      "text": "Звук: пожарная сигнализация",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "barcode",
+    "label": {
+      "key": "event.barcode",
+      "text": "Детектор: штрихкод",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "count",
+    "label": {
+      "key": "event.count",
+      "text": "Детектор: число объектов вне порога",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "face.mask",
+    "label": {
+      "key": "event.face.mask",
+      "text": "Лицо закрыто: попытка обойти распознавание",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "fight",
+    "label": {
+      "key": "event.fight",
+      "text": "Детектор: драка",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "floating",
+    "label": {
+      "key": "event.floating",
+      "text": "Детектор: дрейфующий объект",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "handrail",
+    "label": {
+      "key": "event.handrail",
+      "text": "Нарушение: нет опоры за поручень",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "hands.up",
+    "label": {
+      "key": "event.hands.up",
+      "text": "Поднятые руки",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "indoor.over",
+    "label": {
+      "key": "event.indoor.over",
+      "text": "Детектор: людей в помещении больше порога",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "io.input",
+    "label": {
+      "key": "event.io.input",
+      "text": "Вход",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "light.changed",
+    "label": {
+      "key": "event.light.changed",
+      "text": "Источник света: состояние изменилось",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "meta.match",
+    "label": {
+      "key": "event.meta.match",
+      "text": "Мета-детектор: совпадение с запросом",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "money",
+    "label": {
+      "key": "event.money",
+      "text": "Детектор: оставленные деньги",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "neural.similar",
+    "label": {
+      "key": "event.neural.similar",
+      "text": "Нейротрекер: поиск похожих",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "neural.triggered",
+    "label": {
+      "key": "event.neural.triggered",
+      "text": "Нейротрекер: срабатывание",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "object.attributes",
+    "label": {
+      "key": "event.object.attributes",
+      "text": "Нейротрекер: распознаны атрибуты объекта",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "object.presence",
+    "label": {
+      "key": "event.object.presence",
+      "text": "Нейроклассификатор: объект в кадре",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "output.off",
+    "label": {
+      "key": "event.output.off",
+      "text": "Выход: выключился",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "output.on",
+    "label": {
+      "key": "event.output.on",
+      "text": "Выход: включился",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "people.close",
+    "label": {
+      "key": "event.people.close",
+      "text": "Люди стоят близко",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "person.down",
+    "label": {
+      "key": "event.person.down",
+      "text": "Упавший человек",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "person.sitting",
+    "label": {
+      "key": "event.person.sitting",
+      "text": "Сидящий человек",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "plate.unknown",
+    "label": {
+      "key": "event.plate.unknown",
+      "text": "Номер не распознан",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "pose",
+    "label": {
+      "key": "event.pose",
+      "text": "Детектор: опасная поза",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe",
+    "label": {
+      "key": "event.ppe",
+      "text": "Детектор: нет средств защиты",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe.body",
+    "label": {
+      "key": "event.ppe.body",
+      "text": "СИЗ: нет защиты тела",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe.feet",
+    "label": {
+      "key": "event.ppe.feet",
+      "text": "СИЗ: нет защиты ног",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe.hands",
+    "label": {
+      "key": "event.ppe.hands",
+      "text": "СИЗ: нет защиты рук",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe.head",
+    "label": {
+      "key": "event.ppe.head",
+      "text": "СИЗ: нет защиты головы",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe.legs",
+    "label": {
+      "key": "event.ppe.legs",
+      "text": "СИЗ: нет защиты голеней",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "ppe.other",
+    "label": {
+      "key": "event.ppe.other",
+      "text": "СИЗ: нет другой защиты",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "queue",
+    "label": {
+      "key": "event.queue",
+      "text": "Детектор: длинная очередь",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "replication.started",
+    "label": {
+      "key": "event.archive.replication.started",
+      "text": "Копирование записей: сервер начал забирать записи",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "shooter",
+    "label": {
+      "key": "event.shooter",
+      "text": "Стрелок",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "unit",
+    "label": {
+      "key": "event.unit",
+      "text": "Единица СКУД",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "vehicle.recognized",
+    "label": {
+      "key": "event.vehicle.recognized",
+      "text": "Автомобиль распознан",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "visitor.in",
+    "label": {
+      "key": "event.visitor.in",
+      "text": "Детектор: посетитель вошёл",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "visitor.out",
+    "label": {
+      "key": "event.visitor.out",
+      "text": "Детектор: посетитель вышел",
+      "lang": "ru"
+    }
+  },
+  {
+    "id": "water",
+    "label": {
+      "key": "event.water",
+      "text": "Детектор: уровень воды вне порога",
+      "lang": "ru"
+    }
+  }
+]
