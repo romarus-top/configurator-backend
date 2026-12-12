@@ -1,0 +1,498 @@
+== Опоры ==
+[ok] NBL/EventHistoryService.cpp:26 — add_unreachable_subjects
+[ok] NBL/EventHistoryService.cpp:58 — 1'000
+[ok] NBL/EventHistoryService.cpp:59 — 100
+[ok] NBL/EventHistoryService.cpp:235 — Write(resp)
+[ok] NBL/EventHistoryService.cpp:257 — returned += retPortionSize
+[ok] NBL/EventHistoryService.cpp:286 — numeric_limits
+[ok] NBL/EventHistoryService.cpp:294 — seconds(60)
+[ok] NBL/EventHistoryService.cpp:307 — ForwardingFanoutCallHandler handler
+[ok] NBL/EventHistoryService.cpp:328 — Finish
+[ok] NBL/EventHistoryService.cpp:360 — subjects().empty()
+[ok] NBL/EventHistoryService.cpp:378 — GetAvailableNodes
+[ok] NBC/FilterBuilder.h:55 — GetNodeNameEx(accessPoint)
+[ok] NBL/NodeEventHistoryService.cpp:171 — offset += results->length()
+[ok] NBL/NodeEventHistoryService.cpp:202 — CheckAccessGranted
+[ok] NBL/NodeEventHistoryService.cpp:736 — checkPermissions(result)
+[ok] NBL/NodeEventHistoryService.cpp:845 — static_cast<CORBA::ULong>
+[ok] NBL/NodeEventHistoryService.cpp:885 — ReadTextEvents
+[ok] NBL/NodeEventHistoryService.cpp:910 — boost::all
+[ok] NBL/NodeEventHistoryService.cpp:965 — ReadCount
+[ok] DB/CEventReader.cpp:297 — timestamp >= '{}' AND timestamp < '{}'
+[ok] DB/CEventReader.cpp:309 — filter.subjects
+[ok] DB/CEventReader.cpp:324 — AND subjects @>
+[ok] DB/CEventReader.cpp:377 — filter.textValues
+[ok] DB/CEventReader.cpp:390 —  OR event->
+[ok] DB/CEventReader.cpp:419 — ORDER BY timestamp
+[ok] DB/CEventReader.cpp:537 — tsVector.append(AND)
+[ok] DB/CFormalizer.cpp:351 — de.event_type() == "ObjectImageEvent"
+[ok] DB/EventSubscription.h:47 — m_callbackConfigurationExstension
+[ok] DB/EventSubscription.h:52 — m_callbackConfig()
+[ok] DB/EventSubscription.h:57 — m_callbackText
+[ok] DB/EventSubscription.h:74 — m_callbackConfigurationExstension
+[ok] DB/EventSubscription.h:89 — m_callbackConfigurationExstension
+[ok] DB/EventSubscription.h:195 — ExcludeMask
+[ok] DB/EventDatabase.cpp:962 — Is<axxonsoft::bl::events::TextEvent>
+[ok] DB/CEventWriter.cpp:246 — ExecAndCommit
+[ok] DB/SchemaController.cpp:25 — NEW.event->'body'->>'timestamp'
+[ok] DB/SchemaController.cpp:60 — NEW.event->'body'->'guid'
+[ok] DB/SchemaController.cpp:348 — UNIQUE INDEX
+[ok] DB/SchemaController.cpp:349 — UNIQUE INDEX
+[ok] NBL/EventTransform.cpp:2650 — mutable_user()->set_name
+[ok] NBL/EventTransform.cpp:2654 — set_ip_address
+[ok] NBL/EventTransform.cpp:2720 — true
+[ok] NBL/Localizer.cpp:2631 — HIDDEN_PARAMETER_LOCALIZED_VALUE
+[ok] NBL/ConfigurationService.cpp:2623 — ctx.originAddress()
+[ok] NBL/SecurityService.cpp:3958 — reportAudit
+[ok] NBL/LogicService.cpp:1436 — m_auditor->Send
+[ok] NBL/AuthenticateService.cpp:126 — ctx.originAddress()
+[ok] NBL/AuthenticateService.cpp:1036 — m_auditor->UserLogin
+[ok] NBL/audit/src/AuditController.cpp:326 — AE_JOURNAL_EXPORT
+[ok] NBL/audit/src/AuditController.cpp:477 — session->GetLogin()
+[ok] NBL/audit/src/AuditController.cpp:534 — microsec_clock::universal_time()
+[ok] NBL/AuditInjectionService.cpp:103 — NgpJournalExport(getSession(ctx)
+[ok] NBL/AuditInjectionService.cpp:167 — GetReader
+[ok] GH/NgpMetadata.cpp:160 — FORWARDED_IP
+[ok] GH/NgpMetadata.cpp:162 — REAL_IP
+[ok] GH/NgpMetadata.cpp:164 — REQUEST_ORIGIN_ADDRESS
+[ok] GH/RpcContext.cpp:54 — peer()
+[ok] HP/AuditPlugin.cpp:46 — FEATURE_ACCESS_SYSTEM_JOURNAL
+[ok] NBL/EventPermissions.h:20 — RestrictedEvents_t
+[ok] NBL/EventPermissions.cpp:70 — CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] DB/CEventCleaner.cpp:28 — 30 * 24
+[ok] DB/CEventCleaner.cpp:119 — retention_period().seconds()
+[ok] DB/CEventCleaner.cpp:203 — doCleanUp("t_text"
+[ok] NBL/src/services/ExternalDetectorService.cpp:110 — RaiseOnePhaseEvent
+[ok] DRV/Ipint.Virtual.rep:169 — event id="motion"
+[ok] C/api/openapi.json:2901 — "listJournal"
+[ok] C/api/openapi.json:3325 — "exportJournal"
+[ok] C/api/openapi.json:3534 — "listJournalKinds"
+[ok] C/tests/api-journal.js:208 — "jexport"
+Опор: 69
+
+== Типы и поля ==
+ET_ACFAEvent | t_event | P/events/Events.proto:1815-1868 | guid, uid, timestamp, node_info, object_id, root_object_id, event, state, phase, description, localized_string
+ET_Alert | t_event | P/events/Events.proto:1493-1517 | guid, timestamp, node_info, camera, archive, required_comment, initiator_type, reason_mask, initiator, states, macro, detector
+ET_AlertState | t_event | P/events/Events.proto:1433-1481 | guid, timestamp, node_info, camera, alert_id, offset, state, severity, reviewer_type, reviewer, priority, user_roles, escalate_comment, bookmark, initiator_type, macro_name, macro_initiator_type, detector_event_type
+ET_ArchiveReplicationProgressEvent | t_event | P/events/Events.proto:1528-1550 | object_id, timestamp, position_ts, state, begin_time, end_time, guid, source_archive, storage_archive, origin
+ET_Audit | t_event | P/events/Events.proto:224-370 | guid, timestamp, operation, node_info, user, ip_address, components, macro, params
+ET_Bookmark | отдельная поддержка, вне счёта подписки | P/events/Events.proto:1399-1428 | guid, timestamp, node_info, is_protected, access_level, camera, archive, alert_id, group_id, boundary, user, range, geometry, message, boundary_deprecated, geometry_deprecated
+ET_CameraArmStateEvent | t_event, t_internal | P/events/Events.proto:1302-1316 | guid, timestamp, state, initiator, node_info, camera
+ET_CounterEvent | t_internal | P/events/Events.proto:1318-1339 | guid, timestamp, counter, node, reason, increase, decrease, active, trigger
+ET_CpuOverloadedEvent | t_event | P/events/Events.proto:381-394 | guid, timestamp, node_info, overload_level
+ET_DetectorEvent | t_event | P/events/Events.proto:443-980 | guid, timestamp, state, origin_deprecated, origin_ext, offline_analytics_source, detector_deprecated, detector_ext, node_info, event_type, multi_phase_id, detectors_group, details, data
+ET_ExportEvent | t_event | P/mmexport/ExportEvent.proto:8-19 | guid, timestamp, session, state, user_id, user_name, user_roles
+ET_HidEvent | t_event | P/events/Events.proto:1946-1968 | guid, timestamp, node_info, state
+ET_IntegrityEvent | t_event | P/events/Events.proto:1905-1944 | guid, timestamp, state, node_info, manifests
+ET_IpDeviceStateChangedEvent | t_event | P/events/Events.proto:1177-1211 | object_id_deprecated, timestamp, state, guid, object_id_ext, node_info, prev_timestamp, extra
+ET_LDAPSynchronizationStateChangedEvent | t_event | P/events/Events.proto:1156-1175 | state, last_successful_synchronization, timestamp, node_info
+ET_LoosingVmdaData | t_event | P/events/Events.proto:1807-1813 | guid, timestamp, node_info, object_id
+ET_MacroEvent | t_event | P/events/Events.proto:1213-1291 | guid, timestamp, node_info, camera, macro, initiator_type, action_type, phase, event_id, initiator_name
+ET_NotificationExternal | t_event | P/events/Events.proto:1003-1022 | guid, timestamp, notifier, node_info, type, subject, message, recipients, attachments
+ET_PTZEvent | t_event | P/events/Events.proto:1360-1392 | guid, timestamp, node_info, camera, telemetry, reason, preset, subject_name, subject_type
+ET_ReplicationStateEvent | t_internal | P/events/Events.proto:1768-1782 | guid, timestamp, replica, state
+ET_StateControlStateChangeEvent | t_event | P/events/Events.proto:1041-1067 | guid, timestamp, object_id, parent_source, node_info, new_state, media
+ET_StorageVolumeHealth | t_event | P/events/Events.proto:982-1001 | guid, timestamp, archive, node_info, volume_id, state
+ET_TextEvent | t_text | P/events/Events.proto:1870-1903 | guid, timestamp, node_info, text_source, entirety, group_id, linked_cameras, links, data
+ET_TimeSyncEvent | t_event | P/events/Events.Internal.proto:58-64 | guid, ntp, timestamp, node_name
+ET_UserLockedEvent | t_event | P/events/Events.proto:372-379 | guid, timestamp, node_info, username, attempts_number
+Типов в явной подписке: 25
+Хранимых типов в явной подписке: 24 (t_event: 21, t_internal: 3, t_text: 1)
+RPC EventHistoryService: 14
+
+== Ссылки ==
+[ok] notes/14-архитектура-и-решения.md:120 — | 19 | 8.5 не нужна (`:311-326`) | Убрать 8.5 из плана правок. Вместо неё — проверка на стенде передачи доверенного адреса клиента от HttpPlugin через бакенд в metadata (`x-forwarded-for` нормализует доверенная граница) | 1б |
+[ok] notes/14-архитектура-и-решения.md:213 — Одного прототипа достаточно. Показываем журнал NGP в WebUI: страницы, отборы, выгрузку CSV, аудит NGP с адресом клиента. Срез — `ReadEvents` с курсором, раскрытие отрицаний в список subjects. Запуск — стенд, события порождаются действиями на стенде. Тесты — `api-journal` без поиска и `journalAudit`; проверка передачи адреса клиента вместо правки 8.5 (раздел 3, п. 19). Этап не зависит от записи и может идти параллельно с этапом 1 после прототипа 0.3.
+[ok] NBL/EventHistoryService.cpp:752-786 — void ReadEventsHandler(
+[ok] NBL/EventHistoryService.cpp:817-850 — void ReadTextEventsHandler(
+[ok] NBL/NodeEventHistoryService.cpp:768-851 — void ReadEventsHandler(
+[ok] NBL/NodeEventHistoryService.cpp:862-893 — void ReadTextEventsHandler(
+[ok] DB/EventDatabase.cpp:215-232 — ORM::WStringSeq* CEventDatabase::ReadEvents(const Notification::Guid& session, const ORM::TimeRange& range, const wchar_t* filtersRaw, CORBA::ULong limit, CORBA::ULong offset, bool descending)
+[ok] DB/CEventReader.cpp:273-297 — std::string from;
+[ok] DB/CEventReader.cpp:415-425 — std::string query = !qwFiltersTsVector.empty() && !qwFiltersQwWords.empty()
+[ok] NBL/EventHistoryService.cpp:230-262 — void onResponse(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:305-329 — for (;;)
+[ok] NBL/EventHistoryService.cpp:772-773 — if (partitionedRequests.empty())
+[ok] NBL/NodeEventHistoryService.cpp:162-190 — CORBA::ULong count = 0ul;
+[ok] P/events/EventHistory.proto:217-222 — message ReadEventsResponse
+[ok] P/events/EventHistory.proto:248-253 — message ReadTextEventsResponse
+[ok] NBL/Events.cpp:299-315 — for (const auto& event : value["events"])
+[ok] NBL/EventHistoryService.cpp:58-59 — const uint64_t LIGHT_PORTION_SIZE = 1'000;
+[ok] NBL/EventHistoryService.cpp:206-213 — PResponseWriter m_writer;
+[ok] NBL/EventHistoryService.cpp:230-262 — void onResponse(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:283-319 — uint64_t const requestedLimit = get_limit(nodeRequests.begin()->second);
+[ok] NBL/NodeEventHistoryService.cpp:162-190 — CORBA::ULong count = 0ul;
+[ok] NBL/NodeEventHistoryService.cpp:845-850 — const auto limit = static_cast<CORBA::ULong>(req.body().limit());
+[ok] NBL/EventHistoryService.cpp:19-28 — template<typename TRequest, typename TResponse>
+[ok] NBL/EventHistoryService.cpp:265-272 — void onError(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:351-380 — for (const auto& description : nd)
+[ok] GH/ConnectionManager.cpp:885-889 — std::vector<std::string> GetAvailableNodes() const override
+[ok] DB/CEventReader.cpp:423-430 — _dbg_ << query;
+[ok] DB/EventDatabase.cpp:856-876 — ORM::WStringSeq* CEventDatabase::readEvents(const EFilterClass fClass, const Notification::Guid& session, const ORM::TimeRange& range, const wchar_t* filtersRaw, CORBA::ULong limit, CORBA::ULong offset, const ORM::StringSeq& groupBy, bool orderByDesc)
+[ok] P/events/Notification.proto:53-80 — message Event
+[ok] P/events/Events.proto:355-369 — string guid = 1;
+[ok] P/events/Events.proto:443-451 — message DetectorEvent //JE_Type = 0
+[ok] P/events/Events.proto:1156-1175 — message LDAPSynchronizationStateChangedEvent
+[ok] P/events/Events.proto:1273-1291 — 
+[ok] P/events/Events.proto:1870-1893 — message TextEvent
+[ok] NBL/audit/src/AuditController.cpp:528-541 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
+[ok] DB/SchemaController.cpp:299-307 — tran.exec(
+[ok] DB/SchemaController.cpp:334-349 — tran.exec(
+[ok] P/events/EventHistory.proto:206-222 — message ReadEventsRequest
+[ok] P/events/EventHistory.proto:224-236 — message ReadCountRequest
+[ok] P/events/EventHistory.proto:255-267 — message ReadTextCountRequest
+[ok] NBL/EventHistoryService.cpp:460-488 — void splitCountRequestByNode(
+[ok] NBL/EventHistoryService.cpp:853-914 — void ReadCountHandler(
+[ok] NBL/NodeEventHistoryService.cpp:947-1006 — void ReadCountInternalHandler(
+[ok] DB/EventDatabase.cpp:313-352 — 
+[ok] DB/EventDatabase.cpp:376-403 — 
+[ok] NBL/EventHistoryService.cpp:636-749 — void ReadLprEventsHandler(
+[ok] NBL/EventHistoryService.cpp:789-814 — void ReadBookmarksHandler(
+[ok] NBL/NodeEventHistoryService.cpp:406-449 — void ReadLprEventsHandler(
+[ok] NBL/NodeEventHistoryService.cpp:539-595 — void ReadTrafficAnalysisEventsHandler(
+[ok] NBL/NodeEventHistoryService.cpp:600-696 — const bl::events::ReadAlertsRequest& req,
+[ok] NBL/EventHistoryService.cpp:564-570 — spawn(&TIface::RequestFindByPrompt, &TImpl::FindByPromptHandler);
+[ok] P/events/EventHistory.proto:347-509 — message FieldFilter
+[ok] P/events/EventHistory.proto:535-547 — rpc FindByPrompt(FindByPromptRequest) returns (stream FindByPromptResponse);
+[ok] NBL/EventHistoryService.cpp:917-1066 — void FindSimilarObjectsHandler(
+[ok] NBL/NodeEventHistoryService.cpp:1025-1077 — return;
+[ok] P/events/EventHistory.proto:178-187 — message SearchTextFilter
+[ok] NBL/NodeEventHistoryService.cpp:895-921 — if (req.has_filters())
+[ok] internal/ngp/textevents.go:43-93 — descending := limit > 0
+[ok] NBL/AuthMetadataProcessor.cpp:107-137 — const auto maybeDomainName = m_nodesStateWatchdog->GetDomainName();
+[ok] NBL/AuthMetadataProcessor.cpp:150-170 — return grpc::Status(grpc::UNAUTHENTICATED, "internal auth error");
+[ok] NBL/EventHistoryService.cpp:265-294 — void onError(std::string const& node,
+[ok] NBL/NodeEventHistoryService.cpp:114-147 — void cancelCheckExec(NGrpcHelpers::RpcContext const& ctx, NGrpcHelpers::Future<void>& corbaCallResultFuture, const Notification::Guid& sesionID, const std::string& opname)
+[ok] C/api/BACKEND.md:196 — - **Страницы назад (0.9.0).** В ответе `GET /journal` — `prevCursor` (страница перед этой; у первой страницы его нет, у начала — первая страница целиком) и `offset` (записей отбора перед страницей). Курсор хранит ключ записи, а не номер: новые записи не сдвигают страницы. `offset` необязателен: не считаете — не отдавайте, интерфейс считает страницы сам.
+[ok] C/api/openapi.json:2936 — "description": "С 0.9.0: есть — перед этой страницей есть записи отбора; передать в cursor, чтобы прочитать страницу перед ней (limit записей, у начала — первую страницу). Нет — это первая страница. Непрозрачный, как nextCursor. У страницы around нет. Отдаёт система с возможностью journalAudit; без неё клиент листает назад по своему списку курсоров"
+[ok] DB/CEventReader.cpp:286-297 — if (since.empty() || till.empty())
+[ok] DB/CEventReader.cpp:415-425 — std::string query = !qwFiltersTsVector.empty() && !qwFiltersQwWords.empty()
+[ok] NBL/Events.cpp:299-315 — for (const auto& event : value["events"])
+[ok] DB/EventDatabase.cpp:958-970 — void CEventDatabase::processTransferedEvent(const axxonsoft::bl::events::TransferedEvent& ev)
+[ok] P/events/EventHistory.proto:14-22 — // Can be used for internal needs for indexed fields only
+[ok] P/events/EventHistory.proto:206-222 — message ReadEventsRequest
+[ok] internal/index/tree.go:53-61 — page.Items = append(page.Items, cloneEntry(*row.entry))
+[ok] C/api/openapi.json:2930-2941 — "nextCursor": {
+[ok] C/api/openapi.json:3105-3135 — "name": "around",
+[ok] C/api/openapi.json:3135 — "description": "Порядок — порядок записи, новые первыми. from и to отбирают по occurredAt, если он есть, иначе по at. С 0.8.0 (возможность journalSearch): поиск q, несколько значений и «скрыть» (…Not) у полей, группа level, автор actor, точный deviceId (deviceMatch=exact), страница вокруг записи (around). Счётчики по полям — GET /journal/facets, подписи видов — GET /journal/kinds"
+[ok] C/api/openapi.json:10731-10757 — "JournalEvent": {
+[ok] DB/SchemaController.cpp:20-32 — constexpr char EVENT_INSERT_FUNCTION_SQL[] = R"(
+[ok] DB/SchemaController.cpp:299-307 — tran.exec(
+[ok] DB/SchemaController.cpp:354-366 — tran.exec(
+[ok] NBL/Events.cpp:299-315 — for (const auto& event : value["events"])
+[ok] DB/EventDatabase.cpp:958-970 — void CEventDatabase::processTransferedEvent(const axxonsoft::bl::events::TransferedEvent& ev)
+[ok] DB/SchemaController.cpp:25-65 — NEW.timestamp = NEW.event->'body'->>'timestamp';
+[ok] DB/CEventReader.cpp:292-297 — try
+[ok] NBL/EventHistoryService.cpp:374-380 — // If we can't deduce on which node to execute query,
+[ok] NBL/EventHistoryService.cpp:19-28 — template<typename TRequest, typename TResponse>
+[ok] NBL/EventHistoryService.cpp:265-272 — void onError(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:351-380 — for (const auto& description : nd)
+[ok] DB/EventDatabase.cpp:856-876 — ORM::WStringSeq* CEventDatabase::readEvents(const EFilterClass fClass, const Notification::Guid& session, const ORM::TimeRange& range, const wchar_t* filtersRaw, CORBA::ULong limit, CORBA::ULong offset, const ORM::StringSeq& groupBy, bool orderByDesc)
+[ok] C/api/openapi.json:2930-2941 — "nextCursor": {
+[ok] C/api/openapi.json:3105-3132 — "name": "around",
+[ok] NBL/NodeEventHistoryService.cpp:166-177 — ORM::WStringSeq_var results = getResultLambda(limit - count, offset);
+[ok] NBL/NodeEventHistoryService.cpp:947-977 — void ReadCountInternalHandler(
+[ok] DB/SchemaController.cpp:25-65 — NEW.timestamp = NEW.event->'body'->>'timestamp';
+[ok] P/events/EventHistory.proto:24-42 — message SearchFilter
+[ok] C/api/openapi.json:3017-3089 — "description": "Поиск по тексту записи, подписи вида события, подписи группы (level), имени объекта, автору и fields.ip. Слова через пробел — все должны встретиться (И); «|» — ИЛИ между группами слов; слова в кавычках — точная фраза; «-слово» — записи без него. Регистр не важен, «ё» = «е». Только с возможностью journalSearch (capabilities.features)"
+[ok] P/events/EventHistory.proto:24-42 — message SearchFilter
+[ok] NBL/EventHistoryService.cpp:342-381 — template<typename TRequest, typename TDescriptions, typename TFiltres, typename TSubFiltres>
+[ok] NBC/FilterBuilder.h:14-25 — inline std::string GetNodeNameEx(const std::string& accessPoint)
+[ok] NBC/FilterBuilder.h:47-65 — inline std::string GetNodeName(const google::protobuf::RepeatedPtrField<std::string>& accessPoints)
+[ok] DB/CFormalizer.cpp:407-438 — void CFormalizer::formalizeFilter(const axxonsoft::bl::events::SearchFilterArray& filtersRaw, TRowFilters& filters)
+[ok] DB/CEventReader.cpp:303-325 — if (filters.size() > 0)
+[ok] P/events/EventHistory.proto:14-42 — // Can be used for internal needs for indexed fields only
+[ok] DB/CFormalizer.cpp:423-438 — for (const auto& value : filterRaw.values())
+[ok] DB/CEventReader.cpp:303-400 — if (filters.size() > 0)
+[ok] DB/CEventReader.cpp:464-554 — void CEventReader::toTsVector(std::string& tsVector, const std::vector<std::string>& vs, const std::string& add)
+[ok] HP/AuditPlugin.cpp:128-152 — axxonsoft::bl::events::SearchFilter f;
+[ok] C/api/openapi.json:2972-3009 — {
+[ok] C/api/openapi.json:3092-3102 — "name": "deviceMatch",
+[ok] C/api/server.js:1127 — out[i] = Object.assign({ id: uuid("journal"), at, occurredAt: at, category: CAT[level], level, text, source: k[1] === "none" || k[1] === "rule" ? "backend" : k[1] === "srv" ? "rec" : "cam", kind: k[0] },
+[ok] NBL/EventTypeTraits.h:36-50 — struct EventTypeTraits<::axxonsoft::bl::events::DetectorEvent>
+[ok] NBL/EventTypeTraits.h:661-682 — struct EventTypeTraits<::axxonsoft::bl::events::AuditEvent>
+[ok] NBL/IpintChangeUnit.cpp:244-255 — void auditProperty(const ::axxonsoft::bl::config::Property& property,
+[ok] DB/CFormalizer.cpp:169-174 — row.subjects.push_back(tev.text_source().access_point());
+[ok] internal/index/snapshot.go:214-234 — type Entry struct {
+[ok] C/api/openapi.json:2982-2999 — "name": "from",
+[ok] NBL/NodeEventHistoryService.cpp:89-96 — struct copy_to<ORM::TimeRange>
+[ok] DB/CEventReader.cpp:286-297 — if (since.empty() || till.empty())
+[ok] P/events/Events.proto:355-369 — string guid = 1;
+[ok] P/events/Events.proto:957-979 — TamperInfo tampering = 19;
+[ok] P/events/Events.proto:1458-1480 — string guid = 1;
+[ok] DB/CEventReader.cpp:315-325 — qwFilters.append(qwFiltersTsVector.empty() && qwFiltersQwWords.empty() ? " AND (" : " OR ").append("(TRUE");
+[ok] DB/CEventReader.cpp:382-394 — if (filter.indexedValues.size() > 0)
+[ok] C/api/BACKEND.md:191-194 — - Списки через запятую (ИЛИ) у `category`, `deviceId`, `level`, `kind`, `actor` и пары «скрыть» `categoryNot`, `deviceIdNot`, `levelNot`, `kindNot`, `actorNot`. `deviceMatch=exact` — только записи с этим `deviceId`, без детей и камеры; так интерфейс отбирает по фасету «Объект». `deviceIdNot` — всегда точное совпадение.
+[ok] internal/index/snapshot.go:10-19 — Groups    []Group
+[ok] NBL/EventTypeTraits.h:668-682 — static void SetEventSubjects(google::protobuf::RepeatedPtrField<std::string>& subjects, const ::axxonsoft::bl::events::AuditEvent& t)
+[ok] DB/CFormalizer.cpp:94-100 — row.type = (int)ev.event_type();
+[ok] DB/CEventReader.cpp:292-325 — try
+[ok] NBL/EventHistoryService.cpp:351-381 — for (const auto& description : nd)
+[ok] GH/ConnectionManager.cpp:57-67 — grpc::ChannelArguments makeChannelArguments(
+[ok] docs/dev-notes/ngp-ответы-большой-домен.md:25-38 — | NativeBL принимает внешний запрос | 4 МиБ | `GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH` у общего построителя gRPC-сервера |
+[ok] DB/CEventReader.cpp:286-297 — if (since.empty() || till.empty())
+[ok] DB/CEventReader.cpp:415-430 — std::string query = !qwFiltersTsVector.empty() && !qwFiltersQwWords.empty()
+[ok] DB/EventDatabase.cpp:856-876 — ORM::WStringSeq* CEventDatabase::readEvents(const EFilterClass fClass, const Notification::Guid& session, const ORM::TimeRange& range, const wchar_t* filtersRaw, CORBA::ULong limit, CORBA::ULong offset, const ORM::StringSeq& groupBy, bool orderByDesc)
+[ok] C/api/openapi.json:2949-2960 — }
+[ok] docs/dev-notes/README.md:46 — | [ngp-ответы-3.3.md](ngp-ответы-3.3.md) | Ответы Н-153…Н-162: таблица перевода Rule/Macro, цели и `match`, хранение `NvrLogic.0`, map-правка `ChangeMacros`, ревизии и ETag, режимы и ручной запуск, `MacroEvent` и отсутствие test/retry/prompts, права на макрос и цели, autorule и узлы исполнения; 32 кода событий и `fromEvent`, 30 переменных и поля email/push/http, канонический `macroHash` и no-op; П33-1…П33-9; скрипт `работа/ngp_answers_p33_audit.py` | исследователь NGP (Kimi) |
+[ok] DB/EventSubscription.h:43-116 — for (const auto& event : events.items())
+[ok] DB/EventSubscription.h:125-133 — , m_callbackText(callbackText)
+[ok] DB/EventSubscription.h:159-195 — NNativeBL::NGrpcNotification::FilterBuilder filter;
+[ok] DB/CFormalizer.cpp:102-117 — if (ev.body().Is<axxonsoft::bl::events::DetectorEvent>())
+[ok] DB/CFormalizer.cpp:340-352 — bool CFormalizer::formalizeDetectorEvent(const axxonsoft::bl::events::Event& event, SEventRow& row)
+[ok] NBL/DomainNotificationService.cpp:44-66 — inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+[ok] NBL/DomainNotificationService.cpp:410-422 — void OnPullEvents(const bl::events::PullEventsRequest& req) override
+[ok] P/events/Notification.proto:178-190 — service DomainNotifier
+[ok] DB/SchemaController.cpp:68-78 — IF NEW.subjects = '{}' THEN
+[ok] DB/SchemaController.cpp:344-351 — tran.exec("CREATE OR REPLACE FUNCTION text_to_timestamp(text) RETURNS timestamp AS $$SELECT to_timestamp($1, 'YYYYMMDDTHHMISS.MS')::timestamp; $$ LANGUAGE sql IMMUTABLE;");
+[ok] DB/EventDatabase.cpp:634-648 — filter.set_type(axxonsoft::bl::events::ET_Bookmark);
+[ok] DB/EventDatabase.cpp:804-815 — void CEventDatabase::PassEvents(const ORM::JsonEventSeq& seq)
+[ok] DB/EventDatabase.cpp:958-970 — void CEventDatabase::processTransferedEvent(const axxonsoft::bl::events::TransferedEvent& ev)
+[ok] NBL/EventTypeTraits.h:283-293 — struct EventTypeTraits<::axxonsoft::bl::events::NotificationExternal>
+[ok] BC/PackEvent.h:17-33 — void PackGrpcEvent(const TGrpcEvent& v, ::axxonsoft::bl::events::Event& out, ::axxonsoft::bl::events::EEventType eventType, int32_t mask = 0)
+[ok] P/events/Events.proto:1156-1175 — message LDAPSynchronizationStateChangedEvent
+[ok] P/events/Events.Internal.proto:58-64 — message TimeSyncEvent
+[ok] P/events/Events.proto:224-370 — message AuditEvent
+[ok] P/events/Events.proto:443-980 — message DetectorEvent //JE_Type = 0
+[ok] P/events/Events.proto:1213-1291 — message MacroEvent
+[ok] P/events/Events.proto:1433-1481 — message AlertState
+[ok] P/events/Events.proto:1493-1517 — message Alert
+[ok] P/events/Events.proto:1177-1211 — message IpDeviceStateChangedEvent //Deprecated, use ObjectActivatedEvent
+[ok] P/events/Events.proto:1041-1067 — message StateControlStateChangeEvent
+[ok] P/events/Events.proto:1302-1316 — message CameraArmStateEvent
+[ok] P/events/Events.proto:1360-1392 — message PTZEvent
+[ok] P/events/Events.proto:982-1001 — message StorageVolumeHealth
+[ok] P/events/Events.proto:1807-1813 — message LoosingVmdaData
+[ok] P/events/Events.proto:1905-1944 — message IntegrityEvent
+[ok] P/events/Events.proto:1528-1550 — message ArchiveReplicationProgressEvent
+[ok] P/events/Events.proto:1768-1782 — message ReplicationStateEvent
+[ok] P/events/Events.proto:372-394 — message UserLockedEvent
+[ok] P/events/Events.proto:1156-1175 — message LDAPSynchronizationStateChangedEvent
+[ok] P/events/Events.Internal.proto:58-64 — message TimeSyncEvent
+[ok] P/events/Events.proto:1003-1022 — message NotificationExternal
+[ok] P/mmexport/ExportEvent.proto:8-19 — message ExportEvent
+[ok] P/events/Events.proto:1946-1968 — message HidEvent
+[ok] P/events/Events.proto:1318-1339 — message CounterEvent
+[ok] P/events/Events.proto:1815-1868 — message ACFAEvent
+[ok] P/events/Events.proto:1870-1903 — message TextEvent
+[ok] P/events/Events.proto:1399-1428 — message Bookmark
+[ok] P/events/Notification.proto:12-15 — message Localization
+[ok] NBL/gRpcEventsFactory.h:45-55 — template<typename TGrpcEvent>
+[ok] NBL/Localizer.cpp:488-531 — CLocalizer::CLocalizer(DECLARE_LOGGER_ARG, std::vector<std::string> const& addonsPaths, const PTranslator& translator)
+[ok] NBL/Localizer.cpp:2470-2474 — void CLocalizer::setLocalizationValue(const std::string& value, bl::events::Localization& out) const
+[ok] DB/CFormalizer.cpp:90-100 — bool CFormalizer::FormalizeEvent(const axxonsoft::bl::events::Event& ev, SEventRow& row)
+[ok] NBL/NodeEventHistoryService.cpp:716-742 — template<typename TResult>
+[ok] NBL/ComponentConverter.cpp:720-736 — for (const auto& s : in.Events)
+[ok] docs/dev-notes/README.md:46 — | [ngp-ответы-3.3.md](ngp-ответы-3.3.md) | Ответы Н-153…Н-162: таблица перевода Rule/Macro, цели и `match`, хранение `NvrLogic.0`, map-правка `ChangeMacros`, ревизии и ETag, режимы и ручной запуск, `MacroEvent` и отсутствие test/retry/prompts, права на макрос и цели, autorule и узлы исполнения; 32 кода событий и `fromEvent`, 30 переменных и поля email/push/http, канонический `macroHash` и no-op; П33-1…П33-9; скрипт `работа/ngp_answers_p33_audit.py` | исследователь NGP (Kimi) |
+[ok] P/events/EventHistory.proto:511-548 — service EventHistoryService
+[ok] P/events/Notification.proto:53-80 — message Event
+[ok] C/api/openapi.json:3534-3540 — "operationId": "listJournalKinds",
+[ok] C/tests/api-journal.js:115-124 — test("Журнал: каталог видов — код, подпись Text, группа; коды не повторяются", async () => {
+[ok] C/tests/api-journal.js:53-72 — test("Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)", async () => {
+[ok] P/events/Events.proto:222-357 — }
+[ok] NBL/audit/src/AuditController.cpp:166-178 — void CAuditController::UserLogin(const PSessionReader& session, const std::string& peer)
+[ok] NBL/audit/src/AuditController.cpp:450-484 — void CAuditController::auditNonParametrizedEvent(const PSessionReader& session, AuditEventType type, const std::string& peer)
+[ok] NBL/EventTransform.cpp:2629-2654 — out.set_guid(ToString(in.Id));
+[ok] NBL/ConfigurationService.cpp:2615-2623 — waitConfigRepoInSync(ctx, commitStatus->Result, loader);
+[ok] NBL/IpintChangeUnit.cpp:244-255 — void auditProperty(const ::axxonsoft::bl::config::Property& property,
+[ok] NBL/audit/src/AuditController.cpp:69-76 — void CAuditController::Send(const TAuditCollection& auditSeq, const PSessionReader& session, const std::string& peer)
+[ok] NBL/SecurityService.cpp:1738-1801 — void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::security::ChangeConfigRequest& req,
+[ok] NBL/SecurityService.cpp:2441 — reportAudit(m_checker->GetReader(ctx.client_metadata()), ctx.originAddress(), req, oldConfig, oldPerms);
+[ok] NBL/SecurityService.cpp:2537 — reportAudit(m_checker->GetReader(ctx.client_metadata()), ctx.originAddress(), req, roleName);
+[ok] NBL/SecurityService.cpp:2623 — reportAudit(m_checker->GetReader(ctx.client_metadata()), ctx.originAddress(), req, oldConfig);
+[ok] NBL/SecurityService.cpp:3880-3894 — {
+[ok] NBL/SecurityService.cpp:3951-3960 — auto reqCopy = req;
+[ok] docs/dev-notes/ngp-ответы-3.2.md:263-270 — NGP формирует `AuditEvent` для пользователей, ролей, назначений, LDAP и `Set*Permissions` (`NBL/SecurityService.cpp:1738-1801`, `NBL/SecurityService.cpp:1941-2034`, `NBL/SecurityService.cpp:2037-2074`). `EventHistoryService.ReadEvents` читает сохранённые события с фильтром типа и диапазоном (`P/events/EventHistory.proto:206-222`, `P/events/EventHistory.proto:511-518`).
+[ok] NBL/LogicService.cpp:1363-1374 — void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+[ok] NBL/LogicService.cpp:1404-1456 — SAuditValue{"", "device", device},
+[ok] NBL/EventTransform.cpp:1374-1393 — out.set_guid(ToString(in.Id));
+[ok] P/events/Events.proto:1215-1235 — enum EMacroInitiatorType
+[ok] docs/dev-notes/ngp-ответы-3.3.md:296-307 — Фазы и action types заданы в `P/events/Events.proto:1213-1241`, `:1243-1289`. При ошибке второе событие — `AEP_FAILED=3`, при отмене — `AEP_INTERRUPTED=2` (`LS/ActiveMacro.cpp:1568-1593`). Каждое действие многошагового макроса порождает свою пару; общего «macro started/finished» нет.
+[ok] P/events/Events.proto:1458-1480 — string guid = 1;
+[ok] P/events/Events.proto:1493-1517 — message Alert
+[ok] NBL/EventTransform.cpp:1511-1537 — bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::CameraArmStateEvent& out) const
+[ok] NBL/EventTransform.cpp:3032-3044 — auto iType(static_cast<::axxonsoft::bl::events::Alert_EInitiatorType>(anyValues["initiator_type"].asInt()));
+[ok] P/mmexport/ExportEvent.proto:8-19 — message ExportEvent
+[ok] P/events/Events.proto:957-979 — TamperInfo tampering = 19;
+[ok] NBL/Localizer.cpp:2617-2631 — const auto& p_value = p.value();
+[ok] NBL/audit/src/AuditController.cpp:469-484 — void CAuditController::appendCommon(Json::Value& v, AuditEventType type, const PSessionReader& session, const std::string& peer, const std::string& nodeName)
+[ok] NBL/EventTransform.cpp:2670-2681 — auto addParam = [&](const std::string& key, const std::string& val, bool hidden = false)
+[ok] NBL/EventTransform.cpp:2704-2727 — case AuditEvent_EAuditEventType_AE_USER_SETUP:
+[ok] NBL/EventTransform.cpp:2742-2769 — case AuditEvent_EAuditEventType_AE_DEVICE_SETUP:
+[ok] C/api/BACKEND.md:198-200 — - **Аудит и автор (0.9.0, возможность `journalAudit`).** Объявили возможность — каждое изменение через API с ответом 2xx даёт запись `level: audit`, `kind: api.<operationId>`, `actor` — пользователь сессии, `fields.ip`, `fields.operation`, `method`, `path`, для `PUT` и `PATCH` — `change` и `changes` (было и стало по изменённым полям); в ответе `GET /journal` — `prevCursor` и `offset`. Не объявили — всё это можно не делать: клиент не ждёт. `actor` с 0.14.0 обязателен у каждой записи, с возможностью и без неё: логин или «система» (события оборудования, расписаний, правил без человека, старые записи без автора). Подробности:
+[ok] C/tests/api-journal.js:53-72 — test("Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)", async () => {
+[ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:313-322 — **Дополнительная находка этой проверки:** правка 8.5 документа 11 предлагает чтение адреса клиента из metadata. В NGP это уже реализовано:
+[ok] NBL/EventTransform.cpp:2649-2650 — 
+[ok] GH/NgpMetadata.cpp:14-23 — constexpr auto* ACCEPT_LANGUAGE = "accept-language";
+[ok] GH/NgpMetadata.cpp:45-54 — boost::optional<grpc::string_ref> getMetadataField(
+[ok] GH/NgpMetadata.cpp:139-165 — auto metadata = extractMetadata(parentRpc.client_metadata());
+[ok] GH/RpcContext.cpp:48-55 — std::string RpcContext::originAddress() const noexcept
+[ok] HP/GrpcReader.h:19-21 — {
+[ok] HP/GrpcReader.h:75-80 — try
+[ok] NBL/ConfigurationService.cpp:2622-2623 — auto session = m_checker->GetReader(ctx.client_metadata());
+[ok] NBL/LogicService.cpp:1432-1436 — auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+[ok] NBL/AuditInjectionService.cpp:98-106 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] NBL/audit/src/AuditController.cpp:20-40 — boost::optional<boost::asio::ip::address> findLastIp(const std::string& input)
+[ok] NBL/audit/src/AuditController.cpp:469-478 — void CAuditController::appendCommon(Json::Value& v, AuditEventType type, const PSessionReader& session, const std::string& peer, const std::string& nodeName)
+[ok] NBL/audit/src/AuditController.cpp:697-717 — std::string CAuditController::parsePeer(const std::string& peer)
+[ok] NBL/EventTransform.cpp:2649-2654 — 
+[ok] NBL/AuthenticateService.cpp:124-134 — std::string getPeerHost(const NGrpcHelpers::RpcContext& ctx)
+[ok] NBL/AuthenticateService.cpp:842-856 — 
+[ok] NBL/AuthenticateService.cpp:964-974 — const auto remoteHost = getPeerHost(ctx);
+[ok] C/api/BACKEND.md:199 — - **Адрес** — адрес сокета клиента. За своим прокси — адрес, который дописал этот прокси (последний в `X-Forwarded-For`), а не первый: первый присылает клиент, и он может написать любой. Встроенный сервер берёт последний.
+[ok] GH/NgpMetadata.cpp:158-165 — grpc::string_ref GetOriginAddress(std::multimap<grpc::string_ref, grpc::string_ref> const& clientMetadata) noexcept
+[ok] GH/RpcContext.cpp:48-55 — std::string RpcContext::originAddress() const noexcept
+[ok] NBL/audit/src/AuditController.cpp:697-717 — std::string CAuditController::parsePeer(const std::string& peer)
+[ok] notes/14-архитектура-и-решения.md:120 — | 19 | 8.5 не нужна (`:311-326`) | Убрать 8.5 из плана правок. Вместо неё — проверка на стенде передачи доверенного адреса клиента от HttpPlugin через бакенд в metadata (`x-forwarded-for` нормализует доверенная граница) | 1б |
+[ok] docs/dev-notes/ngp-ответы-3.2.md:263-270 — NGP формирует `AuditEvent` для пользователей, ролей, назначений, LDAP и `Set*Permissions` (`NBL/SecurityService.cpp:1738-1801`, `NBL/SecurityService.cpp:1941-2034`, `NBL/SecurityService.cpp:2037-2074`). `EventHistoryService.ReadEvents` читает сохранённые события с фильтром типа и диапазоном (`P/events/EventHistory.proto:206-222`, `P/events/EventHistory.proto:511-518`).
+[ok] NBL/Module.cpp:67-94 — GetServerCredentials(DECLARE_LOGGER_ARG, PAuthMetadataProcessor authMetaProcessor, const NSecurityManager::TLSKeyPair& keys)
+[ok] NBL/AuthMetadataProcessor.cpp:118-137 — if (isAuthExempt(path))
+[ok] NBL/AuthMetadataProcessor.cpp:183-200 — std::string details;
+[ok] NBL/EventHistoryService.cpp:289-295 — auto const& yield = parentRpc.yield();
+[ok] NBL/NodeEventHistoryService.cpp:38-46 — auto getRequiredPermission(TEvent const& ev)
+[ok] NBL/NodeEventHistoryService.cpp:194-205 — std::function<bool(const TItem&)> getPermissionsChecker(const NNativeBL::PSessionReader& session) const
+[ok] NBL/NodeEventHistoryService.cpp:725-742 — util::JsonParseOptions options;
+[ok] NBL/EventPermissions.h:20-27 — using RestrictedEvents_t = boost::mpl::list<
+[ok] NBL/EventPermissions.cpp:97-112 — boost::optional<::axxonsoft::bl::security::EventPermissions> UnpackRequiredPermissions(::google::protobuf::Any const& t)
+[ok] NBL/EventPermissions.h:20-41 — using RestrictedEvents_t = boost::mpl::list<
+[ok] NBL/EventPermissions.h:53-97 — inline boost::optional<::axxonsoft::bl::security::EventPermissions> buildPermissions(::axxonsoft::bl::events::Bookmark const& t)
+[ok] NBL/EventPermissions.cpp:57-92 — boost::optional<::axxonsoft::bl::security::EventPermissions> doBuildPermissions(::axxonsoft::bl::events::DetectorEvent const& t)
+[ok] NBL/PermissionsChecker.cpp:1711-1752 — bool checkObjectsAccessGranted(const google::protobuf::RepeatedPtrField<bl::security::ObjectPermission>& requiredObjectPermissions, const PPermissionChecker& checker,
+[ok] NBL/NodeEventHistoryService.cpp:38-46 — auto getRequiredPermission(TEvent const& ev)
+[ok] NBL/NodeEventHistoryService.cpp:862-891 — void ReadTextEventsHandler(
+[ok] HP/AuditPlugin.cpp:44-59 — virtual void Get(const PRequest req, PResponse resp)
+[ok] NBL/NodeEventHistoryService.cpp:781-804 — void ReadEventsInternalHandler(
+[ok] NBL/NodeEventHistoryService.cpp:947-1006 — void ReadCountInternalHandler(
+[ok] P/events/EventHistory.proto:217-222 — message ReadEventsResponse
+[ok] C/api/openapi.json:2921-2929 — "truncated": {
+[ok] NBL/AuthMetadataProcessor.cpp:132-170 — grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std::string& domainName)
+[ok] NBL/AuthMetadataProcessor.cpp:195-202 — auto roles = reader->GetActiveRoles();
+[ok] NBL/EventPermissions.h:20-27 — using RestrictedEvents_t = boost::mpl::list<
+[ok] NBL/NodeEventHistoryService.cpp:194-205 — std::function<bool(const TItem&)> getPermissionsChecker(const NNativeBL::PSessionReader& session) const
+[ok] NBL/NodeEventHistoryService.cpp:725-742 — util::JsonParseOptions options;
+[ok] C/api/BACKEND.md:203 — - Встроенный сервер: записи стенда считает при загрузке из `stand.journal` (`count`, `days`, `seed`): demo — 2 000 записей за 30 суток вместе с 25 записями набора, `large` и `xl` — 200 000. Ищет перебором; на 200 000 записей страница — около 0,1 с.
+[ok] docs/plans/большой-домен.md:3 — Статус: план переписан 2026-11-21 после ответов Н-40…Н-43 и решений владельца о системном индексе; код не начат. Решения владельца: 2026-11-15 (В-41, только потоковые `ListUnits*`); 2026-11-21 (индекс строится системным аккаунтом при старте; видимость — заглушка «все видят всё» (К-32); до готовности — `503` с `Retry-After`). Ответы исследователя NGP: Н-39 (`docs/dev-notes/ngp-ответы-большой-домен.md`), Н-40…Н-42 (`docs/dev-notes/ngp-ответы-бд-2.md`), Н-43 (`docs/dev-notes/ngp-ответы-бд-3.md`). Все вопросы владельца решены: В-35, В-36, В-37, В-39, В-42, В-43а, В-44а, В-45 решены, В-43б — запрос написан; Н-44 открыт.
+[ok] P/audit/Audit.proto:75 — rpc InjectNgpJournalExportEvent(InjectNgpJournalExportEventRequest) returns (AuditClientResponse) {
+[ok] NBL/NodeEventHistoryService.cpp:29-35 — constexpr std::chrono::seconds MAX_RESOLVE_TIMEOUT { 10 };
+[ok] DB/EventDatabase.cpp:49-54 — m_credentials = std::make_shared<NPostgresUtils::SPostgresCredentials>(m_settings, NRuntimeConfig::CEnvar::PostgresServiceCreds());
+[ok] DB/CEventWriter.cpp:194-246 — const auto& row = portion[i];
+[ok] DB/CEventWriter.cpp:54-72 — void CEventWriter::Write(const boost::any& row)
+[ok] DB/CEventWriter.h:21-23 — const size_t DEQUE_ROWS_LIMIT = 52000;
+[ok] DB/CEventCleaner.cpp:27-28 — boost::posix_time::time_duration DEFAULT_CLEAN_UP_PERIOD = boost::posix_time::hours(24);
+[ok] DB/CEventCleaner.cpp:95-119 — void CEventCleaner::loadCleanupTimes()
+[ok] DB/CEventCleaner.cpp:156-167 — void CEventCleaner::performCleanup()
+[ok] DB/CEventCleaner.cpp:189-208 — void CEventCleaner::cleanup(const std::string& timestamp, bool includeInternalCfg, bool doVacuumFull)
+[ok] DB/CEventCleaner.cpp:269-308 — boost::posix_time::time_duration hours3(boost::posix_time::hours(3));
+[ok] P/settings/DataStorageSettings.proto:24-30 — {
+[ok] DB/SchemaController.cpp:25-26 — NEW.timestamp = NEW.event->'body'->>'timestamp';
+[ok] DB/SchemaController.cpp:299-307 — tran.exec(
+[ok] DB/SchemaController.cpp:354-366 — tran.exec(
+[ok] NBL/audit/src/AuditController.cpp:528-539 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
+[ok] NBL/src/services/ExternalDetectorService.cpp:22-25 — uint64_t getUtcTimestamp(const google::protobuf::Timestamp& t)
+[ok] internal/ngp/export.go:132-136 — func formatNGPTimestamp(value time.Time) string {
+[ok] C/api/openapi.json:3325-3330 — "operationId": "exportJournal",
+[ok] C/api/openapi.json:3468-3528 — "exact"
+[ok] C/api/BACKEND.md:203 — - Встроенный сервер: записи стенда считает при загрузке из `stand.journal` (`count`, `days`, `seed`): demo — 2 000 записей за 30 суток вместе с 25 записями набора, `large` и `xl` — 200 000. Ищет перебором; на 200 000 записей страница — около 0,1 с.
+[ok] NBL/EventHistoryService.cpp:58-59 — const uint64_t LIGHT_PORTION_SIZE = 1'000;
+[ok] NBL/EventHistoryService.cpp:230-294 — void onResponse(std::string const& node,
+[ok] NBL/EventHistoryService.cpp:305-329 — for (;;)
+[ok] GH/ConnectionManager.cpp:57-67 — grpc::ChannelArguments makeChannelArguments(
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1067-1078 — int CEnvar::GrpcMaxReceiveMessageLength()
+[ok] docs/dev-notes/ngp-ответы-большой-домен.md:25-38 — | NativeBL принимает внешний запрос | 4 МиБ | `GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH` у общего построителя gRPC-сервера |
+[ok] docs/plans/большой-домен.md:184 — | Загрузка снимка через поддельный NGP с пределом 4 МиБ | отказ `ResourceExhausted` на 250 000 камер (предел даёт клиент бакенда: у gRPC-клиента приём по умолчанию 4 МиБ, явного `MaxCallRecvMsgSize` в коде нет; поддельный NGP предела не задаёт) | проходит, время — замер без порога | 4 |
+[ok] P/audit/Audit.proto:32-36 — message InjectNgpJournalExportEventRequest
+[ok] P/audit/Audit.proto:75-79 — rpc InjectNgpJournalExportEvent(InjectNgpJournalExportEventRequest) returns (AuditClientResponse) {
+[ok] NBL/AuditInjectionService.cpp:98-106 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] NBL/AuditInjectionService.cpp:164-168 — private:
+[ok] NBL/audit/src/AuditController.cpp:322-331 — void CAuditController::NgpJournalExport(const PSessionReader& session, const std::string& peer
+[ok] NBL/audit/src/AuditController.cpp:426-444 — void CAuditController::setTimer()
+[ok] NBL/EventHistoryService.cpp:752-786 — void ReadEventsHandler(
+[ok] C/api/openapi.json:3325-3330 — "operationId": "exportJournal",
+[ok] C/tests/api-journal.js:192-210 — test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+[ok] NBL/EventHistoryService.cpp:230-272 — void onResponse(std::string const& node,
+[ok] NBL/audit/src/AuditController.cpp:322-331 — void CAuditController::NgpJournalExport(const PSessionReader& session, const std::string& peer
+[ok] C/api/openapi.json:3325-3330 — "operationId": "exportJournal",
+[ok] C/tests/api-journal.js:192-210 — test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+[ok] C/api/BACKEND.md:197-200 — - **Выгрузка CSV (0.9.0, `exportJournal`).** `GET /journal/export` — все записи отбора потоком, без предела и курсора; столбцы и формат — в описании операции в `openapi.json`. Время — ISO 8601 со смещением пояса `tz` (умолчание — `Me.timezone`), а не местное время без пояса: иначе при переходе на летнее время и у читателя в другом поясе время неоднозначно. Отдавайте файл потоком из курсора БД, не собирайте его в памяти. Выгрузка — запись аудита `jexport`.
+[ok] NBL/AuthenticateService.cpp:842-856 — 
+[ok] NBL/AuthenticateService.cpp:1019-1038 — if (error != NSecurityManager::AuthenticateCode::Ok)
+[ok] NBL/ConfigurationService.cpp:2615-2623 — waitConfigRepoInSync(ctx, commitStatus->Result, loader);
+[ok] NBL/IpintChangeUnit.cpp:244-255 — void auditProperty(const ::axxonsoft::bl::config::Property& property,
+[ok] NBL/audit/src/AuditController.cpp:16-17 — const boost::posix_time::seconds SEND_AUDIT_EVENTS_TIMEOUT{ 2 };
+[ok] NBL/audit/src/AuditController.cpp:426-444 — void CAuditController::setTimer()
+[ok] DB/CEventWriter.h:21-23 — const size_t DEQUE_ROWS_LIMIT = 52000;
+[ok] DB/CEventWriter.cpp:172-180 — void CEventWriter::onTimer(const boost::system::error_code& error)
+[ok] DRV/Ipint.Virtual.rep:145-170 — <detector id="motion_detection-test" name="Motion Detection">
+[ok] DRV/Ipint.Virtual.rep:505-541 — <embeddedStorageRef id="NVR"/>
+[ok] ../ngp.axxon/mmss/MMClient/DetectorEventFactory.cpp:1402-1428 — NMMSS::IDetectorEvent* CDetectorEventFactory::CreateDetectorEvent(const char* eventType, NMMSS::EAlertState state, const boost::posix_time::ptime& timestamp)
+[ok] ../ngp.axxon/mmss/MMClient/DetectorEventFactory.cpp:1465-1490 — auto anyValues(std::make_unique<Json::Value>());
+[ok] NBL/EventTransform.cpp:729-735 — {
+[ok] DB/EventSubscription.h:160-171 — filter.Include("", axxonsoft::bl::events::ET_IpDeviceStateChangedEvent);
+[ok] NBL/LogicService.cpp:1007-1063 — bl::logic::RaiseAlertResponse& resp,
+[ok] ../ngp.axxon/BL/LogicServer/Zone.cpp:209-257 — bool CZone::RaiseUserAlertEx(const NVRBL::RaiseUserAlertData& data, ORM::AlertFull_out alertFull)
+[ok] P/audit/Audit.proto:56-113 — }
+[ok] NBL/audit/src/AuditController.cpp:528-541 — ORM::JsonEvent CAuditController::buildEvent(const Json::Value& v) const
+[ok] P/detectors/ExternalDetectorService.proto:10-26 — 
+[ok] NBL/src/services/ExternalDetectorService.cpp:93-133 — auto operation = [&]()
+[ok] ../ngp.axxon/mmss/DetectorEx/src/DetectorExImpl.cpp:443-477 — if (!validateEvent(detectorEventType, "DetectorOnePhaseEventType"))
+[ok] NBL/DomainNotificationService.cpp:425-466 — void OnPushDiagnosticEvents(const bl::events::PushDiagnosticEventsRequest& req) override
+[ok] DB/EventDatabase.cpp:804-815 — void CEventDatabase::PassEvents(const ORM::JsonEventSeq& seq)
+[ok] ../ngp.axxon/mmss/MMServer/OfflineAnalytics.cpp:255-268 — CRobust<ORM::ObjectSearcher> m_objSearcher;
+[ok] P/events/EventHistory.proto:511-548 — service EventHistoryService
+[ok] NBL/src/services/ExternalDetectorService.cpp:27-44 — ExternalDetector::ExternalDetectorDevice_var resolveDetectorExServant(DECLARE_LOGGER_ARG, NCorbaHelpers::PContainer cont, const std::string& ap)
+[ok] NBL/src/services/ExternalDetectorService.cpp:118-133 — catch (const ExternalDetector::ExternalDetectorDevice::BadDetectorEventType&)
+[ok] C/tests/api-journal.js:53-59 — test("Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)", async () => {
+[ok] C/tests/api-journal.js:115-124 — test("Журнал: каталог видов — код, подпись Text, группа; коды не повторяются", async () => {
+[ok] C/api/openapi.json:10851-10864 — "actor": {
+[ok] C/api/openapi.json:2901-2906 — "operationId": "listJournal",
+[ok] C/api/openapi.json:3325-3330 — "operationId": "exportJournal",
+[ok] C/api/openapi.json:3534-3540 — "operationId": "listJournalKinds",
+[ok] notes/14-архитектура-и-решения.md:213 — Одного прототипа достаточно. Показываем журнал NGP в WebUI: страницы, отборы, выгрузку CSV, аудит NGP с адресом клиента. Срез — `ReadEvents` с курсором, раскрытие отрицаний в список subjects. Запуск — стенд, события порождаются действиями на стенде. Тесты — `api-journal` без поиска и `journalAudit`; проверка передачи адреса клиента вместо правки 8.5 (раздел 3, п. 19). Этап не зависит от записи и может идти параллельно с этапом 1 после прототипа 0.3.
+[ok] NBL/EventHistoryService.cpp:752-850 — void ReadEventsHandler(
+[ok] NBL/EventHistoryService.cpp:752-786 — void ReadEventsHandler(
+[ok] NBL/AuditInjectionService.cpp:98-106 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] NBL/ComponentConverter.cpp:720-736 — for (const auto& s : in.Events)
+[ok] P/events/Notification.proto:12-15 — message Localization
+[ok] DB/CEventReader.cpp:415-425 — std::string query = !qwFiltersTsVector.empty() && !qwFiltersQwWords.empty()
+[ok] NBL/EventHistoryService.cpp:230-262 — void onResponse(std::string const& node,
+[ok] P/events/EventHistory.proto:206-222 — message ReadEventsRequest
+[ok] NBL/NodeEventHistoryService.cpp:947-977 — void ReadCountInternalHandler(
+[ok] C/api/openapi.json:2934-2941 — "prevCursor": {
+[ok] P/events/EventHistory.proto:14-42 — // Can be used for internal needs for indexed fields only
+[ok] P/events/EventHistory.proto:206-222 — message ReadEventsRequest
+[ok] NBL/EventTypeTraits.h:36-50 — struct EventTypeTraits<::axxonsoft::bl::events::DetectorEvent>
+[ok] NBL/EventTypeTraits.h:661-682 — struct EventTypeTraits<::axxonsoft::bl::events::AuditEvent>
+[ok] NBL/IpintChangeUnit.cpp:244-255 — void auditProperty(const ::axxonsoft::bl::config::Property& property,
+[ok] P/events/Notification.proto:53-70 — message Event
+[ok] P/events/EventHistory.proto:24-42 — message SearchFilter
+[ok] DB/CEventReader.cpp:286-297 — if (since.empty() || till.empty())
+[ok] DB/SchemaController.cpp:20-25 — constexpr char EVENT_INSERT_FUNCTION_SQL[] = R"(
+[ok] P/events/Notification.proto:53-80 — message Event
+[ok] P/events/Events.proto:355-369 — string guid = 1;
+[ok] P/events/Events.proto:1156-1175 — message LDAPSynchronizationStateChangedEvent
+[ok] DB/SchemaController.cpp:299-307 — tran.exec(
+[ok] P/events/Events.proto:355-369 — string guid = 1;
+[ok] P/events/Events.proto:957-979 — TamperInfo tampering = 19;
+[ok] P/events/Events.proto:1458-1480 — string guid = 1;
+[ok] C/api/openapi.json:2963-2979 — {
+[ok] NBL/EventTransform.cpp:1374-1393 — out.set_guid(ToString(in.Id));
+[ok] NBL/EventTransform.cpp:2641-2654 — if (anyValues.isMember("role"))
+[ok] P/events/Events.proto:1467-1479 — EState state = 21;
+[ok] DB/CEventReader.cpp:303-325 — if (filters.size() > 0)
+[ok] DB/CEventReader.cpp:382-394 — if (filter.indexedValues.size() > 0)
+[ok] P/events/Notification.proto:53-70 — message Event
+[ok] NBL/EventTransform.cpp:2649-2681 — 
+[ok] NBL/EventTransform.cpp:2742-2769 — case AuditEvent_EAuditEventType_AE_DEVICE_SETUP:
+[ok] NBL/NodeEventHistoryService.cpp:162-190 — CORBA::ULong count = 0ul;
+[ok] NBL/NodeEventHistoryService.cpp:947-977 — void ReadCountInternalHandler(
+[ok] C/api/openapi.json:2925-2947 — "withheldCount": {
+[ok] notes/14-архитектура-и-решения.md:213 — Одного прототипа достаточно. Показываем журнал NGP в WebUI: страницы, отборы, выгрузку CSV, аудит NGP с адресом клиента. Срез — `ReadEvents` с курсором, раскрытие отрицаний в список subjects. Запуск — стенд, события порождаются действиями на стенде. Тесты — `api-journal` без поиска и `journalAudit`; проверка передачи адреса клиента вместо правки 8.5 (раздел 3, п. 19). Этап не зависит от записи и может идти параллельно с этапом 1 после прототипа 0.3.
+[ok] C/api/openapi.json:3325-3330 — "operationId": "exportJournal",
+[ok] C/api/openapi.json:3534-3540 — "operationId": "listJournalKinds",
+[ok] NBL/EventHistoryService.cpp:265-294 — void onError(std::string const& node,
+[ok] NBL/AuditInjectionService.cpp:98-106 — void InjectNgpJournalExportEventHandler(const audit::InjectNgpJournalExportEventRequest& req, audit::AuditClientResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+[ok] docs/dev-notes/ngp-ответы-3.2.md:263-270 — NGP формирует `AuditEvent` для пользователей, ролей, назначений, LDAP и `Set*Permissions` (`NBL/SecurityService.cpp:1738-1801`, `NBL/SecurityService.cpp:1941-2034`, `NBL/SecurityService.cpp:2037-2074`). `EventHistoryService.ReadEvents` читает сохранённые события с фильтром типа и диапазоном (`P/events/EventHistory.proto:206-222`, `P/events/EventHistory.proto:511-518`).
+[ok] NBL/AuthenticateService.cpp:124-134 — std::string getPeerHost(const NGrpcHelpers::RpcContext& ctx)
+[ok] proto/ngp/PIN:1 — commit=034b26a545
+Ссылок: 393 (291 уникальных)
+Расхождений: 0
