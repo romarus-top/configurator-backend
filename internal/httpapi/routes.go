@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"configurator-backend/internal/access"
 	"configurator-backend/internal/archfetch"
@@ -75,6 +76,8 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 	h["listLicenses"] = listLicenses(conn, sessions, source)
 	h["listJournal"] = listJournal(journal.Reader{Events: conn, Index: source}, conn, sessions)
 	h["listJournalKinds"] = listJournalKinds(catalog, conn, sessions)
+	h["exportJournal"] = exportJournal(journal.Reader{Events: conn, Index: source}, conn, conn, sessions, catalog,
+		func(ctx context.Context) (*time.Location, error) { return archiveLocation(ctx, conn) }, time.Now)
 	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}

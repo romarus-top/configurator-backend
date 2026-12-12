@@ -30,6 +30,8 @@ type Entry struct {
 
 	AccessPoint       string `json:"-"`
 	CameraAccessPoint string `json:"-"`
+	// DeviceName — имя объекта DeviceID в индексе на момент чтения (столбец CSV).
+	DeviceName string `json:"-"`
 }
 
 type Fields struct {

@@ -12,6 +12,7 @@ import (
 	"maps"
 	"slices"
 	"sort"
+	"sync"
 	"time"
 
 	"configurator-backend/internal/extid"
@@ -118,42 +119,222 @@ func (r Reader) Page(ctx context.Context, sess ngp.Session, filter Filter, curso
 	return page, nil
 }
 
-// Stream выдаёт записи в том же порядке, что Page. До выдачи проверяет полноту
-// потока. NGP не называет узел в порции и не задаёт общий порядок их прихода.
+// Stream выдаёт записи в том же порядке, что Page, по мере чтения. NGP не
+// называет узел в порции, поэтому Stream читает каждый онлайн-узел своим
+// вызовом: порции одного узла идут по убыванию времени (ADR-034, п. 1), и
+// запись узла можно выдать, как только все узлы подтвердили, что более
+// свежих записей у них нет. Память — порция на узел, а не весь отбор.
+// Ошибка полноты после первой выданной записи тоже возвращается: CSV
+// тогда обрывается без завершающего фрагмента (В-162).
 func (r Reader) Stream(ctx context.Context, sess ngp.Session, filter Filter, emit func(Entry) error) error {
-	var runs entryHeap
-	_, err := r.read(ctx, sess, filter, cursorMark{}, func(entries []Entry) {
-		runs = append(runs, entries)
-	})
+	plan, err := r.plan(ctx, sess, filter, cursorMark{})
+	if err != nil || plan.empty {
+		return err
+	}
+	ctx, cancel := context.WithCancelCause(ctx)
+	var wg sync.WaitGroup
+	defer func() {
+		cancel(nil)
+		wg.Wait()
+	}()
+	runs := make(streamHeap, 0, len(plan.query.Nodes))
+	for _, node := range plan.query.Nodes {
+		run := &streamRun{batches: make(chan []Entry, 2)}
+		runs = append(runs, run)
+		query := plan.query
+		query.Nodes = []string{node}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer close(run.batches)
+			send := func(batch []Entry) error {
+				select {
+				case run.batches <- batch:
+					return nil
+				case <-ctx.Done():
+					return context.Cause(ctx)
+				}
+			}
+			// held — записи с временем последней порции: следующая порция
+			// узла может принести запись того же времени с большим ID.
+			var held []Entry
+			run.err = plan.read(ctx, r.Events, query, func(entries []Entry) error {
+				held = mergeSorted(held, entries)
+				bound := entries[len(entries)-1].At
+				ready := 0
+				for ready < len(held) && held[ready].At.After(bound) {
+					ready++
+				}
+				if ready == 0 {
+					return nil
+				}
+				batch := held[:ready:ready]
+				held = slices.Clone(held[ready:])
+				return send(batch)
+			})
+			if run.err == nil && len(held) != 0 {
+				run.err = send(held)
+			}
+			if run.err != nil {
+				cancel(run.err)
+			}
+		}()
+	}
+
+	for _, run := range runs {
+		if err := run.next(ctx); err != nil {
+			return err
+		}
+	}
+	runs = slices.DeleteFunc(runs, func(run *streamRun) bool { return len(run.batch) == 0 })
+	heap.Init(&runs)
+	var last Entry
+	for runs.Len() != 0 {
+		run := runs[0]
+		entry := run.batch[0]
+		run.batch = run.batch[1:]
+		// Повтор записи имеет то же (at, id) и в общем порядке стоит рядом.
+		if entry.ID != last.ID || !entry.At.Equal(last.At) {
+			if err := emit(entry); err != nil {
+				return err
+			}
+			last = entry
+		}
+		if err := run.next(ctx); err != nil {
+			return err
+		}
+		if len(run.batch) == 0 {
+			heap.Pop(&runs)
+		} else {
+			heap.Fix(&runs, 0)
+		}
+	}
+	return plan.finish(ctx, r.Index, sess)
+}
+
+// streamRun — ряд записей одного узла: текущая пачка и канал следующих.
+type streamRun struct {
+	batch   []Entry
+	batches chan []Entry
+	err     error
+}
+
+// next дочитывает пачку, если текущая кончилась. Пустая пачка после
+// закрытия канала означает конец ряда.
+func (run *streamRun) next(ctx context.Context) error {
+	for len(run.batch) == 0 {
+		batch, ok := <-run.batches
+		if !ok {
+			// Ошибка соседнего узла отменяет ctx и закрывает этот ряд раньше.
+			if run.err != nil {
+				return cmp.Or(context.Cause(ctx), run.err)
+			}
+			return context.Cause(ctx)
+		}
+		run.batch = batch
+	}
+	return nil
+}
+
+type streamHeap []*streamRun
+
+func (h streamHeap) Len() int           { return len(h) }
+func (h streamHeap) Less(i, j int) bool { return Less(h[i].batch[0], h[j].batch[0]) }
+func (h streamHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *streamHeap) Push(x any)        { *h = append(*h, x.(*streamRun)) }
+func (h *streamHeap) Pop() any {
+	last := len(*h) - 1
+	run := (*h)[last]
+	(*h)[last] = nil
+	*h = (*h)[:last]
+	return run
+}
+
+// mergeSorted сливает два ряда, упорядоченных Less.
+func mergeSorted(a, b []Entry) []Entry {
+	if len(a) == 0 {
+		return slices.Clone(b)
+	}
+	out := make([]Entry, 0, len(a)+len(b))
+	for len(a) != 0 && len(b) != 0 {
+		if Less(b[0], a[0]) {
+			out, b = append(out, b[0]), b[1:]
+		} else {
+			out, a = append(out, a[0]), a[1:]
+		}
+	}
+	return append(append(out, a...), b...)
+}
+
+// readPlan — всё, что нужно для чтения отбора: снимок индекса и связи
+// узлов до чтения, отбор объекта и запрос к NGP.
+type readPlan struct {
+	idx       *index.Index
+	before    map[string]journalNode
+	selection deviceSelection
+	query     ngp.EventQuery
+	filter    Filter
+	after     cursorMark
+	empty     bool
+}
+
+func (r Reader) plan(ctx context.Context, sess ngp.Session, filter Filter, after cursorMark) (readPlan, error) {
+	idx, err := r.Index.Index(ctx, sess)
+	if err != nil {
+		return readPlan{}, err
+	}
+	p := readPlan{idx: idx, before: nodeLinks(idx.Shared()), filter: filter, after: after}
+	p.selection = selectDevice(idx, p.before, filter.DeviceID)
+	p.query = eventQuery(filter, after, p.before, p.selection.subjects)
+	p.empty = len(p.query.Nodes) == 0 || !p.query.From.Before(p.query.Until) || p.selection.skip
+	return p, nil
+}
+
+// finish проверяет связь узлов после чтения (В-162, ADR-034, п. 5а).
+func (p readPlan) finish(ctx context.Context, source IndexSource, sess ngp.Session) error {
+	final, err := source.Index(ctx, sess)
 	if err != nil {
 		return err
 	}
-	return mergeEntries(ctx, runs, emit)
+	if !maps.Equal(p.before, nodeLinks(final.Shared())) {
+		return ErrIncomplete
+	}
+	return nil
 }
 
 func (r Reader) read(ctx context.Context, sess ngp.Session, filter Filter, after cursorMark, collect func([]Entry)) (*index.Index, error) {
-	idx, err := r.Index.Index(ctx, sess)
+	plan, err := r.plan(ctx, sess, filter, after)
+	if err != nil || plan.empty {
+		return plan.idx, err
+	}
+	err = plan.read(ctx, r.Events, plan.query, func(entries []Entry) error {
+		collect(entries)
+		return nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	shared := idx.Shared()
-	before := nodeLinks(shared)
-	selection := selectDevice(idx, before, filter.DeviceID)
-	query := eventQuery(filter, after, before, selection.subjects)
-	if len(query.Nodes) == 0 || !query.From.Before(query.Until) || selection.skip {
-		return idx, nil
+	if err := plan.finish(ctx, r.Index, sess); err != nil {
+		return nil, err
 	}
+	return plan.idx, nil
+}
 
+// read выполняет один вызов ReadEvents и отдаёт отобранные записи каждой
+// порции, упорядоченные Less. Ошибка полноты — ErrIncomplete.
+func (p readPlan) read(ctx context.Context, source EventReader, query ngp.EventQuery, collect func([]Entry) error) error {
+	idx, filter, after := p.idx, p.filter, p.after
+	shared := idx.Shared()
 	project := ProjectCtx{
 		DeviceID: func(ap string) string { return journalObject(idx, ap).UID },
 		Language: filter.Language,
 	}
 	key := Entry{At: after.At, ID: after.ID}
 	received := false
-	err = r.Events.ReadEvents(ctx, query, func(portion ngp.EventPortion) error {
+	err := source.ReadEvents(ctx, query, func(portion ngp.EventPortion) error {
 		received = true
 		for _, ap := range portion.UnreachableSubjects {
-			if linkOfAP(idx, before, ap) == "online" {
+			if linkOfAP(idx, p.before, ap) == "online" {
 				return ErrIncomplete
 			}
 		}
@@ -165,36 +346,36 @@ func (r Reader) read(ctx context.Context, sess ngp.Session, filter Filter, after
 				(!filter.To.IsZero() && entry.OccurredAt.After(filter.To)) ||
 				(filter.Category != "" && entry.Category != filter.Category) ||
 				(filter.Source != "" && entry.Source != filter.Source) ||
-				!selection.matches(entry, ev.GetSubjects()) ||
+				!p.selection.matches(entry, ev.GetSubjects()) ||
 				(idx != shared && !visibleEntry(idx, entry)) {
 				continue
+			}
+			if object, err := idx.Get(entry.DeviceID); entry.DeviceID != "" && err == nil {
+				entry.DeviceName = object.Name
 			}
 			entries = append(entries, entry)
 		}
 		if len(entries) != 0 {
 			sort.Slice(entries, func(i, j int) bool { return Less(entries[i], entries[j]) })
-			collect(entries)
+			if err := collect(entries); err != nil {
+				return err
+			}
 		}
 		return ctx.Err()
 	})
 	if err != nil {
 		switch {
-		case ctx.Err() != nil:
-			return nil, ctx.Err()
+		case errors.Is(err, ErrIncomplete):
+			return err
+		case context.Cause(ctx) != nil:
+			return context.Cause(ctx)
 		case received, status.Code(err) == codes.Unavailable:
-			return nil, ErrIncomplete
+			return ErrIncomplete
 		default:
-			return nil, err
+			return err
 		}
 	}
-	final, err := r.Index.Index(ctx, sess)
-	if err != nil {
-		return nil, err
-	}
-	if !maps.Equal(before, nodeLinks(final.Shared())) {
-		return nil, ErrIncomplete
-	}
-	return idx, nil
+	return nil
 }
 
 func eventQuery(filter Filter, after cursorMark, nodes map[string]journalNode, subjects []string) ngp.EventQuery {

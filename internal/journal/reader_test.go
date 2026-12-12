@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -342,10 +343,94 @@ func TestStream(t *testing.T) {
 		}
 		return status.Error(codes.Unavailable, "обрыв")
 	})
-	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(Entry) error {
-		t.Error("передана запись из неполного журнала")
-		return nil
-	}); !errors.Is(err, ErrIncomplete) {
+	// Запись до обрыва Stream может уже выдать: CSV тогда обрывается без
+	// завершающего фрагмента (В-162), а ошибка обязательна.
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(Entry) error { return nil }); !errors.Is(err, ErrIncomplete) {
 		t.Fatalf("ошибка обрыва = %v", err)
+	}
+}
+
+// Stream читает узлы отдельно и отдаёт запись, как только все узлы
+// подтвердили, что более свежих записей у них нет. Узел A не отдаёт
+// последнюю порцию, пока Stream не выдал первую запись: буфер всего
+// отбора здесь дал бы взаимную блокировку.
+func TestStreamEmitsBeforeEOF(t *testing.T) {
+	at := func(seconds int) time.Time { return journalTime.Add(time.Duration(seconds) * time.Second) }
+	release := make(chan struct{})
+	var calls []string
+	var callsMu sync.Mutex
+	r := testReader(journalIndex(t, "STARTED"), func(ctx context.Context, q ngp.EventQuery, consume func(ngp.EventPortion) error) error {
+		if len(q.Nodes) != 1 {
+			t.Errorf("узлы вызова = %v, ожидали один узел", q.Nodes)
+			return nil
+		}
+		callsMu.Lock()
+		calls = append(calls, q.Nodes[0])
+		callsMu.Unlock()
+		if q.Nodes[0] == nodeB {
+			return consume(ngp.EventPortion{Items: []*events.Event{auditRow(t, "b4", at(4)), auditRow(t, "b2", at(2))}})
+		}
+		if err := consume(ngp.EventPortion{Items: []*events.Event{auditRow(t, "a5", at(5)), auditRow(t, "a3", at(3))}}); err != nil {
+			return err
+		}
+		select {
+		case <-release:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		return consume(ngp.EventPortion{Items: []*events.Event{auditRow(t, "a1", at(1))}})
+	})
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	var rows []Entry
+	err := r.Stream(ctx, ngp.Session{}, Filter{}, func(entry Entry) error {
+		rows = append(rows, entry)
+		if entry.ID == "a5" {
+			close(release)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertIDs(t, rows, "a5", "b4", "a3", "b2", "a1")
+	slices.Sort(calls)
+	if !slices.Equal(calls, []string{nodeA, nodeB}) {
+		t.Fatalf("вызовы по узлам = %v", calls)
+	}
+}
+
+// Повтор записи соседствует с оригиналом в порядке (at, id), поэтому
+// Stream отсеивает его без множества всех выданных ID.
+func TestStreamDropsRepeatsAcrossNodesAndPortions(t *testing.T) {
+	row := auditRow(t, "same", journalTime)
+	r := testReader(journalIndex(t, "STARTED"), func(_ context.Context, q ngp.EventQuery, consume func(ngp.EventPortion) error) error {
+		if err := consume(ngp.EventPortion{Items: []*events.Event{row}}); err != nil {
+			return err
+		}
+		return consume(ngp.EventPortion{Items: []*events.Event{row, auditRow(t, "old", journalTime.Add(-time.Second))}})
+	})
+	var rows []Entry
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(entry Entry) error {
+		rows = append(rows, entry)
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	assertIDs(t, rows, "same", "old")
+}
+
+func TestStreamNodeFailureStopsOthers(t *testing.T) {
+	r := testReader(journalIndex(t, "STARTED"), func(ctx context.Context, q ngp.EventQuery, _ func(ngp.EventPortion) error) error {
+		if q.Nodes[0] == nodeB {
+			return status.Error(codes.Unavailable, "узел недоступен")
+		}
+		<-ctx.Done()
+		return status.FromContextError(ctx.Err()).Err()
+	})
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	if err := r.Stream(ctx, ngp.Session{}, Filter{}, func(Entry) error { return nil }); !errors.Is(err, ErrIncomplete) {
+		t.Fatalf("ошибка = %v, ожидали ErrIncomplete", err)
 	}
 }

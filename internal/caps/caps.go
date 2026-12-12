@@ -30,7 +30,7 @@ var Declared = []string{
 	"listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule",
 	"listSchedules", "createSchedule", "getSchedule", "putSchedule", "deleteSchedule",
 	"getModes", "putModes", "getModeCurrent", "setModeCurrent",
-	"listJournal", "listJournalKinds",
+	"listJournal", "listJournalKinds", "exportJournal",
 }
 
 // Features — необязательные возможности выгрузки из среза 2.1 (В-95…В-96).

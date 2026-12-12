@@ -59,7 +59,7 @@ operations:
   deleteLicenseKey: {status: owner-pending, reason: "пин 564ba43: операция добавлена в контракт после 0.12.0, прототип не назначен — решение владельца"}
   listJournal: {prototype: "4", status: planned}
   listJournalFacets: {status: owner-pending, reason: "решение 4.2.5"}
-  exportJournal: {prototype: "1б", status: planned}
+  exportJournal: {prototype: "4", status: planned}
   listJournalKinds: {prototype: "4", status: planned}
   assistTurn: {status: owner-pending, reason: "решение 4.2.5"}
   uploadFile: {status: owner-pending, reason: "пин 564ba43: операция добавлена в контракт после 0.12.0, прототип не назначен — решение владельца"}
@@ -1839,8 +1839,8 @@ prototypes:
     # Запись создана волной Р2 (2026-12-12, часть M1, нужна для приёмки B1) копией 3.4: known_fail, allowed_skip,
     # stand_known_fail, forbidden_fail и extra_runs перенесены, required пуст — цели раздела 4.1 войдут в required после П0.
     # Срез плана — 81 операция (78 из 3.4 + listJournal, listJournalKinds, exportJournal); эталон — 314/18/356
-    # (W/p4_plan_slice.07362540.out.txt). exportJournal добавит C1: пока бакенд его не объявляет, иначе run.py
-    # упадёт на «стенд не объявил capabilities». Цели: api-journal.js:53, :115, api-read.js:298, :384.
+    # (W/p4_plan_slice.07362540.out.txt). exportJournal объявлен волной Р3 (C1, 80 операций).
+    # Цели: api-journal.js:53, :115, api-read.js:298, :384.
     state: draft
     baseline: docs/dev-notes/работа/simulate_caps.p4-plan.07362540.out.txt
     scenarios: [tests/scenarios]
@@ -1858,7 +1858,7 @@ prototypes:
         only: "Том: удалить — 204, его нет; хранилище остаётся"
         required:
           - "Том: удалить — 204, его нет; хранилище остаётся"
-    capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getDiscovery, startDiscovery, stopDiscovery, listLicenses, getAccess, listAccessUsers, listAccessHistory, listAccessCellHistory, listRoleObjects, applyAccess, getAccessPolicy, patchAccessPolicy, unlockAccessUser, listRules, getRule, listRuleVersions, createRule, putRule, updateRules, reorderRules, runRule, listSchedules, createSchedule, getSchedule, putSchedule, deleteSchedule, getModes, putModes, getModeCurrent, setModeCurrent, listJournal, listJournalKinds], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}
+    capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getDiscovery, startDiscovery, stopDiscovery, listLicenses, getAccess, listAccessUsers, listAccessHistory, listAccessCellHistory, listRoleObjects, applyAccess, getAccessPolicy, patchAccessPolicy, unlockAccessUser, listRules, getRule, listRuleVersions, createRule, putRule, updateRules, reorderRules, runRule, listSchedules, createSchedule, getSchedule, putSchedule, deleteSchedule, getModes, putModes, getModeCurrent, setModeCurrent, listJournal, listJournalKinds, exportJournal], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}
     forbidden_fail:
       - "Тестовый стенд доступен"
       - "Система объявляет возможности"
