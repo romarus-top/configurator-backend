@@ -1,0 +1,72 @@
+base  simulate_caps.p34-plan.07362540.out.txt: # строк PASS 304, FAIL 18, SKIP 366; 255 с
+plan  simulate_caps.p4-plan.07362540.out.txt: # строк PASS 314, FAIL 18, SKIP 356; 294 с
+
+изменилось строк: 48
+PASS -> —     ?                          Неподдержанные операции отвечают 404 NO_ROUTE — 61
+PASS -> —     ?                          Ответы соответствуют openapi.json — 6223 ответов и сообщений потока
+—    -> PASS  ?                          Неподдержанные операции отвечают 404 NO_ROUTE — 58
+—    -> PASS  ?                          Ответы соответствуют openapi.json — 7184 ответов и сообщений потока
+SKIP -> —     api-devices.js:2231        События детектора (1.10): det.triggered с концом; сервер пишет его в журнал с deviceId детектора; история — GET /journal с deviceMatch=exact — система
+—    -> SKIP  api-devices.js:2231        События детектора (1.10): det.triggered с концом; сервер пишет его в журнал с deviceId детектора; история — GET /journal с deviceMatch=exact — система
+SKIP -> —     api-domains.js:1292        Сервер: files.list (1.7) — сетевые папки как у listFolders, неверный пароль — CONNECTION_FAILED auth, нет связи — unreachable; пароль не в ответе и не
+—    -> PASS  api-domains.js:1292        Сервер: files.list (1.7) — сетевые папки как у listFolders, неверный пароль — CONNECTION_FAILED auth, нет связи — unreachable; пароль не в ответе и не
+SKIP -> —     api-journal.js:115         Журнал: каталог видов — код, подпись Text, группа; коды не повторяются — система не умеет: listJournalKinds
+—    -> PASS  api-journal.js:115         Журнал: каталог видов — код, подпись Text, группа; коды не повторяются
+SKIP -> —     api-journal.js:12          Журнал: q — слова (И), «|» (ИЛИ), фраза в кавычках, «-слово», регистр и «ё» — система не умеет: feature:journalSearch, listJournal
+—    -> SKIP  api-journal.js:12          Журнал: q — слова (И), «|» (ИЛИ), фраза в кавычках, «-слово», регистр и «ё» — система не умеет: feature:journalSearch
+SKIP -> —     api-journal.js:126         Журнал: страницы назад — prevCursor и offset (0.9.0) — система не умеет: feature:journalSearch, feature:journalAudit, listJournal
+—    -> SKIP  api-journal.js:126         Журнал: страницы назад — prevCursor и offset (0.9.0) — система не умеет: feature:journalSearch, feature:journalAudit
+SKIP -> —     api-journal.js:146         Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0) — система не умеет: feature:journalSearch, feature:journ
+—    -> SKIP  api-journal.js:146         Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0) — система не умеет: feature:journalSearch, feature:journ
+SKIP -> —     api-journal.js:167         Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0) — система не умеет: feature:journalSearch, featur
+—    -> SKIP  api-journal.js:167         Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0) — система не умеет: feature:journalSearch, featur
+SKIP -> —     api-journal.js:192         Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0) — система не умеет: feature:journalSearch, exportJournal
+—    -> SKIP  api-journal.js:192         Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0) — система не умеет: feature:journalSearch
+SKIP -> —     api-journal.js:27          Журнал: списки через запятую и «скрыть» у category, kind, level; deviceMatch=exact — система не умеет: feature:journalSearch, listJournal
+—    -> SKIP  api-journal.js:27          Журнал: списки через запятую и «скрыть» у category, kind, level; deviceMatch=exact — система не умеет: feature:journalSearch
+SKIP -> —     api-journal.js:53          Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0) — система не умеет: listJournal
+—    -> PASS  api-journal.js:53          Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)
+SKIP -> —     api-journal.js:61          Журнал: автор — поле actor, отбор actor и actorNot — система не умеет: feature:journalSearch, listJournal
+—    -> SKIP  api-journal.js:61          Журнал: автор — поле actor, отбор actor и actorNot — система не умеет: feature:journalSearch
+SKIP -> —     api-journal.js:73          Журнал: around — страница вокруг записи, запись входит при любом отборе; нет записи — 404 — система не умеет: feature:journalSearch, listJournal
+—    -> SKIP  api-journal.js:73          Журнал: around — страница вокруг записи, запись входит при любом отборе; нет записи — 404 — система не умеет: feature:journalSearch
+SKIP -> —     api-pages.js:29            Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор — система не объявила операцию listJournal; тест не н
+—    -> PASS  api-pages.js:29            Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор
+SKIP -> —     api-read.js:155            Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки — система не объявила операцию listJournal; тест не назвал её
+—    -> PASS  api-read.js:155            Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+FAIL -> —     api-read.js:240            Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream",
+—    -> FAIL  api-read.js:240            Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream",
+SKIP -> —     api-read.js:298            Журнал: новые первыми, фильтр по категории — система не объявила операцию listJournal; тест не назвал её в needs
+—    -> PASS  api-read.js:298            Журнал: новые первыми, фильтр по категории
+PASS -> —     api-read.js:34             Разделы: capabilities.sections — коды уникальны, у раздела механизма объявлены его операции — разделов 4: objects, automation, access, vms.export
+—    -> PASS  api-read.js:34             Разделы: capabilities.sections — коды уникальны, у раздела механизма объявлены его операции — разделов 5: objects, automation, access, vms.export, jou
+SKIP -> —     api-read.js:384            Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount — система не умеет: listJournal
+—    -> PASS  api-read.js:384            Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+SKIP -> —     api-storage.js:547         Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же храни
+—    -> PASS  api-storage.js:547         Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же храни
+SKIP -> —     api-view.js:52             Журнал камеры: и единицы про неё; новая запись — journal.event наблюдающим — система не умеет: listJournal, kind:eventsrc
+—    -> SKIP  api-view.js:52             Журнал камеры: и единицы про неё; новая запись — journal.event наблюдающим — система не умеет: kind:eventsrc
+SKIP -> —     api-webserver.js:164       Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции — система не объявила операцию listJournal; тест не назвал её в need
+—    -> PASS  api-webserver.js:164       Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции
+SKIP -> —     api-webserver.js:237       Сертификат (1.2): пути к файлам на сервере — проверка и загрузка, имя файла из пути; нет файла, не PEM, текст и путь вместе — 422 у поля пути; без пут
+—    -> PASS  api-webserver.js:237       Сертификат (1.2): пути к файлам на сервере — проверка и загрузка, имя файла из пути; нет файла, не PEM, текст и путь вместе — 422 у поля пути; без пут
+
+FAIL в plan:
+  api-access.js:295          Без функции «Настройка прав пользователей» применить нельзя — 403 — ответ: 422 NOT_SUPPORTED вместо 403 PERMISSION_DENIED — Система этого не поддержив
+  api-devices.js:2499        Биометрические данные у детектора лиц (1.17): нет поля — true; false хранится; поле видно только детектору лиц — создан det: [["VALIDATION_FAILED","/p
+  api-read.js:240            Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream",
+  api-access.js:363          Группы без listAccessGroups (0.77.0): группа в POST /access/apply — 422 NOT_SUPPORTED, field changes; без групп — 200 — поле: "roleUntil" вместо "chan
+  api-devices.js:123         Добавить из найденного: строка уходит из итога поиска, MAC — из находки — TypeError: Cannot read properties of undefined (reading 'ip')     at test.ne
+  ?                          Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+  api-devices.js:202         Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка — начат, прежний итог сброшен, первая находка — ср
+  api-read.js:318            Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle — TypeError: Cannot read properties of undefined (reading 'domainI
+  api-pages.js:577           Поиск в сети: страницы у candidates — TypeError: Cannot read properties of undefined (reading 'domainId')     at test.needs [as fn] (file:///home/roma
+  api-access.js:654          Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 
+  api-access.js:716          Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history — ответ: 422 NOT_SUP
+  api-pages.js:556           Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412 — POST /access/apply → 422 NOT_SUPPORTED Система этог
+  api-rules.js:242           Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии — PUT /rules/70000001-0000-4000-8000
+  api-access.js:619          Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор — ответ: 422 NOT_SUPPORTED вместо 200 — Система
+  api-automation.js:1076     События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание — POST /rules → 422 NOT_SUPPORT
+  api-access.js:223          Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано — назначить себе: 422 NOT_SUPPORTED вместо 40
+  api-access.js:247          Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора» — ответ: 422 NOT_SUPPORTE
+  api-automation.js:47       Цель события: хранилище целиком — область archive, вид хранилища archive.*; камера в этой области — ошибка — POST /rules → 422 NOT_SUPPORTED Система э
