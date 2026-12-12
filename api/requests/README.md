@@ -270,3 +270,4 @@
 | 2026-12-11 | mockup | w2c, ngp | [Право `tel` на команду `ptz.test` (профиль vms.ptz/1 1.7; п. 9 запроса 134653Z) — проверить](2026-12-11-145413Z-mockup-ptz-test-right-done-request.md) | отвечен | [ответы ngp и w2c, 2026-12-11](2026-12-11-145413Z-mockup-ptz-test-right-done-response.md) |
 | 2026-12-12 | ngp | владелец контракта | [Скан и обход архива поверх NGP: поток на сервер у обхода, проверка итога скана, `labels`, тесты отказов, каскады](2026-12-12-132524Z-ngp-archive-scan-watch-request.md) | новый | |
 | 2026-12-12 | ngp | владелец контракта | [Признак неполноты у журнала: поле `unavailable` в `GET /journal` и в выгрузке CSV (В-170)](2026-12-12-172612Z-ngp-journal-unavailable-request.md) | новый | |
+| 2026-12-12 | ngp | владелец контракта | [Тест выгрузки CSV журнала без возможности `journalSearch` (В-166)](2026-12-12-213953Z-ngp-journal-export-without-search-request.md) | новый | |

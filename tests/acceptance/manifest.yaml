@@ -1839,7 +1839,8 @@ prototypes:
     # Запись создана волной Р2 (2026-12-12, часть M1, нужна для приёмки B1) копией 3.4: known_fail, allowed_skip,
     # stand_known_fail, forbidden_fail и extra_runs перенесены, required пуст — цели раздела 4.1 войдут в required после П0.
     # Срез плана — 81 операция (78 из 3.4 + listJournal, listJournalKinds, exportJournal); эталон — 314/18/356
-    # (W/p4_plan_slice.07362540.out.txt). exportJournal объявлен волной Р3 (C1, 80 операций).
+    # (W/p4_plan_slice.07362540.out.txt). exportJournal объявлен волной Р3 (C1, 80 операций). Срез включал
+    # listAccessGroups, снятую в 0.11.3 (П1, Т4): целевое число — 80, разницу эталона сверить в П0.
     # Цели: api-journal.js:53, :115, api-read.js:298, :384.
     state: draft
     baseline: docs/dev-notes/работа/simulate_caps.p4-plan.07362540.out.txt
