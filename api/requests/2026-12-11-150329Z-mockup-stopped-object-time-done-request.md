@@ -5,7 +5,7 @@
 Коммит контракта: 6145e746
 Кому: w2c, ngp
 
-**Статус: в работе** — [ответ ngp, 2026-12-11](2026-12-11-150329Z-mockup-stopped-object-time-done-response.md)
+**Статус: отвечен** — [ответы ngp и w2c, 2026-12-11](2026-12-11-150329Z-mockup-stopped-object-time-done-response.md)
 
 ## Что мы сделали
 

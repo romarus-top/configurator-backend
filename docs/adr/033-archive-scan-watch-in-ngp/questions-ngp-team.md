@@ -4,6 +4,7 @@
 - От: команда бакенда конфигуратора (ngp)
 - Кому: команда NGP (ветка `ngp.axxon`)
 - Ревизия NGP: `task/PMD-6407_configurator_backend`, `034b26a545`
+- Статус: отправлена команде NGP 2026-12-12, ждём ответов
 - Решение: [ADR-033](033-archive-scan-watch-in-ngp.md), статус `proposed`
 - Факты с кодом: `docs/dev-notes/ngp-ответы-3.5.md` (Н-186…Н-195), `docs/dev-notes/ngp-ответы-3.5-средства-ngp.md` (Н-196…Н-202)
 - Вопросы владельцу контракта consolem: `api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-request.md`

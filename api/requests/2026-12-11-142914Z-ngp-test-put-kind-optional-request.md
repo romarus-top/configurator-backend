@@ -4,7 +4,8 @@
 - Команда: ngp
 - Коммит контракта: `07362540` (0.79.0)
 - Кому: владелец контракта
-- Статус: новый
+- Статус: отвечен
+- Ответ: [2026-12-11-142914Z-ngp-test-put-kind-optional-response.md](2026-12-11-142914Z-ngp-test-put-kind-optional-response.md)
 - Связанный ответ: [2026-12-07-204606Z-ngp-rule-features-tests-response.md](2026-12-07-204606Z-ngp-rule-features-tests-response.md), п. 4
 
 ## 1. Почему стенд NGP не объявляет `PUT /test/kinds/{kind}`

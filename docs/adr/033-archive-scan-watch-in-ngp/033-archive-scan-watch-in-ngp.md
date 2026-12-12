@@ -179,7 +179,7 @@ sequenceDiagram
 
 ## More Information
 
-**Переданы командам 2026-12-12:** вопросы К-1…К-5 — запросом владельцу контракта `api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-request.md` (пп. 1–5); вопросы Н-1…Н-5 и предложение правки — запиской [questions-ngp-team.md](questions-ngp-team.md).
+**Отправлены командам 2026-12-12 (владелец проекта), ждём ответов:** вопросы К-1…К-5 — запросом владельцу контракта `api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-request.md` (пп. 1–5); вопросы Н-1…Н-5 и предложение правки — запиской [questions-ngp-team.md](questions-ngp-team.md).
 
 **Вопросы команде NGP:**
 
