@@ -92,7 +92,7 @@ func (s *Service) Create(ctx context.Context, session ngp.Session, input rulecom
 	record.Revision = revisionOf(result, RecordKey(id), "")
 	// Сначала зона, затем макрос (ADR-032, п. 14): ждём до W = 5 с, пока исполнитель создаст затвор/run.
 	if hasGate, hasRun := needsScheduleZones(content); hasGate || hasRun {
-		s.waitApplied(ctx, s.now())
+		s.waitApplied(ctx, now) // ПП-1: момент до Commit
 	}
 	_, secondMissing, err := s.macros.BatchGetMacros(ctx, []string{id})
 	if err != nil || len(secondMissing) != 1 {
@@ -293,7 +293,7 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 		return nil, err
 	}
 	if (newGate || newRun) && changed {
-		s.waitApplied(ctx, s.now())
+		s.waitApplied(ctx, now) // ПП-1: момент до Commit
 	}
 	return s.publicRule(id, next, idx, s.activeMode(ctx)), nil
 }

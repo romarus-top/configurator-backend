@@ -29,6 +29,8 @@ type memoryKV struct {
 	rows         map[string]ngp.KVRecord
 	next         int
 	beforeCommit func()
+	afterCommit  func() // ПП-1: ожидание ревизии после Commit (до 2 с) двигает часы
+	lastSet      []ngp.KVRecord
 }
 
 func (kv *memoryKV) KVGet(_ context.Context, keys []ngp.KVRecord, _ bool) ([]ngp.KVRecord, error) {
@@ -50,6 +52,7 @@ func (kv *memoryKV) KVCommitBatch(_ context.Context, set []ngp.KVRecord, remove 
 	}
 	kv.mu.Lock()
 	defer kv.mu.Unlock()
+	kv.lastSet = slices.Clone(set)
 	for _, row := range set {
 		if kv.rows[row.Key].Revision != row.Revision {
 			return ngp.KVCommitResult{Conflict: true}, nil
@@ -62,6 +65,9 @@ func (kv *memoryKV) KVCommitBatch(_ context.Context, set []ngp.KVRecord, remove 
 	}
 	for _, key := range remove {
 		delete(kv.rows, key)
+	}
+	if hook := kv.afterCommit; hook != nil {
+		hook()
 	}
 	return ngp.KVCommitResult{}, nil
 }

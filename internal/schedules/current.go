@@ -95,6 +95,9 @@ func (s *Service) setModeCurrent(ctx context.Context, login string, modeID *stri
 			}
 			set = append(set, manual)
 		}
+		// ПП-1: writtenAt — до Commit: KVCommit может ждать ревизию до 2 с, а ведущий, разбуженный
+		// событием, ставит appliedAt по началу своей сверки — уже после записи, но раньше конца ожидания.
+		writtenAt := s.now()
 		ok, err := s.commit(ctx, set, remove)
 		if err != nil {
 			return ModeCurrent{}, time.Time{}, err
@@ -102,8 +105,7 @@ func (s *Service) setModeCurrent(ctx context.Context, login string, modeID *stri
 		if !ok {
 			continue
 		}
-		writtenAt := s.now()
-		now = writtenAt.In(now.Location())
+		now = s.now().In(now.Location())
 		after := snap.inputs.ActiveMode(now)
 		current := currentAt(snap.inputs, now, after)
 		if s.lastMode.Source == "" || modeChanged(before, after) {

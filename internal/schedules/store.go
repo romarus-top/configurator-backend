@@ -271,6 +271,9 @@ func modesRowFor(record stored[modesRecord], next schedule.Modes, changed bool) 
 	}
 	next.Version = ""
 	row, err := recordRow(ModesKey, record.row.Revision, modesRecord{version: v, Modes: next})
+	// Н-185: строку тех же байтов пишем только ради CAS-ревизии; адаптер не ждёт её новую ревизию —
+	// на Hg и на подделке она не сменится (docs/dev-notes/ngp-ответы-3.4-пп.md).
+	row.Unchanged = err == nil && record.row.Revision != "" && bytes.Equal(row.Value, record.row.Value)
 	return row, v.token(), err
 }
 

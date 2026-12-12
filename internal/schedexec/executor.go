@@ -120,18 +120,18 @@ func (e *Executor) Applied(ctx context.Context) (time.Time, error) {
 	return applied, err
 }
 
-// WaitApplied будит локального исполнителя и ждёт до W (или срока ctx),
-// пока appliedAt ведущего догонит writtenAt (ADR-032, пп. 14–15).
+// WaitApplied будит локального исполнителя и ждёт, пока appliedAt ведущего догонит writtenAt
+// (ADR-032, пп. 14–15): не дольше W от вызова, срока ctx и срока запроса WithWaitDeadline (ПП-1).
 func (e *Executor) WaitApplied(ctx context.Context, writtenAt time.Time) error {
 	e.Notify()
 	opts := e.opts()
 	target := writtenAt.UTC().Add(opts.WaitSkew)
-	waitCtx := ctx
-	var cancel context.CancelFunc
-	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
-		waitCtx, cancel = context.WithTimeout(ctx, opts.Wait)
-		defer cancel()
+	deadline := time.Now().Add(opts.Wait)
+	if request, ok := waitDeadline(ctx); ok && request.Before(deadline) {
+		deadline = request
 	}
+	waitCtx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
 	for {
 		applied, err := e.Applied(waitCtx)
 		if err == nil && !applied.IsZero() && !applied.Before(target) {

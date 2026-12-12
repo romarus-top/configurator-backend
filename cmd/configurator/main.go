@@ -92,6 +92,8 @@ func main() {
 	var exportService *exports.Service
 	var discoveryService *discovery.Service
 	var schedExec *schedexec.Executor
+	// schedEvents открывает системную подписку на события NGP для исполнителя расписаний (ПП-1).
+	var schedEvents func(ctx context.Context) (<-chan ngp.Event, error)
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
@@ -224,6 +226,18 @@ func main() {
 		schedExec.Location = deps.Schedules.Location
 		deps.Schedules.WaitApplied = schedExec.WaitApplied
 		deps.Rules.WaitApplied = schedExec.WaitApplied
+		// ПП-1 приёмки 3.4: ведущий будится событием SharedKV о записи другого экземпляра,
+		// а не только опросом Poll — иначе путь запроса ждал appliedAt дольше 5 с.
+		schedEvents = func(ctx context.Context) (<-chan ngp.Event, error) {
+			var session ngp.Session
+			if err := system.Do(ctx, func(_ context.Context, s ngp.Session) error {
+				session = s
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+			return conn.Subscribe(ctx, ngp.SubscribeOptions{ID: ngp.SubscriptionID(instance, "schedexec"), Session: session})
+		}
 		discoveryOptions := discovery.Options{
 			Instance: instance, Publisher: deps.Hub, Do: httpapi.ExportSessionDo(deps.Sessions), Log: log,
 		}
@@ -327,6 +341,9 @@ func main() {
 	}
 	if schedExec != nil {
 		go schedExec.Run(ctx)
+		if schedEvents != nil {
+			go schedExec.Watch(ctx, schedEvents)
+		}
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere

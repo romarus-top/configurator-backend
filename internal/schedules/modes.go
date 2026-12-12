@@ -77,6 +77,9 @@ func (s *Service) PutModes(ctx context.Context, match string, input ModesInput) 
 		if cur := snap.inputs.Current; cur != nil && cur.ModeID != nil && findMode(next, *cur.ModeID) == nil {
 			remove = []string{CurrentKey}
 		}
+		// ПП-1: writtenAt — до Commit: KVCommit может ждать ревизию до 2 с, а ведущий, разбуженный
+		// событием, ставит appliedAt по началу своей сверки — уже после записи, но раньше конца ожидания.
+		writtenAt := s.now()
 		ok, err := s.commit(ctx, []ngp.KVRecord{row}, remove)
 		if err != nil {
 			return schedule.Modes{}, err
@@ -84,7 +87,6 @@ func (s *Service) PutModes(ctx context.Context, match string, input ModesInput) 
 		if !ok {
 			continue
 		}
-		writtenAt := s.now()
 		if len(removed) != 0 && s.OnModesRemoved != nil {
 			if err := s.OnModesRemoved(ctx, removed); err != nil {
 				return schedule.Modes{}, err

@@ -1,0 +1,20 @@
+OK   ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:272-283 — changeSet.Created
+OK   ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:293-300 — ChangedPackets
+OK   ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:72-75 — RequestGetRecordsStream
+OK   ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:390-399 — XCurrentStateChanged
+OK   ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:423-425 — removedKeys
+OK   ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:488-493 — joinPartVersions
+OK   ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:380-388 — Use Hg config manager by default
+OK   ../ngp.axxon/CIS/InfraServer/IKeyStorage.h:31-31 — NGP_ENABLE_CONSUL_CONFIG_MANAGER
+OK   ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:61-79 — CAS-set
+OK   ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:153-198 — Prefer indexes from transaction echo
+OK   ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:454-476 — "cas"
+OK   ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:121-138 — "Results"
+OK   ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:170-171 — ContainsChanges
+OK   docs/dev-notes/работа/stand_k1_kv.out.txt:32-36 — 34011 → 34012
+OK   docs/dev-notes/проверки-на-стенде.md:133-133 — no-op — ревизия меняется
+OK   tests/fakengp/sharedkv.go:202-204 — bytes.Equal(current.value
+OK   tests/fakengp/sharedkv.go:159-159 — ConfigBackendHg.cpp:169-175
+OK   internal/ngp/sharedkv.go:205-214 — record.Revision == rev
+OK   internal/ngp/sharedkv.go:254-254 — ревизия после Commit не сменилась
+== ссылок 19, не совпало 0

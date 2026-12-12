@@ -79,8 +79,23 @@ func (r *Rules) ResetPatch(ctx context.Context, patch json.RawMessage) error {
 	if do == nil {
 		do = func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }
 	}
-	return do(ctx, func(ctx context.Context) error { return r.reset(ctx, patch) })
+	return do(ctx, func(ctx context.Context) error {
+		// ПП-2 приёмки 3.4: EConflict — отставший снимок SharedKV узла или чужая запись; как сброс
+		// расписаний (schedules.go), перечитываем всё и повторяем. Макросы на повторе уже приведены.
+		var err error
+		for attempt := 0; attempt < rulesResetAttempts; attempt++ {
+			if err = r.reset(ctx, patch); !errors.Is(err, errRulesConflict) {
+				return err
+			}
+		}
+		return err
+	})
 }
+
+// rulesResetAttempts — сколько раз сброс правил пробует запись SharedKV при EConflict.
+const rulesResetAttempts = 4
+
+var errRulesConflict = errors.New("сброс правил: SharedKV EConflict — записи правил меняет другой экземпляр")
 
 func (r *Rules) reset(ctx context.Context, patch json.RawMessage) error {
 	idx, err := r.Index(ctx)
@@ -215,7 +230,7 @@ func (r *Rules) reset(ctx context.Context, patch json.RawMessage) error {
 		return fmt.Errorf("сброс правил: запись SharedKV: %w", err)
 	}
 	if res.Conflict {
-		return errors.New("сброс правил: SharedKV EConflict — записи правил меняет другой экземпляр")
+		return errRulesConflict
 	}
 	return nil
 }

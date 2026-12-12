@@ -279,6 +279,47 @@ func TestKVCommitNoopKeepsRevisionWithoutLongWait(t *testing.T) {
 	}
 }
 
+// Н-185: ключ, записанный теми же байтами (Unchanged), адаптер не ждёт. На Hg и на подделке его
+// ревизия не сменится, и ожидание до ~2 с пропало бы впустую (ПП-1 приёмки 3.4).
+func TestKVCommitUnchangedSkipsSettle(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "modes", Value: []byte("same")}})
+	if err != nil || len(created.Updated) != 1 {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := created.Updated[0].Revision
+	start := time.Now()
+	same, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "modes", Revision: rev, Value: []byte("same"), Unchanged: true}})
+	if err != nil || same.Conflict {
+		t.Fatalf("запись тех же байтов = %+v, %v", same, err)
+	}
+	if wait := time.Since(start); wait > 300*time.Millisecond {
+		t.Fatalf("запись тех же байтов ждала %v", wait)
+	}
+	if got := revisionOf(same, "modes", rev); got != rev {
+		t.Fatalf("ревизия = %q, была %q", got, rev)
+	}
+}
+
+// Consul (эхо): у ключа Unchanged адаптер делает одно чтение без пауз и берёт новую ревизию,
+// если снимок её уже знает; иначе оставляет ревизию из ответа и не ждёт.
+func TestKVCommitUnchangedReadsOnceOnEcho(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{KVEchoLag: time.Hour})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "modes", Value: []byte("same")}})
+	if err != nil || len(created.Updated) != 1 {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := created.Updated[0].Revision
+	start := time.Now()
+	same, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "modes", Revision: rev, Value: []byte("same"), Unchanged: true}})
+	if err != nil || same.Conflict {
+		t.Fatalf("запись тех же байтов = %+v, %v", same, err)
+	}
+	if wait := time.Since(start); wait > 300*time.Millisecond {
+		t.Fatalf("запись тех же байтов при эхе ждала %v", wait)
+	}
+}
+
 func revisionOf(result ngp.KVCommitResult, key, fallback string) string {
 	for _, record := range result.Updated {
 		if record.Key == key {

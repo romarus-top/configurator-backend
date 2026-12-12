@@ -91,6 +91,11 @@ type KVRecord struct {
 	Key      string
 	Revision string
 	Value    []byte
+	// Unchanged — в Commit: значение совпадает с прочитанным. Адаптер не ждёт новую ревизию
+	// ключа, а читает её один раз без пауз: на Hg и на поддельном NGP она не сменится
+	// (../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:170-171, Н-185). На Consul в Updated
+	// может остаться ревизия запроса — тогда следующий CAS с ней даст EConflict.
+	Unchanged bool
 }
 
 // KVCommitResult — итог SharedKV Commit. EConflict возвращается в Conflict, не в error.
@@ -192,10 +197,15 @@ const kvSettlePokePrefix = "settle/"
 // (ConfigSnapshot.cpp:480-493, ConfigCodec.cpp:38-41). Поэтому пустая ревизия запроса
 // сравнивается как 0.0.0.0.0.
 //
-// На Hg запись без изменений ревизию сохраняет, но и Updated тогда пуст: ждать нечего.
+// На Hg запись без изменений ревизию сохраняет (ConfigBackendHg.cpp:170-171): ключи с Unchanged
+// адаптер читает один раз без пауз и больше не ждёт (Н-185, docs/dev-notes/ngp-ответы-3.4-пп.md).
 func (c *Conn) settleRevisions(ctx context.Context, set []KVRecord, result *KVCommitResult) {
 	sent := make(map[string]string, len(set))
+	unchanged := map[string]bool{}
 	for _, record := range set {
+		if record.Unchanged {
+			unchanged[record.Key] = true
+		}
 		sent[record.Key] = record.Revision
 		if record.Revision == "" {
 			sent[record.Key] = zeroKVRevision
@@ -243,6 +253,9 @@ func (c *Conn) settleRevisions(ctx context.Context, set []KVRecord, result *KVCo
 			}
 			result.Updated[at[record.Key]].Revision = record.Revision
 			pending = slices.DeleteFunc(pending, func(p KVRecord) bool { return p.Key == record.Key })
+		}
+		if i == 0 && len(unchanged) != 0 {
+			pending = slices.DeleteFunc(pending, func(p KVRecord) bool { return unchanged[p.Key] })
 		}
 		if len(pending) == 0 {
 			if poked {

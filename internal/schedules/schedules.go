@@ -86,6 +86,9 @@ func (s *Service) writeSchedule(ctx context.Context, input schedule.Schedule, re
 	if err != nil {
 		return schedule.Schedule{}, err
 	}
+	// ПП-1: writtenAt — до Commit: KVCommit может ждать ревизию до 2 с, а ведущий, разбуженный
+	// событием, ставит appliedAt по началу своей сверки — уже после записи, но раньше конца ожидания.
+	writtenAt := s.now()
 	ok, err := s.commit(ctx, []ngp.KVRecord{row}, nil)
 	if err != nil {
 		return schedule.Schedule{}, err
@@ -93,7 +96,7 @@ func (s *Service) writeSchedule(ctx context.Context, input schedule.Schedule, re
 	if !ok {
 		return schedule.Schedule{}, busy()
 	}
-	s.wait(ctx, s.now())
+	s.wait(ctx, writtenAt)
 	input.Version = v.token()
 	return input, nil
 }
@@ -134,6 +137,9 @@ func (s *Service) DeleteSchedule(ctx context.Context, id, match string) error {
 			return err
 		}
 		// CAS modes также исключает новое назначение удаляемого расписания.
+		// ПП-1: writtenAt — до Commit: KVCommit может ждать ревизию до 2 с, а ведущий, разбуженный
+		// событием, ставит appliedAt по началу своей сверки — уже после записи, но раньше конца ожидания.
+		writtenAt := s.now()
 		ok, err = s.commit(ctx, []ngp.KVRecord{deleted, modeRow}, nil)
 		if err != nil {
 			return err
@@ -141,7 +147,6 @@ func (s *Service) DeleteSchedule(ctx context.Context, id, match string) error {
 		if !ok {
 			continue
 		}
-		writtenAt := s.now()
 		if s.OnScheduleDeleted != nil {
 			if err := s.OnScheduleDeleted(ctx, id, neverScheduleID(snap.inputs.Schedules)); err != nil {
 				return err
@@ -213,12 +218,15 @@ func (s *Service) OnRuleDeleted(ctx context.Context, ruleID string) error {
 		if err != nil {
 			return err
 		}
+		// ПП-1: writtenAt — до Commit: KVCommit может ждать ревизию до 2 с, а ведущий, разбуженный
+		// событием, ставит appliedAt по началу своей сверки — уже после записи, но раньше конца ожидания.
+		writtenAt := s.now()
 		ok, err := s.commit(ctx, append(set, modeRow), nil)
 		if err != nil {
 			return err
 		}
 		if ok {
-			s.wait(ctx, s.now())
+			s.wait(ctx, writtenAt)
 			return nil
 		}
 	}

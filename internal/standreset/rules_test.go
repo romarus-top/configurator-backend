@@ -60,6 +60,8 @@ type countingRules struct {
 	changes  int
 	kvWrites int
 	kvKeys   []string
+	// conflicts — сколько следующих KVCommitBatch ответить EConflict без записи (ПП-2 приёмки 3.4).
+	conflicts int
 }
 
 func (c *countingRules) ChangeMacros(ctx context.Context, added, modified []ngp.Macro, removed []string) error {
@@ -76,6 +78,10 @@ func (c *countingRules) KVCommitBatch(ctx context.Context, set []ngp.KVRecord, r
 		c.kvKeys = append(c.kvKeys, r.Key)
 	}
 	c.kvKeys = append(c.kvKeys, remove...)
+	if c.conflicts > 0 {
+		c.conflicts--
+		return ngp.KVCommitResult{Conflict: true}, nil
+	}
 	return c.Conn.KVCommitBatch(ctx, set, remove)
 }
 
@@ -414,5 +420,37 @@ func TestRulesResetAppliesFixturePatchRules(t *testing.T) {
 	}
 	if rec.Content["start"] != "manual" || rec.Content["name"] != "Патч" {
 		t.Fatalf("ожидали патченое правило, получили: name=%v start=%v", rec.Content["name"], rec.Content["start"])
+	}
+}
+
+// ПП-2 приёмки 3.4: EConflict записи правил (отставший снимок узла или чужая запись) — сброс
+// перечитывает SharedKV и повторяет, как сброс расписаний, а не отвечает 503 с первой попытки.
+func TestRulesResetRetriesConflict(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	store.conflicts = 2
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatalf("сброс после двух EConflict: %v", err)
+	}
+	if store.kvWrites != 3 {
+		t.Fatalf("записей SharedKV %d, ожидали 3 (две с конфликтом и успешная)", store.kvWrites)
+	}
+	got, _ := readRuleKV(t, ctx, store.Conn)
+	if len(got) == 0 {
+		t.Fatal("после повтора записей правил нет")
+	}
+	store.conflicts = 10
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatalf("сброс без расхождений не пишет SharedKV и конфликта не видит: %v", err)
+	}
+	// Расхождение и постоянный конфликт — ошибка после конечного числа попыток.
+	if _, err := store.Conn.KVRemove(ctx, []string{rules.RecordKey(fxRuleNight)}); err != nil {
+		t.Fatal(err)
+	}
+	store.conflicts, store.kvWrites = 10, 0
+	if err := reset.Reset(ctx); err == nil {
+		t.Fatal("сброс при постоянном EConflict прошёл")
+	}
+	if store.kvWrites < 2 || store.kvWrites > 5 {
+		t.Fatalf("попыток записи %d, ожидали несколько, но конечное число", store.kvWrites)
 	}
 }

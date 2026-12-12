@@ -1551,9 +1551,10 @@ prototypes:
     # обслуживания — excluded, сценарии — owner-pending (В-160). Справочник правил — W/p34_rule_catalog.json.
     # Эталон — образец с этим срезом и справочником (simulate_caps.py --rule-catalog p34_rule_catalog.json): 304/18/366.
     # Запись создана волной Р4 (M1, 2026-12-12) копией 3.3: known_fail, allowed_skip, stand_known_fail и extra_runs
-    # прототипа не наследуются (tests/acceptance/run.py:127-160). Цели раздела 4.1 переходят в required по итогам П0.
+    # прототипа не наследуются (tests/acceptance/run.py:127-160). Цели раздела 4.1 внесены в required волной П1 по итогам П0 (2026-12-12).
     # В capabilities.operations 77 имён при 78 в образце — то же расхождение, что у 3.3 (68 при 69).
-    state: draft
+    # accepted-fake — владелец, 2026-12-12 (волна ПП, после П1, ПЗ, ПС, ПП-1, Н-185 и ПП-2); храповик passed-3.4.txt.
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p34-plan.07362540.out.txt
     scenarios: [tests/scenarios]
     # Второй том у хранилища 50000001 (К8 доводки 0.11.1, Р-5, 3 = Б): наложение собирает go run ./cmd/volumeset.
@@ -1605,6 +1606,14 @@ prototypes:
       - "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано"  # api-automation.js:394
       - "Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия"  # api-automation.js:73
       - "Цели: новое устройство в области входит в правило само, новой версии нет"  # api-automation.js:381
+      # Раздел 4.1 плана 3.4: цели прошли в П0 (отчёт tests/acceptance/reports/3.4-20261211T203506Z.txt), внесены волной П1.
+      # api-automation.js:1854 (vms.camera/1 1.10) остаётся SKIP по версии профиля — вне required.
+      - "Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN"  # api-rules.js:209
+      - "Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422"  # api-rules.js:125
+      - "Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии"  # api-rules.js:242
+      - "Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект"  # api-automation.js:1243
+      - "Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет"  # api-automation.js:1257
+      - "Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены"  # api-automation.js:1351
     allowed_skip:
       - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
       - {test: "replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
@@ -1821,3 +1830,7 @@ prototypes:
       - {test: "Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right", overrides_required: true, reason: "сброс с fixturePatch стенд отклоняет — 422, как Р-П0-2 / ПС-4", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
       - {test: "Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPPORTED", overrides_required: true, reason: "сброс с fixturePatch стенд отклоняет — 422, как Р-П0-2 / ПС-4", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
       - {test: "Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch (422, ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+      # Приёмка 3.4, ПС (2026-12-12): строки храповика passed-3.3.txt, которые на подделке проходят, а на стенде падали и в 3.3
+      # (стенд 3.3-20261211T153659Z.txt и 3.4-20261211T212012Z.txt — тот же FAIL). docs/dev-notes/приёмка-3.4-находки.md, ПЗ-2 и ПЗ-4.
+      - {test: "Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется", overrides_required: true, reason: "набор стенда мал: нет камеры на сервере без связи — camOffline не найден (../consolem/tests/api-hardware.js:17), тест падает на TypeError (:398)", decision: "владелец 2026-12-12, приёмка 3.4, ПС (ПЗ-2)"}
+      - {test: "Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422", overrides_required: true, reason: "данные стенда: бакенд читает pwdComplexity из complexity_requirements NGP (internal/access/policy.go:79-90), на стенде — none; справочник набора требует userAndPassword (../consolem/tests/api-access.js:657-659), а scripts/stand-fixture.py политику паролей по набору не выставляет", decision: "владелец 2026-12-12, приёмка 3.4, ПС (ПЗ-4)"}
