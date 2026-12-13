@@ -21,6 +21,8 @@ package main
 //            возрастанию), затем чтения при остановленном узле (без AP, с AP Node2, node_descriptions
 //            Node2), запуск Node2 и возврат его истории. После фазы — python3 scripts/stand-nodes.py.
 //
+//   origin, volume, gap — задача T2, через бакенд на стенде: p4t2.go.
+//
 // Токены и пароли не печатаются.
 
 import (
@@ -44,15 +46,16 @@ import (
 	"configurator-backend/internal/ngp"
 )
 
-var p4AllPhases = []string{"read", "late", "rights", "emit", "down"}
+var p4AllPhases = []string{"read", "late", "rights", "emit", "down", "origin", "volume", "cancel", "gap"}
 
 const p4Cam1 = "hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"
 
 type p4Probe struct {
-	n1  *r2Node
-	h1  eventspb.EventHistoryServiceClient
-	t0  time.Time
-	sub map[string]string // узел → самая частая точка доступа окна (для отборов по AP)
+	n1    *r2Node
+	h1    eventspb.EventHistoryServiceClient
+	t0    time.Time
+	creds map[string]string // учётки deploy/stand.env — вход фазы origin
+	sub   map[string]string // узел → самая частая точка доступа окна (для отборов по AP)
 }
 
 type p4Row struct {
@@ -220,7 +223,7 @@ func (p *p4Probe) ctx(tok string) context.Context {
 func probeP4(nodes, creds map[string]string, phases string) {
 	n1 := r2Dial(nodes, creds, "Node1")
 	defer n1.close()
-	p := &p4Probe{n1: n1, h1: eventspb.NewEventHistoryServiceClient(n1.cc), t0: time.Now(), sub: map[string]string{}}
+	p := &p4Probe{n1: n1, h1: eventspb.NewEventHistoryServiceClient(n1.cc), t0: time.Now(), creds: creds, sub: map[string]string{}}
 	want := map[string]bool{}
 	if strings.TrimSpace(phases) == "" {
 		for _, ph := range p4AllPhases[:4] {
@@ -253,6 +256,15 @@ func probeP4(nodes, creds map[string]string, phases string) {
 				p.phEmit()
 			case "down":
 				p.phDown()
+			case "origin":
+				p.phOrigin()
+			case "volume":
+				p.phVolume()
+			case "cancel":
+				from, _ := p.window()
+				p.cancels(from, nil)
+			case "gap":
+				p.phGap()
 			}
 		}()
 	}
@@ -323,7 +335,9 @@ func (p *p4Probe) phRead() {
 		ts := desc.rows[0].ts
 		if t, err := time.Parse("20060102T150405.999999", ts); err == nil {
 			us := func(t time.Time) string { return t.UTC().Format("20060102T150405.000000") }
-			rng := func(a, b time.Time) *primitive.TimeRange { return &primitive.TimeRange{BeginTime: us(a), EndTime: us(b)} }
+			rng := func(a, b time.Time) *primitive.TimeRange {
+				return &primitive.TimeRange{BeginTime: us(a), EndTime: us(b)}
+			}
 			r1 := p.read(adm, p.h1, &eventspb.ReadEventsRequest{Range: rng(t, t.Add(time.Microsecond))}, nil)
 			r2 := p.read(adm, p.h1, &eventspb.ReadEventsRequest{Range: rng(t.Add(-time.Second), t)}, nil)
 			r3 := p.read(adm, p.h1, &eventspb.ReadEventsRequest{Range: p4Range(t.Truncate(time.Millisecond), t.Truncate(time.Millisecond).Add(time.Millisecond))}, nil)

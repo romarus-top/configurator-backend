@@ -1,0 +1,107 @@
+узел Node1, адрес 192.168.1.51:12351
+== -p4 2026-12-13T13:25:11+05:00; фазы "origin"; через Node1; u1 вошла: true
+
+=== origin
+t=   0.8s POST /test/reset → 200
+
+--- клиент IPv4, ждём адрес 198.51.100.7
+t=   3.4s новые записи через 2.5s после вызова: 5
+      [правка камеры] AE_DEVICE_SETUP ts=20261213T082512.652096 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=["device=1.Главный вход" "setting=Device_DisplayName" "value=Главный вход p4-0" "device=1.Главный вход" "Device_DisplayName=Главный вход p4-0" "=display_name"]
+      [правка камеры] AE_DEVICE_SETUP ts=20261213T082512.652068 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=["device=Главный вход" "setting=VideoChannelUnit_DisplayName" "value=" "device=Главный вход" "VideoChannelUnit_DisplayName=" "=display_name"]
+      [правка камеры] AE_MACRO_SETUP ts=20261213T082512.287158 узел=Node1 user="root" role="Администратор" ip="127.0.0.1" text="" params=[]
+      [правка камеры] AE_USER_LOGIN ts=20261213T082511.507529 узел=Node1 user="u1" role="Оператор" ip="192.168.1.51" text="" params=[]
+      [правка камеры] AE_USER_LOGIN ts=20261213T082511.500457 узел=Node1 user="root" role="Администратор" ip="192.168.1.51" text="" params=[]
+t=   5.9s ИТОГ IPv4, правка камеры: записей AE_DEVICE* — 2, с адресом 198.51.100.7 — 2: ДА
+t=   6.3s комментарий роли Пусконаладчик → "p4 IPv4": 200
+t=   7.3s новые записи через 1.4s после вызова: 1
+      [изменение прав] AE_ROLE_SETUP ts=20261213T082517.645882 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=["obj_role=Пусконаладчик" "setting=UsersConfig_UserCommentPropertyDescriptor" "value=p4 IPv4"]
+t=   9.8s ИТОГ IPv4, изменение прав: записей AE_ROLE* — 1, с адресом 198.51.100.7 — 1: ДА
+t=  10.2s правило "Охрана входа ночью" выключено: 200 {"done":[{"allowChain":true,"changedAt":"2026-12-13T08:25:21.494874531Z","changedBy":"root","conditions":[{"kind":"armed","target":{"exclude":[],"fromEvent":false,"gone":[],"include":[{"uid":"2ef43646
+t=  11.3s новые записи через 1.5s после вызова: 1
+      [изменение макроса] AE_MACRO_SETUP ts=20261213T082521.492346 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=[]
+t=  13.8s ИТОГ IPv4, изменение макроса: записей AE_MACRO* — 1, с адресом 198.51.100.7 — 1: ДА
+t=  13.8s CSV: 200, 11514 байт; from=2026-12-13T07:25:25.297796064Z
+t=  15.3s новые записи через 1.5s после вызова: 1
+      [экспорт] AE_JOURNAL_EXPORT ts=20261213T082525.312477 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=["start=2026-12-13T16:25:25+09:00" "end=2026-12-13T17:25:25+09:00"]
+t=  17.8s ИТОГ IPv4, экспорт: записей AE_JOURNAL_EXPORT* — 1, с адресом 198.51.100.7 — 1: ДА
+t=  19.4s новые записи через 1.5s после вызова: 1
+      [вход] AE_USER_LOGIN ts=20261213T082529.363590 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=[]
+t=  21.9s ИТОГ IPv4, вход: записей AE_USER_LOGIN* — 1, с адресом 198.51.100.7 — 1: ДА
+t=  21.9s CloseSession: ok OK
+t=  23.4s новые записи через 1.5s после вызова: 1
+      [выход] AE_USER_LOGOUT ts=20261213T082533.405742 узел=Node1 user="root" role="Администратор" ip="198.51.100.7" text="" params=[]
+t=  25.9s ИТОГ IPv4, выход: записей AE_USER_LOGOUT* — 1, с адресом 198.51.100.7 — 1: ДА
+
+--- клиент IPv6, ждём адрес 2001:db8::7
+t=  27.3s новые записи через 1.3s после вызова: 2
+      [правка камеры] AE_DEVICE_SETUP ts=20261213T082537.626042 узел=Node1 user="root" role="Администратор" ip="2001:db8::7" text="" params=["device=1.Главный вход p4-0" "setting=Device_DisplayName" "value=Главный вход p4-1" "device=1.Главный вход p4-0" "Device_DisplayName=Главный вход p4-1" "=display_name"]
+      [правка камеры] AE_DEVICE_SETUP ts=20261213T082537.625997 узел=Node1 user="root" role="Администратор" ip="2001:db8::7" text="" params=["device=Главный вход p4-0" "setting=VideoChannelUnit_DisplayName" "value=" "device=Главный вход p4-0" "VideoChannelUnit_DisplayName=" "=display_name"]
+t=  29.8s ИТОГ IPv6, правка камеры: записей AE_DEVICE* — 2, с адресом 2001:db8::7 — 2: ДА
+t=  30.2s комментарий роли Пусконаладчик → "p4 IPv6": 200
+t=  31.2s новые записи через 1.4s после вызова: 1
+      [изменение прав] AE_ROLE_SETUP ts=20261213T082541.520145 узел=Node1 user="root" role="Администратор" ip="2001:db8::7" text="" params=["obj_role=Пусконаладчик" "setting=UsersConfig_UserCommentPropertyDescriptor" "value=p4 IPv6"]
+t=  33.7s ИТОГ IPv6, изменение прав: записей AE_ROLE* — 1, с адресом 2001:db8::7 — 1: ДА
+t=  34.4s правило "Тревога на периметре" выключено: 200 {"done":[{"allowChain":true,"changedAt":"2026-12-13T08:25:45.476961636Z","changedBy":"root","conditions":[],"createdAt":"2026-09-12T07:30:00Z","createdBy":"admin","enabled":false,"id":"70000003-0000-4
+t=  35.4s новые записи через 1.7s после вызова: 1
+      [изменение макроса] AE_MACRO_SETUP ts=20261213T082545.474657 узел=Node1 user="root" role="Администратор" ip="2001:db8::7" text="" params=[]
+t=  37.9s ИТОГ IPv6, изменение макроса: записей AE_MACRO* — 1, с адресом 2001:db8::7 — 1: ДА
+t=  37.9s CSV: 200, 13565 байт; from=2026-12-13T07:25:49.436365425Z
+t=  39.5s новые записи через 1.5s после вызова: 1
+      [экспорт] AE_JOURNAL_EXPORT ts=20261213T082549.451792 узел=Node1 user="root" role="Администратор" ip="2001:db8::7" text="" params=["start=2026-12-13T16:25:49+09:00" "end=2026-12-13T17:25:49+09:00"]
+t=  42.0s ИТОГ IPv6, экспорт: записей AE_JOURNAL_EXPORT* — 1, с адресом 2001:db8::7 — 1: ДА
+t=  43.5s новые записи через 1.5s после вызова: 1
+      [вход] AE_USER_LOGIN ts=20261213T082553.502124 узел=Node1 user="root" role="Администратор" ip="" text="" params=[]
+t=  46.0s ИТОГ IPv6, вход: записей AE_USER_LOGIN* — 1, с адресом 2001:db8::7 — 0: НЕТ
+t=  46.0s CloseSession: ok OK
+t=  47.6s новые записи через 1.5s после вызова: 1
+      [выход] AE_USER_LOGOUT ts=20261213T082557.541063 узел=Node1 user="root" role="Администратор" ip="" text="" params=[]
+t=  50.1s ИТОГ IPv6, выход: записей AE_USER_LOGOUT* — 1, с адресом 2001:db8::7 — 0: НЕТ
+
+--- клиент подмена, ждём адрес 127.0.0.2
+t=  51.4s новые записи через 1.3s после вызова: 2
+      [правка камеры] AE_DEVICE_SETUP ts=20261213T082601.744229 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=["device=1.Главный вход p4-1" "setting=Device_DisplayName" "value=Главный вход p4-2" "device=1.Главный вход p4-1" "Device_DisplayName=Главный вход p4-2" "=display_name"]
+      [правка камеры] AE_DEVICE_SETUP ts=20261213T082601.744201 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=["device=Главный вход p4-1" "setting=VideoChannelUnit_DisplayName" "value=" "device=Главный вход p4-1" "VideoChannelUnit_DisplayName=" "=display_name"]
+t=  53.9s ИТОГ подмена, правка камеры: записей AE_DEVICE* — 2, с адресом 127.0.0.2 — 2: ДА
+t=  54.3s комментарий роли Пусконаладчик → "p4 подмена": 200
+t=  55.3s новые записи через 1.4s после вызова: 1
+      [изменение прав] AE_ROLE_SETUP ts=20261213T082605.610828 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=["obj_role=Пусконаладчик" "setting=UsersConfig_UserCommentPropertyDescriptor" "value=p4 подмена"]
+t=  57.8s ИТОГ подмена, изменение прав: записей AE_ROLE* — 1, с адресом 127.0.0.2 — 1: ДА
+t=  58.3s правило "Открыть шлагбаум" выключено: 200 {"done":[{"allowChain":true,"changedAt":"2026-12-13T08:26:09.461777038Z","changedBy":"root","conditions":[],"createdAt":"2026-09-14T06:10:00Z","createdBy":"admin","enabled":false,"id":"70000005-0000-4
+t=  59.3s новые записи через 1.5s после вызова: 1
+      [изменение макроса] AE_MACRO_SETUP ts=20261213T082609.456199 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=[]
+t=  61.8s ИТОГ подмена, изменение макроса: записей AE_MACRO* — 1, с адресом 127.0.0.2 — 1: ДА
+t=  61.8s CSV: 200, 15553 байт; from=2026-12-13T07:26:13.326741123Z
+t=  63.4s новые записи через 1.5s после вызова: 1
+      [экспорт] AE_JOURNAL_EXPORT ts=20261213T082613.340845 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=["start=2026-12-13T16:26:13+09:00" "end=2026-12-13T17:26:13+09:00"]
+t=  65.9s ИТОГ подмена, экспорт: записей AE_JOURNAL_EXPORT* — 1, с адресом 127.0.0.2 — 1: ДА
+t=  67.4s новые записи через 1.5s после вызова: 1
+      [вход] AE_USER_LOGIN ts=20261213T082617.400046 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=[]
+t=  69.9s ИТОГ подмена, вход: записей AE_USER_LOGIN* — 1, с адресом 127.0.0.2 — 1: ДА
+t=  69.9s CloseSession: ok OK
+t=  71.5s новые записи через 1.5s после вызова: 1
+      [выход] AE_USER_LOGOUT ts=20261213T082621.442098 узел=Node1 user="root" role="Администратор" ip="127.0.0.2" text="" params=[]
+t=  74.0s ИТОГ подмена, выход: записей AE_USER_LOGOUT* — 1, с адресом 127.0.0.2 — 1: ДА
+
+--- те же записи в GET /journal бакенда
+      2026-12-13T08:26:21.442098Z kind=logout actor="root" ip="127.0.0.2" text="Logout from server \"Node1\" by user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:26:17.400046Z kind=login actor="root" ip="127.0.0.2" text="Login to server \"Node1\" of user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:26:13.340845Z kind=jexport actor="root" ip="127.0.0.2" text="Log from \"2026-12-13T16:26:13+09:00\" to \"2026-12-13T17:26:13+09:00\" exported by user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:26:09.456199Z kind=audit actor="root" ip="127.0.0.2" text="Macro Открыть шлагбаум changed by user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:26:05.610828Z kind=audit actor="root" ip="127.0.0.2" text="Parameter \"Comment\" of role \"Пусконаладчик\" set to \"p4 подмена\" by user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:26:01.744229Z kind=audit actor="root" ip="127.0.0.2" text="Parameter \"Name\" of device \"1.Главный вход p4-1\" set to \"Главный вход p4-2\" by user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:26:01.744201Z kind=audit actor="root" ip="127.0.0.2" text="Parameter \"Name\" of device \"Главный вход p4-1\" set to \"\" by user \"Администратор\"/\"root\" from IP address \"127.0.0.2\""
+      2026-12-13T08:25:57.541063Z kind=logout actor="root" ip="" text="Logout from server \"Node1\" by user \"Администратор\"/\"root\" from IP address \"\""
+      2026-12-13T08:25:53.502124Z kind=login actor="root" ip="" text="Login to server \"Node1\" of user \"Администратор\"/\"root\" from IP address \"\""
+      2026-12-13T08:25:49.451792Z kind=jexport actor="root" ip="2001:db8::7" text="Log from \"2026-12-13T16:25:49+09:00\" to \"2026-12-13T17:25:49+09:00\" exported by user \"Администратор\"/\"root\" from IP address \"2001:db8::7\""
+      2026-12-13T08:25:45.474657Z kind=audit actor="root" ip="2001:db8::7" text="Macro Тревога на периметре changed by user \"Администратор\"/\"root\" from IP address \"2001:db8::7\""
+      2026-12-13T08:25:41.520145Z kind=audit actor="root" ip="2001:db8::7" text="Parameter \"Comment\" of role \"Пусконаладчик\" set to \"p4 IPv6\" by user \"Администратор\"/\"root\" from IP address \"2001:db8::7\""
+      2026-12-13T08:25:37.626042Z kind=audit actor="root" ip="2001:db8::7" text="Parameter \"Name\" of device \"1.Главный вход p4-0\" set to \"Главный вход p4-1\" by user \"Администратор\"/\"root\" from IP address \"2001:db8::7\""
+      2026-12-13T08:25:37.625997Z kind=audit actor="root" ip="2001:db8::7" text="Parameter \"Name\" of device \"Главный вход p4-0\" set to \"\" by user \"Администратор\"/\"root\" from IP address \"2001:db8::7\""
+      2026-12-13T08:25:33.405742Z kind=logout actor="root" ip="198.51.100.7" text="Logout from server \"Node1\" by user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+      2026-12-13T08:25:29.36359Z kind=login actor="root" ip="198.51.100.7" text="Login to server \"Node1\" of user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+      2026-12-13T08:25:25.312477Z kind=jexport actor="root" ip="198.51.100.7" text="Log from \"2026-12-13T16:25:25+09:00\" to \"2026-12-13T17:25:25+09:00\" exported by user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+      2026-12-13T08:25:21.492346Z kind=audit actor="root" ip="198.51.100.7" text="Macro Охрана входа ночью changed by user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+      2026-12-13T08:25:17.645882Z kind=audit actor="root" ip="198.51.100.7" text="Parameter \"Comment\" of role \"Пусконаладчик\" set to \"p4 IPv4\" by user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+      2026-12-13T08:25:12.652096Z kind=audit actor="root" ip="198.51.100.7" text="Parameter \"Name\" of device \"1.Главный вход\" set to \"Главный вход p4-0\" by user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+      2026-12-13T08:25:12.652068Z kind=audit actor="root" ip="198.51.100.7" text="Parameter \"Name\" of device \"Главный вход\" set to \"\" by user \"Администратор\"/\"root\" from IP address \"198.51.100.7\""
+t=  75.2s POST /test/reset → 200
