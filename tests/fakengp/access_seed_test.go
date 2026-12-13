@@ -112,7 +112,7 @@ func TestFixtureLockedUntilLoads(t *testing.T) {
 }
 
 // TestFixtureLockedUntilShifted: срок блокировки набора сдвигается на «сейчас − capturedAt», как все
-// даты набора (../consolem/api/BACKEND.md:546), от старта процесса: capturedAt + 1 ч — в пределах часа.
+// даты набора (../consolem/api/BACKEND.md:546), от загрузки набора: capturedAt + 1 ч — в пределах часа.
 func TestFixtureLockedUntilShifted(t *testing.T) {
 	patch := []byte(`{"capturedAt":"2026-10-29T09:00:00Z","access":{"users":[{"id":"` + meUID + `","login":"root","name":"root","enabled":true,"roleIds":["` + adminFixtureRole + `"],"lockedUntil":"2026-10-29T10:00:00Z"}]}}`)
 	st, err := fakengp.LoadFixtureLayers(data.OneDomain, patch)
@@ -124,7 +124,7 @@ func TestFixtureLockedUntilShifted(t *testing.T) {
 		t.Fatalf("locked_till %q: %v", st.Users[0].LockedTill, err)
 	}
 	if d := time.Until(got); d <= 0 || d > 61*time.Minute {
-		t.Fatalf("блокировка через %v, ждём до часа от старта процесса", d)
+		t.Fatalf("блокировка через %v, ждём до часа от загрузки набора", d)
 	}
 }
 

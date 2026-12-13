@@ -397,6 +397,10 @@ func instantOperation(op oprec.Op) bool {
 }
 
 func (s *OperationService) list(r *http.Request, session ngp.Session) (any, int, error) {
+	limit, p := parseLimit(r.URL.Query())
+	if p != nil {
+		return nil, 0, p
+	}
 	records, err := s.KV.KVGet(r.Context(), nil, false)
 	if err != nil {
 		return nil, 0, err
@@ -420,19 +424,11 @@ func (s *OperationService) list(r *http.Request, session ngp.Session) (any, int,
 		}
 		return 1
 	})
-	limit := 200
-	if raw := r.URL.Query().Get("limit"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 || value > 1000 {
-			return nil, 0, operationInvalidCursor("limit")
-		}
-		limit = value
-	}
 	offset := 0
 	if raw := r.URL.Query().Get("cursor"); raw != "" {
 		value, err := strconv.Atoi(raw)
 		if err != nil || value < 0 || value > len(operations) {
-			return nil, 0, operationInvalidCursor("cursor")
+			return nil, 0, operationInvalidCursor()
 		}
 		offset = value
 	}
@@ -448,9 +444,9 @@ func (s *OperationService) list(r *http.Request, session ngp.Session) (any, int,
 	return page, http.StatusOK, nil
 }
 
-func operationInvalidCursor(field string) *problem.Problem {
+func operationInvalidCursor() *problem.Problem {
 	p := problem.New(http.StatusUnprocessableEntity, "INVALID_CURSOR", "Курсор просрочен или чужой: читайте с начала")
-	p.Field = field
+	p.Field = "cursor"
 	return p
 }
 

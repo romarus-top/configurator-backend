@@ -391,14 +391,6 @@ func TestFixtureHiddenFromPatch(t *testing.T) {
 	}
 }
 
-func TestFixtureDerivedListsDeterministic(t *testing.T) {
-	first := loadOneDomain(t, nil)
-	second := loadOneDomain(t, nil)
-	if !reflect.DeepEqual(first, second) {
-		t.Fatal("две загрузки одного набора дали разные данные")
-	}
-}
-
 func TestFixturePatchRemovesDerivedReferences(t *testing.T) {
 	t.Run("camera", func(t *testing.T) {
 		st := loadOneDomain(t, withoutFixtureUnits(t, cameraUID))

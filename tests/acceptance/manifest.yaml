@@ -1837,7 +1837,7 @@ prototypes:
   - id: "4"
     # План docs/plans/4-журнал.md, разделы 2 и 4. Строки 0.0–3.4 обязательны через accepted_before.
     # Запись создана волной Р2 (2026-12-12, часть M1, нужна для приёмки B1) копией 3.4: known_fail, allowed_skip,
-    # stand_known_fail, forbidden_fail и extra_runs перенесены, required пуст — цели раздела 4.1 войдут в required после П0.
+    # stand_known_fail, forbidden_fail и extra_runs перенесены, цели раздела 4.1 внесены в required волной П1 приёмки (2026-12-13).
     # Срез плана — 81 операция (78 из 3.4 + listJournal, listJournalKinds, exportJournal); эталон — 314/18/356
     # (W/p4_plan_slice.07362540.out.txt). exportJournal объявлен волной Р3 (C1, 80 операций). Срез включал
     # listAccessGroups, снятую в 0.11.3 (П1, Т4): целевое число — 80, разницу эталона сверить в П0.
@@ -1876,7 +1876,14 @@ prototypes:
     # Не прошли и остаются вне required: api-rules.js:398 (PUT /test/kinds не делаем — В-62; тест без needs testPutKind), api-automation.js:161, :188 и :148 (net.http в ruleActions набора, П-33-5),
     # :1493 (templateVars — 5 имён, тест ждёт около 30), :409 (ChangeMacros без права на макрос — NGP 403; В-152, запрос api/requests/2026-12-08-154757Z-ngp-rule-macro-rights-request.md);
     # SKIP по версии профиля: api-webserver.js:180, api-automation.js:1425, :1543.
-    required: []
+    required:
+      # Цели раздела 4.1 плана 4, PASS в красном прогоне П0 (отчёт tests/acceptance/reports/4-20261213T103240Z.txt).
+      - "Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)"  # api-journal.js:53
+      - "Журнал: каталог видов — код, подпись Text, группа; коды не повторяются"  # api-journal.js:115
+      - "Журнал: новые первыми, фильтр по категории"  # api-read.js:298
+      - "Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount"  # api-read.js:384
+      # Волна П1, П0-1: limit у /operations.
+      - "Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор"  # api-pages.js:29
     allowed_skip:
       - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
       - {test: "replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
@@ -2004,12 +2011,12 @@ prototypes:
       - {test: "Том: удалить — 204, его нет; хранилище остаётся", until: owner, reason: "на one-domain тест удаляет FX.volumes[0] — единственный том хранилища: LAST_VOLUME по контракту (openapi.json:12290); строку проверяет прогон volume2-storage прототипа 3.3 (наложение cmd/volumeset, К8, Р-5 3 = Б; PASS 2026-12-10)"}
       # Исключённые строки (план 2.1, раздел 4.2): записаны явно, чтобы подъём версий профилей не открыл их молча.
       - {test: "Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", until: owner, reason: "вид archive.incidents и Hold не объявляем (В-90)"}
-      - {test: "Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
-      - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+      - {test: "Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed", until: owner, reason: "SKIP: не объявлено действие archive.local/replicateFrom — вне этапа (В-91; docs/dev-notes/приёмка-4-находки.md, раздел 5.3)"}
+      - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "SKIP: не объявлен вид storage (needs kind:storage) — вне этапа (В-91; docs/dev-notes/приёмка-4-находки.md, раздел 5.3)"}
       - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "тест исполняется с getSchedule, но recordMode: sched не объявлен (К-43, план 2.1) — В-159, план 3.4, раздел 4.2"}
-      - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
-      - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
-      - {test: "Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+      - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", until: owner, reason: "SKIP: не объявлен профиль vms.edge/1, нет остановленных часов (clock) — вне этапа (В-91; docs/dev-notes/приёмка-4-находки.md, раздел 5.3)"}
+      - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "SKIP: не объявлен class:tel — вне этапа (В-91; docs/dev-notes/приёмка-4-находки.md, раздел 5.3)"}
+      - {test: "Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения", until: owner, reason: "SKIP: нужен vms.ptz/1 1.2, объявлен 1.0; нет остановленных часов (clock) — вне этапа (В-91; docs/dev-notes/приёмка-4-находки.md, раздел 5.3)"}
       - {test: "Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}

@@ -364,6 +364,11 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 
 // LoadFixtureLayers применяет JSON Merge Patch последовательно: каждый следующий слой идёт поверх прежнего.
 func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
+	return loadFixtureAt(time.Now(), fixture, patches...)
+}
+
+// loadFixtureAt — LoadFixtureLayers с явным моментом загрузки: от него сдвигаются даты набора.
+func loadFixtureAt(now time.Time, fixture []byte, patches ...[]byte) (*Store, error) {
 	var doc any
 	if err := json.Unmarshal(fixture, &doc); err != nil {
 		return nil, fmt.Errorf("набор: %w", err)
@@ -431,12 +436,12 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 	}
 	st.Stand.SharedKV = append(seeds, st.Stand.SharedKV...)
 	st.PasswordPolicy = f.Reference.Access.PasswordPolicy
-	// Даты набора сдвигаются на «сейчас − capturedAt» (../consolem/api/BACKEND.md:546). «Сейчас» —
-	// старт процесса (historyBase): две загрузки одного набора дают одни данные, а срок «через час»
-	// остаётся в будущем на время прогона приёмки.
+	// Даты набора сдвигаются на «сейчас − capturedAt» (../consolem/api/BACKEND.md:546). «Сейчас» — момент
+	// загрузки набора (сброса), а не старт процесса: иначе сдвиг отстаёт на возраст стенда. Начало записи
+	// архивов считается от historyBase.
 	shift := time.Duration(0)
 	if captured, err := time.Parse(time.RFC3339, f.CapturedAt); err == nil {
-		shift = historyBase.Sub(captured)
+		shift = now.Sub(captured)
 	}
 	for _, u := range f.Access.Users {
 		roleIDs := append([]string(nil), u.RoleIDs...)
@@ -876,7 +881,7 @@ func mergePatch(target, patch any) any {
 	return t
 }
 
-// historyBase — одна база времени на процесс: две загрузки одного набора дают одинаковые данные.
+// historyBase — начало записи архивов: одна база на процесс, между сбросами набора глубина не сдвигается.
 var historyBase = time.Now()
 
 // seedHistoryBegin запоминает начало записи источника привязки: «depthDays суток назад» от historyBase.

@@ -64,6 +64,23 @@ func TestOperationCreateWaitAndList(t *testing.T) {
 	}
 }
 
+// TestOperationListLimit: limit вне 1…1000 — VALIDATION_FAILED, чужой курсор — INVALID_CURSOR
+// (../consolem/tests/api-pages.js:29-49).
+func TestOperationListLimit(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	for _, raw := range []string{"0", "1001", "-1", "abc"} {
+		rr := doReq(e.h, http.MethodGet, "/operations?limit="+raw, "")
+		requireHandlerProblem(t, rr, http.StatusUnprocessableEntity, "VALIDATION_FAILED", "limit")
+	}
+	for _, raw := range []string{"1", "1000"} {
+		if rr := doReq(e.h, http.MethodGet, "/operations?limit="+raw, ""); rr.Code != http.StatusOK {
+			t.Fatalf("limit=%s: %d %s", raw, rr.Code, rr.Body)
+		}
+	}
+	rr := doReq(e.h, http.MethodGet, "/operations?limit=1&cursor=foreign", "")
+	requireHandlerProblem(t, rr, http.StatusUnprocessableEntity, "INVALID_CURSOR", "cursor")
+}
+
 func TestOperationValidationVersionAndIdempotency(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	_, version := e.get(t, patchCamera)
