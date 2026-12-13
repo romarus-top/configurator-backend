@@ -44,10 +44,9 @@ def stand_known_fail_errors(manifest):
                         "прототип %s: stand_known_fail.%s должен быть непустой строкой"
                         % (prototype_id, field)
                     )
-            if "overrides_required" in entry and not isinstance(entry["overrides_required"], bool):
-                errors.append(
-                    "прототип %s: stand_known_fail.overrides_required должен быть bool" % prototype_id
-                )
+            for field in ("overrides_required", "stand_skip"):
+                if field in entry and not isinstance(entry[field], bool):
+                    errors.append("прототип %s: stand_known_fail.%s должен быть bool" % (prototype_id, field))
             name = entry.get("test")
             if not isinstance(name, str) or not name.strip() or entry.get("overrides_required") is True:
                 continue

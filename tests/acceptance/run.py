@@ -144,6 +144,14 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary, targ
         )
         if status == "SKIP" and is_allowed_skip and not is_required:
             continue
+        # stand_skip (В-176): настоящему стенду нечем вызвать событие testEvent, и тест пропускает себя по NO_ROUTE.
+        is_stand_skip = any(
+            value.get("overrides_required") is True and value.get("stand_skip") is True
+            and _matches_name(name, value["test"])
+            for value in stand_known_fail
+        )
+        if status == "SKIP" and is_stand_skip:
+            continue
         if status != "PASS" and not (status == "FAIL" and is_stand_override):
             errors.append(f"обязательный или принятый раньше тест {name!r}: {status or 'нет строки'}")
 

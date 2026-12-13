@@ -243,6 +243,33 @@ class RunAcceptanceTests(unittest.TestCase):
                 )
                 self.assertTrue(any("Обязательный тест" in error for error in errors))
 
+    def stand_skip_manifest(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["stand_known_fail"] = [
+            {"test": "Обязательный тест", "reason": "стенд", "decision": "В-176",
+             "overrides_required": True, "stand_skip": True}
+        ]
+        return manifest
+
+    def test_stand_skip_allows_skip_and_fail_on_stand(self):
+        manifest = self.stand_skip_manifest()
+        for status in ("SKIP", "FAIL"):
+            with self.subTest(status=status):
+                errors = run.evaluate(
+                    manifest, "0.0", {"Обязательный тест": status}, self.baseline,
+                    ["Обязательный тест"], None, target="stand"
+                )
+                self.assertEqual([], errors)
+
+    def test_stand_skip_does_not_allow_missing_row_or_fake_target(self):
+        manifest = self.stand_skip_manifest()
+        for report, target in (({}, "stand"), ({"Обязательный тест": "SKIP"}, "fake")):
+            with self.subTest(report=report, target=target):
+                errors = run.evaluate(
+                    manifest, "0.0", report, self.baseline, [], None, target=target
+                )
+                self.assertTrue(any("Обязательный тест" in error for error in errors))
+
     def test_stand_does_not_check_scenarios(self):
         manifest = self.scenario_manifest()
         self.assertEqual([], run.scenario_errors(manifest, "0.3", None, target="stand"))

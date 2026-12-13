@@ -132,6 +132,14 @@ class CheckManifestTest(unittest.TestCase):
         self.assertEqual(1, r.returncode, r.stdout + r.stderr)
         self.assertIn("overrides_required", r.stdout + r.stderr)
 
+    def test_stand_known_fail_stand_skip_must_be_bool(self):
+        r = self.check_stand_entry({
+            "test": "Стендовый сбой", "reason": "причина", "decision": "В-176",
+            "stand_skip": "yes",
+        })
+        self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+        self.assertIn("stand_skip", r.stdout + r.stderr)
+
     def test_stand_known_fail_cannot_hide_required_without_override(self):
         for name in ("Текущая обязательная", "Ранняя обязательная"):
             with self.subTest(name=name):
