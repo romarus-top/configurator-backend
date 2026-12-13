@@ -1,0 +1,16 @@
+== api-pages.js:29
+ок       /units (359) 
+ок       /units?kind=folder (31) 
+ок       /units?kind=archive.network (0) 
+ок       /units?kind=volume (19) 
+ок       /journal (18) 
+ПРОВАЛ   /operations (0) limit 0: 422 INVALID_CURSOR; limit 1001: 422 INVALID_CURSOR
+ок       /access/users (387) 
+нет      /access/groups: listAccessGroups не объявлена
+ок       /access/history (70) 
+ок       /access/cell-history (0) 
+нет      /archive-watches: listArchiveWatches не объявлена
+нет      /archive-scans: listArchiveScans не объявлена
+== api-read.js:155
+журнал: расхождение со сдвигом -17.3 с (допуск 5 с)
+lastLoginDate пользователя root: None, в наборе 2026-10-29
