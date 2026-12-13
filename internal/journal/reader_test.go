@@ -323,7 +323,7 @@ func TestStream(t *testing.T) {
 		[]*events.Event{second, first}, []*events.Event{second},
 	))
 	var rows []Entry
-	err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(entry Entry) error {
+	err := r.Stream(t.Context(), ngp.Session{}, Filter{}, nil, func(entry Entry) error {
 		rows = append(rows, entry)
 		return nil
 	})
@@ -333,7 +333,7 @@ func TestStream(t *testing.T) {
 	assertIDs(t, rows, "b", "a")
 
 	stopped := errors.New("запись прервана")
-	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(Entry) error { return stopped }); !errors.Is(err, stopped) {
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, nil, func(Entry) error { return stopped }); !errors.Is(err, stopped) {
 		t.Fatalf("ошибка записи = %v", err)
 	}
 
@@ -345,7 +345,7 @@ func TestStream(t *testing.T) {
 	})
 	// Запись до обрыва Stream может уже выдать: CSV тогда обрывается без
 	// завершающего фрагмента (В-162), а ошибка обязательна.
-	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(Entry) error { return nil }); !errors.Is(err, ErrIncomplete) {
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, nil, func(Entry) error { return nil }); !errors.Is(err, ErrIncomplete) {
 		t.Fatalf("ошибка обрыва = %v", err)
 	}
 }
@@ -383,7 +383,7 @@ func TestStreamEmitsBeforeEOF(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	var rows []Entry
-	err := r.Stream(ctx, ngp.Session{}, Filter{}, func(entry Entry) error {
+	err := r.Stream(ctx, ngp.Session{}, Filter{}, nil, func(entry Entry) error {
 		rows = append(rows, entry)
 		if entry.ID == "a5" {
 			close(release)
@@ -411,7 +411,7 @@ func TestStreamDropsRepeatsAcrossNodesAndPortions(t *testing.T) {
 		return consume(ngp.EventPortion{Items: []*events.Event{row, auditRow(t, "old", journalTime.Add(-time.Second))}})
 	})
 	var rows []Entry
-	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, func(entry Entry) error {
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{}, nil, func(entry Entry) error {
 		rows = append(rows, entry)
 		return nil
 	}); err != nil {
@@ -430,7 +430,7 @@ func TestStreamNodeFailureStopsOthers(t *testing.T) {
 	})
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
-	if err := r.Stream(ctx, ngp.Session{}, Filter{}, func(Entry) error { return nil }); !errors.Is(err, ErrIncomplete) {
+	if err := r.Stream(ctx, ngp.Session{}, Filter{}, nil, func(Entry) error { return nil }); !errors.Is(err, ErrIncomplete) {
 		t.Fatalf("ошибка = %v, ожидали ErrIncomplete", err)
 	}
 }
@@ -548,11 +548,73 @@ func TestStreamDeviceFilterOrderedWithoutRepeats(t *testing.T) {
 		return nil
 	})
 	var rows []Entry
-	if err := r.Stream(t.Context(), ngp.Session{}, Filter{DeviceID: cam.UID}, func(entry Entry) error {
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{DeviceID: cam.UID}, nil, func(entry Entry) error {
 		rows = append(rows, entry)
 		return nil
 	}); err != nil {
 		t.Fatal(err)
 	}
 	assertIDs(t, rows, "a9", "b8", "a7", "a6", "a5", "a3", "b1")
+}
+
+func TestPageUnavailable(t *testing.T) {
+	full := journalIndex(t, "STARTED")
+	partial := journalIndex(t, "STOPPED")
+	camera, _ := partial.ByNGP(cameraAP)
+	offline := `{"what":"server","id":"` + nodeB + `","reason":"Нет связи"}`
+	unknown := `{"what":"server","id":"` + nodeA + `"}`
+	for _, tc := range []struct {
+		name   string
+		idx    *index.Index
+		filter Filter
+		want   string
+		rows   []string
+	}{
+		{name: "один узел без связи", idx: partial, want: "[" + offline + "]", rows: []string{"b", "a"}},
+		{name: "несколько и все недоступны", idx: partial.WithStatus(nodeA, index.Status{Link: "unknown"}), want: "[" + unknown + "," + offline + "]"},
+		{name: "пустой отбор", idx: partial, filter: Filter{From: journalTime, To: journalTime.Add(-time.Second)}, want: "[" + offline + "]"},
+		{name: "отбор по камере", idx: partial, filter: Filter{DeviceID: camera.UID}, want: "[" + offline + "]", rows: []string{"b", "a"}},
+		{name: "все на связи", idx: full, rows: []string{"b", "a"}},
+		{name: "единственный узел без связи скрыт", idx: partial.For(func(uid string) bool { return uid != nodeB }), rows: []string{"b", "a"}},
+		{name: "один из недоступных скрыт", idx: partial.WithStatus(nodeA, index.Status{Link: "unknown"}).For(func(uid string) bool { return uid != nodeB }), want: "[" + unknown + "]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := testReader(tc.idx, portionRead([]*events.Event{
+				auditRow(t, "b", journalTime, cameraAP),
+				auditRow(t, "a", journalTime.Add(-time.Second), cameraAP),
+			}))
+			page := pageOf(t, r, tc.filter, "", 10)
+			assertIDs(t, page.Items, tc.rows...)
+			assertPageUnavailable(t, page, tc.want)
+		})
+	}
+	r := testReader(partial, portionRead([]*events.Event{
+		auditRow(t, "b", journalTime), auditRow(t, "a", journalTime.Add(-time.Second)),
+	}))
+	page := pageOf(t, r, Filter{}, "", 1)
+	if page.NextCursor == "" {
+		t.Fatal("у первой страницы нет курсора")
+	}
+	assertPageUnavailable(t, page, "["+offline+"]")
+	last := pageOf(t, r, Filter{}, page.NextCursor, 1)
+	assertIDs(t, last.Items, "a")
+	if last.NextCursor != "" || last.Truncated {
+		t.Fatalf("страница не последняя: %+v", last)
+	}
+	assertPageUnavailable(t, last, "["+offline+"]")
+}
+
+func assertPageUnavailable(t *testing.T, page Page, want string) {
+	t.Helper()
+	raw, err := json.Marshal(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(fields["unavailable"]); got != want {
+		t.Errorf("unavailable = %q, ожидали %q", got, want)
+	}
 }

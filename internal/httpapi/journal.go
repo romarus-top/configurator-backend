@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -67,10 +68,22 @@ func listJournal(reader journal.Reader, rights journalPermissions, sessions Sess
 		case err != nil:
 			problem.Write(w, ngp.ToProblem(err))
 		default:
+			page.Unavailable = journalUnavailable(r.Context(), page.Unavailable)
 			w.Header().Add("Vary", "Accept-Language")
 			writeHandlerJSON(w, page)
 		}
 	})
+}
+
+func journalUnavailable(ctx context.Context, natural []journal.SourceUnavailable) []journal.SourceUnavailable {
+	raw := standState(ctx).unavailable
+	if len(raw) != 0 {
+		var override []journal.SourceUnavailable
+		if json.Unmarshal(raw, &override) == nil && len(override) != 0 {
+			return override
+		}
+	}
+	return natural
 }
 
 func listJournalKinds(catalog *kinds.Catalog, rights journalPermissions, sessions Sessions) http.Handler {

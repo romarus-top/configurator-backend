@@ -39,11 +39,18 @@ type Filter struct {
 	Language string `json:"-"`
 }
 
+type SourceUnavailable struct {
+	What   string `json:"what"`
+	ID     string `json:"id"`
+	Reason string `json:"reason,omitempty"`
+}
+
 type Page struct {
-	Items         []Entry `json:"items"`
-	NextCursor    string  `json:"nextCursor,omitempty"`
-	Truncated     bool    `json:"truncated"`
-	WithheldCount *int    `json:"withheldCount,omitempty"`
+	Items         []Entry             `json:"items"`
+	NextCursor    string              `json:"nextCursor,omitempty"`
+	Truncated     bool                `json:"truncated"`
+	WithheldCount *int                `json:"withheldCount,omitempty"`
+	Unavailable   []SourceUnavailable `json:"unavailable,omitempty"`
 }
 
 type EventReader interface {
@@ -120,6 +127,7 @@ func (r Reader) Page(ctx context.Context, sess ngp.Session, filter Filter, curso
 		zero := 0
 		page.WithheldCount = &zero
 	}
+	page.Unavailable = plan.unavailable()
 	return page, nil
 }
 
@@ -174,11 +182,19 @@ func (r Reader) newestOfAll(ctx context.Context, plan readPlan, n int) ([]Entry,
 // свежих записей у них нет. Память — порция на узел, а не весь отбор.
 // Ошибка полноты после первой выданной записи тоже возвращается: CSV
 // тогда обрывается без завершающего фрагмента (В-162). Отбор по AP
-// выдаёт streamSorted.
-func (r Reader) Stream(ctx context.Context, sess ngp.Session, filter Filter, emit func(Entry) error) error {
+// выдаёт streamSorted. Если передан onPlan, он получает список недоступных
+// источников до чтения, в том числе при пустом отборе.
+func (r Reader) Stream(ctx context.Context, sess ngp.Session, filter Filter,
+	onPlan func([]SourceUnavailable), emit func(Entry) error) error {
 	plan, err := r.plan(ctx, sess, filter, cursorMark{})
-	if err != nil || plan.empty {
+	if err != nil {
 		return err
+	}
+	if onPlan != nil {
+		onPlan(plan.unavailable())
+	}
+	if plan.empty {
+		return nil
 	}
 	if len(plan.query.Subjects) != 0 {
 		return r.streamSorted(ctx, sess, plan, emit)
@@ -365,6 +381,22 @@ func (r Reader) plan(ctx context.Context, sess ngp.Session, filter Filter, after
 	p.query = eventQuery(filter, after, p.before, p.selection.subjects)
 	p.empty = len(p.query.Nodes) == 0 || !p.query.From.Before(p.query.Until) || p.selection.skip
 	return p, nil
+}
+
+func (p readPlan) unavailable() []SourceUnavailable {
+	var result []SourceUnavailable
+	for id, node := range p.before {
+		if node.link == "online" || !visibleID(p.idx, id) {
+			continue
+		}
+		source := SourceUnavailable{What: "server", ID: id}
+		if node.link == "offline" {
+			source.Reason = "Нет связи"
+		}
+		result = append(result, source)
+	}
+	slices.SortFunc(result, func(a, b SourceUnavailable) int { return cmp.Compare(a.ID, b.ID) })
+	return result
 }
 
 // finish проверяет связь узлов после чтения (В-162, ADR-034, п. 5а).

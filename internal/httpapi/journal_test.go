@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
 	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/journal"
+	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
 	"google.golang.org/grpc/codes"
@@ -39,11 +41,11 @@ func (f journalIndexFunc) Index(context.Context, ngp.Session) (*index.Index, err
 	return f(), nil
 }
 
-func journalHTTPIndex(t *testing.T) *index.Index {
+func journalHTTPIndex(t *testing.T, extra ...index.Node) *index.Index {
 	t.Helper()
 	idx, err := index.Build(index.Snapshot{
 		Domain: index.Domain{UID: "journal-domain"},
-		Nodes:  []index.Node{{UID: journalNode, ID: journalNode, Allocated: true, State: "STARTED"}},
+		Nodes:  append([]index.Node{{UID: journalNode, ID: journalNode, Allocated: true, State: "STARTED"}}, extra...),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -144,4 +146,57 @@ func TestJournalUnsupportedQuery(t *testing.T) {
 			t.Errorf("field = %q, ожидалось %q", p.Field, test.field)
 		}
 	}
+}
+
+func TestJournalPageUnavailable(t *testing.T) {
+	idx := journalHTTPIndex(t).WithStatus(journalNode, index.Status{Link: "offline"})
+	backend := allowedBackend(portions())
+	reader := journal.Reader{Events: backend, Index: staticIndexSource{idx: idx}}
+	handler := listJournal(reader, backend, tokenSessions("journal-user"))
+	flags := &memFlags{}
+	handler = WithStandState(handler, flags, true)
+	natural := `[{"what":"server","id":"` + journalNode + `","reason":"Нет связи"}]`
+	override := `[{"what":"cluster","id":"stand"}]`
+	for _, tc := range []struct{ name, flag, want string }{
+		{"естественный список", "", natural},
+		{"метка заменяет список", override, override},
+		{"метка снята", "", natural},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			flags.unavailable = json.RawMessage(tc.flag)
+			rec := doReq(handler, http.MethodGet, "/journal", "")
+			if rec.Code != http.StatusOK {
+				t.Fatalf("ответ %d %s", rec.Code, rec.Body)
+			}
+			decodeHandlerResponse(t, rec, "listJournal")
+			var body map[string]json.RawMessage
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			if got := string(body["unavailable"]); got != tc.want ||
+				strings.Count(rec.Body.String(), `"unavailable":`) != 1 {
+				t.Errorf("unavailable = %q, ожидали один ключ со значением %s; ответ %s", got, tc.want, rec.Body)
+			}
+		})
+	}
+}
+
+func TestJournalPartialKeeps503(t *testing.T) {
+	idx := journalHTTPIndex(t)
+	backend := allowedBackend(func(_ ngp.EventQuery, consume func(ngp.EventPortion) error) error {
+		return consume(ngp.EventPortion{UnreachableSubjects: []string{journalNode}})
+	})
+	reader := journal.Reader{Events: backend, Index: staticIndexSource{idx: idx}}
+	flags := &memFlags{unavailable: json.RawMessage(`[{"what":"server","id":"stand"}]`)}
+	check := func(path string, handler http.Handler) {
+		t.Helper()
+		rec := doReq(WithStandState(handler, flags, true), http.MethodGet, path, "")
+		assertJournalUnavailable(t, rec)
+		if strings.Contains(rec.Body.String(), `"unavailable":`) || rec.Header().Get("X-Unavailable") != "" {
+			t.Errorf("у 503 появилась метка неполноты: %s, %v", rec.Body, rec.Header())
+		}
+	}
+	check("/journal", listJournal(reader, backend, tokenSessions("journal-user")))
+	check("/journal/export?tz=UTC", exportJournal(reader, backend, &exportLog{}, tokenSessions("journal-user"),
+		kinds.Default(), nil, func() time.Time { return exportNow }))
 }

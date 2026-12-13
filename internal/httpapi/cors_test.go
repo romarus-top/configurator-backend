@@ -3,6 +3,8 @@ package httpapi
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 
 	"configurator-backend/api"
@@ -33,7 +35,7 @@ func TestCORSEchoesNullOrigin(t *testing.T) {
 	want := map[string]string{
 		"Access-Control-Allow-Origin":      "null",
 		"Access-Control-Allow-Credentials": "true",
-		"Access-Control-Expose-Headers":    "ETag, Location, Retry-After, Content-Disposition, Vary",
+		"Access-Control-Expose-Headers":    "ETag, Location, Retry-After, Content-Disposition, Vary, X-Unavailable",
 		"Vary":                             "Origin",
 	}
 	for k, v := range want {
@@ -261,5 +263,13 @@ func TestCORSDefaultStillReflectsAny(t *testing.T) {
 	}
 	if got := rec.Header().Get("Access-Control-Allow-Credentials"); got != "true" {
 		t.Errorf("Access-Control-Allow-Credentials = %q, ожидали true", got)
+	}
+}
+
+func TestCORSExposesUnavailable(t *testing.T) {
+	rec := corsReq(corsServer(t, false), http.MethodGet, "/health", map[string]string{"Origin": "http://example.test"})
+	headers := strings.Split(rec.Header().Get("Access-Control-Expose-Headers"), ",")
+	if !slices.ContainsFunc(headers, func(name string) bool { return strings.TrimSpace(name) == "X-Unavailable" }) {
+		t.Errorf("CORS не открывает X-Unavailable: %v", headers)
 	}
 }

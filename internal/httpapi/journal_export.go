@@ -96,11 +96,19 @@ func exportJournal(reader journal.Reader, rights journalPermissions, audit journ
 				}
 				return http.NewResponseController(w).Flush()
 			}
+			var unavailable []journal.SourceUnavailable
 			start := func() error {
 				started = true
 				w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 				w.Header().Set("Content-Disposition",
 					`attachment; filename="journal-`+requested.In(zone).Format("20060102-1504")+`.csv"`)
+				if len(unavailable) != 0 {
+					pairs := make([]string, 0, len(unavailable))
+					for _, source := range unavailable {
+						pairs = append(pairs, source.What+":"+source.ID)
+					}
+					w.Header().Set("X-Unavailable", strings.Join(pairs, ", "))
+				}
 				w.WriteHeader(http.StatusOK)
 				out.WriteString("\ufeff")
 				writeCSVRow(out, options.delimiter, csvHeads[options.lang])
@@ -121,7 +129,9 @@ func exportJournal(reader journal.Reader, rights journalPermissions, audit journ
 				return nil
 			}
 			rows := 0
-			err := reader.Stream(ctx, sess, filter, func(entry journal.Entry) error {
+			err := reader.Stream(ctx, sess, filter, func(sources []journal.SourceUnavailable) {
+				unavailable = journalUnavailable(r.Context(), sources)
+			}, func(entry journal.Entry) error {
 				if !started {
 					if err := start(); err != nil {
 						return err

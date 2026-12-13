@@ -390,3 +390,47 @@ func TestJexportSurvivesClientCancel(t *testing.T) {
 		t.Fatal("запись аудита не вызвана")
 	}
 }
+
+func TestCSVUnavailable(t *testing.T) {
+	const nodeB = "20000002-0000-4000-8000-000000000000"
+	const nodeC = "20000003-0000-4000-8000-000000000000"
+	full := journalHTTPIndex(t,
+		index.Node{UID: nodeC, ID: nodeC, Allocated: true, State: "STARTED"},
+		index.Node{UID: nodeB, ID: nodeB, Allocated: true, State: "STARTED"},
+	)
+	partial := full.WithStatus(nodeB, index.Status{Link: "offline"}).WithStatus(nodeC, index.Status{Link: "unknown"})
+	entry := journalEvent(t, "row", exportNow.Add(-time.Minute), "audit")
+	natural := "server:" + nodeB + ", server:" + nodeC
+	for _, tc := range []struct {
+		name, flag, want string
+		idx              *index.Index
+		items            []*events.Event
+	}{
+		{name: "с записями", want: natural, idx: partial, items: []*events.Event{entry}},
+		{name: "без записей", want: natural, idx: partial},
+		{name: "без узлов на связи", want: "server:" + journalNode + ", " + natural, idx: partial.WithStatus(journalNode, index.Status{Link: "offline"})},
+		{name: "метка заменяет список", flag: `[{"what":"cluster","id":"stand","reason":"проверка"}]`, want: "cluster:stand", idx: partial, items: []*events.Event{entry}},
+		{name: "метка снята", want: natural, idx: partial},
+		{name: "все на связи", idx: full},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backend := allowedBackend(portions(tc.items))
+			reader := journal.Reader{Events: backend, Index: staticIndexSource{idx: tc.idx}}
+			handler := exportJournal(reader, backend, &exportLog{}, tokenSessions("journal-user"), kinds.Default(), nil,
+				func() time.Time { return exportNow })
+			flags := &memFlags{unavailable: []byte(tc.flag)}
+			rec := doReq(WithStandState(handler, flags, true), http.MethodGet, "/journal/export?tz=UTC", "")
+			if rec.Code != http.StatusOK {
+				t.Fatalf("ответ %d %s", rec.Code, rec.Body)
+			}
+			// Result фиксирует заголовки, отправленные с WriteHeader.
+			header := rec.Result().Header
+			if got := header.Get("X-Unavailable"); got != tc.want || (tc.want == "" && len(header.Values("X-Unavailable")) != 0) {
+				t.Errorf("X-Unavailable = %q, ожидали %q", got, tc.want)
+			}
+			if rows := len(csvLines(t, rec.Body.String())) - 1; rows != len(tc.items) {
+				t.Errorf("строк CSV = %d, ожидали %d", rows, len(tc.items))
+			}
+		})
+	}
+}

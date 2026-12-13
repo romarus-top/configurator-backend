@@ -21,7 +21,8 @@ import (
 // POST /test/warmup {seconds}: следующие seconds секунд чтения индекса отвечают 503, как бэкенд,
 // который запускается (../consolem/api/openapi.json, testWarmup; запрос 174500Z).
 // POST /test/partial {unavailable}: пока список не пустой, ответы 200 списка объектов и дерева
-// несут unavailable (testPartial, контракт 0.65.0). Образец — ../consolem/api/server.js:6482-6490,
+// несут unavailable (testPartial, контракт 0.65.0). Журнал применяет метку в своих
+// обработчиках, чтобы сохранять поток CSV. Образец — ../consolem/api/server.js:6482-6490,
 // :7171-7175, :7194.
 //
 // Флаги живут в состоянии стенда (поддельный NGP или запись SharedKV), а не в памяти экземпляра:

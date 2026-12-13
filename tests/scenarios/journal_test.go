@@ -46,9 +46,16 @@ type journalEntry struct {
 }
 
 type journalPage struct {
-	Items      []journalEntry `json:"items"`
-	NextCursor string         `json:"nextCursor"`
-	Truncated  bool           `json:"truncated"`
+	Items       []journalEntry       `json:"items"`
+	NextCursor  string               `json:"nextCursor"`
+	Truncated   bool                 `json:"truncated"`
+	Unavailable []journalUnavailable `json:"unavailable"`
+}
+
+type journalUnavailable struct {
+	What   string `json:"what"`
+	ID     string `json:"id"`
+	Reason string `json:"reason"`
 }
 
 // journalWindow — окно отбора сценария: секунды без записей набора, в прошлом (CSV режет
@@ -491,6 +498,7 @@ func TestJournalCompleteness(t *testing.T) {
 	mustDo(t, http.MethodPost, s.control+"/control/node-offline", map[string]any{"node": journalNode2, "offline": true}, http.StatusNoContent)
 	for _, base := range []string{s.a, s.b} {
 		var last []string
+		var lastUnavailable []journalUnavailable
 		var lastCode int
 		ok := false
 		deadline := time.Now().Add(10 * time.Second)
@@ -503,7 +511,11 @@ func TestJournalCompleteness(t *testing.T) {
 					t.Fatal(err)
 				}
 				last = entryIDs(page.Items)
-				if !slices.ContainsFunc(last, func(id string) bool { return slices.Contains(node2, id) }) {
+				lastUnavailable = page.Unavailable
+				// ReadEvents перестаёт отдавать записи узла сразу. Метка появляется,
+				// когда снимок индекса экземпляра увидит его новое состояние.
+				if slices.Contains(lastUnavailable, journalUnavailable{What: "server", ID: journalNode2, Reason: "Нет связи"}) &&
+					!slices.ContainsFunc(last, func(id string) bool { return slices.Contains(node2, id) }) {
 					ok = true
 					break
 				}
@@ -511,16 +523,22 @@ func TestJournalCompleteness(t *testing.T) {
 			time.Sleep(100 * time.Millisecond)
 		}
 		if !ok {
-			t.Fatalf("%s: узел без связи до чтения — последний ответ %d, id %v; want 200 без записей узла", base, lastCode, last)
+			t.Fatalf("%s: последний ответ %d, id %v, unavailable %+v; ожидали 200 с меткой узла 2 и без его записей",
+				base, lastCode, last, lastUnavailable)
 		}
 		requireSameIDs(t, base+": записи узла на связи", last, node1)
 	}
-	resp, raw := getRaw(t, s.a+"/journal/export?"+w.query(""), nil)
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("CSV при узле без связи до чтения: %d %s", resp.StatusCode, raw)
-	}
-	if rows := parseCSV(t, raw, ','); len(rows)-1 != len(node1) {
-		t.Errorf("CSV при узле без связи: %d строк, want %d", len(rows)-1, len(node1))
+	for _, base := range []string{s.a, s.b} {
+		resp, raw := getRaw(t, base+"/journal/export?"+w.query(""), nil)
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("%s: CSV при узле без связи до чтения: %d %s", base, resp.StatusCode, raw)
+		}
+		if header := resp.Header.Get("X-Unavailable"); !slices.Contains(strings.Split(header, ", "), "server:"+journalNode2) {
+			t.Errorf("%s: в X-Unavailable не назван узел 2 без связи: %q", base, header)
+		}
+		if rows := parseCSV(t, raw, ','); len(rows)-1 != len(node1) {
+			t.Errorf("%s: CSV при узле без связи: %d строк, want %d", base, len(rows)-1, len(node1))
+		}
 	}
 }
 
