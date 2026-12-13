@@ -111,10 +111,12 @@ type router struct {
 	declared map[string]bool
 	sessions Sessions
 	ready    http.Handler
+	// testSupport — служебные операции включены: операция без обработчика отсутствует, а не выключена.
+	testSupport bool
 }
 
 func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service, discoveryService *discovery.Service, accessService *access.Service, rulesService *rules.Service, scheduleService *schedules.Service, system Sessions) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations, ptzService, archiveView, archiveFetch, exportService, discoveryService, accessService, rulesService, scheduleService, system), declared: map[string]bool{}, sessions: sessions, ready: ready(source)}
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations, ptzService, archiveView, archiveFetch, exportService, discoveryService, accessService, rulesService, scheduleService, system), declared: map[string]bool{}, sessions: sessions, ready: ready(source), testSupport: tests.Enabled}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}
@@ -170,6 +172,10 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	h := rt.handlers[op.ID]
 	if op.TestSupport {
+		if h == nil && rt.testSupport {
+			problem.Write(w, noRoute(r.Method, path))
+			return
+		}
 		if h == nil {
 			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeTestSupportOff,
 				"Служебные операции тестового стенда выключены"))

@@ -160,12 +160,61 @@ func TestStreamElsewhereReturns204(t *testing.T) {
 	}
 }
 
-func TestOtherTestOpsReturn404NotFound(t *testing.T) {
-	h := enabled(t, nil)
-	// /test/events без управления поддельного NGP — тоже 404: событие некуда передать.
-	for _, op := range [][2]string{{"POST", "/test/clock"}, {"POST", "/test/events"}, {"PUT", "/test/kinds/camera"}} {
-		wantProblem(t, doReq(h, op[0], op[1], `{}`), 404, "NOT_FOUND")
+// okSignaler — управление событиями, которое знает все устройства, кроме lostDevice.
+type okSignaler struct{}
+
+const lostDevice = "00000000-0000-4000-8000-00000000dead"
+
+func (okSignaler) Signal(_ context.Context, deviceID string, _ bool) error {
+	if deviceID == lostDevice {
+		return standreset.ErrUnknownDevice
 	}
+	return nil
+}
+
+// Три ответа служебных операций (план пина c698371e, раздел 3, п. 7): стенд выключен —
+// TEST_SUPPORT_OFF, стенд включён, а операции нет — NO_ROUTE, операция есть, нет объекта — NOT_FOUND.
+func TestTestOpsAbsentVersusOff(t *testing.T) {
+	signal := func(typ, id string) string {
+		return `{"type":"` + typ + `","deviceId":"` + id + `","online":true}`
+	}
+	device := "00000000-0000-4000-8000-000000000001"
+	ops := []struct{ name, method, path, body string }{
+		{"testClock", "POST", "/test/clock", `{}`},
+		{"testPutKind", "PUT", "/test/kinds/camera", `{}`},
+		{"testEvent", "POST", "/test/events", signal("device.signal", device)},
+		{"testWarmup", "POST", "/test/warmup", `{"seconds":0}`},
+		{"testPartial", "POST", "/test/partial", `{"unavailable":[]}`},
+		{"testActAs", "POST", "/test/act-as", `{"login":"root"}`},
+	}
+	for _, stand := range []struct {
+		name  string
+		tests TestSupport
+		code  string
+		works map[string]bool
+	}{
+		{"выключен", TestSupport{Events: okSignaler{}, Flags: &memFlags{}}, "TEST_SUPPORT_OFF", nil},
+		{"нет Flags и Signaler", TestSupport{Enabled: true}, "NO_ROUTE", nil},
+		{"нет Flags", TestSupport{Enabled: true, Events: okSignaler{}}, "NO_ROUTE", map[string]bool{"testEvent": true}},
+		{"нет Signaler", TestSupport{Enabled: true, Flags: &memFlags{}}, "NO_ROUTE",
+			map[string]bool{"testWarmup": true, "testPartial": true, "testActAs": true}},
+	} {
+		h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: stand.tests})
+		for _, op := range ops {
+			t.Run(stand.name+"/"+op.name, func(t *testing.T) {
+				rec := doReq(h, op.method, op.path, op.body)
+				if !stand.works[op.name] {
+					wantProblem(t, rec, 404, stand.code)
+				} else if rec.Code == 404 {
+					t.Fatalf("операция есть, а ответ %d %s", rec.Code, rec.Body)
+				}
+			})
+		}
+	}
+
+	h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{Enabled: true, Events: okSignaler{}}})
+	wantProblem(t, doReq(h, "POST", "/test/events", signal("device.signal", lostDevice)), 404, "NOT_FOUND")
+	wantProblem(t, doReq(h, "POST", "/test/events", signal("device.fault", device)), 422, "VALIDATION_FAILED")
 }
 
 func assertField(t *testing.T, rec *httptest.ResponseRecorder, want string) {

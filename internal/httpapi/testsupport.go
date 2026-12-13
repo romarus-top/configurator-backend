@@ -56,7 +56,7 @@ type StandFlags interface {
 type TestSupport struct {
 	Enabled  bool
 	Resetter Resetter
-	// Events — управление событиями поддельного NGP для /test/events; nil — 404.
+	// Events — управление событиями поддельного NGP для /test/events; nil — 404 NO_ROUTE.
 	Events Signaler
 	// AfterReset вызывается после удачного /test/reset до ответа: экземпляр сразу видит новое
 	// поколение и шлёт test.reset (StandWatch.Check).
@@ -71,7 +71,7 @@ type TestSupport struct {
 	// Schedules загружает расписания SharedKV после сброса подделки.
 	Schedules standreset.ScheduleResetter
 	// Flags — прогрев, частичный ответ и пользователь сессии стенда (testWarmup, testPartial,
-	// testActAs); nil — 404 TEST_SUPPORT_OFF.
+	// testActAs); nil — 404 NO_ROUTE.
 	Flags StandFlags
 	// Now — часы для ответа testReset; по умолчанию time.Now.
 	Now func() time.Time
@@ -88,17 +88,15 @@ var resetFixtures = map[string]bool{"demo": true, "one-domain": true, "large": t
 // linkAwait — сколько /test/events ждёт, пока событие дойдёт до индекса своего экземпляра.
 const linkAwait = 2 * time.Second
 
-// testHandlers — обработчики пяти служебных операций. Образец —
-// ../consolem/api/server.js:6795 и ../consolem/api/BACKEND.md:540-550.
+// testHandlers — обработчики служебных операций, которые умеет стенд. Образец —
+// ../consolem/api/server.js:6795 и ../consolem/api/BACKEND.md:540-550. Операции без обработчика
+// (testClock, testPutKind, а без Events и Flags — и их операции) роутер отвечает 404 NO_ROUTE:
+// по этому коду обвязка consolem пропускает тест (../consolem/tests/harness.js:83-95).
 // sessions и source нужны /test/events: ответ уходит, когда связь видна в индексе экземпляра.
 func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[string]http.Handler {
 	if !t.Enabled {
 		return nil
 	}
-	notFound := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound,
-			"служебная операция в 0.0 не поддержана"))
-	})
 	h := map[string]http.Handler{
 		"testReset": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.reset(w, r, sessions) }),
 		// Уже открытые потоки уходят «на другой экземпляр»: их PUT watch — 404 (план 0.3, раздел 3.5).
@@ -108,9 +106,9 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 			}
 			w.WriteHeader(http.StatusNoContent)
 		}),
-		"testClock":   notFound,
-		"testEvent":   t.event(notFound, linkSeen(sessions, source), objectGone(sessions, source), sessions, source),
-		"testPutKind": notFound,
+	}
+	if t.Events != nil {
+		h["testEvent"] = t.event(linkSeen(sessions, source), objectGone(sessions, source), sessions, source)
 	}
 	if t.Flags != nil {
 		h["testWarmup"] = http.HandlerFunc(t.warmup)
@@ -133,10 +131,7 @@ var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 // Эталон меняет запись до ответа (../consolem/api/server.js:6290-6309), и тест читает её сразу.
 // Здесь запись меняет событие подписки, поэтому ответ ждёт его в индексе своего экземпляра
 // не дольше linkAwait. Другой экземпляр получает то же событие одновременно, но не ждётся.
-func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool, gone func(ctx context.Context, uid string) bool, sessions Sessions, source IndexSource) http.Handler {
-	if t.Events == nil {
-		return fallback
-	}
+func (t TestSupport) event(seen func(ctx context.Context, uid, link string) bool, gone func(ctx context.Context, uid string) bool, sessions Sessions, source IndexSource) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Type     string `json:"type"`
