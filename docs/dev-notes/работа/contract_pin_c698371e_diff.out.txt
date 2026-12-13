@@ -1,0 +1,105 @@
+VERSION 07362540=0.79.0 c698371e=0.81.0
+COUNTS operations 147->147 schemas 224->224
+OPERATIONS added=0 removed=0 moved=0
+  ~ exportJournal: responses[~200]
+  ~ listJournal: responses[~200]
+  ~ testPartial: description
+  ~ testPutKind: description
+OPERATIONS changed=4
+SCHEMAS added=0 removed=0
+SCHEMAS changed=0
+DECLARED
+  = getMe
+  = getReference
+  = stream
+  = putStreamWatch
+  = getTreeChildren
+  = getTreePaths
+  = listUnits
+  = getUnit
+  = listKinds
+  = getKind
+  = getUnitSchema
+  = patchUnit
+  = listOperations
+  = createOperation
+  = getOperation
+  = cancelOperation
+  = retryFailedOperation
+  = revertOperation
+  = redoOperation
+  = createUnits
+  = deleteUnit
+  = deleteObjects
+  = getCreatable
+  = validateUnits
+  = moveUnit
+  = runUnitAction
+  = runKindAction
+  = getUnitTimeline
+  = getUnitRecordingDays
+  = listUnitBookmarks
+  = createUnitBookmark
+  = fetchUnitArchive
+  = putUnitPtz
+  = deleteUnitPtz
+  = putUnitPreset
+  = deleteUnitPreset
+  = listUnitPosRaw
+  = listLicenses
+  = getExportGrant
+  = getExportReference
+  = checkExport
+  = listExports
+  = createExport
+  = getExport
+  = deleteExport
+  = cancelExport
+  = retryExport
+  = getExportFileLink
+  = getDiscovery
+  = startDiscovery
+  = stopDiscovery
+  = getAccess
+  = listAccessUsers
+  = listAccessHistory
+  = listAccessCellHistory
+  = listRoleObjects
+  = applyAccess
+  = getAccessPolicy
+  = patchAccessPolicy
+  = unlockAccessUser
+  = listRules
+  = getRule
+  = listRuleVersions
+  = createRule
+  = putRule
+  = updateRules
+  = reorderRules
+  = runRule
+  = listSchedules
+  = createSchedule
+  = getSchedule
+  = putSchedule
+  = deleteSchedule
+  = getModes
+  = putModes
+  = getModeCurrent
+  = setModeCurrent
+  ~ listJournal: responses[~200]
+  = listJournalKinds
+  ~ exportJournal: responses[~200]
+BREAKING declared (сторона: схема.путь — изменение)
+BREAKING declared_operations=0
+FIXTURE units 358->358 added=0 removed=0 changed=1
+FIXTURE added_kinds {}
+FIXTURE changed_kinds {'camera': 1}
+FIXTURE sections_changed kinds,profiles,units
+PROFILES count 27->27 added=0 removed=0
+  ~ vms.detector/1 version=1.19->1.20
+  ~ vms.ptz/1 version=1.6->1.7
+REFERENCE capabilities
+REFERENCE top_level
+SNAPSHOT openapi new_sha256=035c8b2149094c3c61730b18124691c2cb22b707e7506e225dc510bcd05bfe83 current_matches=False
+SNAPSHOT fixture new_sha256=c6c135a0e86b82c68dc06dc0da841a2d27679d93e26fc6c8722d052edb4a39b1 current_matches=False
+SNAPSHOT reference new_sha256=7d528c8096c509ab1b72b10aba1d5fcf0ddfa4fa4c10dbe1220328c1b5be0e1a current_matches=True

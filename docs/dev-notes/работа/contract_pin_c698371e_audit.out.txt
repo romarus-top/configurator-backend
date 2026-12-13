@@ -1,0 +1,389 @@
+OpenAPI 0.79.0 → 0.81.0: операции 147 → 147
+Схемы 224 → 224; изменено 0
+  exportJournal: responses.200
+  listJournal: responses.200
+  testPartial: description
+  testPutKind: description
+tests/harness.js: изменён
+tests/api.html: прежний
+tools/check_stand.py: прежний
+tools/serve_api.mjs: изменён
+one-domain 07362540: ptz.test.right=None; archiveJobs=false: []
+one-domain c698371e: ptz.test.right=None; archiveJobs=false: ['30000163-0000-4000-8000-000000000000']
+Справочник reference набора: прежний
+Каталог бакенда vms.detector/1: 1.1
+Каталог бакенда vms.ptz/1: 1.0
+Каталог бакенда vms.subdetector/1: нет
+Каталог бакенда: поля остановки []; ptz.test=False; archiveJobs в справочнике профиля=True; классы=['arch', 'cam', 'pos']
+Тесты с буквальным заголовком 683 → 686; добавлено 4, снято 1, изменено под прежним именем 1
+Чистые переименования 0 (совпадает тело и параметры); разделение см. по телам
++ tests/api-journal.js:62 Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+    }, { needs: ["listJournal", "testPartial"] });
++ tests/api-access.js:520 Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWEST — 200
+    }, { needs: ["runUnitAction", "implements:vms.ptz/1", "class:tel"], layer: "profile:vms.ptz/1", since: "1.7" });
++ tests/api-archive.js:449 Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+    }, { needs: ["createArchiveWatch"] });
++ tests/api-archive.js:436 Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403
+    }, { needs: ["createArchiveScan"] });
+- tests/api-archive.js:430 Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+    }, { needs: ["createArchiveWatch"] });
+~ tests/api-archive.js:632 Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+    }, { needs: ["kind:camera"] });
+Строки манифеста по вызовам в теле (testPutKind, прямой testClock), отказу стенда 404 и дельте тестов
+  testEvent: 404 на стенде: 15
+    2.1 stand_known_fail tests/acceptance/manifest.yaml:859 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    3.1 stand_known_fail tests/acceptance/manifest.yaml:1055 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    3.2 stand_known_fail tests/acceptance/manifest.yaml:1256 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    3.3 stand_known_fail tests/acceptance/manifest.yaml:1508 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    3.3 stand_known_fail tests/acceptance/manifest.yaml:1528 Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+    3.3 stand_known_fail tests/acceptance/manifest.yaml:1537 Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+    3.3 stand_known_fail tests/acceptance/manifest.yaml:1538 Операция: правка другого поля откату не мешает
+    3.4 stand_known_fail tests/acceptance/manifest.yaml:1793 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    3.4 stand_known_fail tests/acceptance/manifest.yaml:1813 Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+    3.4 stand_known_fail tests/acceptance/manifest.yaml:1822 Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+    3.4 stand_known_fail tests/acceptance/manifest.yaml:1823 Операция: правка другого поля откату не мешает
+    4 stand_known_fail tests/acceptance/manifest.yaml:2070 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    4 stand_known_fail tests/acceptance/manifest.yaml:2090 Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+    4 stand_known_fail tests/acceptance/manifest.yaml:2099 Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+    4 stand_known_fail tests/acceptance/manifest.yaml:2100 Операция: правка другого поля откату не мешает
+  testPutKind: 27
+    1.3 known_fail tests/acceptance/manifest.yaml:552 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    1.3 known_fail tests/acceptance/manifest.yaml:553 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    1.3 known_fail tests/acceptance/manifest.yaml:558 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    1.3б known_fail tests/acceptance/manifest.yaml:659 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    1.3б known_fail tests/acceptance/manifest.yaml:660 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    1.3б known_fail tests/acceptance/manifest.yaml:665 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    2.1 known_fail tests/acceptance/manifest.yaml:794 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    2.1 known_fail tests/acceptance/manifest.yaml:795 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    2.1 known_fail tests/acceptance/manifest.yaml:800 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    3.1 known_fail tests/acceptance/manifest.yaml:987 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    3.1 known_fail tests/acceptance/manifest.yaml:988 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    3.1 known_fail tests/acceptance/manifest.yaml:993 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    3.2 known_fail tests/acceptance/manifest.yaml:1179 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    3.2 known_fail tests/acceptance/manifest.yaml:1180 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    3.2 known_fail tests/acceptance/manifest.yaml:1185 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    3.3 known_fail tests/acceptance/manifest.yaml:1363 Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило хранится
+    3.3 known_fail tests/acceptance/manifest.yaml:1431 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    3.3 known_fail tests/acceptance/manifest.yaml:1432 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    3.3 known_fail tests/acceptance/manifest.yaml:1437 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    3.4 known_fail tests/acceptance/manifest.yaml:1648 Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило хранится
+    3.4 known_fail tests/acceptance/manifest.yaml:1716 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    3.4 known_fail tests/acceptance/manifest.yaml:1717 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    3.4 known_fail tests/acceptance/manifest.yaml:1722 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+    4 known_fail tests/acceptance/manifest.yaml:1921 Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило хранится
+    4 known_fail tests/acceptance/manifest.yaml:1989 запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    4 known_fail tests/acceptance/manifest.yaml:1990 вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    4 known_fail tests/acceptance/manifest.yaml:1995 Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага; откатить нельзя, повторить можно
+  прямой testClock: 9
+    1.2 known_fail tests/acceptance/manifest.yaml:455 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    1.3 known_fail tests/acceptance/manifest.yaml:527 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    1.3б known_fail tests/acceptance/manifest.yaml:634 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    2.1 known_fail tests/acceptance/manifest.yaml:772 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    3.1 known_fail tests/acceptance/manifest.yaml:966 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    3.2 known_fail tests/acceptance/manifest.yaml:1159 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    3.3 known_fail tests/acceptance/manifest.yaml:1411 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    3.4 known_fail tests/acceptance/manifest.yaml:1696 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+    4 known_fail tests/acceptance/manifest.yaml:1969 Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+Всего отобрано 51 строк; совпадения с дельтой 0
+Кандидаты FAIL → SKIP после testPutKind NO_ROUTE: 11 строк; отказы до testPutKind: 16
+Прямые required для этих stand_known_fail: 3
+    2.1 required tests/acceptance/manifest.yaml:712 Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+    3.3 required tests/acceptance/manifest.yaml:1328 Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+    3.4 required tests/acceptance/manifest.yaml:1604 Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+База этапа 4 PASS/FAIL/SKIP: 314/18/356 → 315/18/358
+Совпадающие имена со сменой статуса: 0
+  — → PASS Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+  — → SKIP Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWEST — 200
+  — → SKIP Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+  — → SKIP Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403
+  SKIP → — Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+Локальная проба маршрутов в памяти (без Flags и Signaler):
+  enabled=false PUT /test/kinds/camera → 404 TEST_SUPPORT_OFF
+  enabled=false PUT /test/kinds/vendor%2Fkind → 404 NO_ROUTE
+  enabled=false POST /test/clock → 404 TEST_SUPPORT_OFF
+  enabled=false POST /test/events → 404 TEST_SUPPORT_OFF
+  enabled=false POST /test/partial → 404 TEST_SUPPORT_OFF
+  enabled=false POST /test/warmup → 404 TEST_SUPPORT_OFF
+  enabled=false POST /test/act-as → 404 TEST_SUPPORT_OFF
+  enabled=false POST /test/stream-elsewhere → 404 TEST_SUPPORT_OFF
+  enabled=false POST /test/unknown → 404 NO_ROUTE
+  enabled=true PUT /test/kinds/camera → 404 NOT_FOUND
+  enabled=true PUT /test/kinds/vendor%2Fkind → 404 NO_ROUTE
+  enabled=true POST /test/clock → 404 NOT_FOUND
+  enabled=true POST /test/events → 404 NOT_FOUND
+  enabled=true POST /test/partial → 404 TEST_SUPPORT_OFF
+  enabled=true POST /test/warmup → 404 TEST_SUPPORT_OFF
+  enabled=true POST /test/act-as → 404 TEST_SUPPORT_OFF
+  enabled=true POST /test/stream-elsewhere → 204
+  enabled=true POST /test/unknown → 404 NO_ROUTE
+  C/api/openapi.json:90-91 "name": "test-support",
+  C/api/openapi.json:8375-8380 "operationId": "testPutKind",
+  C/api/BACKEND.md:564-578 ## Тестовый стенд
+  C/api/README.md:308-314 
+  internal/httpapi/routes.go:159-183 op, params, ok := rt.caps.Match(r.Method, path)
+  internal/httpapi/testsupport.go:94-120 func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[string]http.Handler {
+  C/api/openapi.json:2943-2955 "unavailable": {
+  C/api/openapi.json:3517-3534 "responses": {
+  C/api/BACKEND.md:203 - **Не все серверы ответили (0.81.0, запрос ngp 172612Z).** Журнал собирается из истории нескольких серверов, и сервер б
+  C/api/BACKEND.md:376 - **Часть источников не ответила (0.65.0).** Бэкенд собирает список объектов или дерево из нескольких источников (сервер
+  C/api/BACKEND.md:596 - `Access-Control-Expose-Headers: ETag, Location, Retry-After, Content-Disposition, X-Unavailable, Vary` (как у образца 
+  C/api/README.md:297-305 ## Что добавлено в 0.81.0
+  internal/journal/reader.go:42-47 type Page struct {
+  internal/httpapi/journal_export.go:99-108 start := func() error {
+  internal/httpapi/cors.go:30 h.Set("Access-Control-Expose-Headers", "ETag, Location, Retry-After, Content-Disposition, Vary")
+  C/api/openapi.json:8854-8860 "operationId": "testPartial",
+  C/api/BACKEND.md:577 | `POST /test/partial` | С 0.65.0: ответы `200` на `GET /units` (и `q`, `ids`), `GET /tree/children`, `GET /tree/paths`,
+  C/api/server.js:631-633 let partialGone = [];
+  C/api/server.js:7234-7237 if (!route.test && res.status === 200 && partialGone.length && PARTIAL_READS.has(operationId) && res.body) res.body = Ob
+  internal/httpapi/warmup.go:34-35 // partialReads — чтения, ответ 200 которых несёт unavailable (server.js:632, PARTIAL_READS); GET /units/{uid} — нет.
+  internal/httpapi/warmup.go:151-175 func standFlagsRead(w http.ResponseWriter, r *http.Request, op string, h http.Handler) {
+  C/api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-response.md:6-16 - Итог: скан и обход архива — функция W2C, операции необязательные. Делать их поверх NGP ради контракта не нужно. Пп. 1,
+  C/api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-response.md:18-37 ## П. 2. Как тест проверяет итог скана
+  C/api/fixtures/one-domain.json:21740-21749 "status": {
+  internal/caps/caps.go:12-34 // чтение дерева и видов, запись объектов, операции принятых прототипов, модель прав 3.2 и правила 3.3.
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
+  C/api/profiles/vms.detector.json:1228-1254 "stopTimeSec": {
+  C/api/profiles/vms.detector.md:87-90 | `ruleParams` | object | «Настройки правила»: С профиля 1.16. Настройки правила ONVIF Profile M — значения по ruleSchem
+  C/tools/profile_fixture.py:96-104 "zoneTo", "indoorCount", "indoorMax", "indoorStart",
+  scripts/kinds-extract.py:10-30 # Ревизия consolem, с которой берутся описания видов, профилей и раскладок. Решение П-599-3
+  internal/kinds/data/kinds.json:5889-5914 "id": "vms.detector/1",
+  C/api/profiles/vms.ptz.json:385-389 "changes": [
+  C/api/profiles/vms.ptz.md:34-37 |---|---|
+  C/api/fixtures/demo.json:12243-12255 "id": "ptz.test",
+  C/api/fixtures/one-domain.json:11445-11453 "id": "ptz.test",
+  internal/kinds/data/kinds.json:6036-6053 "id": "vms.ptz/1",
+  internal/httpapi/units_write.go:1255-1265 action := r.PathValue("action")
+  C/api/profiles/vms.subdetector.json:307-316 },
+  C/api/profiles/vms.subdetector.json:401-406 "changes": [
+  C/api/profiles/vms.subdetector.md:31-33 | `timeSec` | integer | Время в области. `stop`, `abandoned` — не меньше 1 | 1.0 |
+  internal/kinds/catalog.go:15 //go:embed data/kinds.json
+  C/api/fixtures/one-domain.json:21713-21749 "uid": "30000163-0000-4000-8000-000000000000",
+  C/tools/profile_fixture.py:59-60 # «Компрессорная»: без связи, как камера с archiveJobs: false набора demo; другие тесты профиля её не выбирают
+  C/tools/profile_fixture.py:189-193 # Камера, у которой сервер не делает скан и обход (archiveJobs: false): в наборе demo это «Архив видео», но она во второ
+  C/api/BACKEND.md:231 - **Скан и обход.** `status.observed.archiveJobs: false` — камере недоступны: камера-кластер и чужая камера, таблицы жив
+  C/tests/api-archive.js:438-452 const off = FX.devices.find((d) => d.archiveJobs === false);
+  internal/kinds/data/kinds.json:5867-5870 "status": [
+  internal/httpapi/unitrender.go:97-106 if entry.Kind == "camera" {
+  scripts/stand-fixture.py:371-383 shutil.copytree(CONSOLEM / "api", out_api)
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
+  C/api/TESTS.md:48-66 Все команды — без параметров: они проверяют основной макет (`index.html` с его `js/`, `css/`, `cards/`, а также `api/`, 
+  C/api/TESTS.md:121 Итого 679 на эталонном наборе (вместе со сквозными проверками; часть тестов порождается циклом, поэтому в таблице строк 
+  C/api/TESTS.md:256-265 - `python3 tools/check_ui.py` идёт с `--jobs auto` (с 2026-12-13, `docs/tests-reorg.md`, О14): около 4 мин вместо ~10,5 
+  C/api/TESTS.md:291 **Чем отличается от `tools/check_ui.py`:** сценарии — часть тех же: 62 из 119 (`SCENARIOS` в `tests/selftest.js`). `chec
+  tests/acceptance/run.py:30-31 PAGE = "tests/api.html?fixture=one-domain&clock=real"
+  scripts/accept.sh:80-86 python3 tests/acceptance/run.py \
+  scripts/kinds-extract.py:10-30 # Ревизия consolem, с которой берутся описания видов, профилей и раскладок. Решение П-599-3
+  internal/kinds/catalog.go:15 //go:embed data/kinds.json
+  C/api/openapi.json:2915-2936 "items": {
+  C/api/openapi.json:2943-2955 "unavailable": {
+  C/api/requests/2026-12-12-172612Z-ngp-journal-unavailable-response.md:8-10 ## П. 1. Поле `unavailable` у `GET /journal`
+  C/api/openapi.json:2943-2949 "unavailable": {
+  C/api/openapi.json:21858-21880 "SourceUnavailable": {
+  C/api/requests/2026-12-12-172612Z-ngp-journal-unavailable-response.md:10 Принято, как вы предложили. Ответ `200` несёт записи, которые пришли. `unavailable` (`SourceUnavailable[]`, `minItems: 1
+  C/api/openapi.json:3517-3534 "responses": {
+  C/api/BACKEND.md:387 - **Идентификаторы.** `uid` объекта (с 0.69.0) — строка до 512 знаков из латинских букв, цифр, `-` и `_`: один на всю си
+  C/api/BACKEND.md:592-597 **CORS.** Страница с диска приходит с `Origin: null` или `Origin: file://`: это зависит от браузера и его версии. Страни
+  C/api/server.js:7234-7237 if (!route.test && res.status === 200 && partialGone.length && PARTIAL_READS.has(operationId) && res.body) res.body = Ob
+  C/api/requests/2026-12-12-172612Z-ngp-journal-unavailable-response.md:16-20 ## П. 2. Выгрузка CSV
+  C/api/openapi.json:2930-2936 "nextCursor": {
+  C/api/openapi.json:2943-2949 "unavailable": {
+  C/api/BACKEND.md:375 - **Отказ инфраструктуры (5xx).** Перед бэкендом может стоять консоль или прокси: `502`, `503`, `504`, код `UPSTREAM_UNA
+  C/api/requests/2026-12-12-172612Z-ngp-journal-unavailable-response.md:10 Принято, как вы предложили. Ответ `200` несёт записи, которые пришли. `unavailable` (`SourceUnavailable[]`, `minItems: 1
+  docs/adr/034-journal-projection-order-completeness/034-journal-projection-order-completeness.md:55-56 4. **Порядок и курсор.** Порядок — `(at, id)` по убыванию. Курсор — base64 JSON `{list: "journal", f: <хэш отбора>, at, 
+  C/api/openapi.json:2970-3017 "parameters": [
+  C/api/openapi.json:3333-3338 "operationId": "exportJournal",
+  C/api/openapi.json:2943-2949 "unavailable": {
+  C/api/openapi.json:2925-2929 "withheldCount": {
+  C/api/openapi.json:2943-2949 "unavailable": {
+  C/api/BACKEND.md:188 - **Журнал.** `GET /journal` отбирает по `deviceId` (`uid` объекта), `from`, `to`, `source`, `limit`, время — `occurredA
+  internal/httpapi/journal.go:22-32 func requireJournalRight(ctx context.Context, source journalPermissions) error {
+  internal/journal/reader.go:363-366 p := readPlan{idx: idx, before: nodeLinks(idx.Shared()), filter: filter, after: after}
+  internal/journal/reader.go:404-410 (!filter.From.IsZero() && entry.OccurredAt.Before(filter.From)) ||
+  internal/index/visible.go:25-33 func (i *Index) Shared() *Index {
+  C/webui/src/sections/journal/queries.ts:58-77 const read = (at: string | null) => listJournal({ ...p, limit, ...(at !== null && { cursor: at }) });
+  C/webui/src/sections/journal/Journal.tsx:96-102 })}
+  C/webui/src/form/SourcesNote.tsx:8-45 const WHAT = new Map<string, MessageKey>([
+  C/webui/src/sections/journal/csv.ts:18-42 export async function readCsv(p: ListJournalParams, tz: string, locale: string): Promise<CsvFile> {
+  C/webui/src/sections/journal/useCsv.ts:64-72 return useMutation({
+  internal/journal/reader.go:346-367 // readPlan — всё, что нужно для чтения отбора: снимок индекса и связи
+  internal/journal/reader.go:440-481 func eventQuery(filter Filter, after cursorMark, nodes map[string]journalNode, subjects []string) ngp.EventQuery {
+  internal/journal/reader.go:404-410 (!filter.From.IsZero() && entry.OccurredAt.Before(filter.From)) ||
+  internal/journal/reader.go:573-605 func selectDevice(idx *index.Index, nodes map[string]journalNode, id string) deviceSelection {
+  internal/journal/reader.go:42-47 type Page struct {
+  internal/journal/reader.go:90-123 plan, err := r.plan(ctx, sess, filter, after)
+  internal/httpapi/journal.go:51-71 var page journal.Page
+  internal/journal/reader.go:178-189 func (r Reader) Stream(ctx context.Context, sess ngp.Session, filter Filter, emit func(Entry) error) error {
+  internal/httpapi/journal_export.go:99-108 start := func() error {
+  internal/httpapi/journal_export.go:123-157 rows := 0
+  internal/journal/reader.go:370-379 // finish проверяет связь узлов после чтения (В-162, ADR-034, п. 5а).
+  internal/journal/reader.go:393-399 err := source.ReadEvents(ctx, query, func(portion ngp.EventPortion) error {
+  internal/journal/reader.go:425-435 if err != nil {
+  internal/httpapi/journal.go:60-64 switch {
+  docs/adr/034-journal-projection-order-completeness/034-journal-projection-order-completeness.md:56 5. **Полнота (В-162, В-170).** Перед чтением бакенд снимает связь узлов домена в индексе (связь узла из `HostStatusChang
+  docs/dev-notes/компромиссы.md:657-679 ## К-54. Узел без связи до чтения не даёт 503 и не виден в ответе журнала (прототип 4)
+  internal/httpapi/cors.go:22-35 if origin == "" || (nullOrigin && !allowNull) || (localOnly && !nullOrigin && !isLocalOrigin(origin)) {
+  internal/httpapi/warmup.go:34-35 // partialReads — чтения, ответ 200 которых несёт unavailable (server.js:632, PARTIAL_READS); GET /units/{uid} — нет.
+  internal/httpapi/warmup.go:100-128 if err := dec.Decode(&item); err != nil {
+  internal/httpapi/warmup.go:151-175 func standFlagsRead(w http.ResponseWriter, r *http.Request, op string, h http.Handler) {
+  internal/httpapi/warmup.go:186-201 // withUnavailable добавляет поле unavailable в JSON-объект ответа; не объект — тело как есть.
+  C/tests/harness.js:79-95 function guard(method, path) {
+  C/tests/harness.js:359-364 // section:<id> — раздел приложения объявила система (capabilities.sections): без объявления тест пропускается
+  C/tests/harness.js:415-424 // (GET /stream?watch=…), а не PUT наблюдения на hello: PUT мог бы уйти на другой экземпляр бэкенда и получить 404
+  C/api/requests/2026-12-11-142914Z-ngp-test-put-kind-optional-response.md:16-26 Правило для всех служебных операций стенда (тег `test-support`), не только для `testPutKind`:
+  internal/httpapi/testsupport.go:94-114 func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[string]http.Handler {
+  internal/httpapi/routes.go:159-179 op, params, ok := rt.caps.Match(r.Method, path)
+  internal/httpapi/routes.go:194-196 func noRoute(method, path string) *problem.Problem {
+  cmd/configurator/main.go:76-82 var stand standBackend
+  cmd/configurator/main.go:354-358 watch := standWatch(log, stand, deps.Hub, afterStandReset)
+  internal/httpapi/testsupport.go:136-176 func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool, gone func(ctx c
+  internal/httpapi/testsupport.go:102-119 h := map[string]http.Handler{
+  internal/httpapi/routes.go:171-179 h := rt.handlers[op.ID]
+  cmd/configurator/main.go:354-358 watch := standWatch(log, stand, deps.Hub, afterStandReset)
+  internal/httpapi/routes.go:159-179 op, params, ok := rt.caps.Match(r.Method, path)
+  internal/httpapi/testsupport_test.go:34-51 func testOps() [][2]string {
+  C/api/openapi.json:8859 "description": "Только тестовый стенд (с 0.65.0, запрос w2c 110522Z). Пока список не пустой, ответы 200 на GET /units (и
+  internal/caps/caps.go:12-34 // чтение дерева и видов, запись объектов, операции принятых прототипов, модель прав 3.2 и правила 3.3.
+  C/tests/api-archive.js:5-19 (() => {
+  C/tests/api-journal.js:3-5 (() => {
+  C/tests/api-access.js:520-532 test("Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWES
+  C/tests/api-access.js:520-532 test("Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWES
+  C/tests/harness.js:319-320 // class:<класс> — класс доступа, который объявляет хоть один вид (access.class или access.also[].class): в профиле «оди
+  C/tests/api-devices.js:1796-1808 test("Команда ptz.test (A12): PTZ-камера — 200; камера без PTZ — 422 NOT_SUPPORTED; PTZ выключен — 422 NOT_SUPPORTED", a
+  C0/tests/api-archive.js:430-450 test("Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+  C/api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-response.md:28-37 ## П. 4. Отказы скана и обхода — отдельными тестами
+  C/tests/api-archive.js:431-447 const lowEnv = () => {
+  C/tests/api-archive.js:449-459 test("Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+  C/tests/api-archive.js:632-658 test("Скан архива: итог приходит по часам, поля задачи, отказы, отмена", async () => {
+  C/tests/harness.js:79-88 function guard(method, path) {
+  C/api/requests/2026-12-12-132524Z-ngp-archive-scan-watch-response.md:18-24 ## П. 2. Как тест проверяет итог скана
+  C/tests/api-journal.js:62-84 test("Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответил
+  internal/httpapi/warmup.go:34-35 // partialReads — чтения, ответ 200 которых несёт unavailable (server.js:632, PARTIAL_READS); GET /units/{uid} — нет.
+  internal/httpapi/warmup.go:123-128 if err := t.Flags.Partial(r.Context(), json.RawMessage(list.Bytes())); err != nil {
+  C/tests/api-journal.js:76-84 if (exports) {
+  C/api/openapi.json:3333-3338 "operationId": "exportJournal",
+  C/api/server.js:950-973 // Выгрузка CSV (0.9.0): записи отбора GET /journal целиком, без курсора и предела. Время — в поясе tz (умолчание —
+  internal/httpapi/journal_export.go:167-175 func parseExportOptions(query url.Values) (exportOptions, *problem.Problem) {
+  C/tests/api-journal.js:65-83 const gone = [{ what: "server", id: "srv-x", reason: "Нет связи" }];
+  C/api/fixtures/one-domain.json:17899-17914 "uid": "20000005-0000-4000-8000-000000000000",
+  C/api/fixtures/one-domain.json:18912-18926 "uid": "20000028-0000-4000-8000-000000000000",
+  C/api/requests/2026-12-12-172612Z-ngp-journal-unavailable-response.md:22-30 ## П. 3. Проверка
+  docs/dev-notes/компромиссы.md:657-670 ## К-54. Узел без связи до чтения не даёт 503 и не виден в ответе журнала (прототип 4)
+  tests/acceptance/manifest.yaml:1847 baseline: docs/dev-notes/работа/simulate_caps.p4-plan.07362540.out.txt
+  docs/dev-notes/работа/simulate_caps_rebaseline_07362540.py:49-69 return core, WORK / f"simulate_caps.{core}.07362540.out.txt"
+  tests/acceptance/manifest.yaml:1837-1847 - id: "4"
+  docs/dev-notes/работа/simulate_caps.p4-plan.07362540.out.txt:1-3 # simulate_caps.py: consolem /home/roman/Work/consolem rev=07362540; ops=['getMe', 'getReference', 'stream', 'listUnits'
+  internal/caps/caps.go:12-34 // чтение дерева и видов, запись объектов, операции принятых прототипов, модель прав 3.2 и правила 3.3.
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:40 PASS  [механизм] Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгруз
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:584 SKIP  [vms.ptz/1] Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.ri
+  docs/dev-notes/работа/simulate_caps.p4-plan.07362540.out.txt:195 SKIP  [API видео] Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — система не
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:196-197 SKIP  [API видео] Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403 — система не умеет: cr
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:3 # строк PASS 315, FAIL 18, SKIP 358; 293 с
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:208 SKIP  [API видео] Скан архива: итог приходит по часам, поля задачи, отказы, отмена — система не объявила операцию create
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:469 PASS  [механизм] Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное 
+  C/tests/harness.js:83-95 // Служебная операция стенда (тег test-support), кроме POST /test/reset, — необязательна: стенд, чья система её не умеет
+  C/tests/harness.js:137-145 if (reset.status !== 200) throw new Error(`Тестовый стенд не сбросился: POST /test/reset → ${reset.status}`);
+  tests/acceptance/run.py:45-55 def parse_report(text):
+  tests/acceptance/run.py:396-417 def run_page(check_stand, page_url, stand, report):
+  docs/dev-notes/работа/simulate_caps.py:308-317 node = subprocess.Popen(["node", os.path.join(ROOT, "tools/serve_api.mjs"), str(UP), "--fixture", A.fixture], cwd=ROOT,
+  tests/acceptance/run.py:334-342 def _load_check_stand(api, tests):
+  tests/acceptance/run.py:545-550 pins = manifest.get("pins", {})
+  tests/acceptance/run.py:575-590 check_stand = _load_check_stand(api, tests)
+  scripts/accept.sh:80-86 python3 tests/acceptance/run.py \
+  C/tools/serve_api.mjs:145-150 res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+  C/tools/serve_api.mjs:214-226 Object.entries(out.headers || {}).forEach(([k, v]) => res.setHeader(k, v));
+  docs/dev-notes/работа/simulate_caps.py:160-195 def _cors(self):
+  docs/dev-notes/работа/simulate_caps.py:248-258 self.wfile.write(data)
+  api/PIN:1-2 commit=0736254
+  tests/acceptance/manifest.yaml:1837-1847 - id: "4"
+  tests/acceptance/manifest.yaml:1363 - {test: "Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило
+  tests/acceptance/manifest.yaml:1648 - {test: "Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило
+  tests/acceptance/manifest.yaml:1921 - {test: "Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило
+  C/tests/api-rules.js:409-416 test("Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное правило хра
+  docs/dev-notes/работа/accept_eval_all.07362540.p0.out.txt:14 - хуже эталона: Событие с rule:false — не триггер включённого правила (422 NOT_SUPPORTED, field triggers); выключенное п
+  C/api/requests/2026-12-11-142914Z-ngp-test-put-kind-optional-response.md:29-37 ## Как проверить
+  tests/acceptance/manifest.yaml:553 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:660 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:795 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:988 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:1180 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:1432 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:1717 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  tests/acceptance/manifest.yaml:1990 - {test: "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", until: owner, reason:
+  C/tests/api-units.js:1158-1164 test("вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", async () => {
+  docs/dev-notes/работа/accept-3.3-94a5291a.pz.report.txt:658 FAIL  [механизм] вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required — вид с обязател
+  tests/acceptance/manifest.yaml:552 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:659 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:794 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:987 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:1179 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:1431 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:1716 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  tests/acceptance/manifest.yaml:1989 - {test: "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", until: owner, reason:
+  C/tests/api-units.js:1125-1141 test("запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", async () => {
+  docs/dev-notes/работа/accept-3.3-94a5291a.pz.report.txt:656 FAIL  [механизм] запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind — правка вида бе
+  tests/acceptance/manifest.yaml:558 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:665 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:800 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:993 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:1185 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:1437 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:1722 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  tests/acceptance/manifest.yaml:1995 - {test: "Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код 
+  C/tests/api-units.js:1264-1276 test("Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ — код шага
+  C/tests/api-units.js:1288-1291 await env.ok("PUT", `/test/kinds/${encodeURIComponent(KIND)}`, Object.assign({}, kd, { actions: kd.actions.filter((a) =>
+  docs/dev-notes/работа/accept-3.3-94a5291a.pz.report.txt:663 FAIL  [механизм] Долгая команда вида (0.72.0): longRunning — 202, шаг с kind и targetId — код вида, итог в result; отказ
+  tests/acceptance/manifest.yaml:455 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:527 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:634 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:772 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:966 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:1159 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:1411 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:1696 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  tests/acceptance/manifest.yaml:1969 - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412
+  C/tests/api-cluster.js:24-43 test("Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; ша
+  C/tests/api-read.js:352-361 test("Стенд: часы стоят и идут только по /test/clock; назад — нельзя", async () => {
+  tests/acceptance/manifest.yaml:859 - {test: "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", overrides_required: true, reason: "POST /te
+  tests/acceptance/manifest.yaml:1055 - {test: "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", overrides_required: true, reason: "POST /te
+  tests/acceptance/manifest.yaml:1256 - {test: "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", overrides_required: true, reason: "POST /te
+  tests/acceptance/manifest.yaml:1508 - {test: "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", overrides_required: true, reason: "POST /te
+  tests/acceptance/manifest.yaml:1793 - {test: "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", overrides_required: true, reason: "POST /te
+  tests/acceptance/manifest.yaml:2070 - {test: "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", overrides_required: true, reason: "POST /te
+  tests/acceptance/manifest.yaml:712 - "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1"
+  C/tests/api-devices.js:1554-1567 test("Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", async () => {
+  tests/acceptance/manifest.yaml:1528 - {test: "Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не вх
+  tests/acceptance/manifest.yaml:1813 - {test: "Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не вх
+  tests/acceptance/manifest.yaml:2090 - {test: "Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не вх
+  tests/acceptance/manifest.yaml:1328 - "Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит"  
+  tests/acceptance/manifest.yaml:1604 - "Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит"  
+  C/tests/api-automation.js:332-347 
+  tests/acceptance/manifest.yaml:1537-1538 - {test: "Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое
+  tests/acceptance/manifest.yaml:1822-1823 - {test: "Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое
+  tests/acceptance/manifest.yaml:2099-2100 - {test: "Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое
+  C/tests/api-hardware.js:477-482 }, { needs: ["createOperation", "getOperation", "revertOperation", "listKinds", "listUnits"] });
+  C/tests/api-hardware.js:499-518 
+  tests/acceptance/passed-4.txt:56 Операция: «Отменить» после правки системы (device.lost) того же поля — шаг отката fail VERSION_MISMATCH, чужое не затира
+  tests/acceptance/passed-4.txt:63 Операция: правка другого поля откату не мешает
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
+  C/tests/api-archive.js:436-459 test("Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403", async () => {
+  C/tests/api-access.js:520-532 test("Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWES
+  tests/acceptance/manifest.yaml:1880-1887 required:
+  C/tests/api-journal.js:62-84 test("Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответил
+  tests/acceptance/run.py:127-161 def evaluate(manifest, prototype, report, baseline, passed_before, summary, target="fake"):
+  tests/acceptance/manifest.yaml:1936-1937 - {test: "Раскладки: другая раскладка — другой ETag у GET /kinds и GET /kinds/{kind}, прежний If-None-Match — 200", unti
+  C/tests/api-pages.js:253-266 test("Раскладки: другая раскладка — другой ETag у GET /kinds и GET /kinds/{kind}, прежний If-None-Match — 200", async ()
+  internal/httpapi/testsupport.go:136-164 func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool, gone func(ctx c
+  C/tests/api-journal.js:65-84 const gone = [{ what: "server", id: "srv-x", reason: "Нет связи" }];
+  C/api/openapi.json:3333-3338 "operationId": "exportJournal",
+  C/api/requests/2026-12-12-172612Z-ngp-journal-unavailable-response.md:28-30 ## Чего пока нет
+  C/api/openapi.json:2925-2949 "withheldCount": {
+  C/api/openapi.json:2970-3017 "parameters": [
+  C/api/openapi.json:3527-3533 "headers": {
+  C/api/openapi.json:21858-21880 "SourceUnavailable": {
+  C/api/server.js:7234-7237 if (!route.test && res.status === 200 && partialGone.length && PARTIAL_READS.has(operationId) && res.body) res.body = Ob
+  C/api/requests/2026-12-11-142914Z-ngp-test-put-kind-optional-response.md:16-26 Правило для всех служебных операций стенда (тег `test-support`), не только для `testPutKind`:
+  tests/acceptance/run.py:127-153 def evaluate(manifest, prototype, report, baseline, passed_before, summary, target="fake"):
+  internal/journal/reader.go:358-377 func (r Reader) plan(ctx context.Context, sess ngp.Session, filter Filter, after cursorMark) (readPlan, error) {
+  internal/journal/reader.go:404-410 (!filter.From.IsZero() && entry.OccurredAt.Before(filter.From)) ||
+Опор 14, ссылок 269
+Расхождений 0
