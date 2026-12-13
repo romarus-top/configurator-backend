@@ -451,8 +451,10 @@ func TestJournalCompleteness(t *testing.T) {
 	// Обрыв потока UNAVAILABLE посреди чтения. Порция подделки — 1000 записей
 	// (tests/fakengp/events_read.go:19): у каждого узла четыре порции.
 	s.insertMany(t, w, 3500, 10*time.Millisecond)
+	// Страница останавливается на limit + 1 записи, а первых порций двух узлов хватило бы и на
+	// limit=1000. Отбор, под который не подходит ни одна запись, вынуждает читать до обрыва.
 	s.journalControl(t, "stream-failure", map[string]any{"after": 1})
-	unavailable(s.a, "/journal?"+w.query("limit=1000"), "обрыв потока, список")
+	unavailable(s.a, "/journal?"+w.query("limit=1000&category=alarm"), "обрыв потока, список")
 
 	// Обрыв после начала CSV: ответ без завершающего фрагмента. Поток CSV читает узлы
 	// отдельными вызовами (ADR-034, п. 1), очередь узла — две пачки (internal/journal/reader.go,

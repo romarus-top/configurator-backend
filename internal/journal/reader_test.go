@@ -434,3 +434,125 @@ func TestStreamNodeFailureStopsOthers(t *testing.T) {
 		t.Fatalf("ошибка = %v, ожидали ErrIncomplete", err)
 	}
 }
+
+// endlessNodes — история, которую нельзя дочитать: узел отдаёт первую порцию
+// и ждёт отмены. Страница обязана остановиться на limit + 1 записи (ADR-034, п. 1).
+func endlessNodes(first map[string][]*events.Event) eventReadFunc {
+	return func(ctx context.Context, q ngp.EventQuery, consume func(ngp.EventPortion) error) error {
+		for _, node := range q.Nodes {
+			if err := consume(ngp.EventPortion{Items: first[node]}); err != nil {
+				return err
+			}
+		}
+		<-ctx.Done()
+		return status.FromContextError(ctx.Err()).Err()
+	}
+}
+
+func TestPageStopsAfterLimit(t *testing.T) {
+	at := func(seconds int) time.Time { return journalTime.Add(time.Duration(seconds) * time.Second) }
+	r := testReader(journalIndex(t, "STARTED"), endlessNodes(map[string][]*events.Event{
+		nodeA: {auditRow(t, "a5", at(5)), auditRow(t, "a3", at(3)), auditRow(t, "a1", at(1))},
+		nodeB: {auditRow(t, "b4", at(4)), auditRow(t, "b2", at(2)), auditRow(t, "b0", at(0))},
+	}))
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	page, err := r.Page(ctx, ngp.Session{}, Filter{}, "", 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertIDs(t, page.Items, "a5", "b4")
+	if !page.Truncated || page.NextCursor == "" || page.WithheldCount == nil {
+		t.Fatalf("метаданные страницы = %+v", page)
+	}
+}
+
+// Ранняя остановка не отменяет сверку связи узлов после чтения (ADR-034, п. 5а).
+func TestPageStoppedEarlyChecksNodeLinks(t *testing.T) {
+	idx := journalIndex(t, "STARTED")
+	rows := []*events.Event{
+		auditRow(t, "c", journalTime.Add(2*time.Second)), auditRow(t, "b", journalTime.Add(time.Second)), auditRow(t, "a", journalTime),
+	}
+	var reads int
+	r := Reader{
+		Events: endlessNodes(map[string][]*events.Event{nodeA: rows, nodeB: rows}),
+		Index: indexReadFunc(func(context.Context, ngp.Session) (*index.Index, error) {
+			if reads++; reads > 1 {
+				return idx.WithStatus(nodeB, index.Status{Link: "offline"}), nil
+			}
+			return idx, nil
+		}),
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	if _, err := r.Page(ctx, ngp.Session{}, Filter{}, "", 1); !errors.Is(err, ErrIncomplete) {
+		t.Fatalf("ошибка = %v, ожидали ErrIncomplete", err)
+	}
+}
+
+// Вставка во время чтения сдвигает смещение узла, и следующая порция повторяет
+// конец прошлой — уже выданные записи новее её границы.
+func TestPageDropsRepeatsAfterOffsetShift(t *testing.T) {
+	at := func(seconds int) time.Time { return journalTime.Add(time.Duration(seconds) * time.Second) }
+	e, d, c := auditRow(t, "e", at(5)), auditRow(t, "d", at(4)), auditRow(t, "c", at(3))
+	r := testReader(journalIndex(t, "STOPPED"), portionRead(
+		[]*events.Event{e, d, c}, []*events.Event{e, d, c, auditRow(t, "b", at(2))},
+	))
+	page := pageOf(t, r, Filter{}, "", 10)
+	assertIDs(t, page.Items, "e", "d", "c", "b")
+}
+
+// С отбором по AP NGP добавляет к названному узлу узлы этих AP, поэтому порции
+// одного вызова идут не по порядку (NGP: ../ngp.axxon/BL/NativeBL/EventHistoryService.cpp:342-381).
+// Здесь страница читает весь отбор: ранняя остановка потеряла бы запись другого узла.
+func TestPageDeviceFilterKeepsOtherNodeRecords(t *testing.T) {
+	at := func(seconds int) time.Time { return journalTime.Add(time.Duration(seconds) * time.Second) }
+	idx := journalIndex(t, "STARTED")
+	cam, _ := idx.ByNGP(cameraAP)
+	rowsA := []*events.Event{
+		auditRow(t, "a9", at(9), cameraAP), auditRow(t, "a7", at(7), cameraAP), auditRow(t, "a5", at(5), cameraAP), auditRow(t, "a3", at(3), cameraAP),
+	}
+	rowsB := []*events.Event{auditRow(t, "b8", at(8), cameraAP)}
+	r := testReader(idx, func(_ context.Context, q ngp.EventQuery, consume func(ngp.EventPortion) error) error {
+		// Камера принадлежит узлу A: он отвечает в каждом вызове и первым.
+		if err := consume(ngp.EventPortion{Items: rowsA}); err != nil {
+			return err
+		}
+		if slices.Contains(q.Nodes, nodeB) {
+			return consume(ngp.EventPortion{Items: rowsB})
+		}
+		return nil
+	})
+	page := pageOf(t, r, Filter{DeviceID: cam.UID}, "", 2)
+	assertIDs(t, page.Items, "a9", "b8")
+}
+
+// Порции отбора по AP идут из разных узлов вперемешку: CSV сортирует отбор до
+// выдачи, иначе строки повторяются и стоят не по порядку (П2-1).
+func TestStreamDeviceFilterOrderedWithoutRepeats(t *testing.T) {
+	idx := journalIndex(t, "STARTED")
+	cam, _ := idx.ByNGP(cameraAP)
+	row := func(id string, seconds int) *events.Event {
+		return auditRow(t, id, journalTime.Add(time.Duration(seconds)*time.Second), cameraAP)
+	}
+	r := testReader(idx, func(_ context.Context, q ngp.EventQuery, consume func(ngp.EventPortion) error) error {
+		portions := [][]*events.Event{{row("a9", 9), row("a7", 7), row("a6", 6)}}
+		if slices.Contains(q.Nodes, nodeB) {
+			portions = append(portions, []*events.Event{row("b8", 8), row("b1", 1)})
+		}
+		for _, items := range append(portions, []*events.Event{row("a5", 5), row("a3", 3)}) {
+			if err := consume(ngp.EventPortion{Items: items}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	var rows []Entry
+	if err := r.Stream(t.Context(), ngp.Session{}, Filter{DeviceID: cam.UID}, func(entry Entry) error {
+		rows = append(rows, entry)
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	assertIDs(t, rows, "a9", "b8", "a7", "a6", "a5", "a3", "b1")
+}

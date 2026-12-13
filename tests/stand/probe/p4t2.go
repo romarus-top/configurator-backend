@@ -589,11 +589,15 @@ func (p *p4Probe) phVolume() {
 	if page.NextCursor != "" {
 		lat("listJournal limit=200, вторая страница всей истории", "/journal?limit=200&cursor="+url.QueryEscape(page.NextCursor), 20)
 	}
+	serverID := ""
 	for _, kind := range []string{"camera", "server"} {
 		_, raw := p.call(p4Client{}, http.MethodGet, "/units?kind="+kind, nil, nil)
 		var units struct{ Items []struct{ UID, Name string } }
 		if json.Unmarshal(raw, &units) == nil && len(units.Items) > 0 {
 			u := units.Items[0]
+			if kind == "server" {
+				serverID = u.UID
+			}
 			lat(fmt.Sprintf("listJournal limit=200, deviceId %s «%s»", kind, u.Name), "/journal?limit=200&deviceId="+u.UID, 10)
 		}
 	}
@@ -614,6 +618,9 @@ func (p *p4Probe) phVolume() {
 	}
 	csvRun("CSV 2000 записей", p4Q(from2k, upTo), 20)
 	csvRun("CSV 30 суток", p4Q(from, time.Time{}), 5)
+	if serverID != "" {
+		csvRun("CSV 30 суток, deviceId server", p4Q(from, time.Time{})+"&deviceId="+serverID, 5)
+	}
 
 	p.cancels(from, lat)
 	p.say("память в конце: %s", p4Mem(pid))

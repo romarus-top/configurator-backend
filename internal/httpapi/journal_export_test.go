@@ -351,3 +351,42 @@ func TestCSVBreaksAfterStart(t *testing.T) {
 		t.Fatalf("аудит оборванной выгрузки: %v", log.audits)
 	}
 }
+
+type auditFunc func(context.Context) error
+
+func (f auditFunc) InjectJournalExport(ctx context.Context, _, _ string) error { return f(ctx) }
+
+// Клиент закрыл соединение сразу после начала файла: запись аудита всё равно
+// уходит в NGP, но со своим сроком (В-164).
+func TestJexportSurvivesClientCancel(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	called := false
+	audit := auditFunc(func(auditCtx context.Context) error {
+		called = true
+		cancel()
+		if err := auditCtx.Err(); err != nil {
+			t.Errorf("запись аудита отменена вместе с запросом: %v", err)
+		}
+		if _, ok := auditCtx.Deadline(); !ok {
+			t.Error("у записи аудита нет своего срока")
+		}
+		return nil
+	})
+	idx := journalHTTPIndex(t)
+	backend := allowedBackend(portions([]*events.Event{journalEvent(t, "c1", exportNow.Add(-time.Second), "x")}))
+	handler := exportJournal(journal.Reader{Events: backend, Index: journalIndexFunc(func() *index.Index { return idx })},
+		backend, audit, tokenSessions("journal-user"), kinds.Default(), nil, func() time.Time { return exportNow })
+	func() {
+		// Обрыв начатого ответа — panic(http.ErrAbortHandler), её ловит net/http.
+		defer func() {
+			if v := recover(); v != nil && v != http.ErrAbortHandler {
+				panic(v)
+			}
+		}()
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(ctx, http.MethodGet, "/journal/export?tz=UTC", nil))
+	}()
+	if !called {
+		t.Fatal("запись аудита не вызвана")
+	}
+}

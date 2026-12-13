@@ -112,7 +112,10 @@ func exportJournal(reader journal.Reader, rights journalPermissions, audit journ
 				if !filter.From.IsZero() {
 					from = filter.From.In(zone).Format(csvTimeLayout)
 				}
-				if err := audit.InjectJournalExport(ctx, from, filter.To.In(zone).Format(csvTimeLayout)); err != nil {
+				// Отмена запроса её не снимает, поэтому срок у вызова свой.
+				auditCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), ngp.DefaultCallTimeout)
+				defer cancel()
+				if err := audit.InjectJournalExport(auditCtx, from, filter.To.In(zone).Format(csvTimeLayout)); err != nil {
 					slog.Default().Warn("запись выгрузки журнала в аудит NGP не удалась", "error", err)
 				}
 				return nil

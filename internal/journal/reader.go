@@ -68,7 +68,8 @@ type cursorMark struct {
 	Exp  int64     `json:"exp"`
 }
 
-// Page проверяет весь поток перед выдачей, сохраняя только нужные для страницы записи.
+// Page читает узлы до limit + 1 записи отбора и сверяет связь узлов до выдачи
+// (ADR-034, пп. 1 и 5).
 func (r Reader) Page(ctx context.Context, sess ngp.Session, filter Filter, cursor string, limit int) (Page, error) {
 	if limit < 1 || limit > 1000 {
 		return Page{}, fmt.Errorf("limit — целое от 1 до 1000")
@@ -86,21 +87,24 @@ func (r Reader) Page(ctx context.Context, sess ngp.Session, filter Filter, curso
 		}
 	}
 
-	page := Page{Items: make([]Entry, 0, limit+1)}
-	var runs entryHeap
-	collect := func(entries []Entry) {
-		runs = append(runs, entries)
-		// Сжимаем порции, чтобы чтение страницы не удерживало всю историю.
-		if len(runs) == 8 {
-			page.Items = mergePage(ctx, runs, page.Items[:0], limit+1)
-			runs = entryHeap{slices.Clone(page.Items)}
-		}
-	}
-	idx, err := r.read(ctx, sess, filter, after, collect)
+	plan, err := r.plan(ctx, sess, filter, after)
 	if err != nil {
 		return Page{}, err
 	}
-	page.Items = mergePage(ctx, runs, page.Items[:0], limit+1)
+	page := Page{Items: make([]Entry, 0, limit+1)}
+	if !plan.empty {
+		if len(plan.query.Subjects) == 0 {
+			page.Items, err = r.newest(ctx, plan, limit+1)
+		} else {
+			page.Items, err = r.newestOfAll(ctx, plan, limit+1)
+		}
+		if err == nil {
+			err = plan.finish(ctx, r.Index, sess)
+		}
+		if err != nil {
+			return Page{}, err
+		}
+	}
 	if err := ctx.Err(); err != nil {
 		return Page{}, err
 	}
@@ -112,11 +116,55 @@ func (r Reader) Page(ctx context.Context, sess ngp.Session, filter Filter, curso
 		data, _ := json.Marshal(mark)
 		page.NextCursor = base64.RawURLEncoding.EncodeToString(data)
 	}
-	if seesAllCameras(idx) {
+	if seesAllCameras(plan.idx) {
 		zero := 0
 		page.WithheldCount = &zero
 	}
 	return page, nil
+}
+
+// newest набирает n самых новых записей по мере чтения и останавливает узлы.
+func (r Reader) newest(ctx context.Context, plan readPlan, n int) ([]Entry, error) {
+	items := make([]Entry, 0, n)
+	seen := make(map[string]bool, n)
+	err := r.merge(ctx, plan, func(entry Entry) error {
+		if seen[entry.ID] {
+			return nil
+		}
+		seen[entry.ID] = true
+		if items = append(items, entry); len(items) == n {
+			return errPageFull
+		}
+		return nil
+	})
+	if err != nil && !errors.Is(err, errPageFull) {
+		return nil, err
+	}
+	// Запись, вставленная во время чтения, приходит позже соседей: курсор
+	// требует порядка Less.
+	sort.Slice(items, func(i, j int) bool { return Less(items[i], items[j]) })
+	return items, nil
+}
+
+// newestOfAll читает отбор по AP до конца. К названному узлу NGP добавляет
+// узлы этих AP, порции разных узлов не различить, и остановка раньше конца
+// потеряла бы записи (NGP: ../ngp.axxon/BL/NativeBL/EventHistoryService.cpp:342-381).
+func (r Reader) newestOfAll(ctx context.Context, plan readPlan, n int) ([]Entry, error) {
+	items := make([]Entry, 0, n)
+	var runs entryHeap
+	err := plan.read(ctx, r.Events, plan.query, func(entries []Entry) error {
+		runs = append(runs, entries)
+		// Сжимаем порции, чтобы чтение страницы не удерживало всю историю.
+		if len(runs) == 8 {
+			items = mergePage(ctx, runs, items[:0], n)
+			runs = entryHeap{slices.Clone(items)}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return mergePage(ctx, runs, items[:0], n), nil
 }
 
 // Stream выдаёт записи в том же порядке, что Page, по мере чтения. NGP не
@@ -125,12 +173,41 @@ func (r Reader) Page(ctx context.Context, sess ngp.Session, filter Filter, curso
 // запись узла можно выдать, как только все узлы подтвердили, что более
 // свежих записей у них нет. Память — порция на узел, а не весь отбор.
 // Ошибка полноты после первой выданной записи тоже возвращается: CSV
-// тогда обрывается без завершающего фрагмента (В-162).
+// тогда обрывается без завершающего фрагмента (В-162). Отбор по AP
+// выдаёт streamSorted.
 func (r Reader) Stream(ctx context.Context, sess ngp.Session, filter Filter, emit func(Entry) error) error {
 	plan, err := r.plan(ctx, sess, filter, cursorMark{})
 	if err != nil || plan.empty {
 		return err
 	}
+	if len(plan.query.Subjects) != 0 {
+		return r.streamSorted(ctx, sess, plan, emit)
+	}
+	if err := r.merge(ctx, plan, emit); err != nil {
+		return err
+	}
+	return plan.finish(ctx, r.Index, sess)
+}
+
+// streamSorted читает отбор по AP целиком и выдаёт его после проверки полноты:
+// порции разных узлов в нём не различить (см. newestOfAll). Весь отбор лежит в памяти.
+func (r Reader) streamSorted(ctx context.Context, sess ngp.Session, plan readPlan, emit func(Entry) error) error {
+	var runs entryHeap
+	if err := plan.read(ctx, r.Events, plan.query, func(entries []Entry) error {
+		runs = append(runs, entries)
+		return nil
+	}); err != nil {
+		return err
+	}
+	if err := plan.finish(ctx, r.Index, sess); err != nil {
+		return err
+	}
+	return mergeEntries(ctx, runs, emit)
+}
+
+// merge читает каждый узел своим вызовом и сливает ряды. Ошибка emit
+// останавливает чтение всех узлов.
+func (r Reader) merge(ctx context.Context, plan readPlan, emit func(Entry) error) error {
 	ctx, cancel := context.WithCancelCause(ctx)
 	var wg sync.WaitGroup
 	defer func() {
@@ -209,7 +286,7 @@ func (r Reader) Stream(ctx context.Context, sess ngp.Session, filter Filter, emi
 			heap.Fix(&runs, 0)
 		}
 	}
-	return plan.finish(ctx, r.Index, sess)
+	return nil
 }
 
 // streamRun — ряд записей одного узла: текущая пачка и канал следующих.
@@ -300,24 +377,6 @@ func (p readPlan) finish(ctx context.Context, source IndexSource, sess ngp.Sessi
 		return ErrIncomplete
 	}
 	return nil
-}
-
-func (r Reader) read(ctx context.Context, sess ngp.Session, filter Filter, after cursorMark, collect func([]Entry)) (*index.Index, error) {
-	plan, err := r.plan(ctx, sess, filter, after)
-	if err != nil || plan.empty {
-		return plan.idx, err
-	}
-	err = plan.read(ctx, r.Events, plan.query, func(entries []Entry) error {
-		collect(entries)
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	if err := plan.finish(ctx, r.Index, sess); err != nil {
-		return nil, err
-	}
-	return plan.idx, nil
 }
 
 // read выполняет один вызов ReadEvents и отдаёт отобранные записи каждой
