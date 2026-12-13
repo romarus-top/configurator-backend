@@ -1,0 +1,5 @@
+== 4 на стенде. Правка камеры — запись аудита с логином и адресом
+PATCH имени «Главный вход (показ)» на А → 200 за 325 мс
+  GET /journal на Б через 1.6 с: 2026-12-13T16:06:03 audit/audit «Parameter "Name" of device "1.Главный вход" set to "Главный вход (показ)" by user "Администратор"/"root" from IP address "127.0.0.1"», автор root, IP 127.0.0.1
+PATCH имени «Главный вход» на А → 200 за 293 мс
+  GET /journal на Б через 1.9 с: 2026-12-13T16:06:05 audit/audit «Parameter "Name" of device "1.Главный вход (показ)" set to "Главный вход" by user "Администратор"/"root" from IP address "127.0.0.1"», автор root, IP 127.0.0.1

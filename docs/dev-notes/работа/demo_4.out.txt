@@ -1,0 +1,72 @@
+== 1. Страницы: новые первыми, курсор читает другой экземпляр
+сброс one-domain → 200 за 0.1 с
+GET /journal на А → 200: записей набора 18
+  2026-12-13T00:52:47 audit/audit «Изменено хранилище «Хранилище — Офис»», автор admin, IP 10.20.1.9
+  2026-12-13T00:29:47 info/motion «Движение · Главный вход в нерабочее время», автор система
+  2026-12-13T00:06:47 info/ntp «Сервер — Цех: синхронизация времени», автор система
+  2026-12-12T23:43:47 audit/audit «Добавлен пользователь guard13», автор root, IP 10.20.1.5
+добавлено 600 записей двух узлов; обход по 200, А и Б по очереди: страницы [200, 200, 200, 18], всего 618, самая долгая 9 мс
+  повторов 0, порядок от новых к старым: True, записей без автора 0
+== 2. Отборы
+сброс one-domain → 200 за 0.1 с
+категория «Тревоги» → 200: записей 1, виды {'device.lost': 1}
+камера «Главный вход» → 200: записей 1, виды {'motion': 1}
+источник cam → 200: записей 6, виды {'motion': 1, 'device.lost': 1, 'linecross': 1, 'device.state': 2, 'abandoned': 1}
+последний час → 200: записей 0, виды {}
+сутки 2020-01-01 → 200: записей 0, виды {}
+limit=0 → 422 VALIDATION_FAILED field=limit
+limit=1001 → 422 VALIDATION_FAILED field=limit
+cursor=garbage → 422 INVALID_CURSOR field=cursor
+== 3. Каталог видов
+GET /journal/kinds → 200 за 1 мс: видов 130
+  abandoned: Оставленный предмет
+  acfa.event: Событие контроля доступа
+  audit: Аудит
+  device.lost: Камера: нет связи
+  device.state: Состояние устройства
+  export: Экспорт видео
+  linecross: Пересечение линии
+  motion: Движение
+  ntp: Синхронизация времени
+  volume.state: Состояние тома
+== 4. Правка камеры: адрес клиента в вызове NGP
+сброс one-domain → 200 за 0.1 с
+PATCH имени камеры на А с X-Forwarded-For: 203.0.113.9 → 200 за 26 мс
+  BatchGetCameras: x-ngp-request-origin-address = 127.0.0.1
+  ChangeConfig: x-ngp-request-origin-address = 127.0.0.1
+  Commit: x-ngp-request-origin-address = 127.0.0.1
+  GetHistory2: x-ngp-request-origin-address = 127.0.0.1
+  GetPresetsInfo: x-ngp-request-origin-address = 127.0.0.1
+  GetRecordsStream: x-ngp-request-origin-address = 127.0.0.1
+  GetVolumesState: x-ngp-request-origin-address = 127.0.0.1
+  ListGroups: x-ngp-request-origin-address = 127.0.0.1
+  ListUnitsByAccessPointsStream: x-ngp-request-origin-address = 127.0.0.1
+  ListUnitsStream: x-ngp-request-origin-address = 127.0.0.1
+  ListUserGlobalPermissions: x-ngp-request-origin-address = 127.0.0.1
+  ReadEvents: x-ngp-request-origin-address = 127.0.0.1
+  запись аудита о правке пишет только настоящий NGP: шаг stand
+== 5. CSV: пояс Asia/Tokyo, разделитель «;», защита от формул
+сброс one-domain → 200 за 0.1 с
+GET /journal/export → 200 за 5 мс: text/csv; charset=utf-8; attachment; filename="journal-20261214-0105.csv"
+  BOM: True, CRLF везде: True, строк 601
+  заголовок: ID;Случилось;Записано;Группа;Код события;Событие;Объект;ID объекта;Кто;IP-адрес;Было → стало;Описание
+  первая строка: dec3516f-ed2a-4035-a08c-102c6e54321b;2026-12-14T00:45:47+09:00;2026-12-14T00:45:47+09:00;Аудит;login;Вход в систему;;;'=HYPERLINK(1);10.0.0.2;;Вход в систему
+  время со смещением +09:00 во всех строках: True
+  логин «=HYPERLINK(1)» в столбце «Кто»: '=HYPERLINK(1)
+запись выгрузки в журнале через 0.05 с: 2026-12-13T16:05:48 audit/jexport «Выгрузка журнала с 2026-12-14T00:15:47+09:00 по 2026-12-14T01:05:48+09:00», автор root, IP 127.0.0.1; первая в списке: True, в файле: False
+tz=Mars/Base → 422 VALIDATION_FAILED field=tz
+== 6. Права
+сброс one-domain → 200 за 0.1 с
+commissioning, без права журнала: GET /journal → 403 PERMISSION_DENIED
+commissioning, без права журнала: GET /journal/kinds → 403 PERMISSION_DENIED
+commissioning, без права журнала: GET /journal/export → 403 PERMISSION_DENIED
+olga, доступ не ко всем камерам: записей 17 из 18; скрыты:
+  2026-12-13T00:29:48 info/motion «Движение · Главный вход в нерабочее время», автор система
+  аудит виден: 7 из 7
+сброс one-domain → 200 за 0.1 с
+== 7. Отказ узла
+сброс one-domain → 200 за 0.1 с
+узел отказал во время чтения → 503 UPSTREAM_UNAVAILABLE, Retry-After: 5: Журнал NGP прочитан не полностью, повторите запрос
+сброс one-domain → 200 за 0.1 с
+узел 2 без связи до чтения → 200 через 0.0 с после отказа: узел 1 — 20 из 20, узел 2 — 0 из 20 (К-54)
+сброс one-domain → 200 за 0.1 с

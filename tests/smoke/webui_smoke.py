@@ -25,10 +25,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 
 
-FORBIDDEN_SECTIONS = ("Журнал",)
 # С 3.2 бакенд объявляет getAccess, и WebUI показывает раздел «Права».
 # С 3.3 — операции правил, и WebUI показывает раздел «Автоматизация» (ПП-1 приёмки 3.3).
-REQUIRED_SECTIONS = ("Оборудование", "Права", "Автоматизация")
+# С 4 — listJournal, и WebUI показывает раздел «Журнал» (ПП-1 приёмки 4).
+REQUIRED_SECTIONS = ("Оборудование", "Права", "Автоматизация", "Журнал")
 # ../consolem/webui/src/main.tsx:22 — модули загрузились; дерево — #tree с узлами role=treeitem.
 READY_EXPRESSION = "window.appReady === true && document.querySelector('#tree [role=treeitem]') !== null"
 DOM_EXPRESSION = "document.documentElement.outerHTML"
@@ -88,9 +88,6 @@ def check_dom(dom):
     for name in REQUIRED_SECTIONS:
         if name not in rail_text:
             problems.append(f"В .rail-tabs нет раздела «{name}».")
-    forbidden = [name for name in FORBIDDEN_SECTIONS if name in rail_text]
-    if forbidden:
-        problems.append("В .rail-tabs есть скрытые разделы: " + ", ".join(forbidden) + ".")
     if page.bk_warn:
         problems.append("В DOM есть плашка .bk-warn.")
     return problems

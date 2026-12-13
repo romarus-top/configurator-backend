@@ -19,14 +19,15 @@ class OldDomTest(unittest.TestCase):
 
     def test_rail_sections(self):
         self.assertEqual(
-            check_dom(fixture("forbidden-rail.html")),
-            ["В .rail нет раздела «Оборудование».", "В .rail есть скрытые разделы: Журнал."],
+            check_dom(fixture("no-hardware-rail.html")),
+            ["В .rail нет раздела «Оборудование»."],
         )
 
-    def test_rail_needs_access_and_automation(self):
+    def test_rail_needs_declared_sections(self):
         problems = check_dom(fixture("no-access-rail.html"))
         self.assertIn("В .rail нет раздела «Права».", problems)
         self.assertIn("В .rail нет раздела «Автоматизация».", problems)
+        self.assertIn("В .rail нет раздела «Журнал».", problems)
 
     def test_bk_warn_fails(self):
         self.assertEqual(check_dom(fixture("bk-warn.html")), ["В DOM есть плашка .bk-warn."])

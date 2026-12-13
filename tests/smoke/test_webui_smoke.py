@@ -23,15 +23,17 @@ class WebuiSmokeTest(unittest.TestCase):
 
     def test_rail_sections(self):
         self.assertEqual(
-            check_dom(fixture("forbidden-rail.html")),
-            ["В .rail-tabs нет раздела «Оборудование».", "В .rail-tabs есть скрытые разделы: Журнал."],
+            check_dom(fixture("no-hardware-rail.html")),
+            ["В .rail-tabs нет раздела «Оборудование»."],
         )
 
-    def test_rail_needs_access_and_automation(self):
-        # С 3.2 бакенд объявляет getAccess («Права»), с 3.3 — операции правил («Автоматизация»).
+    def test_rail_needs_declared_sections(self):
+        # С 3.2 бакенд объявляет getAccess («Права»), с 3.3 — операции правил («Автоматизация»),
+        # с 4 — listJournal («Журнал»).
         self.assertEqual(
             check_dom(fixture("no-access-rail.html")),
-            ["В .rail-tabs нет раздела «Права».", "В .rail-tabs нет раздела «Автоматизация»."],
+            ["В .rail-tabs нет раздела «Права».", "В .rail-tabs нет раздела «Автоматизация».",
+             "В .rail-tabs нет раздела «Журнал»."],
         )
 
     def test_bk_warn_fails(self):

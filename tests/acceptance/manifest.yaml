@@ -1842,7 +1842,8 @@ prototypes:
     # (W/p4_plan_slice.07362540.out.txt). exportJournal объявлен волной Р3 (C1, 80 операций). Срез включал
     # listAccessGroups, снятую в 0.11.3 (П1, Т4): целевое число — 80, разницу эталона сверить в П0.
     # Цели: api-journal.js:53, :115, api-read.js:298, :384.
-    state: draft
+    # accepted-fake — владелец, 2026-12-13 (волна ПП, после П1, П2 и ПЗ); храповик passed-4.txt.
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p4-plan.07362540.out.txt
     scenarios: [tests/scenarios]
     # Второй том у хранилища 50000001 (К8 доводки 0.11.1, Р-5, 3 = Б): наложение собирает go run ./cmd/volumeset.
