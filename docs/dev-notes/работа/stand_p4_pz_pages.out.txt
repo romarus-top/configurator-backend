@@ -1,0 +1,10 @@
+limit=1000: страниц 40, записей 39845, 4.5 с
+limit=200: страниц 200, записей 39845, 16.8 с
+limit=200: порядок и состав как у 1000 — True
+limit=3: страниц 600, записей 1800, 64.6 с
+limit=3: порядок и состав как у 1000 — True
+повторов id: 0
+limit=0: 422 VALIDATION_FAILED
+limit=1001: 422 VALIDATION_FAILED
+чужой курсор: 422 INVALID_CURSOR
+курсор /units: 422 INVALID_CURSOR
