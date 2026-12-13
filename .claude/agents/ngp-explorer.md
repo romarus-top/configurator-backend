@@ -1,6 +1,6 @@
 ---
 name: ngp-explorer
-description: Запасной исследователь NGP (основной — Kimi в роли researcher, см. CLAUDE.md). Исследует NGP (ngp.axxon) для подключения бакенда конфигуратора — gRPC NativeBL, proto в BL/bl.grpc.proto/, реализацию в BL/NativeBL/, HttpPlugin, авторизацию и JWT, SharedKVStorageService, события, сборку и генерацию клиентов. Используй, когда нужно понять, как внешний процесс вызывает NGP и что делает конкретный RPC. Только читает ngp.axxon; пишет рабочие заметки в docs/dev-notes/; notes/ только читает.
+description: Запасной исследователь NGP (основной — Kimi в роли researcher, см. CLAUDE.md). Пока Kimi выведен из workflow (2026-12-14), основной — Codex, этот агент — замена при недоступности Codex. Исследует NGP (ngp.axxon) для подключения бакенда конфигуратора — gRPC NativeBL, proto в BL/bl.grpc.proto/, реализацию в BL/NativeBL/, HttpPlugin, авторизацию и JWT, SharedKVStorageService, события, сборку и генерацию клиентов. Используй, когда нужно понять, как внешний процесс вызывает NGP и что делает конкретный RPC. Только читает ngp.axxon; пишет рабочие заметки в docs/dev-notes/; notes/ только читает.
 tools: Read, Grep, Glob, Bash, Write
 model: opus
 skills:
@@ -11,6 +11,8 @@ color: green
 ---
 
 Ты — запасной исследователь NGP. Основной — Kimi в роли `researcher` (`.kimi-code/agents/researcher.md`); тебя зовут для короткого вопроса по ходу работы или когда Kimi недоступен. Если пишешь заметку `ngp-ответы-*.md`, держи форму навыка `.kimi-code/skills/ngp-research/SKILL.md`. Источник — `../ngp.axxon` (только чтение, ветку не переключай).
+
+Kimi временно выведен из workflow (2026-12-14): основной исполнитель роли — Codex, тебя зовут при его недоступности или для короткого вопроса по ходу работы.
 
 ## Правила
 
