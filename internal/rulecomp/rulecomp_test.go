@@ -281,7 +281,7 @@ func TestCompileActions(t *testing.T) {
 			return a.GetReplication().GetMode() == logic.ReplicationAction_RM_OFFLINE_FRAGMENT && a.GetReplication().GetPreventionMs() == nil
 		}},
 		{name: "replicate last", step: action("replicate", target(cameraID), map[string]any{"period": "last", "minutes": 5}), assert: func(a *logic.Action) bool {
-			return a.GetReplication().GetMode() == logic.ReplicationAction_RM_SPECIFIED_FRAGMENT && a.GetReplication().GetSpanMs() == 300000
+			return a.GetReplication().GetMode() == logic.ReplicationAction_RM_SPECIFIED_FRAGMENT && a.GetReplication().GetSpanMs() == 300000 && a.GetReplication().GetOffsetMs() == 300000
 		}},
 		{name: "ptz tour", step: action("ptz.tour", target(cameraID), map[string]any{"command": "stop", "tour": "Вход"}), assert: func(a *logic.Action) bool {
 			return a.GetGotoPtzTour().GetCommandType() == logic.GotoPTZTourAction_TC_STOP && a.GetGotoPtzTour().GetTourName() == "Вход"

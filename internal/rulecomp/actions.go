@@ -165,17 +165,24 @@ func buildAction(name string, object Object, params map[string]any, idx Index) (
 		replication := &logic.ReplicationAction{Camera: object.AccessPoint, Archive: archiveAccessPoint(text(params, "archive"), idx)}
 		switch text(params, "period") {
 		case "event":
-			replication.Mode = logic.ReplicationAction_RM_RUNTIME_FRAGMENT
+			// В NGP RM_RUNTIME_FRAGMENT ждёт cancel_conditions и игнорирует offset/span;
+			// окно [t − beforeSec, t + afterSec] даёт RM_SPECIFIED_FRAGMENT с положительным offset_ms
+			// (../ngp.axxon/BL/LogicServer/ReplicationHandler.cpp:46-81, 106-111, 134-142;
+			// docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:40, 62).
+			replication.Mode = logic.ReplicationAction_RM_SPECIFIED_FRAGMENT
 			before, _ := integerField(params, "beforeSec")
 			after, _ := integerField(params, "afterSec")
 			replication.SpanMs = int32((before + after) * 1000)
-			replication.OffsetMs = int32(-before * 1000)
+			replication.OffsetMs = int32(before * 1000)
 		case "whole":
 			replication.Mode = logic.ReplicationAction_RM_BLIND_REPLICATION
 		case "last":
+			// Окно [t − minutes, t]: offset_ms = span_ms = minutes × 60000 (ReplicationHandler.cpp:140-141).
 			replication.Mode = logic.ReplicationAction_RM_SPECIFIED_FRAGMENT
 			minutes, _ := integerField(params, "minutes")
-			replication.SpanMs = int32(minutes * 60000)
+			ms := int32(minutes * 60000)
+			replication.SpanMs = ms
+			replication.OffsetMs = ms
 		default:
 			replication.Mode = logic.ReplicationAction_RM_OFFLINE_FRAGMENT
 		}
