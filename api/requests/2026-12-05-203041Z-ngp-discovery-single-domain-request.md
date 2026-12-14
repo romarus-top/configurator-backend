@@ -4,7 +4,7 @@
 
 Кому: владелец контракта
 
-**Статус: в работе** — [ответ владельца](2026-12-05-203041Z-ngp-discovery-single-domain-response.md): профиль, решают mockup, ngp и w2c
+**Статус: отвечен** — [ответы владельца и mockup](2026-12-05-203041Z-ngp-discovery-single-domain-response.md)
 
 ## Зачем
 

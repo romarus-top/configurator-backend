@@ -4,7 +4,7 @@
 
 Кому: владелец контракта
 
-**Статус: в работе** — [ответ владельца](2026-12-05-115658Z-ngp-stop-discovery-other-client-response.md): профиль, решают mockup, ngp и w2c
+**Статус: отвечен** — [ответы владельца и mockup](2026-12-05-115658Z-ngp-stop-discovery-other-client-response.md)
 
 ## Зачем
 

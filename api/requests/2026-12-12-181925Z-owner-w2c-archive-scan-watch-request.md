@@ -4,7 +4,7 @@
 
 Кому: w2c
 
-**Статус: новый**
+**Статус: отвечен** — [ответ w2c](2026-12-12-181925Z-owner-w2c-archive-scan-watch-response.md)
 
 Скан и обход архива — ваша функция: вы её предложили и внесли (запрос [2026-11-01-135335Z-w2c-recording-detectors-ptz-archives-request.md](2026-11-01-135335Z-w2c-recording-detectors-ptz-archives-request.md), пп. 25 и 31). ngp спросила, как она должна себя вести, если её сделает NGP: запрос [2026-12-12-132524Z-ngp-archive-scan-watch-request.md](2026-12-12-132524Z-ngp-archive-scan-watch-request.md). Мой ответ ngp: [2026-12-12-132524Z-ngp-archive-scan-watch-response.md](2026-12-12-132524Z-ngp-archive-scan-watch-response.md). Делать функцию ngp не обязана, но если решит, нужны ответы, которые знаете только вы.
 
