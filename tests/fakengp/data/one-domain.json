@@ -13599,7 +13599,7 @@
           "lang": "ru"
          }
         },
-        "description": "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан"
+        "description": "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается"
        },
        "file": {
         "type": [
@@ -13638,7 +13638,7 @@
         "description": "Процессор нейросети. Файл, который на нём не работает, — 422 VALIDATION_FAILED, field /properties/neuralNet/processor, params.processors — процессоры файла"
        }
       },
-      "description": "С профиля vms.detector/1 1.9. Нейросетевой трекер (analyticsKind: neural): какую нейросеть использовать — стандартную (standard) или свой файл (file) — и на каком процессоре. Нет поля — детектор работает как раньше"
+      "description": "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, stoppedObject; кроме neural — с профиля 1.22): какую нейросеть использовать — стандартную (standard) или свой файл (file) — и на каком процессоре. Нет поля — детектор работает как раньше. У детектора поз сервер standard не учитывает: без file работает стандартная нейросеть поз."
      },
      "neuralFilter": {
       "x-label": {
@@ -13691,7 +13691,7 @@
         "description": "Процессор нейрофильтра. Файл, который на нём не работает, — 422 VALIDATION_FAILED, field /properties/neuralFilter/processor, params.processors — процессоры файла"
        }
       },
-      "description": "С профиля vms.detector/1 1.9. Трекер объектов (analyticsKind: tracker): нейрофильтр отсеивает ложные объекты по нейросети. Нет поля — нейрофильтра нет"
+      "description": "С профиля vms.detector/1 1.9. Трекер объектов, нейросетевой трекер и детектор поз (analyticsKind: tracker, neural, pose; neural и pose — с профиля 1.22): нейрофильтр отсеивает ложные объекты по нейросети. Нет поля — нейрофильтра нет"
      },
      "objectCalibration": {
       "x-label": {
@@ -13952,16 +13952,6 @@
       },
       "description": "С профиля vms.detector/1 1.10. Маскирование по людям (detectorKind: privacy): какие части тела закрывать, когда сервер нашёл человека. Нет поля — только голова. Запись recordMask — писать ли маску в архив. У другого вида детектора — 422 VALIDATION_FAILED, params.reason: notPrivacy"
      },
-     "biometricData": {
-      "x-label": {
-       "key": "field.biometricData",
-       "text": "Биометрические данные",
-       "lang": "ru"
-      },
-      "type": "boolean",
-      "description": "С профиля vms.detector/1 1.17. Только у детектора лиц (faceVA, faceTV, faceVL): детектор собирает признаки лиц для поиска лиц и для мультикамерного трекера. false — признаки не собирает: поиск по фото и мультикамерный трекер его не берут. Нет поля — true. Axxon One: «Биометрические данные» (Biometric data, recognitionEnable)",
-      "default": true
-     },
      "trackedObjectsMax": {
       "x-label": {
        "key": "field.trackedObjectsMax",
@@ -14208,15 +14198,6 @@
         "x-ui-order": 1090,
         "description": "Какие части тела закрывать."
        },
-       "biometricData": {
-        "x-ui-group": {
-         "key": "group.det.face",
-         "text": "Лица",
-         "lang": "ru"
-        },
-        "x-ui-order": 1062,
-        "description": "Собирать ли признаки лиц для поиска и мультикамерного трекера."
-       },
        "ruleParams": {
         "x-ui-group": {
          "key": "group.det.more",
@@ -14274,9 +14255,6 @@
         "maskParts": {
          "x-hidden": true
         },
-        "biometricData": {
-         "x-hidden": true
-        },
         "ruleParams": {
          "x-hidden": true
         }
@@ -14332,9 +14310,6 @@
         "maskParts": {
          "x-hidden": true
         },
-        "biometricData": {
-         "x-hidden": true
-        },
         "ruleParams": {
          "x-hidden": true
         }
@@ -14376,9 +14351,6 @@
          "x-hidden": true
         },
         "maskParts": {
-         "x-hidden": true
-        },
-        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14436,9 +14408,6 @@
         "maskParts": {
          "x-hidden": true
         },
-        "biometricData": {
-         "x-hidden": true
-        },
         "ruleParams": {
          "x-hidden": true
         }
@@ -14489,9 +14458,6 @@
          "x-hidden": true
         },
         "maskParts": {
-         "x-hidden": true
-        },
-        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14546,9 +14512,6 @@
         "maskParts": {
          "x-hidden": true
         },
-        "biometricData": {
-         "x-hidden": true
-        },
         "ruleParams": {
          "x-hidden": true
         }
@@ -14599,9 +14562,6 @@
          "x-hidden": true
         },
         "repeatFilter": {
-         "x-hidden": true
-        },
-        "biometricData": {
          "x-hidden": true
         },
         "ruleParams": {
@@ -14707,7 +14667,7 @@
        "properties": {
         "type": "object",
         "additionalProperties": true,
-        "description": "Поля, которые записаны у детектора и вернутся к умолчанию: имя поля — null. Команда ничего не меняет: интерфейс применяет значения правкой PATCH /units/{uid}, null снимает значение (нет поля — умолчание детектора). Вид, сервер, поток, включение, метки, тревожные виды и чувствительность не сбрасываются"
+        "description": "Поля, которые записаны у детектора и вернутся к умолчанию: имя поля — null. Команда ничего не меняет: интерфейс применяет значения правкой PATCH /units/{uid}, null снимает значение (нет поля — умолчание детектора). Вид, сервер, поток, включение, метки, тревожные виды, чувствительность и поля только для чтения (readOnly в схеме вида) не сбрасываются"
        }
       }
      }
@@ -16895,7 +16855,7 @@
     "text": "Детектор",
     "lang": "ru"
    },
-   "version": "1.20",
+   "version": "1.22",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -16930,7 +16890,6 @@
     "vehicleAttributes",
     "repeatFilter",
     "maskParts",
-    "biometricData",
     "trackedObjectsMax",
     "ruleParams"
    ]
@@ -16942,7 +16901,7 @@
     "text": "Поиск устройств в сети области",
     "lang": "ru"
    },
-   "version": "1.1",
+   "version": "1.2",
    "properties": [],
    "apis": [
     "discovery"
@@ -17044,7 +17003,7 @@
     "text": "Встроенное хранилище устройства",
     "lang": "ru"
    },
-   "version": "1.4",
+   "version": "1.5",
    "uses": [
     {
      "id": "vms.archive/1",
@@ -37420,6 +37379,86 @@
  "licenses": [],
  "licenseKeys": [],
  "journal": [
+  {
+   "id": "c0000051-0000-4000-8000-000000000000",
+   "at": "2026-10-29T08:54:08Z",
+   "actor": "система",
+   "category": "info",
+   "level": "info",
+   "text": "Детектор сработал: Номера",
+   "source": "det",
+   "kind": "det.triggered",
+   "occurredAt": "2026-10-29T08:54:08Z",
+   "deviceId": "30000013-0073-4000-8000-000000000002",
+   "cameraId": "30000013-0000-4000-8000-000000000000",
+   "fields": {
+    "event": "plate.recognized"
+   }
+  },
+  {
+   "id": "c0000046-0000-4000-8000-000000000000",
+   "at": "2026-10-29T08:46:51Z",
+   "actor": "система",
+   "category": "info",
+   "level": "info",
+   "text": "Детектор сработал: Номера",
+   "source": "det",
+   "kind": "det.triggered",
+   "occurredAt": "2026-10-29T08:46:51Z",
+   "deviceId": "30000013-0073-4000-8000-000000000002",
+   "cameraId": "30000013-0000-4000-8000-000000000000",
+   "fields": {
+    "event": "plate.recognized"
+   }
+  },
+  {
+   "id": "c0000041-0000-4000-8000-000000000000",
+   "at": "2026-10-29T08:35:29Z",
+   "actor": "система",
+   "category": "info",
+   "level": "info",
+   "text": "Детектор сработал: Номера",
+   "source": "det",
+   "kind": "det.triggered",
+   "occurredAt": "2026-10-29T08:35:29Z",
+   "deviceId": "30000013-0073-4000-8000-000000000002",
+   "cameraId": "30000013-0000-4000-8000-000000000000",
+   "fields": {
+    "event": "plate.unknown"
+   }
+  },
+  {
+   "id": "c0000033-0000-4000-8000-000000000000",
+   "at": "2026-10-29T08:19:03Z",
+   "actor": "система",
+   "category": "info",
+   "level": "info",
+   "text": "Детектор сработал: Номера",
+   "source": "det",
+   "kind": "det.triggered",
+   "occurredAt": "2026-10-29T08:19:03Z",
+   "deviceId": "30000013-0073-4000-8000-000000000002",
+   "cameraId": "30000013-0000-4000-8000-000000000000",
+   "fields": {
+    "event": "plate.recognized"
+   }
+  },
+  {
+   "id": "c0000030-0000-4000-8000-000000000000",
+   "at": "2026-10-29T08:11:17Z",
+   "actor": "система",
+   "category": "info",
+   "level": "info",
+   "text": "Детектор сработал: Номера",
+   "source": "det",
+   "kind": "det.triggered",
+   "occurredAt": "2026-10-29T08:11:17Z",
+   "deviceId": "30000013-0073-4000-8000-000000000002",
+   "cameraId": "30000013-0000-4000-8000-000000000000",
+   "fields": {
+    "event": "plate.recognized"
+   }
+  },
   {
    "id": "c0000004-0000-4000-8000-000000000000",
    "at": "2026-10-28T17:47:00Z",

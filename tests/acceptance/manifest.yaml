@@ -1,6 +1,6 @@
-# ссылки consolem — c698371
+# ссылки consolem — e14a3f1
 # Манифест приёмки (ADR-004). Список operations получен скриптом из api/openapi.json.
-pins: {consolem: "c698371", ngp: 034b26a545}
+pins: {consolem: "e14a3f1", ngp: 034b26a545}
 run: {fixture: one-domain, clock: real}
 operations:
   getMe: {prototype: "0.0", status: declared}
@@ -153,7 +153,7 @@ operations:
 prototypes:
   - id: "0.0"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p00.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p00.e14a3f17.out.txt
     capabilities: {operations: [getMe, getReference, stream], features: []}
     forbidden_fail:
       - "Тестовый стенд доступен"
@@ -172,7 +172,7 @@ prototypes:
       - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
   - id: "0.1a"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p01.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p01.e14a3f17.out.txt
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths], features: []}
     forbidden_fail:
       - "Тестовый стенд доступен"
@@ -207,7 +207,7 @@ prototypes:
       - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
   - id: "0.1b"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p01.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p01.e14a3f17.out.txt
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths], features: []}
     forbidden_fail:
       - "Тестовый стенд доступен"
@@ -242,7 +242,7 @@ prototypes:
       - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
   - id: "0.2"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p02b.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p02b.e14a3f17.out.txt
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema], features: []}
     forbidden_fail:
       - "Тестовый стенд доступен"
@@ -287,7 +287,7 @@ prototypes:
       - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv; в 0.2 — с пина c7fa9de (прежняя база 0.2 давала FAIL), заметка контракт-пин-c7fa9de-fail.md, Р7"}
   - id: "0.3"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p03.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p03.e14a3f17.out.txt
     # Проверки вне consolem (план 0.3, раздел 4.3): T-09, T-10, разрыв подписки — make scenarios.
     scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch], features: []}
@@ -333,7 +333,7 @@ prototypes:
       - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv"}
   - id: "1.1"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p11.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p11.e14a3f17.out.txt
     # Проверки вне consolem (план 1.1, раздел 4.3): T-01…T-04, no-op, восстановление захвата; сценарии 0.3 остаются — make scenarios.
     scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit], features: []}
@@ -392,7 +392,7 @@ prototypes:
       - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv"}
   - id: "1.2"
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p12.no-pause.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p12.no-pause.e14a3f17.out.txt
     # Эталон без pauseOperation/resumeOperation (В-46). Строки 1.1 обязательны через accepted_before.
     # api-hardware.js:303: в one-domain нет камеры с licenseExceeded (api-hardware.js:18) — нужен только SERVER_OFFLINE (В-53).
     # Проверки вне consolem (план 1.2, раздел 4.3) — make scenarios.
@@ -458,7 +458,7 @@ prototypes:
   - id: "1.3"
     # confirmed-stand — этап С, 2026-11-24: PROTOTYPE=1.3 scripts/accept-stand.sh «принят» (docs/dev-notes/приёмка-С-находки.md, «Волна ПЗ-повтор»).
     state: confirmed-stand
-    baseline: docs/dev-notes/работа/simulate_caps.p13-s2.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p13-s2.e14a3f17.out.txt
     # Срез S2 (план 1.3, раздел 2.2). Строки 1.1 и 1.2 обязательны через accepted_before.
     # Красный прогон A2 — docs/dev-notes/работа/a2_p13_red.out.txt; виды — scripts/kinds-extract.py (раздел 2.3).
     # getCreatable и validateUnits эталон не вызывает — собственные тесты W3 (план 1.3, раздел 4.3).
@@ -570,7 +570,7 @@ prototypes:
   - id: "1.3б"
     # accepted-fake — владелец, 2026-12-01 (волна ПП); храповик passed-1.3б.txt без двух строк потока по чётности чередователя (В-34).
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p13b-caps.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p13b-caps.e14a3f17.out.txt
     # План docs/plans/1.3б-новые-возможности.md, разделы 2.3 и 4. Строки 1.1–1.3 обязательны через accepted_before.
     # Операции — те же 27, что у 1.3; новое объявляет каталог видов (scripts/kinds-extract.py: NEW_FIELDS,
     # NEW_PROPERTIES, PROFILE_VERSIONS): folder.move, volume.writeStopped, vms.server/1 1.3, vms.volume/1 1.2.
@@ -678,7 +678,7 @@ prototypes:
     # Эталон — образец с этим срезом и полным каталогом пина (docs/dev-notes/работа/a7_p21_rows.out.txt).
     # accepted-fake — владелец, 2026-12-03 (волна ПП); храповик passed-2.1.txt без двух строк потока по чётности чередователя (В-34) и без «Пресеты…» (П3-2: PASS подделки не доказательство).
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p21-caps.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p21-caps.e14a3f17.out.txt
     scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}
     forbidden_fail:
@@ -825,7 +825,8 @@ prototypes:
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
-      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
       - {test: "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
@@ -869,7 +870,7 @@ prototypes:
     # Эталон — образец с этим срезом и vms.discovery/1 у домена (simulate_caps.py --implements domain:vms.discovery/1).
     # accepted-fake — владелец, 2026-12-06 (волна ПП, после П4 и П5); храповик passed-3.1.txt.
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p31-caps.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p31-caps.e14a3f17.out.txt
     scenarios: [tests/scenarios]
     # Свой набор (план 3.1, раздел 4.4; В-121): наложение собирает go run ./cmd/ownset — сеть узла 20000001,
     # прошлый итог домена (засев SharedKV подделки) и лицензии. Только поддельный NGP.
@@ -1017,7 +1018,8 @@ prototypes:
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
-      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
       - {test: "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
@@ -1069,7 +1071,7 @@ prototypes:
     # Эталон — образец с этим срезом и vms.discovery/1 у домена (simulate_caps.py --implements domain:vms.discovery/1).
     # accepted-fake — владелец, 2026-12-08 (волна ПП, после П4…П6 и ПС); храповик passed-3.2.txt.
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p32-caps.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p32-caps.e14a3f17.out.txt
     scenarios: [tests/scenarios]
     # listAccessGroups снята в 0.11.3 (0.77.0, ответ 113040Z: группы необязательны).
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getDiscovery, startDiscovery, stopDiscovery, listLicenses, getAccess, listAccessUsers, listAccessHistory, listAccessCellHistory, listRoleObjects, applyAccess, getAccessPolicy, patchAccessPolicy, unlockAccessUser], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}
@@ -1208,7 +1210,8 @@ prototypes:
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
-      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
       - {test: "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
@@ -1274,7 +1277,7 @@ prototypes:
     # Эталон — образец с этим срезом и справочником (simulate_caps.py --rule-catalog p33_rule_catalog.json).
     # accepted-fake — владелец, 2026-12-08 (волна ПП, после П1, П2, ПЗ и ПС); храповик passed-3.3.txt.
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p33-plan.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p33-plan.e14a3f17.out.txt
     scenarios: [tests/scenarios]
     # Второй том у хранилища 50000001 (К8 доводки 0.11.1, Р-5, 3 = Б): наложение собирает go run ./cmd/volumeset.
     # В основном наборе у каждого хранилища один том, и удаление FX.volumes[0] — LAST_VOLUME по контракту; второй
@@ -1458,7 +1461,8 @@ prototypes:
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
-      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
       - {test: "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
@@ -1548,7 +1552,7 @@ prototypes:
     # В capabilities.operations 77 имён при 78 в образце — то же расхождение, что у 3.3 (68 при 69).
     # accepted-fake — владелец, 2026-12-12 (волна ПП, после П1, ПЗ, ПС, ПП-1, Н-185 и ПП-2); храповик passed-3.4.txt.
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p34-plan.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p34-plan.e14a3f17.out.txt
     scenarios: [tests/scenarios]
     # Второй том у хранилища 50000001 (К8 доводки 0.11.1, Р-5, 3 = Б): наложение собирает go run ./cmd/volumeset.
     # В основном наборе у каждого хранилища один том, и удаление FX.volumes[0] — LAST_VOLUME по контракту; второй
@@ -1741,7 +1745,8 @@ prototypes:
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
-      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
       - {test: "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
@@ -1835,7 +1840,7 @@ prototypes:
     # Цели: api-journal.js:53, :115, api-read.js:298, :384.
     # accepted-fake — владелец, 2026-12-13 (волна ПП, после П1, П2 и ПЗ); храповик passed-4.txt.
     state: accepted-fake
-    baseline: docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt
+    baseline: docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt
     scenarios: [tests/scenarios]
     # Второй том у хранилища 50000001 (К8 доводки 0.11.1, Р-5, 3 = Б): наложение собирает go run ./cmd/volumeset.
     # В основном наборе у каждого хранилища один том, и удаление FX.volumes[0] — LAST_VOLUME по контракту; второй
@@ -2013,7 +2018,8 @@ prototypes:
       - {test: "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", until: owner, reason: "W2C: recordingTarget, карта storage, камера direct:false — absent: unsupported (В-92)"}
       - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
-      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
+      - {test: "Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", until: owner, reason: "PDF-шаблон и uploadFile отложены, vms.domain.export/1 не объявляем (В-95)"}
       - {test: "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
       - {test: "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", until: owner, reason: "надзор выгрузки не объявляем (В-96)"}
