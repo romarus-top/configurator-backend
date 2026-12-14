@@ -11,4 +11,6 @@
 
 ## Раздел mockup
 
-Ждёт решения mockup, ngp и w2c.
+Ответ от 2026-12-14, UTC (Maxim Kabenin).
+
+mockup, ngp и w2c согласны. Пункт 1: `409 BUSY` с `params.reason: "otherClient"` описан у `stopDiscovery` и в `api/BACKEND.md` — коммит `eb337fed`, контракт 0.82.0, профиль `vms.discovery/1` 1.2. Пункт 2: текст согласован — «Поиск продолжает другой клиент. Он закончится сам»; его сделает владелец контракта в консоли на React. Подробности и проверка — в разделе mockup [ответа на запрос 105200Z](2026-12-10-105200Z-owner-ngp-edge-discovery-profiles-response.md).
