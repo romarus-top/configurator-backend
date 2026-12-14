@@ -261,12 +261,16 @@ func TestEdgeMemoryForgottenByCameraPatch(t *testing.T) {
 	}
 }
 
-// ПС-3: gaps обязателен в EdgeReplicationStatus (../consolem/api/openapi.json:20084-20087).
-func TestEdgeReplicationStatusHasGaps(t *testing.T) {
+// Пропуски необязательны с контракта 0.82.0, а пустой список означает «пропусков нет». Бакенд этого
+// не знает, поэтому ключа gaps в ответе быть не должно.
+func TestEdgeReplicationStatusOmitsGaps(t *testing.T) {
 	e := newEdgeEnv(t, edgeFixturePatch(t))
 	observed, _ := firstEdgeStorage(t, e).Status["observed"].(map[string]any)
 	status, _ := observed["replicationStatus"].(map[string]any)
-	if gaps, ok := status["gaps"].([]any); !ok || len(gaps) != 0 {
-		t.Fatalf("replicationStatus = %#v", status)
+	if state, ok := status["state"].(string); !ok || state == "" {
+		t.Fatalf("нет state: replicationStatus = %#v", status)
+	}
+	if gaps, ok := status["gaps"]; ok {
+		t.Fatalf("gaps = %#v, ключа быть не должно", gaps)
 	}
 }
