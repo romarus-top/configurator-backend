@@ -118,6 +118,19 @@ func (st *Store) fixtureJournalBody(row fixtureJournalEntry, camera *eventspb.Co
 	audit := &eventspb.AuditEvent{
 		NodeInfo: node, User: &eventspb.AuditEvent_UserInfo{Name: row.Actor}, IpAddress: row.Fields.IP,
 	}
+	// Детектор набора распознаём по deviceId, а не по номеру записи. Событие без исходного канала
+	// NGP отдаёт с AP детектора в обоих полях: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:735-757.
+	for _, d := range st.Detectors {
+		if d.UID != row.DeviceID {
+			continue
+		}
+		node = st.fixtureJournalNode(d.NodeUID)
+		ref := &eventspb.ComponentRef{AccessPoint: detectorAccessPoint(d), FriendlyName: d.Name}
+		return &eventspb.DetectorEvent{
+			State: eventspb.DetectorEvent_HAPPENED, EventType: "plateRecognized",
+			OriginExt: ref, DetectorExt: ref, NodeInfo: node,
+		}, eventspb.EEventType_ET_DetectorEvent, node
+	}
 	id, _, _ := strings.Cut(row.ID, "-")
 	switch id {
 	case "c0000004":

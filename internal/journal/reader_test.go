@@ -231,6 +231,44 @@ func TestDeviceRelated(t *testing.T) {
 	}
 }
 
+// В-179: отбор по детектору не включает записи родительской камеры; камера и поток — прежние.
+func TestDeviceSelectionByKind(t *testing.T) {
+	const streamAP = "journal-stream"
+	idx, err := index.Build(index.Snapshot{
+		Domain:  index.Domain{UID: "journal-domain"},
+		Nodes:   []index.Node{{UID: nodeA, ID: nodeA, Allocated: true, State: "STARTED"}},
+		Devices: []index.Device{{UID: "journal-device", NodeUID: nodeA}},
+		Cameras: []index.Camera{{AccessPoint: cameraAP, DeviceID: "journal-device", Streams: []index.Stream{
+			{UID: "journal-main", AccessPoint: cameraAP}, {UID: streamAP, AccessPoint: streamAP, Number: 1},
+		}}},
+		Detectors: []index.Detector{{UID: detectorAP, AccessPoint: detectorAP, CameraAP: cameraAP}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := testReader(idx, portionRead([]*events.Event{
+		auditRow(t, "detector", journalTime, detectorAP),
+		auditRow(t, "camera", journalTime.Add(-time.Second), cameraAP),
+		auditRow(t, "stream", journalTime.Add(-2*time.Second), streamAP),
+	}))
+	for _, tc := range []struct {
+		kind, ap string
+		want     []string
+	}{
+		{"det", detectorAP, []string{"detector"}},
+		{"camera", cameraAP, []string{"detector", "camera", "stream"}},
+		{"stream", streamAP, []string{"detector", "camera", "stream"}},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
+			root := journalObject(idx, tc.ap)
+			if root.Kind != tc.kind {
+				t.Fatalf("объект %q имеет вид %q", tc.ap, root.Kind)
+			}
+			assertIDs(t, pageOf(t, r, Filter{DeviceID: root.UID}, "", 10).Items, tc.want...)
+		})
+	}
+}
+
 func TestDeviceRelatedUsesHistoricalCameraAP(t *testing.T) {
 	const removed = "removed-camera-ap"
 	r := testReader(journalIndex(t, "STARTED"), portionRead([]*events.Event{

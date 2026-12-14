@@ -315,35 +315,47 @@ func TestJournalFixtureAndLateInsert(t *testing.T) {
 	read := func() []*eventspb.Event {
 		return journalItems(journalRead(t, c, &eventspb.ReadEventsRequest{Range: journalRange(journalTestBase, time.Now().Add(time.Hour)), Descending: true}, codes.OK))
 	}
-	var source struct{ Journal []struct{ ID, Text string } }
+	var source struct {
+		Journal []struct{ ID, Text, Source string }
+	}
 	if err := json.Unmarshal(data.OneDomain, &source); err != nil {
 		t.Fatal(err)
 	}
-	wantTypes := []eventspb.EEventType{
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_DetectorEvent,
-		eventspb.EEventType_ET_TimeSyncEvent,
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_IpDeviceStateChangedEvent,
-		eventspb.EEventType_ET_ExportEvent,
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_DetectorEvent,
-		eventspb.EEventType_ET_IpDeviceStateChangedEvent,
-		eventspb.EEventType_ET_IpDeviceStateChangedEvent,
-		eventspb.EEventType_ET_StorageVolumeHealth,
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_DetectorEvent,
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_ACFAEvent,
-		eventspb.EEventType_ET_Audit,
-		eventspb.EEventType_ET_StorageVolumeHealth,
+	// Исходные 18 записей — по номеру; записи детекторов (source: det) — по deviceId.
+	wantTypes := map[string]eventspb.EEventType{
+		"c0000004": eventspb.EEventType_ET_Audit,
+		"c0000005": eventspb.EEventType_ET_DetectorEvent,
+		"c0000006": eventspb.EEventType_ET_TimeSyncEvent,
+		"c0000007": eventspb.EEventType_ET_Audit,
+		"c0000008": eventspb.EEventType_ET_IpDeviceStateChangedEvent,
+		"c0000009": eventspb.EEventType_ET_ExportEvent,
+		"c0000010": eventspb.EEventType_ET_Audit,
+		"c0000011": eventspb.EEventType_ET_DetectorEvent,
+		"c0000012": eventspb.EEventType_ET_IpDeviceStateChangedEvent,
+		"c0000014": eventspb.EEventType_ET_IpDeviceStateChangedEvent,
+		"c0000015": eventspb.EEventType_ET_StorageVolumeHealth,
+		"c0000016": eventspb.EEventType_ET_Audit,
+		"c0000017": eventspb.EEventType_ET_DetectorEvent,
+		"c0000018": eventspb.EEventType_ET_Audit,
+		"c0000019": eventspb.EEventType_ET_Audit,
+		"c0000020": eventspb.EEventType_ET_ACFAEvent,
+		"c0000022": eventspb.EEventType_ET_Audit,
+		"c0000024": eventspb.EEventType_ET_StorageVolumeHealth,
 	}
 	got := read()
-	if len(got) != 18 || len(source.Journal) != 18 {
-		t.Fatalf("история %d, исходный набор %d, ожидается 18", len(got), len(source.Journal))
+	size := len(source.Journal)
+	if len(got) != size || size < len(wantTypes) {
+		t.Fatalf("история %d, исходный набор %d, известных записей %d", len(got), size, len(wantTypes))
 	}
-	for i, row := range source.Journal {
+	for _, row := range source.Journal {
+		number, _, _ := strings.Cut(row.ID, "-")
+		want, known := wantTypes[number]
+		if row.Source == "det" {
+			want, known = eventspb.EEventType_ET_DetectorEvent, true
+		}
+		if !known {
+			t.Fatalf("%s: для новой записи набора не задан тип события", row.ID)
+		}
 		var item *eventspb.Event
 		for _, ev := range got {
 			if historyTestGUID(t, ev) == row.ID {
@@ -351,7 +363,7 @@ func TestJournalFixtureAndLateInsert(t *testing.T) {
 				break
 			}
 		}
-		if item == nil || item.GetEventType() != wantTypes[i] || item.GetLocalization().GetText() != row.Text {
+		if item == nil || item.GetEventType() != want || item.GetLocalization().GetText() != row.Text {
 			t.Fatalf("%s: неверное тело или текст: %v", row.ID, item)
 		}
 	}
@@ -366,14 +378,14 @@ func TestJournalFixtureAndLateInsert(t *testing.T) {
 			copies = append(copies, item)
 		}
 	}
-	if len(got) != 20 || len(copies) != 2 || !proto.Equal(copies[0], copies[1]) {
+	if len(got) != size+2 || len(copies) != 2 || !proto.Equal(copies[0], copies[1]) {
 		t.Fatalf("после поздней вставки и повтора: %d записей, %d копий", len(got), len(copies))
 	}
 	if body := journalAudit(t, got[len(got)-1]); body.GetGuid() != "late" || body.GetTimestamp() != late.Format("20060102T150405.000000") {
 		t.Fatalf("поздняя запись: %v", body)
 	}
 	journalControl(t, c, "reset", `{"fixture":"one-domain"}`, http.StatusOK)
-	if got := read(); len(got) != 18 {
+	if got := read(); len(got) != size {
 		t.Fatalf("после сброса %d записей", len(got))
 	}
 }

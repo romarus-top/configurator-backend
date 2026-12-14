@@ -657,9 +657,12 @@ func selectDevice(idx *index.Index, nodes map[string]journalNode, id string) dev
 			add(camera)
 		}
 	}
-	// Прямая связь детектора или потока с камерой хранится в ParentID.
-	if parent, err := idx.Get(root.ParentID); err == nil && parent.Kind == "camera" {
-		add(parent)
+	// Прямая связь потока с камерой хранится в ParentID. Детектор журнал камеры
+	// не получает (В-179).
+	if root.Kind != "det" {
+		if parent, err := idx.Get(root.ParentID); err == nil && parent.Kind == "camera" {
+			add(parent)
+		}
 	}
 	s.subjects = slices.Sorted(maps.Keys(subjects))
 	s.skip = len(s.subjects) == 0
