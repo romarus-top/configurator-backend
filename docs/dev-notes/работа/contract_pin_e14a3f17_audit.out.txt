@@ -1,0 +1,757 @@
+OpenAPI 0.81.0 → 0.82.0: операции 147 → 147; схемы 224 → 224
+Изменённые пути JSON: 10
+  + /components/schemas/EdgeReplicationStatus/properties/cameras/items/properties/gaps/description "Пропуски этой камеры за 7 дней. С 0.82.0 необязательно: нет поля — система историю пропусков не ведёт, клиент о пропусках ничего не по
+  ~ /components/schemas/EdgeReplicationStatus/properties/cameras/items/required ["cameraId","state"]
+  ~ /components/schemas/EdgeReplicationStatus/properties/gaps/description "Пропуски в архиве за 7 дней, новые первыми. У регистратора — всех камер, с cameraId. С 0.82.0 необязательно: нет поля — система истори
+  ~ /components/schemas/EdgeReplicationStatus/required ["state"]
+  ~ /components/schemas/TimelineSpan/properties/archiveId/description "Том или хранилище, где лежит спан: система, которая не знает тома, отдаёт uid хранилища"
+  ~ /components/schemas/TimelineSpan/properties/fenced/description "Отсечённая эпоха: играет, если выбрана сама или момент не покрыт другими; кадры — дубль, не порча. Система без отсечённых эпох отдаёт 
+  ~ /info/version "0.82.0"
+  ~ /paths//units/{uid}/discovery/delete/description "Предметный API объекта по uid (профиль vms.discovery/1): объект области, у VMS — домен. Нет объекта — 404; вид объекта не реализует vm
+  + /paths//units/{uid}/discovery/delete/responses/409 {"$ref":"#/components/responses/Problem"}
+  ~ /paths//units/{uid}/discovery/post/description "Предметный API объекта по uid (профиль vms.discovery/1): объект области, у VMS — домен. Нет объекта — 404; вид объекта не реализует vm
+  api/BACKEND.md: изменён
+  api/README.md: изменён
+  api/TESTS.md: изменён
+  api/profiles.js: изменён
+  api/fixture.js: изменён
+  api/server.js: без дельты
+  tests/harness.js: без дельты
+  tests/api.html: без дельты
+  tools/check_stand.py: без дельты
+  tools/serve_api.mjs: изменён
+api/profiles/vms.detector.json
+api/profiles/vms.detector.md
+api/profiles/vms.discovery.json
+api/profiles/vms.discovery.md
+api/profiles/vms.edge.json
+api/profiles/vms.edge.md
+Изменённые разделы one-domain: journal, kinds, profiles
+  journal: 18 → 23
+    + journal/c0000030-0000-4000-8000-000000000000 {"at":"2026-10-29T08:11:17Z","kind":"det.triggered","deviceId":"30000013-0073-4000-8000-000000000002","cameraId":"30000013-0000-4000-8000-000000000000","fields":{"event":"plate.recognized"}}
+    + journal/c0000033-0000-4000-8000-000000000000 {"at":"2026-10-29T08:19:03Z","kind":"det.triggered","deviceId":"30000013-0073-4000-8000-000000000002","cameraId":"30000013-0000-4000-8000-000000000000","fields":{"event":"plate.recognized"}}
+    + journal/c0000041-0000-4000-8000-000000000000 {"at":"2026-10-29T08:35:29Z","kind":"det.triggered","deviceId":"30000013-0073-4000-8000-000000000002","cameraId":"30000013-0000-4000-8000-000000000000","fields":{"event":"plate.unknown"}}
+    + journal/c0000046-0000-4000-8000-000000000000 {"at":"2026-10-29T08:46:51Z","kind":"det.triggered","deviceId":"30000013-0073-4000-8000-000000000002","cameraId":"30000013-0000-4000-8000-000000000000","fields":{"event":"plate.recognized"}}
+    + journal/c0000051-0000-4000-8000-000000000000 {"at":"2026-10-29T08:54:08Z","kind":"det.triggered","deviceId":"30000013-0073-4000-8000-000000000002","cameraId":"30000013-0000-4000-8000-000000000000","fields":{"event":"plate.recognized"}}
+  kinds: 20 → 20
+    ~ kinds/det/actions/defaults/result/properties/properties/description "Поля, которые записаны у детектора и вернутся к умолчанию: имя поля — null. Команда ничего не меняет: интерфейс применяет значения правкой PATCH /units/{uid}, null снимает значение (нет поля — умолча
+    - kinds/det/schema/allOf[0]/properties/biometricData {"x-ui-group":{"key":"group.det.face","text":"Лица","lang":"ru"},"x-ui-order":1062,"description":"Собирать ли признаки лиц для поиска и мультикамерного трекера."}
+    - kinds/det/schema/allOf[1]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/allOf[2]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/allOf[3]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/allOf[4]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/allOf[5]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/allOf[6]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/allOf[7]/then/properties/biometricData {"x-hidden":true}
+    - kinds/det/schema/properties/biometricData {"x-label":{"key":"field.biometricData","text":"Биометрические данные","lang":"ru"},"type":"boolean","description":"С профиля vms.detector/1 1.17. Только у детектора лиц (faceVA, faceTV, faceVL): дете
+    ~ kinds/det/schema/properties/neuralFilter/description "С профиля vms.detector/1 1.9. Трекер объектов, нейросетевой трекер и детектор поз (analyticsKind: tracker, neural, pose; neural и pose — с профиля 1.22): нейрофильтр отсеивает ложные объекты по нейро
+    ~ kinds/det/schema/properties/neuralNet/description "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, stoppedObject; кроме neural — с профиля 1
+    ~ kinds/det/schema/properties/neuralNet/properties/standard/description "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается"
+  profiles: 27 → 27
+    ~ profiles/vms.detector/1/properties ["alarmKinds","builtin","detectorKind","enabled","labels","params","sensitivity","serverId","stream","template","zone","neuralNet","neuralFilter","objectCalibration","levelingRods","decoder","processo
+    ~ profiles/vms.detector/1/version "1.22"
+    ~ profiles/vms.discovery/1/version "1.2"
+    ~ profiles/vms.edge/1/version "1.5"
+  c698371e: journal=18; det.triggered=0; units=358; eventsrc=0; storage=0; discovery=0; network=0; камер с двумя и более mic=0
+    journal[0]=c0000004-0000-4000-8000-000000000000; SAMPLE api-journal.js=c0000004-0000-4000-8000-000000000000; properties профиля det содержат biometricData=True
+  e14a3f17: journal=23; det.triggered=5; units=358; eventsrc=0; storage=0; discovery=0; network=0; камер с двумя и более mic=0
+    journal[0]=c0000051-0000-4000-8000-000000000000; SAMPLE api-journal.js=c0000051-0000-4000-8000-000000000000; properties профиля det содержат biometricData=False
+  embed: journal=18; det.triggered=0; units=358; eventsrc=0; storage=0; discovery=0; network=0; камер с двумя и более mic=0
+    journal[0]=c0000004-0000-4000-8000-000000000000; SAMPLE api-journal.js=c0000004-0000-4000-8000-000000000000; properties профиля det содержат biometricData=True
+  demo c698371e: det.triggered=0; det.biometricData=True
+  demo e14a3f17: det.triggered=28; det.biometricData=True
+  c698371e: fixture.js и JSON one-domain совпадают: True
+  e14a3f17: fixture.js и JSON one-domain совпадают: True
+Каталог vms.detector/1: 1.1
+Каталог vms.edge/1: 1.3
+Каталог vms.discovery/1: 1.1
+  det actions: []
+  det.analyticsKind: схема=False, профиль=False
+  det.neuralNet: схема=False, профиль=False
+  det.neuralFilter: схема=False, профиль=False
+  det.metaQueries: схема=False, профиль=False
+  det.biometricData: схема=False, профиль=False
+  det.trackedObjectsMax: схема=False, профиль=False
+  consolem 5c3d80f det: defaults=False, neuralNet=False, neuralFilter=False, metaQueries=False
+  consolem 599fce7 det: defaults=True, neuralNet=True, neuralFilter=True, metaQueries=False
+  consolem e14a3f17 det: defaults=True, neuralNet=True, neuralFilter=True, metaQueries=False
+Учтённые объявления (литералы + NEURAL_FIELDS): 686 → 697; новых имён 13, исчезнувших 2, прежних с дельтой 13; чистых переименований 0, разделений 2
+  + C/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+      }, NEURAL_122)));
+  + C/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+      }, NEURAL_122)));
+  + C/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+      }, NEURAL_122)));
+  + C/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+      }, NEURAL_122)));
+  + C/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+      }, NEURAL_122)));
+  + C/tests/api-devices.js:1392-1401 [profile:vms.detector/1] Файл нейросети: вид, который поле не использует, — отказа нет (neuralNet у tracker, neuralFilter без файла у neuralCounter)
+      }, NEURAL_122);
+  + C/tests/api-devices.js:1403-1412 [profile:vms.detector/1] Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+      }, NEURAL_122);
+  + C/tests/api-devices.js:1414-1423 [profile:vms.detector/1] Файл нейросети (1.22): схема объекта скрывает поле, которое вид не использует; у pose описание neuralNet называет standard
+      }, NEURAL_122);
+  + C/tests/api-devices.js:2331-2354 [profile:vms.detector/1] События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми
+      }, { needs: ["listJournal", "feature:journalSearch", "kind:det", "kind:camera"], layer: "profile:vms.detector/1", since: "1.22" });
+  + C/tests/api-domains.js:1115-1124 [profile:vms.domain.export/1] Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ
+      }, { needs: ["getUnit", "patchUnit"], layer: "profile:vms.domain.export/1", since: "1.0" });
+  + C/tests/api-domains.js:1126-1139 [profile:vms.domain.export/1] Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются
+      }, { needs: ["getUnit", "patchUnit", "uploadFile"], layer: "profile:vms.domain.export/1", since: "1.0" });
+  + C/tests/api-domains.js:1154-1163 [profile:vms.domain.export/1] Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк
+      }, { needs: ["getUnit", "patchUnit"], layer: "profile:vms.domain.export/1", since: "1.1" });
+  + C/tests/api-domains.js:1165-1169 [profile:vms.domain.export/1] Шаблон экспорта 1.1: файл BMP годится для водяного знака
+      }, { needs: ["getUnit", "patchUnit", "uploadFile"], layer: "profile:vms.domain.export/1", since: "1.1" });
+  - C0/tests/api-domains.js:1115-1136 [profile:vms.domain.export/1] Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+      }, { needs: ["getUnit", "patchUnit"], layer: "profile:vms.domain.export/1", since: "1.0" });
+  - C0/tests/api-domains.js:1151-1163 [profile:vms.domain.export/1] Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк; BMP годится для водяного знака
+      }, { needs: ["getUnit", "patchUnit"], layer: "profile:vms.domain.export/1", since: "1.1" });
+  ~ C/tests/api-archive.js:336-359 [profile:vms.camera/1] replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+      }, { needs: [...needs.needs, "listJournal", "createOperation"] });
+  ~ C/tests/api-archive.js:500-514 [profile:vms.camera/1] По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+      }, { needs: ["patchUnit", "getSchedule", "deleteSchedule", "kind:camera"] });
+  ~ C/tests/api-archive.js:574-585 [profile:vms.camera/1] Микрофон записи: запись mic этой камеры, null — первый
+      }, { needs: ["patchUnit", "kind:camera"] });
+  ~ C/tests/api-devices.js:203-230 [profile:vms.discovery/1] Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+      }, { needs: ["startDiscovery", "getDiscovery", "stopDiscovery"] });
+  ~ C/tests/api-devices.js:2054-2093 [profile:vms.pos/1] Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка
+      });
+  ~ C/tests/api-devices.js:2095-2110 [profile:vms.pos/1] Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений
+      });
+  ~ C/tests/api-devices.js:2112-2136 [profile:vms.pos/1] Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются
+      });
+  ~ C/tests/api-devices.js:2138-2163 [profile:vms.pos/1] Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+      }, ["listUnitPosRaw"]);
+  ~ C/tests/api-devices.js:2604-2614 [profile:vms.detector/1] Биометрические данные у детектора лиц (1.17): нет поля — true; false хранится; поле видно только детектору лиц
+      }, { needs: ["createUnits", "patchUnit", "getUnitSchema", "kind:det", "prop:det.analyticsKind", "prop:det.biometricData"], layer: "profile:vms.detector/1", since: "1.17" });
+  ~ C/tests/api-edge.js:383-399 [profile:vms.edge/1] Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+      }, { needs: [...needs, "fetchUnitArchive", "kind:ipsrv"] });
+  ~ C/tests/api-read.js:318-330 [profile:vms.discovery/1] Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+      }, { needs: ["getDiscovery"], layer: "profile:vms.discovery/1" });
+  ~ C/tests/api-view.js:64-82 [video] Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+      }, { needs: ["getUnitTimeline", "implements:vms.timeline/1"] });
+  ~ C/tests/api-view.js:84-111 [video] Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+      }, { needs: ["getUnitPlayback", "getUnitTimeline"] });
+  разделён Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+    → Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ
+    → Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются
+  разделён Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк; BMP годится для водяного знака
+    → Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк
+    → Шаблон экспорта 1.1: файл BMP годится для водяного знака
+gaps tests/api-edge.js:41, утверждения [45, 50, 53, 55, 63, 65]: Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+gaps tests/api-edge.js:149, утверждения [157, 161]: Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done
+gaps tests/api-edge.js:175, утверждения [188]: Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает
+gaps tests/api-edge.js:192, утверждения [203, 208]: Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed
+gaps tests/api-edge.js:220, утверждения [233, 238]: Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+gaps tests/api-edge.js:311, утверждения [313, 324]: Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+gaps tests/api-edge.js:383, утверждения [393]: Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+gaps tests/api-edge.js:401, утверждения [409]: Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ
+Тесты api-edge с чтением gaps: 8
+Строки манифеста: дельта тестов, gaps, чтение журнала набора и запросы 203041Z / 192007Z
+  2.1	known_fail	tests/acceptance/manifest.yaml:809	Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica
+  2.1	known_fail	tests/acceptance/manifest.yaml:810	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  2.1	known_fail	tests/acceptance/manifest.yaml:817	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed
+  2.1	known_fail	tests/acceptance/manifest.yaml:818	replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+  2.1	known_fail	tests/acceptance/manifest.yaml:819	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+  2.1	known_fail	tests/acceptance/manifest.yaml:820	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  2.1	known_fail	tests/acceptance/manifest.yaml:824	Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома
+  2.1	known_fail	tests/acceptance/manifest.yaml:825	Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение
+  2.1	known_fail	tests/acceptance/manifest.yaml:827	Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+  2.1	known_fail	tests/acceptance/manifest.yaml:828	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  2.1	known_fail	tests/acceptance/manifest.yaml:829	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+  2.1	known_fail	tests/acceptance/manifest.yaml:835	Микрофон записи: запись mic этой камеры, null — первый
+  2.1	stand_known_fail	tests/acceptance/manifest.yaml:849	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:714	replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:715	replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:716	Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:717	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:718	Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:719	Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:720	Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:721	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:722	Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:723	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:724	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.1	required	tests/acceptance/manifest.yaml:901	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  3.1	required	tests/acceptance/manifest.yaml:902	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  3.1	known_fail	tests/acceptance/manifest.yaml:1001	Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica
+  3.1	known_fail	tests/acceptance/manifest.yaml:1002	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.1	known_fail	tests/acceptance/manifest.yaml:1009	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed
+  3.1	known_fail	tests/acceptance/manifest.yaml:1010	replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+  3.1	known_fail	tests/acceptance/manifest.yaml:1011	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+  3.1	known_fail	tests/acceptance/manifest.yaml:1012	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.1	known_fail	tests/acceptance/manifest.yaml:1016	Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома
+  3.1	known_fail	tests/acceptance/manifest.yaml:1017	Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение
+  3.1	known_fail	tests/acceptance/manifest.yaml:1019	Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+  3.1	known_fail	tests/acceptance/manifest.yaml:1020	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  3.1	known_fail	tests/acceptance/manifest.yaml:1021	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+  3.1	known_fail	tests/acceptance/manifest.yaml:1027	Микрофон записи: запись mic этой камеры, null — первый
+  3.1	known_fail	tests/acceptance/manifest.yaml:1033	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.1	known_fail	tests/acceptance/manifest.yaml:1034	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  3.1	known_fail	tests/acceptance/manifest.yaml:1035	Поиск в сети: страницы у candidates
+  3.1	stand_known_fail	tests/acceptance/manifest.yaml:1044	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.1	stand_known_fail	tests/acceptance/manifest.yaml:1060	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  3.1	stand_known_fail	tests/acceptance/manifest.yaml:1061	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:906	replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:907	replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:908	Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:909	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:910	Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:911	Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:912	Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:913	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:914	Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:915	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:916	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.1	extra_runs.ownset.required	tests/acceptance/manifest.yaml:885	Поиск в сети: страницы у candidates
+  3.1	extra_runs.ownset.required	tests/acceptance/manifest.yaml:886	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  3.2	known_fail	tests/acceptance/manifest.yaml:1192	Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica
+  3.2	known_fail	tests/acceptance/manifest.yaml:1193	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.2	known_fail	tests/acceptance/manifest.yaml:1200	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed
+  3.2	known_fail	tests/acceptance/manifest.yaml:1201	replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+  3.2	known_fail	tests/acceptance/manifest.yaml:1202	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+  3.2	known_fail	tests/acceptance/manifest.yaml:1203	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.2	known_fail	tests/acceptance/manifest.yaml:1207	Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома
+  3.2	known_fail	tests/acceptance/manifest.yaml:1208	Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение
+  3.2	known_fail	tests/acceptance/manifest.yaml:1210	Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+  3.2	known_fail	tests/acceptance/manifest.yaml:1211	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  3.2	known_fail	tests/acceptance/manifest.yaml:1212	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+  3.2	known_fail	tests/acceptance/manifest.yaml:1218	Микрофон записи: запись mic этой камеры, null — первый
+  3.2	known_fail	tests/acceptance/manifest.yaml:1224	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.2	known_fail	tests/acceptance/manifest.yaml:1225	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  3.2	known_fail	tests/acceptance/manifest.yaml:1226	Поиск в сети: страницы у candidates
+  3.2	stand_known_fail	tests/acceptance/manifest.yaml:1244	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.2	stand_known_fail	tests/acceptance/manifest.yaml:1260	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  3.2	stand_known_fail	tests/acceptance/manifest.yaml:1261	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1097	replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1098	replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1099	Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1100	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1101	Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1102	Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1103	Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1104	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1105	Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1106	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1107	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.3	known_fail	tests/acceptance/manifest.yaml:1442	Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica
+  3.3	known_fail	tests/acceptance/manifest.yaml:1443	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.3	known_fail	tests/acceptance/manifest.yaml:1450	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed
+  3.3	known_fail	tests/acceptance/manifest.yaml:1451	replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+  3.3	known_fail	tests/acceptance/manifest.yaml:1452	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+  3.3	known_fail	tests/acceptance/manifest.yaml:1453	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.3	known_fail	tests/acceptance/manifest.yaml:1457	Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома
+  3.3	known_fail	tests/acceptance/manifest.yaml:1458	Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение
+  3.3	known_fail	tests/acceptance/manifest.yaml:1460	Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+  3.3	known_fail	tests/acceptance/manifest.yaml:1461	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  3.3	known_fail	tests/acceptance/manifest.yaml:1462	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+  3.3	known_fail	tests/acceptance/manifest.yaml:1468	Микрофон записи: запись mic этой камеры, null — первый
+  3.3	known_fail	tests/acceptance/manifest.yaml:1474	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.3	known_fail	tests/acceptance/manifest.yaml:1475	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  3.3	known_fail	tests/acceptance/manifest.yaml:1476	Поиск в сети: страницы у candidates
+  3.3	stand_known_fail	tests/acceptance/manifest.yaml:1494	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.3	stand_known_fail	tests/acceptance/manifest.yaml:1510	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  3.3	stand_known_fail	tests/acceptance/manifest.yaml:1511	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1329	replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1330	replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1331	Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1332	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1333	Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1334	Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1335	Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1336	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1337	Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1338	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1339	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.4	known_fail	tests/acceptance/manifest.yaml:1725	Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica
+  3.4	known_fail	tests/acceptance/manifest.yaml:1726	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.4	known_fail	tests/acceptance/manifest.yaml:1733	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed
+  3.4	known_fail	tests/acceptance/manifest.yaml:1734	replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+  3.4	known_fail	tests/acceptance/manifest.yaml:1735	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+  3.4	known_fail	tests/acceptance/manifest.yaml:1736	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.4	known_fail	tests/acceptance/manifest.yaml:1740	Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома
+  3.4	known_fail	tests/acceptance/manifest.yaml:1741	Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение
+  3.4	known_fail	tests/acceptance/manifest.yaml:1743	Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+  3.4	known_fail	tests/acceptance/manifest.yaml:1744	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  3.4	known_fail	tests/acceptance/manifest.yaml:1745	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+  3.4	known_fail	tests/acceptance/manifest.yaml:1751	Микрофон записи: запись mic этой камеры, null — первый
+  3.4	known_fail	tests/acceptance/manifest.yaml:1757	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.4	known_fail	tests/acceptance/manifest.yaml:1758	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  3.4	known_fail	tests/acceptance/manifest.yaml:1759	Поиск в сети: страницы у candidates
+  3.4	stand_known_fail	tests/acceptance/manifest.yaml:1777	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  3.4	stand_known_fail	tests/acceptance/manifest.yaml:1793	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  3.4	stand_known_fail	tests/acceptance/manifest.yaml:1794	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1611	replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1612	replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1613	Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1614	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1615	Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1616	Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1617	Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1618	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1619	Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1620	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1621	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  4	required	tests/acceptance/manifest.yaml:1875	Журнал: новые первыми, фильтр по категории
+  4	required	tests/acceptance/manifest.yaml:1876	Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  4	known_fail	tests/acceptance/manifest.yaml:1897	Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+  4	known_fail	tests/acceptance/manifest.yaml:1997	Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica
+  4	known_fail	tests/acceptance/manifest.yaml:1998	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  4	known_fail	tests/acceptance/manifest.yaml:2005	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed
+  4	known_fail	tests/acceptance/manifest.yaml:2006	replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком
+  4	known_fail	tests/acceptance/manifest.yaml:2007	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+  4	known_fail	tests/acceptance/manifest.yaml:2008	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  4	known_fail	tests/acceptance/manifest.yaml:2012	Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома
+  4	known_fail	tests/acceptance/manifest.yaml:2013	Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение
+  4	known_fail	tests/acceptance/manifest.yaml:2015	Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+  4	known_fail	tests/acceptance/manifest.yaml:2016	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  4	known_fail	tests/acceptance/manifest.yaml:2017	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+  4	known_fail	tests/acceptance/manifest.yaml:2023	Микрофон записи: запись mic этой камеры, null — первый
+  4	known_fail	tests/acceptance/manifest.yaml:2029	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  4	known_fail	tests/acceptance/manifest.yaml:2030	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  4	known_fail	tests/acceptance/manifest.yaml:2031	Поиск в сети: страницы у candidates
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2044	Журнал: новые первыми, фильтр по категории
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2045	Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2053	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2069	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2070	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  4	allowed_skip	tests/acceptance/manifest.yaml:1880	replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream
+  4	allowed_skip	tests/acceptance/manifest.yaml:1881	replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED
+  4	allowed_skip	tests/acceptance/manifest.yaml:1882	Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает
+  4	allowed_skip	tests/acceptance/manifest.yaml:1883	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  4	allowed_skip	tests/acceptance/manifest.yaml:1884	Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode
+  4	allowed_skip	tests/acceptance/manifest.yaml:1885	Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка
+  4	allowed_skip	tests/acceptance/manifest.yaml:1886	Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always
+  4	allowed_skip	tests/acceptance/manifest.yaml:1887	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  4	allowed_skip	tests/acceptance/manifest.yaml:1888	Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено
+  4	allowed_skip	tests/acceptance/manifest.yaml:1889	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше
+  4	allowed_skip	tests/acceptance/manifest.yaml:1890	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+Всего 178 строк, по спискам {'known_fail': 88, 'stand_known_fail': 18, 'allowed_skip': 66, 'required': 4, 'extra_runs.ownset.required': 2}
+Тестов вне этих списков: 39
+  вне списков: Биометрические данные у детектора лиц (1.17): нет поля — true; false хранится; поле видно только детектору лиц
+  вне списков: Данные видов (0.73.0): relay.output.off рядом с output.on; archiveId (x-ref на архивы) у rec.started и rec.stopped; preset от 1 у ptz.moved и ptz.failed, у ptz.manual нет; line у text
+  вне списков: Журнал камеры: и единицы про неё; новая запись — journal.event наблюдающим
+  вне списков: Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ
+  вне списков: Источник событий (C33, C34, 1.3): типы терминала по драйверу в схеме объекта; streamsMode и breakUnusedConnections
+  вне списков: Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений
+  вне списков: Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка
+  вне списков: Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются
+  вне списков: Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупреждает; второй на порт не запустится
+  вне списков: Обход архива: завести, умолчания, правка, снять; отказы
+  вне списков: Обход архива: снята камера — снят и он; снят архив — только ищет
+  вне списков: Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ
+  вне списков: Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются
+  вне списков: Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed
+  вне списков: Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом
+  вне списков: Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  вне списков: Правило: событие text у источника, уточнение по слову; номера нет
+  вне списков: Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned
+  вне списков: Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется
+  вне списков: События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми
+  вне списков: Содержит текст (0.75.0): {contains: [...]} слышит строку, где есть каждое слово, без учёта регистра и пробелов по краям; слово с пробелами — целиком; скобки — обычные символы; не строка, нет поля, не все слова — не слышит; равенство — как раньше
+  вне списков: Содержит текст (0.75.0): не список (и строка 0.73.0), пустой список, слово не строка или пустое, поле не строка и не объявленное — 422 VALIDATION_FAILED match.<поле> reason text; система без признака matchText — 422 NOT_SUPPORTED rule.featureNotDeclared; прежний запрос — прежний ответ
+  вне списков: Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done
+  вне списков: Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает
+  вне списков: Текстовый источник под IP-сервером (F57): его заводит сервер по признаку модели hasTextEventSources; вручную под IP-сервер не создать
+  вне списков: Титры кассы (overlayFontStyle, overlayFontHeight, F54): начертание — из перечня; высота — 0,02–0,5
+  вне списков: Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  вне списков: Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  вне списков: Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  вне списков: Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  вне списков: Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  вне списков: Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+  вне списков: Файл нейросети (1.22): схема объекта скрывает поле, которое вид не использует; у pose описание neuralNet называет standard
+  вне списков: Файл нейросети: вид, который поле не использует, — отказа нет (neuralNet у tracker, neuralFilter без файла у neuralCounter)
+  вне списков: Хранилище: replicateFrom (профиль 1.3, F112) — heldOnly копирует удержания камер источника: copiedHolds в результате, pushed с archiveId цели в Hold.states; без heldOnly ответ прежний; depthSec вместе с from — 422 withPeriod
+  вне списков: Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит
+  вне списков: Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк
+  вне списков: Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк; BMP годится для водяного знака
+  вне списков: Шаблон экспорта 1.1: файл BMP годится для водяного знака
+simulate_caps.p4-plan.c698371e.out.txt: 691 строк, {'PASS': 315, 'FAIL': 18, 'SKIP': 358}
+simulate_caps.p4-plan.e14a3f17.out.txt: 702 строк, {'PASS': 315, 'FAIL': 17, 'SKIP': 370}
+База: смена статуса 1, слоя 4, новых имён 13, исчезнувших 2
+  ('FAIL', 'vms.detector/1') → ('SKIP', 'vms.detector/1'): Биометрические данные у детектора лиц (1.17): нет поля — true; false хранится; поле видно только детектору лиц
+  ('SKIP', 'vms.camera/1') → ('SKIP', 'vms.pos/1'): Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений
+  ('SKIP', 'vms.camera/1') → ('SKIP', 'vms.pos/1'): Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка
+  ('SKIP', 'vms.camera/1') → ('SKIP', 'vms.pos/1'): Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  ('SKIP', 'vms.camera/1') → ('SKIP', 'vms.pos/1'): Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются
+  ('—', None) → ('PASS', 'vms.domain.export/1'): Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ
+  ('PASS', 'vms.domain.export/1') → ('—', None): Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+  ('—', None) → ('SKIP', 'vms.domain.export/1'): Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются
+  ('—', None) → ('SKIP', 'vms.detector/1'): События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): схема объекта скрывает поле, которое вид не использует; у pose описание neuralNet называет standard
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети: вид, который поле не использует, — отказа нет (neuralNet у tracker, neuralFilter без файла у neuralCounter)
+  ('—', None) → ('PASS', 'vms.domain.export/1'): Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк
+  ('PASS', 'vms.domain.export/1') → ('—', None): Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк; BMP годится для водяного знака
+  ('—', None) → ('SKIP', 'vms.domain.export/1'): Шаблон экспорта 1.1: файл BMP годится для водяного знака
+  C/api/openapi.json:4-7 "title": "Конфигуратор — API",
+  C/api/openapi.json:723-766 "operationId": "startDiscovery",
+  C/api/openapi.json:780-819 "operationId": "stopDiscovery",
+  C/api/openapi.json:17212-17272 "TimelineSpan": {
+  C/api/openapi.json:20432-20544 "EdgeReplicationStatus": {
+  C/api/README.md:297-305 ## Что добавлено в 0.82.0
+  C/api/openapi.json:20432-20544 "EdgeReplicationStatus": {
+  C/api/profiles/vms.edge.json:205-213 }
+  C/api/profiles/vms.edge.md:23-32 | `replicationStatus` | object | `state`: `off`, `waiting` (есть что забрать, нет связи), `planned` (ждёт правила, ручного забора или времени `nextTransfer
+  internal/httpapi/unitrender.go:108-119 if entry.Kind == "storage" {
+  internal/httpapi/edge_test.go:264-272 // ПС-3: gaps обязателен в EdgeReplicationStatus (../consolem/api/openapi.json:20084-20087).
+  C/api/openapi.json:723-766 "operationId": "startDiscovery",
+  C/api/openapi.json:780-819 "operationId": "stopDiscovery",
+  C/api/BACKEND.md:373 - **Долгие действия.** Поиск устройств в сети (`POST /units/{uid}/discovery`, профиль `vms.discovery/1`), форматирование тома, синхронизация каталога и гру
+  C/api/profiles/vms.discovery.json:15-20 "changes": [
+  C/api/profiles/vms.discovery.md:20-23 | Версия | Что |
+  internal/discovery/service.go:47-85 started = document{
+  internal/discovery/service.go:183-219 func (s *Service) Stop(ctx context.Context, domain Domain) (Doc, error) {
+  internal/discovery/events.go:52-72 for _, stored := range doc.Candidates {
+  internal/httpapi/discovery.go:17-22 func discoveryHandlers(service *discovery.Service, sessions Sessions, source IndexSource) map[string]http.Handler {
+  C/api/openapi.json:17212-17272 "TimelineSpan": {
+  C/api/BACKEND.md:254-256 - **Шкала и записи (часть 3, `vms.timeline/1`).** Дверь дорогая, около 1 + R × (1 + 2P) вызовов на чтение: форма читает при открытии закладки, по «Всё» и в
+  internal/archview/view.go:69-78 type Span struct {
+  internal/archview/view.go:211-217 id := SpanID(span.track.archive, span.track.source, span.begin)
+  docs/adr/028-timeline-spans/028-timeline-spans.md:47-52 4. **`archiveId`** — uid хранилища (`archive.local`) по ADR-015: NGP не называет том, где лежит интервал. Это расхождение с описанием поля («том») — вопрос
+  C/api/profiles/vms.detector.json:1254-1257 {
+  C/api/profiles/vms.detector.md:101 | 1.20 | Тупик прохода прототипа 155 (прототип 156): необязательные поля stopTimeSec и stopWaitSec (integer 1–60, секунды) у детектора остановившегося объе
+  C/api/fixtures/one-domain.json:14665-14673 ]
+  C/api/profiles.js:2413-2425 // С профиля 1.10 (пробел C15): сброс настроек детектора к умолчаниям. Как camera defaults, команда ничего не меняет: отдаёт поля,
+  internal/kinds/data/kinds.json:3834-3852 },
+  internal/httpapi/units_write.go:1255-1265 action := r.PathValue("action")
+  C/api/profiles.js:2151-2172 // - файл не работает на процессоре: 422 VALIDATION_FAILED, /properties/<блок>/processor, params.processors — процессоры файла
+  C/api/profiles.js:2395-2411 beforeSet(u, patch, whole, ctx) {
+  C/api/BACKEND.md:148 - **Файл нейросети** (`vms.detector/1` 1.9 и `vms.server/1` 1.4, пробел CX2). Свойство детектора `neuralNet` (`standard`: `person`, `personTop`, `vehicle`,
+  C/api/profiles/vms.detector.json:403-414 "metaQueries": {
+  C/api/profiles/vms.detector.json:835-872 "gpu",
+  C/api/profiles/vms.detector.md:100 | 1.21 | Замечание владельца контракта (ответ на 120311Z, п. 3): описание результата команды defaults называет и поля только для чтения (readOnly в схеме в
+  scripts/kinds-extract.py:15-46 BASE_REVISION = "5c3d80f"
+  internal/httpapi/driver_params.go:37-61 entry, err := idx.Get(r.PathValue("uid"))
+  C/api/TESTS.md:99-121 | `api-devices.js` | камера; исключения — механизм, поток, поддетектор, видео | 95 | добавление устройств группой (номер от сервера, частичный успех, повто
+  C/api/TESTS.md:140-142 **Тест не полагается на наш набор** (запрос ngp 204822Z). Версию объекта для `If-Match`, `expectedVersions` и `items[].version` тест читает из API (`GET /u
+  C/api/fixture.js:2 window.CONSOLEM_FIXTURES={"demo":{"$comment":"Эталонный набор конфигуратора: его загружает встроенный сервер (api/server.js) и бэкенд на тестовом стенде (P
+  C/api/fixtures/one-domain.json:37381-37461 "journal": [
+  tests/fakengp/data/embed.go:6-9 // OneDomain — снимок набора one-domain (consolem 590e3cc, api/fixtures/one-domain.json).
+  tests/fakengp/journal_fixture.go:21-57 type fixtureJournalEntry struct {
+  scripts/stand-fixture.py:329-388 def build_fixture(original, units, me, stand_users=None, backend_users=None, backend_admin=None):
+  C/api/server.js:2567-2587 function finishDiscovery(domainId, state) {
+  C/api/profiles.js:2337-2342 if (ne) return Object.assign({ code: "VALIDATION_FAILED" }, ne);
+  C/api/profiles.js:2395-2411 beforeSet(u, patch, whole, ctx) {
+  docs/dev-notes/работа/simulate_caps.py:308-318 node = subprocess.Popen(["node", os.path.join(ROOT, "tools/serve_api.mjs"), str(UP), "--fixture", A.fixture], cwd=ROOT,
+  internal/httpapi/unitrender.go:108-119 if entry.Kind == "storage" {
+  internal/httpapi/edge_test.go:264-272 // ПС-3: gaps обязателен в EdgeReplicationStatus (../consolem/api/openapi.json:20084-20087).
+  C/api/openapi.json:20432-20576 "EdgeReplicationStatus": {
+  C/api/profiles/vms.edge.md:21-26 | Свойство | Тип | Смысл | С версии |
+  C/webui/src/cards/vms.edge/Status.tsx:31-80 return (
+  C/webui/lang/ru.json:4292 "edge.gap.none": "Пропусков за 7 дней нет.",
+  C/webui/src/shell/storages/EdgeRow.tsx:30-35 export const unknownGaps = ({ device: { edge, onRecorder }, camera, rules }: EdgeLine) =>
+  C/webui/src/shell/storages/EdgeOverview.tsx:61-87 const bad = lines.filter((l) => isBad(l.state)).length;
+  C/webui/lang/ru.json:4419-4431 "eov.about.ok": "Сервер забрал всё, что должен был забрать. Пропусков в архиве нет.",
+  C/webui/src/form/storage/edge.ts:41-65 const gapsOf = (v: unknown): Gap[] | undefined => (Array.isArray(v) ? (v as Gap[]) : undefined);
+  C/webui/src/form/storage/edge.test.ts:41-50 test("нет gaps — история пропусков неизвестна, [] — пропусков нет", () => {
+  internal/httpapi/unitrender.go:108-119 if entry.Kind == "storage" {
+  internal/httpapi/edge_test.go:54-74 }
+  internal/httpapi/edge_test.go:264-272 // ПС-3: gaps обязателен в EdgeReplicationStatus (../consolem/api/openapi.json:20084-20087).
+  internal/kinds/data/kinds.json:5934-5961 "id": "vms.edge/1",
+  tests/fakengp/data/one-domain.json:17061-17069 "recordMode",
+  C/tests/harness.js:565-572 // Поток: последние сообщения могли ещё не дойти
+  internal/archfetch/edge.go:28-57 strings.HasSuffix(replication.Origin, "/MultimediaStorage") || replication.OriginStorageSource == "" {
+  internal/archfetch/fetch_test.go:297-327 func TestFetchEdgeOnlyOrdersGapsWithoutQuota(t *testing.T) {
+  tests/fakengp/archive_history_test.go:74-101 func TestHistoryGapsByWindow(t *testing.T) {
+  docs/adr/027-archive-fetch-quota/027-archive-fetch-quota.md:58-63 5. **Итог по CAS.** Ответ с `task_id` — `submitted`. Синхронный отказ до отправки (`UNAVAILABLE` разрешения точки, `PERMISSION_DENIED`, `INTERNAL` на невер
+  api/openapi.json:20432-20541 "description": "status.observed.replicationStatus встроенного хранилища (профиль vms.edge/1), только чтение. Состояние считает сервер; у регистратора общее
+  docs/dev-notes/приёмка-2.1-находки.md:205-207 ### ПС-3. `replicationStatus` без обязательного `gaps` на стенде
+  docs/plans/2.1-архивы-и-выгрузки.md:449 * **В-113** (2026-12-02, приёмка, ПС): `replicationStatus.gaps` — пустой список, потому что поле обязательно, а истории пропусков нет (ПС-3); вопрос владел
+  docs/dev-notes/контракт-с-встроенные-хранилища.md:273 - **П-Е3. Минимально допустимый read-only профиль.** Профиль требует `replicationStatus` в каждой строке перечня (`C/api/profiles/vms.edge.md:23`), а OpenA
+  docs/dev-notes/компромиссы.md:599-705 ## К-50. Поздняя запись старого ведущего исполнителя расписаний живёт до `R` (прототип 3.4)
+  tests/demo/2.1.md:32 TIMELINE pass: спанов за сутки 7; календарь формы выгрузки: доступны 3 дней из 31
+  tests/demo/2.1.md:133-137 PATCH storage replication, 10 камер: 192ms (порог 1s, двойной порог 2s)
+  tests/demo/3.2.md:49 **Политика паролей, снятие блокировки, права папки и правка мимо бакенда в WebUI не показываются.** WebUI не читает `GET /access/policy` и `lockedUntil` и 
+  C/tests/api-edge.js:7-26 ApiTest.fileLayer("profile:vms.edge/1");
+  C/tests/harness.js:261-269 function test(name, fn, opts) {
+  C/tests/harness.js:287-299 // Профили системы (GET /kinds) — строятся после чтения видов
+  scripts/kinds-extract.py:113-129 
+  tests/acceptance/manifest.yaml:1880-1890 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  C/tests/api-edge.js:41-71 test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+  C/tests/api-edge.js:149-173 test("Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done",
+  C/tests/api-edge.js:175-190 test("Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает", async () => {
+  C/tests/api-edge.js:192-218 test("Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed", async () => {
+  C/tests/api-edge.js:220-275 test("Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правил
+  C/tests/api-edge.js:311-325 test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", async 
+  tests/acceptance/manifest.yaml:2008 - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", un
+  C/tests/api-edge.js:383-399 test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", async (
+  tests/acceptance/manifest.yaml:1887 - {test: "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", rea
+  C/tests/api-edge.js:401-424 test("Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ", async () => {
+  C/tests/api-edge.js:124-129 test("Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica", async () => {
+  C/api/requests/2026-12-14-095733Z-mockup-detector-defaults-readonly-done-request.md:12-17 1. **Описание результата команды `defaults`** у вида `det` (`api/fixtures/demo.json`) дописано: поля только для чтения (`readOnly` в схеме вида) не сбрасыв
+  internal/kinds/data/kinds.json:3834-3852 },
+  internal/httpapi/units_write.go:1240-1265 func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (any, int, error) {
+  C/api/profiles.js:2417-2424 defaults(u, params, ctx) {
+  C/api/requests/2026-12-14-102327Z-mockup-edge-gaps-discovery-busy-done-request.md:14-22 ## Что проверить
+  internal/httpapi/unitrender.go:108-119 if entry.Kind == "storage" {
+  internal/httpapi/edge_test.go:264-272 // ПС-3: gaps обязателен в EdgeReplicationStatus (../consolem/api/openapi.json:20084-20087).
+  internal/discovery/service.go:183-219 func (s *Service) Stop(ctx context.Context, domain Domain) (Doc, error) {
+  internal/httpapi/discovery.go:73-85 doc, err = service.Get(ctx, domain, discovery.Page{Limit: limit, Cursor: r.URL.Query().Get("cursor")})
+  internal/httpapi/discovery.go:119-125 func writeDiscoveryError(w http.ResponseWriter, err error) {
+  internal/problem/problem.go:51-74 Params map[string]any `json:"params,omitempty"`
+  tests/scenarios/discovery_test.go:244-266 // Ход узла держит другой читатель (клиент AxxonNext): сторож NGP не срабатывает, DELETE за ≤5 с
+  docs/adr/029-device-discovery/029-device-discovery.md:120-126 ### Consequences
+  C/tests/api-read.js:318-330 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+  C/tests/api-devices.js:203-230 test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", async () => {
+  internal/discovery/service.go:47-85 started = document{
+  internal/discovery/events.go:45-72 baseline := initial && !exists && finalState(doc.State)
+  tests/acceptance/ownset/p31.json:3-30 "discovery": [
+  tests/acceptance/passed-3.1.txt:45-47 Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска; с 0.54.0 поле необязательно
+  C/api/requests/2026-12-14-115114Z-mockup-detector-neural-kinds-done-request.md:12-24 1. **`neuralNet`** действует и при `analyticsKind` `pose`, `neuralCounter`, `stoppedObject`. Раньше — только при `neural`. У `pose` сервер поле `standard` 
+  C/api/profiles.js:2151-2172 // - файл не работает на процессоре: 422 VALIDATION_FAILED, /properties/<блок>/processor, params.processors — процессоры файла
+  C/api/profiles.js:2337-2343 if (ne) return Object.assign({ code: "VALIDATION_FAILED" }, ne);
+  C/api/profiles.js:2395-2411 beforeSet(u, patch, whole, ctx) {
+  C/api/fixtures/demo.json:21993-22034 "const": "neuralCounter"
+  C/tests/api-devices.js:1414-1423 test("Файл нейросети (1.22): схема объекта скрывает поле, которое вид не использует; у pose описание neuralNet называет standard", async () => {
+  internal/kinds/data/kinds.json:3834-3857 },
+  internal/kinds/data/kinds.json:5888-5907 {
+  internal/httpapi/driver_params.go:37-61 entry, err := idx.Get(r.PathValue("uid"))
+  C/api/profiles/vms.detector.json:403-414 "metaQueries": {
+  internal/httpapi/kinds.go:27-65 func listKinds(catalog *kinds.Catalog, sessions Sessions) http.Handler {
+  scripts/kinds-extract.py:15-73 BASE_REVISION = "5c3d80f"
+  scripts/kinds-extract.py:92-109 "vms.server/1": ("1.4", {"properties": ("version", "clientVersion", "driversPackVersion", "detectorPackVersion",
+  scripts/kinds-extract.py:147-165 "role",
+  scripts/kinds-extract.py:377-402 apply_new_fields(items, pin_fixture)
+  scripts/kinds-extract.py:450-470 ["git", "-C", str(args.consolem), "show", f"{revision}:{path}"],
+  internal/kinds/data/kinds.json:5888-5945 {
+  C/api/fixtures/one-domain.json:24167-24182 {
+  C/api/fixtures/one-domain.json:37381-37461 "journal": [
+  C0/api/fixtures/one-domain.json:13955-13964 "biometricData": {
+  C0/api/fixtures/one-domain.json:14211-14219 "biometricData": {
+  C/api/fixtures/one-domain.json:13598-13696 "text": "Человек и машина",
+  C/api/fixtures/one-domain.json:14665-14673 ]
+  C/api/fixtures/demo.json:18240-18249 "biometricData": {
+  C/api/fixtures/demo.json:73882-73905 "journal": [
+  C/api/fixtures/one-domain.json:16855-16907 "text": "Детектор",
+  C/api/fixtures/one-domain.json:17002-17009 "key": "profile.vms.edge/1",
+  C/api/TESTS.md:142 **Касса и встроенное хранилище на `one-domain`** (запросы ngp 192007Z и владельца 104800Z). Объектов `eventsrc` (`vms.pos/1`) и `storage` (`vms.edge/1`) в 
+  C/api/fixture.js:2 window.CONSOLEM_FIXTURES={"demo":{"$comment":"Эталонный набор конфигуратора: его загружает встроенный сервер (api/server.js) и бэкенд на тестовом стенде (P
+  tests/fakengp/data/embed.go:6-9 // OneDomain — снимок набора one-domain (consolem 590e3cc, api/fixtures/one-domain.json).
+  tests/fakengp/control.go:233-240 http.Error(w, "неизвестный набор", http.StatusNotFound)
+  tests/fakengp/fixture.go:247-278 type fixtureFile struct {
+  tests/fakengp/fixture.go:334-356 // Kinds — описания видов набора. Модели производителя с 0.30.0 лежат в схеме вида камеры:
+  tests/fakengp/fixture.go:434-500 if err != nil {
+  tests/fakengp/journal_fixture.go:21-88 type fixtureJournalEntry struct {
+  tests/fakengp/journal_fixture.go:117-145 func (st *Store) fixtureJournalBody(row fixtureJournalEntry, camera *eventspb.ComponentRef, node *eventspb.NodeRef) (proto.Message, eventspb.EEventType, *e
+  tests/fakengp/journal_fixture.go:203-220 }
+  internal/journal/states.go:117-152 func projectDetector(entry *Entry, ev *events.DetectorEvent) {
+  scripts/stand-fixture.py:111-130 def read_backend(backend):
+  scripts/stand-fixture.py:329-388 def build_fixture(original, units, me, stand_users=None, backend_users=None, backend_admin=None):
+  scripts/stand-fixture.py:405-428 def stale_references(original, fixture):
+  scripts/stand-fixture.py:470-478 raise Refusal(f"consolem на коммите {actual}, а api/PIN требует {expected}")
+  scripts/snapshot.sh:5-29 CONSOLEM_COMMIT=c698371
+  scripts/journal-kinds-extract.py:10-21 FIXTURE = ROOT / "tests/fakengp/data/one-domain.json"
+  scripts/kinds-extract.py:450-470 ["git", "-C", str(args.consolem), "show", f"{revision}:{path}"],
+  C/tests/api-read.js:13 const JOURNAL_SIZES = [FX.journal.length, FX.journal.length + ((FX.stand && FX.stand.journal && FX.stand.journal.count) || 0)];
+  C/tests/api-read.js:150-166 assert.eq(me.timezone, FX.timezone, "часовой пояс системы");
+  C/tests/api-read.js:298-308 test("Журнал: новые первыми, фильтр по категории", async () => {
+  C/tests/api-read.js:387-407 test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+  C/tests/api-journal.js:10-24 const SAMPLE = FX.journal.find((e) => e.text.split(" ").length >= 3) || FX.journal[0];
+  C/tests/api-devices.js:2331-2354 test("События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми", async () 
+  tests/acceptance/manifest.yaml:1873-1876 - "Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)"  # api-journal.js:53
+  tests/acceptance/manifest.yaml:2043-2045 # План 4, раздел 4.2 (В-165): журнал настоящего NGP не совпадает с набором — тесты ждут 18 или 2018 записей и ID FX.journal.
+  C/api/requests/2026-12-10-104800Z-owner-ngp-192007z-one-domain-objects-response.md:16-27 Итог: согласны, выбираем вариант 3, как w2c.
+  C/api/TESTS.md:140-142 **Тест не полагается на наш набор** (запрос ngp 204822Z). Версию объекта для `If-Match`, `expectedVersions` и `items[].version` тест читает из API (`GET /u
+  C/tests/harness.js:287-299 // Профили системы (GET /kinds) — строятся после чтения видов
+  scripts/accept.sh:90-111 # Дополнительные прогоны на своём наборе (extra_runs манифеста): стенд перезапускается с наложением.
+  C/tests/harness.js:250-285 // считается провалом. file — файл теста: ?only= отбирает и по имени теста, и по файлу (api-units).
+  C/tests/harness.js:287-339 // Профили системы (GET /kinds) — строятся после чтения видов
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:9 PASS  У каждого теста есть слой — 686 тестов
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:9 PASS  У каждого теста есть слой — 697 тестов
+  C/tests/api-devices.js:1350-1389 // С профиля vms.detector/1 1.22 (пробел CX2): neuralNet — и у детектора поз, нейросчётчика и остановившегося объекта, neuralFilter — и у нейросетевого тре
+  internal/kinds/data/kinds.json:5888-5907 {
+  C/tests/api-devices.js:1360-1389 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1360-1389 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1360-1389 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1360-1389 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1360-1389 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1392-1401 test("Файл нейросети: вид, который поле не использует, — отказа нет (neuralNet у tracker, neuralFilter без файла у neuralCounter)", async () => {
+  C/tests/api-devices.js:1403-1412 test("Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет", async (
+  C/tests/api-devices.js:1414-1423 test("Файл нейросети (1.22): схема объекта скрывает поле, которое вид не использует; у pose описание neuralNet называет standard", async () => {
+  C/tests/api-devices.js:2331-2354 test("События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми", async () 
+  tests/acceptance/manifest.yaml:1854 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWat
+  C0/tests/api-domains.js:1115-1136 test("Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличи
+  C0/tests/api-domains.js:1151-1163 test("Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк; BMP годится для водяного 
+  tests/acceptance/manifest.yaml:2016-2017 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  C/tests/api-domains.js:1115-1124 test("Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ", async () => {
+  C/tests/api-domains.js:1126-1139 test("Опции домена: шаблон экспорта (B20) — файлы фона и водяного знака: id из POST /files, тип и срок проверяются", async () => {
+  C/tests/api-domains.js:1154-1163 test("Шаблон экспорта 1.1: умолчание мест блоков — три блока в схеме вида, каждый внутри страницы; шрифты сервера — список строк", async () => {
+  C/tests/api-domains.js:1165-1169 test("Шаблон экспорта 1.1: файл BMP годится для водяного знака", async () => {
+  C/tests/api-archive.js:289 const needs = { needs: ["patchUnit", "kind:storage", "kind:camera"] };
+  C/tests/api-archive.js:336-359 test("replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", async () => {
+  tests/acceptance/manifest.yaml:2006 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "SKIP: не об
+  C/tests/api-archive.js:500-514 test("По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", async () => {
+  tests/acceptance/manifest.yaml:1735 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "тест исполняется с getSc
+  tests/acceptance/manifest.yaml:2007 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "тест исполняется с getSc
+  docs/dev-notes/работа/pin_c698371e_new_fail.out.txt:45 [known_fail] По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — без расписания: 422 NOT_SUPPORTED вместо 422
+  C/tests/api-archive.js:574-585 test("Микрофон записи: запись mic этой камеры, null — первый", async () => {
+  tests/acceptance/manifest.yaml:2023 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  C/tests/api-devices.js:203-230 test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", async () => {
+  tests/acceptance/passed-3.1.txt:46 Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  tests/acceptance/manifest.yaml:1060 - {test: "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", overrides_required: true, reason: "поиск на
+  C/tests/api-read.js:318-330 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+  tests/acceptance/ownset/p31.json:3-30 "discovery": [
+  C/tests/api-devices.js:44-46 ["Источник:", "profile:vms.pos/1"],
+  C/tests/api-devices.js:2049-2093 const posTest = (name, fn, more) => test(name, fn, { needs: ["kind:eventsrc", "implements:vms.pos/1", "patchUnit", "createUnits"].concat(more || []) });
+  C/tests/api-devices.js:2095-2110 posTest("Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений", async () => {
+  C/tests/api-devices.js:2112-2136 posTest("Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются", as
+  C/tests/api-devices.js:2138-2163 posTest("Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", async () => {
+  tests/acceptance/manifest.yaml:2053 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  C/tests/api-devices.js:2603-2614 // С профиля vms.detector/1 1.17 (пробел F233): biometricData — собирает ли детектор лиц признаки
+  internal/kinds/data/kinds.json:5888-5907 {
+  C/tests/api-edge.js:383-399 test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", async (
+  tests/acceptance/manifest.yaml:1887 - {test: "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", rea
+  C/tests/api-view.js:64-82 test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", async () => {
+  C/tests/api-view.js:84-111 test("Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", async () => {
+  tests/acceptance/manifest.yaml:2015 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  tests/acceptance/run.py:121-170 for baseline_name, baseline_status in baseline.items():
+  docs/dev-notes/работа/pin_c698371e_new_fail.out.txt:84 [known_fail] Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо — виды спанов  <- 2.1, 3.1, 3.2, 3.3, 3.4, 4
+  tests/acceptance/manifest.yaml:810 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест требует спан с fenced: true, а о
+  tests/acceptance/manifest.yaml:1002 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест требует спан с fenced: true, а о
+  tests/acceptance/manifest.yaml:1193 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест требует спан с fenced: true, а о
+  tests/acceptance/manifest.yaml:1443 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест требует спан с fenced: true, а о
+  tests/acceptance/manifest.yaml:1726 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест требует спан с fenced: true, а о
+  tests/acceptance/manifest.yaml:1998 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест требует спан с fenced: true, а о
+  C/api/requests/2026-12-10-103900Z-owner-ngp-145218z-profiles-response.md:26-36 1. **`fenced`.** Отсечённых эпох в NGP нет: бакенд отдаёт `fenced: false` у каждого куска (`internal/archview/view.go:213-215`). Проверка типов полей и про
+  C/tests/api-view.js:64-82 test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", async () => {
+  tests/fakengp/fixture.go:321-333 Stand struct {
+  tests/fakengp/fixture.go:393-399 var f fixtureFile
+  internal/standreset/kv.go:469-488 case name == "stand":
+  internal/httpapi/archive.go:148-159 var page archview.Page
+  tests/acceptance/manifest.yaml:827 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  tests/acceptance/manifest.yaml:1019 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  tests/acceptance/manifest.yaml:1210 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  tests/acceptance/manifest.yaml:1460 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  tests/acceptance/manifest.yaml:1743 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  tests/acceptance/manifest.yaml:2015 - {test: "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", until: owner, reason: "getUnitPlayback отложен (В-94)"}
+  C/api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-request.md:11-19 Набор `one-domain` не содержит `network` и `discovery`. Поэтому строки поиска мы гоняем вторым прогоном тестов на своём наборе: это `one-domain` с наложени
+  C/api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-response.md:14-16 Ответ от 2026-12-14, UTC (Maxim Kabenin).
+  C0/tests/api-read.js:318-328 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+  tests/acceptance/manifest.yaml:879-886 # Не обязательны на своём наборе (A10, 2026-12-06): api-read.js:237 — итог и порядок находок совпадают, но тест
+  tests/acceptance/manifest.yaml:1033 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:1224 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:1474 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:1757 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:2029 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:899-902 required:
+  tests/acceptance/manifest.yaml:1060 - {test: "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", overrides_required: true, reason: "поиск на
+  tests/acceptance/manifest.yaml:1260 - {test: "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", overrides_required: true, reason: "поиск на
+  tests/acceptance/manifest.yaml:1510 - {test: "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", overrides_required: true, reason: "поиск на
+  tests/acceptance/manifest.yaml:1793 - {test: "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", overrides_required: true, reason: "поиск на
+  tests/acceptance/manifest.yaml:2069 - {test: "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", overrides_required: true, reason: "поиск на
+  C/tests/api-devices.js:211-230 const res = await env.call("POST", `/units/${did}/discovery`);
+  tests/acceptance/passed-4.txt:87-89 Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска; с 0.54.0 поле необязательно
+  tests/scenarios/discovery_test.go:244-266 // Ход узла держит другой читатель (клиент AxxonNext): сторож NGP не срабатывает, DELETE за ≤5 с
+  C/tests/api-devices.js:232-262 test("Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422", async () => {
+  C/tests/api-pages.js:577-596 test("Поиск в сети: страницы у candidates", async () => {
+  tests/acceptance/manifest.yaml:879-902 # Не обязательны на своём наборе (A10, 2026-12-06): api-read.js:237 — итог и порядок находок совпадают, но тест
+  tests/acceptance/manifest.yaml:1034-1035 - {test: "Добавить из найденного: строка уходит из итога поиска, MAC — из находки", until: owner, reason: "discovery и network набора one-domain пусты (C/a
+  tests/acceptance/manifest.yaml:1061 - {test: "Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422", overrides_required: true, reason:
+  tests/acceptance/manifest.yaml:2030-2031 - {test: "Добавить из найденного: строка уходит из итога поиска, MAC — из находки", until: owner, reason: "discovery и network набора one-domain пусты (C/a
+  tests/acceptance/manifest.yaml:2070 - {test: "Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422", overrides_required: true, reason:
+  tests/acceptance/manifest.yaml:1873-1876 - "Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)"  # api-journal.js:53
+  tests/acceptance/manifest.yaml:2043-2045 # План 4, раздел 4.2 (В-165): журнал настоящего NGP не совпадает с набором — тесты ждут 18 или 2018 записей и ID FX.journal.
+  tests/acceptance/passed-4.txt:27-28 Журнал: новые первыми, фильтр по категории
+  C/tests/api-read.js:298-308 test("Журнал: новые первыми, фильтр по категории", async () => {
+  C/tests/api-read.js:387-407 test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+  tests/acceptance/manifest.yaml:1897 - {test: "Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", until: owner, reason: "В-172: тест ждёт lastLoginDate,
+  docs/dev-notes/работа/pin_c698371e_new_fail.out.txt:6 [known_fail] Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки — дата последнего входа: null вместо 45  <- 4
+  C/tests/api-read.js:155-167 test("Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", async () => {
+  tests/acceptance/manifest.yaml:818-820 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "требует lis
+  tests/acceptance/manifest.yaml:1010-1012 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "требует lis
+  tests/acceptance/manifest.yaml:1201-1203 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "требует lis
+  tests/acceptance/manifest.yaml:1451-1453 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "требует lis
+  tests/acceptance/manifest.yaml:1734-1736 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "требует lis
+  tests/acceptance/manifest.yaml:2006-2008 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "SKIP: не об
+  internal/kinds/data/kinds.json:5934-5944 "id": "vms.edge/1",
+  tests/acceptance/manifest.yaml:819 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "требует listJournal, рас
+  tests/acceptance/manifest.yaml:1011 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "требует listJournal, рас
+  tests/acceptance/manifest.yaml:1202 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "требует listJournal, рас
+  tests/acceptance/manifest.yaml:1452 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "требует listJournal, рас
+  tests/acceptance/manifest.yaml:1735 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "тест исполняется с getSc
+  tests/acceptance/manifest.yaml:2007 - {test: "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", until: owner, reason: "тест исполняется с getSc
+  docs/dev-notes/работа/pin_c698371e_new_fail.out.txt:45 [known_fail] По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — без расписания: 422 NOT_SUPPORTED вместо 422
+  docs/dev-notes/работа/pin_c698371e_new_fail.out.txt:135 [нет] По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — без расписания: 422 NOT_SUPPORTED вместо 422 VALIDA
+  tests/acceptance/manifest.yaml:835 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  tests/acceptance/manifest.yaml:1027 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  tests/acceptance/manifest.yaml:1218 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  tests/acceptance/manifest.yaml:1468 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  tests/acceptance/manifest.yaml:1751 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  tests/acceptance/manifest.yaml:2023 - {test: "Микрофон записи: запись mic этой камеры, null — первый", until: owner, reason: "minDepthDays, audioDeviceId, alarmArchiveId без источника в NGP н
+  tests/acceptance/manifest.yaml:828-829 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  tests/acceptance/manifest.yaml:1020-1021 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  tests/acceptance/manifest.yaml:1211-1212 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  tests/acceptance/manifest.yaml:1461-1462 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  tests/acceptance/manifest.yaml:1744-1745 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  tests/acceptance/manifest.yaml:2016-2017 - {test: "Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и на
+  tests/acceptance/manifest.yaml:714-724 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  tests/acceptance/manifest.yaml:906-916 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  tests/acceptance/manifest.yaml:1097-1107 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  tests/acceptance/manifest.yaml:1329-1339 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  tests/acceptance/manifest.yaml:1611-1621 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  tests/acceptance/manifest.yaml:1880-1890 - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:s
+  tests/acceptance/manifest.yaml:849 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  tests/acceptance/manifest.yaml:1044 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  tests/acceptance/manifest.yaml:1244 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  tests/acceptance/manifest.yaml:1494 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  tests/acceptance/manifest.yaml:1777 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  tests/acceptance/manifest.yaml:2053 - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", overrides_required: true, reason: "источника кассы на
+  docs/dev-notes/приёмка-пин-c698371e-находки.md:47-64 ## 4. Открытое
+  tests/acceptance/manifest.yaml:1838 baseline: docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt
+  docs/dev-notes/работа/simulate_caps_rebaseline_07362540.py:52-73 def args_of(old):
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:1-3 # simulate_caps.py: consolem /tmp/consolem-c698371e-cqo8esmp/consolem rev=c698371e; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTre
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:1-3 # simulate_caps.py: consolem /tmp/consolem-e14a3f17-qafxjvw6/consolem rev=e14a3f17; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTre
+  docs/dev-notes/работа/simulate_caps.p4-plan.c698371e.out.txt:295-316 SKIP  [vms.camera/1] Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка — система не умеет: kind:eventsrc, implements:vms
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:299-327 SKIP  [vms.acs/1] Единица СКУД: шаблон из unitOptions, адрес path, правка model — 422; в папку нельзя; родитель — acfa, камера, ipsrv — профиль vms.acs/1 о
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:9 PASS  У каждого теста есть слой — 697 тестов
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:138-144 PASS  [vms.domain.export/1] Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; неизвестный файл фона — отказ
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:267-274 SKIP  [vms.detector/1] Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет — си
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:316 SKIP  [vms.detector/1] События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые пе
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:708 PASS  Ответы соответствуют openapi.json — 7198 ответов и сообщений потока
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:30 FAIL  [vms.discovery/1] Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle — TypeError: Cannot read properties of undefine
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:206 SKIP  [vms.camera/1] Микрофон записи: запись mic этой камеры, null — первый — нужна камера с двумя микрофонами
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:222 FAIL  [vms.discovery/1] Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка — начат; находка, если уже есть
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:432-439 SKIP  [механизм] Реле: команда output с state и pulseMs; без state — 422, field=/params/state; команды нет у вида — 404 — система не умеет: kind:relay
+  C/tests/harness.js:19-32 const spec = window.CONSOLEM_OPENAPI;
+  C/tests/harness.js:261-292 function test(name, fn, opts) {
+  C/tests/api.html:1-30 <!doctype html>
+  tests/acceptance/run.py:216-242 # Дополнительный прогон (план 3.1, раздел 4.4, В-121): те же тесты consolem на своём наборе.
+  tests/acceptance/run.py:354-363 def page_html(tests, base):
+  C/tools/check_stand.py:32-48 
+  tests/acceptance/run.py:342-351 def _load_check_stand(api, tests):
+  tests/acceptance/run.py:404-431 def run_page(check_stand, page_url, stand, report):
+  tests/acceptance/run.py:583-599 check_stand = _load_check_stand(api, tests)
+  C/tools/serve_api.mjs:42-52 for (const name of ["xl"]) {
+  C/tools/serve_api.mjs:84-125 // запуска: самопроверка сбрасывает стенд на свои наборы, а в конце возвращает этот
+  scripts/accept.sh:79-104 set +e
+  docs/dev-notes/работа/simulate_caps.py:308-342 node = subprocess.Popen(["node", os.path.join(ROOT, "tools/serve_api.mjs"), str(UP), "--fixture", A.fixture], cwd=ROOT,
+  C/tests/api-devices.js:2331-2354 test("События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми", async () 
+  internal/journal/states.go:117-152 func projectDetector(entry *Entry, ev *events.DetectorEvent) {
+  tests/fakengp/journal_fixture.go:117-145 func (st *Store) fixtureJournalBody(row fixtureJournalEntry, camera *eventspb.ComponentRef, node *eventspb.NodeRef) (proto.Message, eventspb.EEventType, *e
+  C/tests/api-view.js:64-82 test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", async () => {
+  internal/standreset/kv.go:469-488 case name == "stand":
+  C/tests/api-read.js:318-330 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+  C/tests/api-edge.js:41-71 test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+  C/api/TESTS.md:140-142 **Тест не полагается на наш набор** (запрос ngp 204822Z). Версию объекта для `If-Match`, `expectedVersions` и `items[].version` тест читает из API (`GET /u
+  C/api/openapi.json:20484-20489 "gaps": {
+  C/tests/api-devices.js:203-225 test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", async () => {
+  C/tests/api-devices.js:2138-2163 posTest("Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", async () => {
+  internal/discovery/service.go:63-85 s.primeStarted(doc)
+  C/api/requests/2026-12-10-104800Z-owner-ngp-192007z-one-domain-objects-response.md:18-27 1–2. **Касса и встроенное хранилище в `one-domain`.** Не настаиваем. Эти виды у нас появляются только вместе с устройством, и общий набор не обязан их держ
+  C/tests/api-read.js:387-407 test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+  C/api/server.js:740-744 const journalAbout = (e, id) => {
+  internal/journal/reader.go:660-663 // Прямая связь детектора или потока с камерой хранится в ParentID.
+  C/api/openapi.json:2990 "description": "Объект (uid): записи о нём, его детях, его камере и источниках событий с ней. С 0.8.0 — несколько через запятую (ИЛИ); точное совпадение — 
+  internal/journal/project.go:78-84 entry.DeviceID = ctx.resolve(entry.AccessPoint)
+  internal/journal/states.go:117-152 func projectDetector(entry *Entry, ev *events.DetectorEvent) {
+  ../ngp.axxon/BL/NativeBL/EventTransform.cpp:735-757 
+  C/api/BACKEND.md:154 - **События детекторов** (`vms.detector/1` 1.10, пробелы C22, D3, F230). Вид `det` объявляет событие `det.triggered` (с концом) с параметром `event` — кодо
+Опор 33, ссылок 363
+Расхождений 0
