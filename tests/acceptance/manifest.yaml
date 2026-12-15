@@ -154,9 +154,9 @@ operations:
   patchAccessPolicy: {prototype: "3.2", status: planned}
   unlockAccessUser: {prototype: "3.2", status: planned}
   testPutKind: {status: test-support}
-  listAccessKeys: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; шлюз потоков — решение владельца (прототип 3.6)"}
-  createAccessKey: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; шлюз потоков — решение владельца (прототип 3.6)"}
-  revokeAccessKey: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; шлюз потоков — решение владельца (прототип 3.6)"}
+  listAccessKeys: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; К-57 (решение 2026-12-15): ключ проверяет RTSP-сервер NGP — правка на этапе 5, до неё не объявляем"}
+  createAccessKey: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; К-57 (решение 2026-12-15): ключ проверяет RTSP-сервер NGP — правка на этапе 5, до неё не объявляем"}
+  revokeAccessKey: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; К-57 (решение 2026-12-15): ключ проверяет RTSP-сервер NGP — правка на этапе 5, до неё не объявляем"}
   requestLicenseActivation: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
   getLicenseKeyFile: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
   getFileLink: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
