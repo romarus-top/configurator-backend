@@ -1,6 +1,6 @@
-# ссылки consolem — e14a3f1
+# ссылки consolem — 5f6ebe4
 # Манифест приёмки (ADR-004). Список operations получен скриптом из api/openapi.json.
-pins: {consolem: "e14a3f1", ngp: 034b26a545}
+pins: {consolem: "5f6ebe4", ngp: 034b26a545}
 run: {fixture: one-domain, clock: real}
 operations:
   getMe: {prototype: "0.0", status: declared}
