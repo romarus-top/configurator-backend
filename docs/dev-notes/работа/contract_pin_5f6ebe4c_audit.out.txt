@@ -1,0 +1,1020 @@
+запросы: 37, {'M': 22, 'A': 15}
+  M api/requests/2026-12-01-145218Z-ngp-2.1-archive-export-request.md
+  M api/requests/2026-12-01-145218Z-ngp-2.1-archive-export-response.md
+  M api/requests/2026-12-01-192007Z-ngp-pos-source-fixture-request.md
+  M api/requests/2026-12-01-192007Z-ngp-pos-source-fixture-response.md
+  M api/requests/2026-12-02-175609Z-ngp-edge-gaps-unknown-request.md
+  M api/requests/2026-12-02-175609Z-ngp-edge-gaps-unknown-response.md
+  M api/requests/2026-12-05-115658Z-ngp-stop-discovery-other-client-request.md
+  M api/requests/2026-12-05-115658Z-ngp-stop-discovery-other-client-response.md
+  M api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-request.md
+  M api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-response.md
+  M api/requests/2026-12-12-181925Z-owner-w2c-archive-scan-watch-request.md
+  A api/requests/2026-12-12-181925Z-owner-w2c-archive-scan-watch-response.md
+  M api/requests/2026-12-12-213953Z-ngp-journal-export-without-search-request.md
+  A api/requests/2026-12-12-213953Z-ngp-journal-export-without-search-response.md
+  M api/requests/2026-12-13-165526Z-w2c-detector-archive-eval-response.md
+  M api/requests/2026-12-13-172800Z-ngp-journal-503-stale-list-request.md
+  A api/requests/2026-12-13-172800Z-ngp-journal-503-stale-list-response.md
+  M api/requests/2026-12-13-180324Z-owner-w2c-archive-passes-request.md
+  M api/requests/2026-12-13-180324Z-owner-w2c-archive-passes-response.md
+  M api/requests/2026-12-13-181909Z-ngp-journal-unavailable-test-request.md
+  A api/requests/2026-12-13-181909Z-ngp-journal-unavailable-test-response.md
+  M api/requests/2026-12-13-184405Z-owner-w2c-go-gates-request.md
+  A api/requests/2026-12-13-184405Z-owner-w2c-go-gates-response.md
+  M api/requests/2026-12-14-095733Z-mockup-detector-defaults-readonly-done-request.md
+  A api/requests/2026-12-14-095733Z-mockup-detector-defaults-readonly-done-response.md
+  M api/requests/2026-12-14-102327Z-mockup-edge-gaps-discovery-busy-done-request.md
+  A api/requests/2026-12-14-102327Z-mockup-edge-gaps-discovery-busy-done-response.md
+  M api/requests/2026-12-14-115114Z-mockup-detector-neural-kinds-done-request.md
+  A api/requests/2026-12-14-115114Z-mockup-detector-neural-kinds-done-response.md
+  A api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-request.md
+  A api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-response.md
+  A api/requests/2026-12-14-162859Z-mockup-detector-kinds-props-done-request.md
+  A api/requests/2026-12-14-162859Z-mockup-detector-kinds-props-done-response.md
+  A api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md
+  A api/requests/2026-12-14-201400Z-w2c-work-steps-tasks-llm-accounts-request.md
+  A api/requests/2026-12-15-080023Z-ngp-edge-history-needs-request.md
+  M api/requests/README.md
+тесты: 3, {'M': 3}
+  M tests/api-archive.js
+  M tests/api-devices.js
+  M tests/api-journal.js
+React: 64, {'M': 45, 'A': 19}
+  M webui/src/cards/vms.camera/copy/CopyDetectors.tsx
+  M webui/src/cards/vms.camera/copy/CopyDialog.tsx
+  M webui/src/cards/vms.camera/copy/CopyPlan.tsx
+  M webui/src/cards/vms.camera/copy/CopyWindow.tsx
+  M webui/src/cards/vms.camera/copy/copy.test.ts
+  M webui/src/cards/vms.camera/copy/copy.ts
+  A webui/src/cards/vms.camera/copy/detectorCopy.test.ts
+  A webui/src/cards/vms.camera/copy/detectorCopy.ts
+  M webui/src/cards/vms.camera/copy/useCopySteps.ts
+  A webui/src/cards/vms.camera/copy/useDetectorCopy.ts
+  M webui/src/cards/vms.detector/DetectorWindow.tsx
+  A webui/src/cards/vms.detector/Fires.tsx
+  M webui/src/cards/vms.detector/MainFields.tsx
+  M webui/src/cards/vms.detector/NeuralSection.tsx
+  M webui/src/cards/vms.detector/Panel.tsx
+  M webui/src/cards/vms.detector/Recognition.tsx
+  M webui/src/cards/vms.detector/RulesTab.tsx
+  M webui/src/cards/vms.detector/index.ts
+  A webui/src/cards/vms.detector/kinds/FaceFields.tsx
+  A webui/src/cards/vms.detector/kinds/KindBody.tsx
+  A webui/src/cards/vms.detector/kinds/KindField.tsx
+  A webui/src/cards/vms.detector/kinds/PlanValues.tsx
+  A webui/src/cards/vms.detector/kinds/PpeNets.tsx
+  A webui/src/cards/vms.detector/kinds/Processor.tsx
+  A webui/src/cards/vms.detector/kinds/ScanWindow.tsx
+  A webui/src/cards/vms.detector/kinds/table.ts
+  A webui/src/cards/vms.detector/kinds/useKind.ts
+  M webui/src/core/api/gen/contract.schemas.ts
+  M webui/src/core/api/gen/contract.ts
+  M webui/src/core/api/gen/profiles.schemas.ts
+  M webui/src/core/api/request.test.ts
+  M webui/src/core/api/request.ts
+  M webui/src/core/api/send.ts
+  M webui/src/core/api/status.ts
+  M webui/src/form/Field.tsx
+  M webui/src/form/StateCard.tsx
+  M webui/src/form/add/useDiscovery.ts
+  M webui/src/form/detectors/MetaSections.tsx
+  M webui/src/form/detectors/ZoneSection.tsx
+  M webui/src/form/detectors/wizard/DetectorWizard.tsx
+  M webui/src/form/detectors/wizard/KindForm.tsx
+  M webui/src/form/detectors/wizard/RuleStep.tsx
+  M webui/src/form/detectors/wizard/draft.ts
+  A webui/src/form/detectors/wizard/eventPick.test.ts
+  A webui/src/form/detectors/wizard/eventPick.ts
+  M webui/src/form/detectors/wizard/groups.ts
+  M webui/src/form/detectors/wizard/kindFields.ts
+  A webui/src/form/detectors/wizard/useCheck.ts
+  M webui/src/form/detectors/wizard/useCreate.ts
+  M webui/src/form/detectors/wizard/usePlan.ts
+  M webui/src/form/detectors/wizard/words.json
+  M webui/src/form/detectors/zoneMode.ts
+  M webui/src/form/service/AddService.tsx
+  A webui/src/form/service/RecognizerFields.tsx
+  A webui/src/form/service/recognizer.test.ts
+  A webui/src/form/service/recognizer.ts
+  M webui/src/form/service/useCreate.ts
+  M webui/src/form/service/wizard.ts
+  M webui/src/form/storage/useFound.ts
+  M webui/src/rtl.css
+  M webui/src/sections/journal/Journal.tsx
+  M webui/src/shell/ConnectionNotes.tsx
+  M webui/src/tree/detectors/DetectorsPage.tsx
+  M webui/src/ui/toasts.ts
+профили: 2, {'M': 2}
+  M api/profiles/vms.detector.json
+  M api/profiles/vms.detector.md
+  api/openapi.json: изменён
+  api/openapi.js: изменён
+  api/fixture.js: изменён
+  api/BACKEND.md: изменён
+  api/README.md: изменён
+  api/TESTS.md: изменён
+  api/profiles.js: изменён
+  api/server.js: изменён
+  tools/check_api.py: изменён
+  tools/layers.py: изменён
+  tools/profile_fixture.py: изменён
+  tools/cards_api.json: изменён
+  tools/cards.allow.json: изменён
+  tests/harness.js: без дельты
+  tests/api.html: без дельты
+  tools/check_stand.py: без дельты
+  tools/serve_api.mjs: без дельты
+  tests/api-edge.js: без дельты
+Ответы 080023Z на пине: 0
+OpenAPI 0.82.0 → 0.84.0
+2	2	api/fixture.js
+1	1	api/openapi.js
+5217	3431	api/openapi.json
+Множество путей: 112 → 122; добавлено 10, снято 0, изменено 0
+  e14a3f17: служебных 8
+  5f6ebe4c: служебных 8
+paths: 147 → 161; добавлено 14, снято 0, изменено 4
+  + compareArchivePasses: GET /archive-passes/{id}/compare tags=['storage']
+  + continueArchiveScan: POST /archive-scans/{id}/continue tags=['storage']
+  + createArchivePass: POST /archive-passes tags=['storage']
+  + createArchivePassFrameLinks: POST /archive-passes/{id}/frame-links tags=['storage']
+  + createArchivePassMiss: POST /archive-passes/{id}/misses tags=['storage']
+  + deleteArchivePass: DELETE /archive-passes/{id} tags=['storage']
+  + deleteArchivePassMiss: DELETE /archive-passes/{id}/misses/{missId} tags=['storage']
+  + deleteArchivePassVerdict: DELETE /archive-passes/{id}/verdicts/{hitId} tags=['storage']
+  + getArchivePass: GET /archive-passes/{id} tags=['storage']
+  + listArchivePassHits: GET /archive-passes/{id}/hits tags=['storage']
+  + listArchivePassMisses: GET /archive-passes/{id}/misses tags=['storage']
+  + listArchivePassVerdicts: GET /archive-passes/{id}/verdicts tags=['storage']
+  + listArchivePasses: GET /archive-passes tags=['storage']
+  + putArchivePassVerdict: PUT /archive-passes/{id}/verdicts/{hitId} tags=['storage']
+  ~ assistTurn: POST /assist/turns tags=['assist'] поля=['description']
+  ~ createArchiveScan: POST /archive-scans tags=['storage'] поля=['description']
+  ~ deleteArchiveScan: DELETE /archive-scans/{id} tags=['storage'] поля=['description']
+  ~ testPartial: POST /test/partial tags=['test-support'] поля=['description']
+schemas: 224 → 235; добавлено 11, снято 0, изменено 4
+  + ArchivePass: required=['id', 'deviceId', 'source', 'from', 'to', 'covered', 'coveredSec', 'state', 'counts', 'createdBy', 'createdAt', 'version']; свойства=['id', 'deviceId', 'archiveId', 'source', 'scanId', 'detectorUid', 'basedOn', 'detector', 'carryFrom', 'name', 'from', 'to', 'covered', 'coveredSec', 'state', 'stopReason', 'maxEvents', 'partial', 'why', 'counts', 'createdBy', 'createdAt', 'version']
+  + ArchivePassCompare: required=['id', 'with', 'common', 'commonSec', 'counts', 'items']; свойства=['id', 'with', 'common', 'commonSec', 'counts', 'items', 'nextCursor', 'total']
+  + ArchivePassCreate: required=['basedOn']; свойства=['basedOn', 'name', 'carryFrom']
+  + ArchivePassFrameLink: required=['hitId']; свойства=['hitId', 'url', 'expiresAt', 'code']
+  + ArchivePassFrameLinks: required=['hitIds']; свойства=['hitIds']
+  + ArchivePassHit: required=['id', 'at', 'event', 'counted']; свойства=['id', 'at', 'to', 'event', 'counted', 'objects', 'trackId', 'dwellSec', 'vlmVerdict', 'vlmReason', 'ruleLabel']
+  + ArchivePassMatch: required=['kind', 'at']; свойства=['kind', 'at', 'hitId', 'withHitId', 'dtSec', 'iou', 'verdict', 'withVerdict']
+  + ArchivePassMiss: required=['id', 'at', 'by', 'markedAt']; свойства=['id', 'at', 'to', 'label', 'bbox', 'note', 'by', 'markedAt', 'carried']
+  + ArchivePassMissCreate: required=['at']; свойства=['at', 'to', 'label', 'bbox', 'note']
+  + ArchivePassVerdict: required=['hitId', 'at', 'counted', 'verdict', 'by', 'markedAt']; свойства=['hitId', 'at', 'counted', 'verdict', 'note', 'by', 'markedAt', 'carried']
+  + ArchivePassVerdictPut: required=['verdict']; свойства=['verdict', 'note']
+  ArchiveScan properties: 13 → 20; добавлено 7, снято 0, изменено 0
+  ~ ArchiveScan: required=['id', 'deviceId', 'archiveId', 'detectorKind', 'from', 'to', 'alarms', 'labels', 'state', 'result', 'version']; свойства=['id', 'deviceId', 'archiveId', 'detectorKind', 'from', 'to', 'params', 'mask', 'alarms', 'labels', 'state', 'result', 'localOnly', 'maxEvents', 'recordRejected', 'settings', 'detectorUid', 'passId', 'createdBy', 'version']
+      +['createdBy', 'detectorUid', 'localOnly', 'maxEvents', 'passId', 'recordRejected', 'settings'] -[] ~[]
+  ArchiveScanCreate properties: 9 → 14; добавлено 5, снято 0, изменено 0
+  ~ ArchiveScanCreate: required=['deviceId', 'archiveId', 'detectorKind', 'from', 'to']; свойства=['deviceId', 'archiveId', 'detectorKind', 'from', 'to', 'params', 'mask', 'alarms', 'labels', 'localOnly', 'maxEvents', 'recordRejected', 'settings', 'detectorUid']
+      +['detectorUid', 'localOnly', 'maxEvents', 'recordRejected', 'settings'] -[] ~[]
+  ArchiveScanResult properties: 6 → 8; добавлено 2, снято 0, изменено 2
+  ~ ArchiveScanResult: required=['end', 'covered', 'asked', 'events']; свойства=['end', 'covered', 'asked', 'events', 'partial', 'why', 'stopReason', 'rejected']
+      +['rejected', 'stopReason'] -[] ~['covered', 'events']
+  AssistTurnRequest properties: 5 → 6; добавлено 1, снято 0, изменено 0
+  ~ AssistTurnRequest: required=['text']; свойства=['text', 'context', 'secrets', 'world', 'fileIds', 'passIds']
+      +['passIds'] -[] ~[]
+Прочие секции OpenAPI: ['info']
+Прочие компоненты OpenAPI: []
+  Общая схема JournalEvent: совпадает=True; required=['id', 'at', 'category', 'text', 'actor']
+  Общая схема Unit: совпадает=True; required=['uid', 'kind', 'name', 'parentId', 'version', 'properties']
+  Общая схема UnitKind: совпадает=True; required=['kind', 'label', 'parents', 'schema']
+  Общая схема Capabilities: совпадает=True; required=['operations', 'features', 'sections']
+  Общая схема StreamMessage: совпадает=True; required=['id', 'type', 'at']
+  Манифест: отсутствует 14 операций из нового OpenAPI; лишних 0
+Набор one-domain
+  kinds, записи: 20 → 20; добавлено 0, снято 0, изменено 1
+    ~ kinds/det/schema/allOf: [{"properties":{"detectorKind":{"x-ui-group":{"key":"group.det.main","text":"Основные","lang":"ru"},"x-ui-order":0,"description":""},"builtin":{"x-ui-group":{"k → [{"properties":{"detectorKind":{"x-ui-group":{"key":"group.det.main","text":"Основные","lang":"ru"},"x-ui-order":0,"description":""},"builtin":{"x-ui-group":{"k
+    ~ kinds/det/schema/properties/neuralNet/description: "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, s → "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, s
+    ~ kinds/det/schema/properties/neuralNet/properties/standard/description: "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается" → "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается. С профиля 1.23 у не
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopLarge
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopMedium
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopNano
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleLarge
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleMedium
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleNano
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopLarge = {"key":"enum.neuralStandard.personTopLarge","text":"Человек сверху, Large","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopMedium = {"key":"enum.neuralStandard.personTopMedium","text":"Человек сверху, Medium","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopNano = {"key":"enum.neuralStandard.personTopNano","text":"Человек сверху, Nano","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleLarge = {"key":"enum.neuralStandard.personVehicleLarge","text":"Человек и машина, Large","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleMedium = {"key":"enum.neuralStandard.personVehicleMedium","text":"Человек и машина, Medium","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleNano = {"key":"enum.neuralStandard.personVehicleNano","text":"Человек и машина, Nano","lang":"ru"}
+  profiles, записи: 27 → 27; добавлено 0, снято 0, изменено 1
+    ~ profiles/vms.detector/1/version: "1.22" → "1.24"
+    + reference/capabilities/operations: compareArchivePasses
+    + reference/capabilities/operations: continueArchiveScan
+    + reference/capabilities/operations: createArchivePass
+    + reference/capabilities/operations: createArchivePassFrameLinks
+    + reference/capabilities/operations: createArchivePassMiss
+    + reference/capabilities/operations: deleteArchivePass
+    + reference/capabilities/operations: deleteArchivePassMiss
+    + reference/capabilities/operations: deleteArchivePassVerdict
+    + reference/capabilities/operations: getArchivePass
+    + reference/capabilities/operations: listArchivePassHits
+    + reference/capabilities/operations: listArchivePassMisses
+    + reference/capabilities/operations: listArchivePassVerdicts
+    + reference/capabilities/operations: listArchivePasses
+    + reference/capabilities/operations: putArchivePassVerdict
+  e14a3f17: units=358, det=21, storage=0, recognizer.ext=0, journal=23, discovery=0, network=0, capturedAt=2026-10-29T09:00:00Z
+  5f6ebe4c: units=358, det=21, storage=0, recognizer.ext=0, journal=23, discovery=0, network=0, capturedAt=2026-10-29T09:00:00Z
+  Модель CSV на c0000004-0000-4000-8000-000000000000: сброс 2026-12-15T10:00:00.123456+00:00, JSON 2026-12-14T18:47:00.123456+00:00, точность CSV 2026-12-14T18:47:00+00:00, разница по Date.parse 123 мс
+  openapi_sha256=f26e2be4be4138eae7453b311565fb9c2e197921215cc69f13fc57e0607e33e5
+  fixture_sha256=30cfba8cb78e626e379cde0ff39bd8dd88126c3d7f7999ed55d88cfe6d4a4a44
+  reference_sha256=328e720856601f628f1b7e85b8dddf3a9bf19bef225f5d17fcb1fe77cedd4777
+  reference: изменён; старый sha256=7d528c8096c509ab1b72b10aba1d5fcf0ddfa4fa4c10dbe1220328c1b5be0e1a
+Набор demo
+  kinds, записи: 46 → 46; добавлено 0, снято 0, изменено 1
+    ~ kinds/det/schema/allOf: [{"properties":{"detectorKind":{"x-ui-group":{"key":"group.det.main","text":"Основные","lang":"ru"},"x-ui-order":0,"description":""},"analyticsKind":{"x-ui-grou → [{"properties":{"detectorKind":{"x-ui-group":{"key":"group.det.main","text":"Основные","lang":"ru"},"x-ui-order":0,"description":""},"analyticsKind":{"x-ui-grou
+    + kinds/det/schema/properties/alarmCount = {"x-label":{"key":"field.alarmCount","text":"Объектов для сработки","lang":"ru"},"type":"integer","minimum":0,"maximum":100,"default":5,"description":"С профиля
+    ~ kinds/det/schema/properties/analysisFps/description: "С профиля vms.detector/1 1.4. Детектор движения и трекеры: сколько кадров в секунду детектор разбирает. Больше — точнее для быстрых объектов, но нагрузка на се → "С профиля vms.detector/1 1.4. Детектор движения и трекеры: сколько кадров в секунду детектор разбирает. Больше — точнее для быстрых объектов, но нагрузка на се
+    ~ kinds/det/schema/properties/analysisFps/minimum: 0.1 → 0.016
+    + kinds/det/schema/properties/analysisSensitivity = {"x-label":{"key":"field.analysisSensitivity","text":"Чувствительность","lang":"ru"},"type":"number","minimum":0,"maximum":100,"description":"С профиля vms.dete
+    ~ kinds/det/schema/properties/analyticsKind/x-events/neural, порядок: ["object.attributes","neural.triggered","neural.similar","object.presence"] → ["neural.triggered","object.attributes","neural.similar","object.presence"]
+    + kinds/det/schema/properties/codeType = {"x-label":{"key":"field.codeType","text":"Тип кода","lang":"ru"},"type":"string","enum":["aztec","dataMatrix","pdf417","qr","linear"],"x-enum-labels":{"aztec":
+    + kinds/det/schema/properties/colorOnly = {"x-label":{"key":"field.colorOnly","text":"Искать только по цвету","lang":"ru"},"type":"boolean","default":false,"description":"С профиля vms.detector/1 1.23. 
+    + kinds/det/schema/properties/colorThreshold = {"x-label":{"key":"field.colorThreshold","text":"Порог цвета","lang":"ru"},"type":"number","minimum":1,"maximum":100,"x-ui-unit":"%","default":30,"description":
+    + kinds/det/schema/properties/confirmFrames = {"x-label":{"key":"field.confirmFrames","text":"Измерений подряд до сработки","lang":"ru"},"type":"integer","minimum":1,"maximum":20,"default":3,"description":"
+    + kinds/det/schema/properties/countTrigger = {"x-label":{"key":"field.countTrigger","text":"Когда срабатывать","lang":"ru"},"type":"string","enum":["gte","lte","change"],"x-enum-labels":{"gte":{"key":"enum
+    + kinds/det/schema/properties/distanceSensitivity = {"x-label":{"key":"field.distanceSensitivity","text":"Чувствительность к расстоянию между людьми","lang":"ru"},"type":"integer","minimum":0,"maximum":100,"defau
+    + kinds/det/schema/properties/fightThreshold = {"x-label":{"key":"field.fightThreshold","text":"Порог драки","lang":"ru"},"type":"integer","minimum":1,"maximum":100,"x-ui-unit":"%","default":50,"description"
+    + kinds/det/schema/properties/fireTarget = {"x-label":{"key":"field.fireTarget","text":"Что искать","lang":"ru"},"type":"string","enum":["both","fire","smoke"],"x-enum-labels":{"both":{"key":"enum.fireTa
+    ~ kinds/det/schema/properties/frameWidth/description: "С профиля vms.detector/1 1.4. Детектор движения и трекеры: ширина кадра в пикселях, до которой сервер сжимает кадр перед анализом; высота — по пропорции кадра. → "С профиля vms.detector/1 1.4. Детектор движения и трекеры: ширина кадра в пикселях, до которой сервер сжимает кадр перед анализом; высота — по пропорции кадра.
+    ~ kinds/det/schema/properties/frameWidth/enum: [0,640,1280,1920] → [0,640,960,1280,1920,2560,3840,5120,7680,15360]
+    + kinds/det/schema/properties/gapFrames = {"x-label":{"key":"field.gapFrames","text":"Кадров между обнаружениями","lang":"ru"},"type":"integer","minimum":1,"maximum":10000,"default":7,"description":"С п
+    + kinds/det/schema/properties/ignoreMonochrome = {"x-label":{"key":"field.ignoreMonochrome","text":"Не реагировать на чёрно-белое изображение","lang":"ru"},"type":"boolean","default":false,"description":"С про
+    + kinds/det/schema/properties/keyFramesOnly = {"x-label":{"key":"field.keyFramesOnly","text":"Разбирать только ключевые кадры","lang":"ru"},"type":"boolean","default":true,"description":"С профиля vms.detec
+    + kinds/det/schema/properties/lostFrames = {"x-label":{"key":"field.lostFrames","text":"Кадров без обнаружения","lang":"ru"},"type":"integer","minimum":1,"maximum":10000,"default":18,"description":"С про
+    + kinds/det/schema/properties/minDetections = {"x-label":{"key":"field.minDetections","text":"Обнаружений до трека","lang":"ru"},"type":"integer","minimum":1,"maximum":10000,"default":1,"description":"С про
+    + kinds/det/schema/properties/minPersonSize = {"x-label":{"key":"field.minPersonSize","text":"Наименьший размер человека","lang":"ru"},"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","mini
+    ~ kinds/det/schema/properties/neuralNet/description: "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, s → "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, s
+    ~ kinds/det/schema/properties/neuralNet/properties/standard/description: "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается" → "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается. С профиля 1.23 у не
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopLarge
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopMedium
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopNano
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleLarge
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleMedium
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleNano
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopLarge = {"key":"enum.neuralStandard.personTopLarge","text":"Человек сверху, Large","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopMedium = {"key":"enum.neuralStandard.personTopMedium","text":"Человек сверху, Medium","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopNano = {"key":"enum.neuralStandard.personTopNano","text":"Человек сверху, Nano","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleLarge = {"key":"enum.neuralStandard.personVehicleLarge","text":"Человек и машина, Large","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleMedium = {"key":"enum.neuralStandard.personVehicleMedium","text":"Человек и машина, Medium","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleNano = {"key":"enum.neuralStandard.personVehicleNano","text":"Человек и машина, Nano","lang":"ru"}
+    + kinds/det/schema/properties/noiseShare = {"x-label":{"key":"field.noiseShare","text":"Доля шума","lang":"ru"},"type":"number","minimum":0,"maximum":100,"x-ui-unit":"%","default":2,"description":"С проф
+    + kinds/det/schema/properties/objectClasses = {"x-label":{"key":"field.objectClasses","text":"Номера классов","lang":"ru"},"type":"array","maxItems":32,"items":{"type":"integer","minimum":0,"maximum":9999},
+    + kinds/det/schema/properties/objectColor = {"x-label":{"key":"field.objectColor","text":"Цвет объекта","lang":"ru"},"type":"string","enum":["none","white","gray","black","red","yellow","green","blue","pu
+    + kinds/det/schema/properties/onePerItem = {"x-label":{"key":"field.onePerItem","text":"Одно событие на каждое средство защиты","lang":"ru"},"type":"boolean","default":true,"description":"С профиля vms.d
+    + kinds/det/schema/properties/personAwaySec = {"x-label":{"key":"field.personAwaySec","text":"Человек вне кадра дольше","lang":"ru"},"type":"integer","minimum":0,"maximum":3600,"x-ui-unit":"с","default":5,"
+    + kinds/det/schema/properties/personSizePct = {"x-label":{"key":"field.personSizePct","text":"Размер человека в кадре","lang":"ru"},"type":"number","minimum":0.25,"maximum":10,"x-ui-unit":"%","default":10,"
+    + kinds/det/schema/properties/poseModel = {"x-label":{"key":"field.poseModel","text":"Нейросеть поз","lang":"ru"},"type":"string","enum":["base","nano","middle","large"],"x-enum-labels":{"base":{"key":"
+    + kinds/det/schema/properties/ppeNets = {"x-label":{"key":"field.ppeNets","text":"Нейросети средств защиты","lang":"ru"},"type":"object","additionalProperties":false,"properties":{"segmentation":{"typ
+    + kinds/det/schema/properties/queueMax = {"x-label":{"key":"field.queueMax","text":"Людей в очереди","lang":"ru"},"type":"integer","minimum":2,"maximum":20,"default":5,"description":"С профиля vms.dete
+    + kinds/det/schema/properties/recognitionThreshold = {"x-label":{"key":"field.recognitionThreshold","text":"Порог распознавания","lang":"ru"},"type":"number","minimum":0.01,"maximum":100,"x-ui-unit":"%","descripti
+    + kinds/det/schema/properties/repeatPauseSec = {"x-label":{"key":"field.repeatPauseSec","text":"Пауза между повторами события","lang":"ru"},"type":"integer","minimum":0,"maximum":9999,"x-ui-unit":"с","defaul
+    + kinds/det/schema/properties/reportSec = {"x-label":{"key":"field.reportSec","text":"Период отчёта","lang":"ru"},"type":"integer","minimum":0,"maximum":600,"x-ui-unit":"с","default":0,"description":"С 
+    + kinds/det/schema/properties/scanMode = {"x-label":{"key":"field.scanMode","text":"Искать мелкие объекты по частям кадра","lang":"ru"},"type":"boolean","default":false,"description":"С профиля vms.det
+    + kinds/det/schema/properties/sceneChecks = {"x-label":{"key":"field.sceneChecks","text":"Что проверять","lang":"ru"},"type":"array","items":{"type":"string","enum":["blur","artifacts","noise","degraded",
+    + kinds/det/schema/properties/sceneHoldSec = {"x-label":{"key":"field.sceneHoldSec","text":"Нарушение длится не меньше","lang":"ru"},"type":"integer","minimum":5,"maximum":1200,"x-ui-unit":"с","default":20
+    + kinds/det/schema/properties/sendFaceImages = {"x-label":{"key":"field.sendFaceImages","text":"Отправлять изображения лиц","lang":"ru"},"type":"boolean","default":false,"description":"С профиля vms.detector
+    + kinds/det/schema/properties/showObjects = {"x-label":{"key":"field.showObjects","text":"Показывать найденные объекты","lang":"ru"},"type":"boolean","default":false,"description":"С профиля vms.detector/
+    + kinds/det/schema/properties/soundEvent = {"x-label":{"key":"field.soundEvent","text":"Что слушать","lang":"ru"},"type":"string","enum":["lost","signal","noise"],"x-enum-labels":{"lost":{"key":"enum.sou
+    + kinds/det/schema/properties/trackingFps = {"x-label":{"key":"field.trackingFps","text":"Слежение, кадров в секунду","lang":"ru"},"type":"number","minimum":1,"maximum":50,"x-ui-unit":"кадр/с","default":4
+    + kinds/det/schema/properties/waterNeural = {"x-label":{"key":"field.waterNeural","text":"Искать уровень нейросетью","lang":"ru"},"type":"boolean","default":true,"description":"С профиля vms.detector/1 1.
+  profiles, записи: 28 → 28; добавлено 0, снято 0, изменено 1
+    + profiles/vms.detector/1/properties: alarmCount
+    + profiles/vms.detector/1/properties: analysisSensitivity
+    + profiles/vms.detector/1/properties: codeType
+    + profiles/vms.detector/1/properties: colorOnly
+    + profiles/vms.detector/1/properties: colorThreshold
+    + profiles/vms.detector/1/properties: confirmFrames
+    + profiles/vms.detector/1/properties: countTrigger
+    + profiles/vms.detector/1/properties: distanceSensitivity
+    + profiles/vms.detector/1/properties: fightThreshold
+    + profiles/vms.detector/1/properties: fireTarget
+    + profiles/vms.detector/1/properties: gapFrames
+    + profiles/vms.detector/1/properties: ignoreMonochrome
+    + profiles/vms.detector/1/properties: keyFramesOnly
+    + profiles/vms.detector/1/properties: lostFrames
+    + profiles/vms.detector/1/properties: minDetections
+    + profiles/vms.detector/1/properties: minPersonSize
+    + profiles/vms.detector/1/properties: noiseShare
+    + profiles/vms.detector/1/properties: objectClasses
+    + profiles/vms.detector/1/properties: objectColor
+    + profiles/vms.detector/1/properties: onePerItem
+    + profiles/vms.detector/1/properties: personAwaySec
+    + profiles/vms.detector/1/properties: personSizePct
+    + profiles/vms.detector/1/properties: poseModel
+    + profiles/vms.detector/1/properties: ppeNets
+    + profiles/vms.detector/1/properties: queueMax
+    + profiles/vms.detector/1/properties: recognitionThreshold
+    + profiles/vms.detector/1/properties: repeatPauseSec
+    + profiles/vms.detector/1/properties: reportSec
+    + profiles/vms.detector/1/properties: scanMode
+    + profiles/vms.detector/1/properties: sceneChecks
+    + profiles/vms.detector/1/properties: sceneHoldSec
+    + profiles/vms.detector/1/properties: sendFaceImages
+    + profiles/vms.detector/1/properties: showObjects
+    + profiles/vms.detector/1/properties: soundEvent
+    + profiles/vms.detector/1/properties: trackingFps
+    + profiles/vms.detector/1/properties: waterNeural
+    ~ profiles/vms.detector/1/version: "1.22" → "1.24"
+    + reference/capabilities/operations: compareArchivePasses
+    + reference/capabilities/operations: continueArchiveScan
+    + reference/capabilities/operations: createArchivePass
+    + reference/capabilities/operations: createArchivePassFrameLinks
+    + reference/capabilities/operations: createArchivePassMiss
+    + reference/capabilities/operations: deleteArchivePass
+    + reference/capabilities/operations: deleteArchivePassMiss
+    + reference/capabilities/operations: deleteArchivePassVerdict
+    + reference/capabilities/operations: getArchivePass
+    + reference/capabilities/operations: listArchivePassHits
+    + reference/capabilities/operations: listArchivePassMisses
+    + reference/capabilities/operations: listArchivePassVerdicts
+    + reference/capabilities/operations: listArchivePasses
+    + reference/capabilities/operations: putArchivePassVerdict
+  units, записи: 794 → 805; добавлено 11, снято 0, изменено 0
+    + units/30000038-0085-4000-8000-000000000001 {"kind":"det","name":"Дым и огонь","parentId":"30000038-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"fireSmoke","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000038-0090-4000-8000-000000000001 {"kind":"det","name":"Штрихкод","parentId":"30000038-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"barcode","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000038-0094-4000-8000-000000000001 {"kind":"det","name":"Дрейфующие объекты","parentId":"30000038-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"floatingObjects","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000041-0087-4000-8000-000000000001 {"kind":"det","name":"Звук","parentId":"30000041-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"audio"}}
+    + units/30000041-0088-4000-8000-000000000001 {"kind":"det","name":"Нейросчётчик","parentId":"30000041-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"neuralCounter","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000041-0092-4000-8000-000000000001 {"kind":"det","name":"Трекер людей","parentId":"30000041-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"humanTracker","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000043-0089-4000-8000-000000000001 {"kind":"det","name":"Очередь","parentId":"30000043-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"queue","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000043-0093-4000-8000-000000000001 {"kind":"det","name":"Оставленные деньги","parentId":"30000043-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"unattendedMoney","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000044-0086-4000-8000-000000000001 {"kind":"det","name":"Средства защиты","parentId":"30000044-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"ppe","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000044-0091-4000-8000-000000000001 {"kind":"det","name":"Изменение сцены","parentId":"30000044-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"sceneChange","zone":{"shape":"rect","points":[[0.1,0.2],[0.9,0.85]]}}}
+    + units/30000044-0095-4000-8000-000000000001 {"kind":"det","name":"Тепловая карта","parentId":"30000044-0000-4000-8000-000000000000","properties":{"builtin":false,"detectorKind":"other","enabled":true,"analyticsKind":"heatmap","extraZones":[{"type":"ex","points":[[0.0,0.0],[0.3,0.0],[0.3,0.3],[0.0,0.3]]}]}}
+  e14a3f17: units=794, det=34, storage=37, recognizer.ext=1, journal=53, discovery=3, network=13, capturedAt=2026-10-29T09:00:00Z
+  5f6ebe4c: units=805, det=45, storage=37, recognizer.ext=1, journal=53, discovery=3, network=13, capturedAt=2026-10-29T09:00:00Z
+Набор large
+  kinds, записи: 20 → 20; добавлено 0, снято 0, изменено 1
+    ~ kinds/det/schema/allOf: [{"properties":{"detectorKind":{"x-ui-group":{"key":"group.det.main","text":"Основные","lang":"ru"},"x-ui-order":0,"description":""},"builtin":{"x-ui-group":{"k → [{"properties":{"detectorKind":{"x-ui-group":{"key":"group.det.main","text":"Основные","lang":"ru"},"x-ui-order":0,"description":""},"builtin":{"x-ui-group":{"k
+    ~ kinds/det/schema/properties/neuralNet/description: "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, s → "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, s
+    ~ kinds/det/schema/properties/neuralNet/properties/standard/description: "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается" → "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается. С профиля 1.23 у не
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopLarge
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopMedium
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personTopNano
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleLarge
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleMedium
+    + kinds/det/schema/properties/neuralNet/properties/standard/enum: personVehicleNano
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopLarge = {"key":"enum.neuralStandard.personTopLarge","text":"Человек сверху, Large","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopMedium = {"key":"enum.neuralStandard.personTopMedium","text":"Человек сверху, Medium","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personTopNano = {"key":"enum.neuralStandard.personTopNano","text":"Человек сверху, Nano","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleLarge = {"key":"enum.neuralStandard.personVehicleLarge","text":"Человек и машина, Large","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleMedium = {"key":"enum.neuralStandard.personVehicleMedium","text":"Человек и машина, Medium","lang":"ru"}
+    + kinds/det/schema/properties/neuralNet/properties/standard/x-enum-labels/personVehicleNano = {"key":"enum.neuralStandard.personVehicleNano","text":"Человек и машина, Nano","lang":"ru"}
+  profiles, записи: 27 → 27; добавлено 0, снято 0, изменено 1
+    ~ profiles/vms.detector/1/version: "1.22" → "1.24"
+    + reference/capabilities/operations: compareArchivePasses
+    + reference/capabilities/operations: continueArchiveScan
+    + reference/capabilities/operations: createArchivePass
+    + reference/capabilities/operations: createArchivePassFrameLinks
+    + reference/capabilities/operations: createArchivePassMiss
+    + reference/capabilities/operations: deleteArchivePass
+    + reference/capabilities/operations: deleteArchivePassMiss
+    + reference/capabilities/operations: deleteArchivePassVerdict
+    + reference/capabilities/operations: getArchivePass
+    + reference/capabilities/operations: listArchivePassHits
+    + reference/capabilities/operations: listArchivePassMisses
+    + reference/capabilities/operations: listArchivePassVerdicts
+    + reference/capabilities/operations: listArchivePasses
+    + reference/capabilities/operations: putArchivePassVerdict
+  e14a3f17: units=1, det=0, storage=0, recognizer.ext=0, journal=0, discovery=0, network=0, capturedAt=2026-10-29T09:00:00Z
+  5f6ebe4c: units=1, det=0, storage=0, recognizer.ext=0, journal=0, discovery=0, network=0, capturedAt=2026-10-29T09:00:00Z
+Профиль det: 1.22 → 1.24
+Свойства профиля: 76 → 112; добавлено 36, снято 0, изменено 5
+  +['alarmCount', 'analysisSensitivity', 'codeType', 'colorOnly', 'colorThreshold', 'confirmFrames', 'countTrigger', 'distanceSensitivity', 'fightThreshold', 'fireTarget', 'gapFrames', 'ignoreMonochrome', 'keyFramesOnly', 'lostFrames', 'minDetections', 'minPersonSize', 'noiseShare', 'objectClasses', 'objectColor', 'onePerItem', 'personAwaySec', 'personSizePct', 'poseModel', 'ppeNets', 'queueMax', 'recognitionThreshold', 'repeatPauseSec', 'reportSec', 'scanMode', 'sceneChecks', 'sceneHoldSec', 'sendFaceImages', 'showObjects', 'soundEvent', 'trackingFps', 'waterNeural'] -[] ~['analysisFps', 'analyticsKind', 'frameWidth', 'neuralFilter', 'neuralNet']
+  У NGP 1.1; det: полей 11, required=[], новых=[], действий=[]; recognizer.ext=False
+В-17: archive.local.recordMode скопировано из archive.edge для профиля vms.archive/1
+  Статический каталог: вывод неизменённого генератора совпадает побайтно=True
+Реестр api-*.js: 697 → 723; добавлено 26, удалено 0, переименовано с правками 7, прежних имён с правками 2
+  C/tests/api-archive.js:719-754 [video] Скан архива: быстрый режим (0.83.0) — maxEvents, stopReason, recordRejected, снимок settings, продолжение в ту же проходку; отказы
+    needs=['createArchiveScan', 'getArchivePass', 'listArchivePassHits', 'continueArchiveScan'] }, { needs: ["createArchiveScan", "getArchivePass", "listArchivePassHits", "continueArchiveScan"] });
+  C/tests/api-archive.js:755-809 [video] Проходки: разметка человека — одна на прогон, отметка заменяет прежнюю, счётчики, выборка, кадры; снятый скан проходку не снимает
+    needs=['createArchiveScan', 'createArchivePass', 'putArchivePassVerdict', 'createArchivePassFrameLinks', 'deleteArchivePass'] }, { needs: ["createArchiveScan", "createArchivePass", "putArchivePassVerdict", "createArchivePassFrameLinks", "deleteArchivePass"] });
+  C/tests/api-archive.js:811-828 [video] Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY
+    needs=['createArchiveScan', 'deleteArchivePass'] }, { needs: ["createArchiveScan", "deleteArchivePass"] });
+  C/tests/api-archive.js:838-872 [video] Проходки: сравнение двух прогонов (0.84.0) — общие куски, совпадение ±2 с, отметки разметки в строках; отказы
+    needs=['createArchiveScan', 'compareArchivePasses', 'createArchivePass', 'putArchivePassVerdict'] }, { needs: ["createArchiveScan", "compareArchivePasses", "createArchivePass", "putArchivePassVerdict"] });
+  C/tests/api-archive.js:874-914 [video] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0) — отметки на совпавшие сработки, найденный пропуск — «да»
+    needs=['createArchiveScan', 'createArchivePass', 'putArchivePassVerdict', 'createArchivePassMiss', 'deleteArchivePassMiss'] }, { needs: ["createArchiveScan", "createArchivePass", "putArchivePassVerdict", "createArchivePassMiss", "deleteArchivePassMiss"] });
+  C/tests/api-archive.js:916-927 [video] Проходки в ходе ассистента (0.84.0, П-К7): passIds — номера, служба читает сама; отказы
+    needs=['createArchiveScan', 'createArchivePass', 'assistTurn'] }, { needs: ["createArchiveScan", "createArchivePass", "assistTurn"] });
+  C/tests/api-devices.js:1281-1348 [profile:vms.detector/1] Файл нейросети (1.9): neuralNet и neuralFilter; список и проверка файлов — команды сервера; отказы — нейрофильтр без файла, файл и процессор, сервер Windows
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.9'] }, { needs: ["createUnits", "patchUnit", "runUnitAction", "kind:det", "prop:det.analyticsKind", "kind:server", "prop:det.neuralNet", "prop:det.neuralFilter"], layer: "profile:vms.detector/1", since: "1.9" });
+  C0/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C/tests/api-devices.js:1361-1390 [profile:vms.detector/1] Файл нейросети (1.22): neuralFilter у neural — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C0/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C/tests/api-devices.js:1361-1390 [profile:vms.detector/1] Файл нейросети (1.22): neuralFilter у pose — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C0/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C/tests/api-devices.js:1361-1390 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у neuralCounter — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C0/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C/tests/api-devices.js:1361-1390 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у pose — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C0/tests/api-devices.js:1361-1389 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C/tests/api-devices.js:1361-1390 [profile:vms.detector/1] Файл нейросети (1.22): neuralNet у stoppedObject — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122)));
+  C0/tests/api-devices.js:1403-1412 [profile:vms.detector/1] Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122);
+  C/tests/api-devices.js:1404-1411 [profile:vms.detector/1] Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — 200, как до 1.22
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'profile:vms.detector/1@1.22'] }, NEURAL_122);
+  C/tests/api-devices.js:1427-1430 [profile:vms.detector/1] x-events (1.23): первое событие вида — главное: у нейросетевого трекера neural.triggered, у средств защиты ppe
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1454-1468 [profile:vms.detector/1] Свойства видов (1.23): новое поле у своего вида — записывается и читается; значение вне пределов вида — 422 по этому полю
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1470-1486 [profile:vms.detector/1] Свойства видов (1.23): поле чужого вида — 422 reason notThisKind; null (сброс) — можно; при создании тоже
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1488-1511 [profile:vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше — sensitivity 100, confidence и analysisFps у дыма и огня; neuralNet.standard у вида без него; frameWidth по виду
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1513-1544 [profile:vms.detector/1] Свойства видов (1.23): схема объекта — виду видны свои поля, чужие скрыты; пределы, умолчания и список нейросети — по ветке вида
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1546-1551 [profile:vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, как раньше
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.24'] }, { ...KIND_123, since: "1.24" });
+  C/tests/api-devices.js:1556-1577 [profile:vms.detector/1] Файл нейросети (1.23): neuralNet у barcode — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123));
+  C/tests/api-devices.js:1556-1577 [profile:vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123));
+  C/tests/api-devices.js:1556-1577 [profile:vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123));
+  C/tests/api-devices.js:1556-1577 [profile:vms.detector/1] Файл нейросети (1.23): neuralNet у privacy — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123));
+  C/tests/api-devices.js:1556-1577 [profile:vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123));
+  C/tests/api-devices.js:1556-1577 [profile:vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123));
+  C/tests/api-devices.js:1579-1608 [profile:vms.detector/1] Файл нейросети (1.23): ppeNets — файл сегментации и до пяти файлов классификации; те же проверки процессора и сервера Windows для каждого файла
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'prop:det.ppeNets', 'profile:vms.detector/1@1.23'] }, { ...NEURAL_123, needs: [...NEURAL_123.needs, "prop:det.ppeNets"] });
+  C/tests/api-devices.js:1618-1629 [profile:vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида — 200, значение остаётся, правка другого поля потом тоже 200; в запросе то же значение — отказ
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1631-1641 [profile:vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле — в схеме объекта они есть, в описании вида ветки пределов нет
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1643-1658 [profile:vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:1660-1667 [profile:vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре — 200, как до 1.23
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, NEURAL_123);
+  C/tests/api-devices.js:1669-1676 [profile:vms.detector/1] Файл нейросети (1.23): ppeNets.classification — invert у пятого файла принимается и хранится (в Axxon One он у первых четырёх, у пятого не действует)
+    needs=['createUnits', 'patchUnit', 'runUnitAction', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'kind:server', 'prop:det.neuralNet', 'prop:det.neuralFilter', 'prop:det.confirmFrames', 'prop:det.ppeNets', 'profile:vms.detector/1@1.23'] }, { ...NEURAL_123, needs: [...NEURAL_123.needs, "prop:det.ppeNets"] });
+  C/tests/api-devices.js:1679-1691 [profile:vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+    needs=['createUnits', 'patchUnit', 'getUnitSchema', 'kind:det', 'prop:det.analyticsKind', 'prop:det.confirmFrames', 'profile:vms.detector/1@1.23'] }, KIND_123);
+  C/tests/api-devices.js:2824-2836 [mechanism] Внешний распознаватель (F63): созданный выключенным — связь unknown, включённый — online, снова выключенный или без адреса — unknown
+    needs=['createUnits', 'patchUnit', 'kind:recognizer.ext'] }, { needs: ["createUnits", "patchUnit", "kind:recognizer.ext"], layer: "mechanism" });
+  C0/tests/api-journal.js:62-84 [mechanism] Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+    needs=['listJournal', 'testPartial'] }, { needs: ["listJournal", "testPartial"] });
+  C/tests/api-journal.js:64-88 [mechanism] Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было
+    needs=['listJournal', 'testPartial'] }, { needs: ["listJournal", "testPartial"] });
+  C/tests/api-journal.js:221-240 [mechanism] Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+    needs=['listJournal', 'exportJournal'] }, { needs: ["listJournal", "exportJournal"] });
+  переименован: Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+             → Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было
+  переименован: Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+             → Файл нейросети (1.22): neuralFilter у neural — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+  переименован: Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+             → Файл нейросети (1.22): neuralFilter у pose — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+  переименован: Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+             → Файл нейросети (1.22): neuralNet у neuralCounter — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  переименован: Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+             → Файл нейросети (1.22): neuralNet у pose — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  переименован: Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+             → Файл нейросети (1.22): neuralNet у stoppedObject — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  переименован: Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+             → Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — 200, как до 1.22
+gaps tests/api-edge.js:41, утверждения [45, 50, 53, 55, 63, 65]: Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+gaps tests/api-edge.js:149, утверждения [157, 161]: Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done
+gaps tests/api-edge.js:175, утверждения [188]: Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает
+gaps tests/api-edge.js:192, утверждения [203, 208]: Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed
+gaps tests/api-edge.js:220, утверждения [233, 238]: Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+gaps tests/api-edge.js:311, утверждения [313, 324]: Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+gaps tests/api-edge.js:383, утверждения [393]: Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+gaps tests/api-edge.js:401, утверждения [409]: Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ
+Тесты api-edge с чтением gaps: 8
+  2.1	known_fail	tests/acceptance/manifest.yaml:810	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  2.1	known_fail	tests/acceptance/manifest.yaml:820	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:717	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  2.1	allowed_skip	tests/acceptance/manifest.yaml:721	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.1	known_fail	tests/acceptance/manifest.yaml:1004	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.1	known_fail	tests/acceptance/manifest.yaml:1014	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.1	known_fail	tests/acceptance/manifest.yaml:1036	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:911	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.1	allowed_skip	tests/acceptance/manifest.yaml:915	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.1	extra_runs.ownset.required	tests/acceptance/manifest.yaml:885	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.2	known_fail	tests/acceptance/manifest.yaml:1196	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.2	known_fail	tests/acceptance/manifest.yaml:1206	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.2	known_fail	tests/acceptance/manifest.yaml:1228	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1103	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.2	allowed_skip	tests/acceptance/manifest.yaml:1107	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.3	known_fail	tests/acceptance/manifest.yaml:1447	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.3	known_fail	tests/acceptance/manifest.yaml:1457	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.3	known_fail	tests/acceptance/manifest.yaml:1479	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1336	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.3	allowed_skip	tests/acceptance/manifest.yaml:1340	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  3.4	known_fail	tests/acceptance/manifest.yaml:1731	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  3.4	known_fail	tests/acceptance/manifest.yaml:1741	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  3.4	known_fail	tests/acceptance/manifest.yaml:1763	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1619	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  3.4	allowed_skip	tests/acceptance/manifest.yaml:1623	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  4	required	tests/acceptance/manifest.yaml:1879	Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)
+  4	required	tests/acceptance/manifest.yaml:1880	Журнал: каталог видов — код, подпись Text, группа; коды не повторяются
+  4	required	tests/acceptance/manifest.yaml:1881	Журнал: новые первыми, фильтр по категории
+  4	required	tests/acceptance/manifest.yaml:1882	Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  4	known_fail	tests/acceptance/manifest.yaml:1901	Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+  4	known_fail	tests/acceptance/manifest.yaml:1903	Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+  4	known_fail	tests/acceptance/manifest.yaml:2004	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  4	known_fail	tests/acceptance/manifest.yaml:2014	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  4	known_fail	tests/acceptance/manifest.yaml:2036	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2051	Журнал: новые первыми, фильтр по категории
+  4	stand_known_fail	tests/acceptance/manifest.yaml:2052	Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  4	allowed_skip	tests/acceptance/manifest.yaml:1889	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  4	allowed_skip	tests/acceptance/manifest.yaml:1893	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+Строк манифеста в выборке: 38, по спискам {'known_fail': 19, 'allowed_skip': 12, 'extra_runs.ownset.required': 1, 'required': 4, 'stand_known_fail': 2}
+Из них строк этапа 4: 13
+simulate_caps.p4-plan.e14a3f17.out.txt: 702 строк, {'PASS': 315, 'FAIL': 17, 'SKIP': 370}
+simulate_caps.p4-plan.5f6ebe4c.out.txt: 728 строк, {'PASS': 316, 'FAIL': 17, 'SKIP': 395}
+База: смена статуса 1, слоя 0, новых имён 34, исчезнувших 8
+  ('—', None) → ('SKIP', 'vms.detector/1'): x-events (1.23): первое событие вида — главное: у нейросетевого трекера neural.triggered, у средств защиты ppe
+  ('—', None) → ('SKIP', 'механизм'): Внешний распознаватель (F63): созданный выключенным — связь unknown, включённый — online, снова выключенный или без адреса — unknown
+  ('—', None) → ('SKIP', 'vms.detector/1'): Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, как раньше
+  ('SKIP', 'механизм') → ('PASS', 'механизм'): Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+  ('PASS', 'механизм') → ('—', None): Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+  ('—', None) → ('PASS', 'механизм'): Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было
+  ('PASS', None) → ('—', None): Неподдержанные операции отвечают 404 NO_ROUTE — 58
+  ('—', None) → ('PASS', None): Неподдержанные операции отвечают 404 NO_ROUTE — 72
+  ('—', None) → ('SKIP', 'API видео'): Проходки в ходе ассистента (0.84.0, П-К7): passIds — номера, служба читает сама; отказы
+  ('—', None) → ('SKIP', 'API видео'): Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0) — отметки на совпавшие сработки, найденный пропуск — «да»
+  ('—', None) → ('SKIP', 'API видео'): Проходки: разметка человека — одна на прогон, отметка заменяет прежнюю, счётчики, выборка, кадры; снятый скан проходку не снимает
+  ('—', None) → ('SKIP', 'API видео'): Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY
+  ('—', None) → ('SKIP', 'API видео'): Проходки: сравнение двух прогонов (0.84.0) — общие куски, совпадение ±2 с, отметки разметки в строках; отказы
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): новое поле у своего вида — записывается и читается; значение вне пределов вида — 422 по этому полю
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): поле чужого вида — 422 reason notThisKind; null (сброс) — можно; при создании тоже
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): пределы вида судят только заданное запросом поле — в схеме объекта они есть, в описании вида ветки пределов нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): смена вида при хранимом значении другого вида — 200, значение остаётся, правка другого поля потом тоже 200; в запросе то же значение — отказ
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): старые запросы отвечают как раньше — sensitivity 100, confidence и analysisFps у дыма и огня; neuralNet.standard у вида без него; frameWidth по виду
+  ('—', None) → ('SKIP', 'vms.detector/1'): Свойства видов (1.23): схема объекта — виду видны свои поля, чужие скрыты; пределы, умолчания и список нейросети — по ветке вида
+  ('—', None) → ('SKIP', 'API видео'): Скан архива: быстрый режим (0.83.0) — maxEvents, stopReason, recordRejected, снимок settings, продолжение в ту же проходку; отказы
+  ('SKIP', 'vms.detector/1') → ('—', None): Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralFilter у neural — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+  ('SKIP', 'vms.detector/1') → ('—', None): Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralFilter у pose — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+  ('SKIP', 'vms.detector/1') → ('—', None): Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralNet у neuralCounter — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  ('SKIP', 'vms.detector/1') → ('—', None): Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralNet у pose — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  ('SKIP', 'vms.detector/1') → ('—', None): Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): neuralNet у stoppedObject — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — 200, как до 1.22
+  ('SKIP', 'vms.detector/1') → ('—', None): Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): neuralNet у barcode — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): neuralNet у fireSmoke — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): neuralNet у objectPresence — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): neuralNet у privacy — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): neuralNet у unattendedMoney — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): neuralNet у waterLevel — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): ppeNets — файл сегментации и до пяти файлов классификации; те же проверки процессора и сервера Windows для каждого файла
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): ppeNets.classification — invert у пятого файла принимается и хранится (в Axxon One он у первых четырёх, у пятого не действует)
+  ('—', None) → ('SKIP', 'vms.detector/1'): Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре — 200, как до 1.23
+Целевые строки (окончания и причины см. в полных базах)
+  — → SKIP x-events (1.23): первое событие вида — главное: у нейросетевого трекера neural.triggered, у средств защиты ppe
+  — → SKIP Внешний распознаватель (F63): созданный выключенным — связь unknown, включённый — online, снова выключенный или без адреса — unknown
+  PASS → PASS Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+  SKIP → SKIP Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  — → SKIP Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, как раньше
+  PASS → PASS Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)
+  SKIP → SKIP Журнал: автор — поле actor, отбор actor и actorNot
+  SKIP → PASS Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+  PASS → PASS Журнал: каталог видов — код, подпись Text, группа; коды не повторяются
+  PASS → — Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет
+  — → PASS Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было
+  PASS → PASS Журнал: новые первыми, фильтр по категории
+  PASS → PASS Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  SKIP → SKIP Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ
+  SKIP → SKIP Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+  SKIP → SKIP Обход архива: завести, умолчания, правка, снять; отказы
+  SKIP → SKIP Обход архива: снята камера — снят и он; снят архив — только ищет
+  SKIP → SKIP Поддетектор: события стандартных поддетекторов (1.4) — вид subdet объявляет 18 событий, парные с ends; subdet.triggered остаётся
+  FAIL → FAIL Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  SKIP → SKIP Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed
+  SKIP → SKIP Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой»
+  SKIP → SKIP Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  — → SKIP Проходки в ходе ассистента (0.84.0, П-К7): passIds — номера, служба читает сама; отказы
+  — → SKIP Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0) — отметки на совпавшие сработки, найденный пропуск — «да»
+  — → SKIP Проходки: разметка человека — одна на прогон, отметка заменяет прежнюю, счётчики, выборка, кадры; снятый скан проходку не снимает
+  — → SKIP Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY
+  — → SKIP Проходки: сравнение двух прогонов (0.84.0) — общие куски, совпадение ±2 с, отметки разметки в строках; отказы
+  SKIP → SKIP Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  SKIP → SKIP Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  — → SKIP Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — → SKIP Свойства видов (1.23): новое поле у своего вида — записывается и читается; значение вне пределов вида — 422 по этому полю
+  — → SKIP Свойства видов (1.23): поле чужого вида — 422 reason notThisKind; null (сброс) — можно; при создании тоже
+  — → SKIP Свойства видов (1.23): пределы вида судят только заданное запросом поле — в схеме объекта они есть, в описании вида ветки пределов нет
+  — → SKIP Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — → SKIP Свойства видов (1.23): смена вида при хранимом значении другого вида — 200, значение остаётся, правка другого поля потом тоже 200; в запросе то же значение — отказ
+  — → SKIP Свойства видов (1.23): старые запросы отвечают как раньше — sensitivity 100, confidence и analysisFps у дыма и огня; neuralNet.standard у вида без него; frameWidth по виду
+  — → SKIP Свойства видов (1.23): схема объекта — виду видны свои поля, чужие скрыты; пределы, умолчания и список нейросети — по ветке вида
+  SKIP → SKIP Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403
+  — → SKIP Скан архива: быстрый режим (0.83.0) — maxEvents, stopReason, recordRejected, снимок settings, продолжение в ту же проходку; отказы
+  SKIP → SKIP Скан архива: итог приходит по часам, поля задачи, отказы, отмена
+  SKIP → SKIP События детектора (1.10): det.triggered с концом; сервер пишет его в журнал с deviceId детектора; история — GET /journal с deviceMatch=exact
+  SKIP → SKIP События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми
+  SKIP → SKIP Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done
+  SKIP → SKIP Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает
+  SKIP → — Файл нейросети (1.22): neuralFilter у neural — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  — → SKIP Файл нейросети (1.22): neuralFilter у neural — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+  SKIP → — Файл нейросети (1.22): neuralFilter у pose — отказ, когда файл не работает на процессоре, нейрофильтр включён без файла или сервер Windows; поля нет — отказа нет
+  — → SKIP Файл нейросети (1.22): neuralFilter у pose — прежние запросы отвечают 200: файл не на этом процессоре, нейрофильтр включён без файла; отказ — только свой файл на сервере Windows
+  SKIP → — Файл нейросети (1.22): neuralNet у neuralCounter — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  — → SKIP Файл нейросети (1.22): neuralNet у neuralCounter — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  SKIP → — Файл нейросети (1.22): neuralNet у pose — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  — → SKIP Файл нейросети (1.22): neuralNet у pose — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  SKIP → — Файл нейросети (1.22): neuralNet у stoppedObject — отказ, когда файл не работает на процессоре или сервер Windows; поля нет — отказа нет
+  — → SKIP Файл нейросети (1.22): neuralNet у stoppedObject — прежние запросы отвечают 200: файл не на этом процессоре; отказ — только свой файл на сервере Windows
+  — → SKIP Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — 200, как до 1.22
+  SKIP → — Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — отказ; правка другого поля — нет
+  — → SKIP Файл нейросети (1.23): neuralNet у barcode — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  — → SKIP Файл нейросети (1.23): neuralNet у fireSmoke — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  — → SKIP Файл нейросети (1.23): neuralNet у objectPresence — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  — → SKIP Файл нейросети (1.23): neuralNet у privacy — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  — → SKIP Файл нейросети (1.23): neuralNet у unattendedMoney — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  — → SKIP Файл нейросети (1.23): neuralNet у waterLevel — файл без CPU и явный processor не дают отказа ни при создании, ни при правке, ни при смене вида; Windows — как раньше
+  — → SKIP Файл нейросети (1.23): ppeNets — файл сегментации и до пяти файлов классификации; те же проверки процессора и сервера Windows для каждого файла
+  — → SKIP Файл нейросети (1.23): ppeNets.classification — invert у пятого файла принимается и хранится (в Axxon One он у первых четырёх, у пятого не действует)
+  — → SKIP Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре — 200, как до 1.23
+  SKIP → SKIP Файл нейросети (1.9): neuralNet и neuralFilter; список и проверка файлов — команды сервера; отказы — нейрофильтр без файла, файл и процессор, сервер Windows
+  PASS → PASS Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+Смена имени со сменой статуса: 0
+  C0/api/README.md:68 ## Карта API — 137 операций и 7 служебных
+  C/api/README.md:68-79 ## Карта API — 153 операции и 8 служебных
+  C/api/BACKEND.md:9 | REST API конфигуратора — 153 операции, плюс 8 служебных для тестового стенда | [`openapi.json`](openapi.json) — контракт, OpenAPI 3.1 |
+  C/api/openapi.js:1-2 /* Собрано tools/build_api.py из api/openapi.json — руками не править */
+  C/api/openapi.json:4423-4478 "operationId": "createArchiveScan",
+  C/api/openapi.json:16717-17004 "ArchiveScanResult": {
+  C/api/README.md:312-324 
+  C/api/server.js:1578-1596 if (cam.archiveJobs === false) return problem(422, "NOT_SUPPORTED", "Запись камеры хранится в другом кластере", { field: "deviceId" });
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5 и К-56 (ADR-033, ответ 132524Z)"}
+  docs/adr/033-archive-scan-watch-in-ngp/033-archive-scan-watch-in-ngp.md:67 Пока правки NGP нет, бакенд не объявляет ни скан, ни обход. **Решение владельца 2026-12-14 (К-56):** поскольку все семь операций в контракте необязательны 
+  C/api/BACKEND.md:237 - **Проходки архива (с 0.83.0, `x-layer: video`).** Скан сразу создаёт свою проходку (`passId`): снимок того, с чем шёл прогон (`detector`: `detectorKind`,
+  C/api/openapi.json:4509-5209 "operationId": "continueArchiveScan",
+  C/api/server.js:1534-1550 // Проходка остаётся (0.83.0): идущий скан — отменён с найденным до отмены
+  C/api/BACKEND.md:238 - **Шаг 2 проходок (с 0.84.0, `x-layer: video`).** Правило совпадения сработок двух прогонов одно на сравнение и перенос: `|Δat| ≤ 2 с`; если рамки есть у 
+  C/api/README.md:297-308 ## Что добавлено в 0.84.0
+  C/api/server.js:1626-1680 function iouOf(a, b) {
+  C/api/openapi.json:3710-3720 "operationId": "assistTurn",
+  C/api/openapi.json:16039-16049 "passIds": {
+  C/tools/layers.py:37 "AssistTurnRequest.passIds": "API видео, 0.84.0: проходки в ходе ассистента (П-К7)",
+  tests/acceptance/manifest.yaml:64 assistTurn: {status: owner-pending, reason: "решение 4.2.5"}
+  C/api/openapi.json:9838-9843 "operationId": "testPartial",
+  internal/httpapi/testsupport.go:115 h["testPartial"] = http.HandlerFunc(t.partial)
+  tests/acceptance/manifest.yaml:152 testPartial: {status: test-support}
+  C/api/fixtures/one-domain.json:38260 "continueArchiveScan",
+  C/api/fixtures/demo.json:83597 "continueArchiveScan",
+  C/api/fixtures/large.json:26816 "continueArchiveScan",
+  C/api/openapi.json:4090-4338 "operationId": "listArchiveWatches",
+  internal/caps/reference.go:56-86 // Reference возвращает JSON раздела reference набора one-domain, где
+  internal/caps/caps.go:14 "getMe", "getReference", "stream", "putStreamWatch",
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5 и К-56 (ADR-033, ответ 132524Z)"}
+  C/api/profiles.js:2155-2185 // - свой файл на сервере Windows: 422 NOT_SUPPORTED, /properties/<блок>/file (у ppeNets — /segmentation или /classification/<n>/file), params.reason os.
+  C/api/profiles.js:2232-2270 // С профиля 1.23: пределы полей по виду детектора. Схема объекта (GET /units/{uid}/schema) отдаёт их интерфейсу (хук unitSchema), сервер судит их
+  C/api/profiles.js:2458-2473 // С профиля 1.23: пределы по виду (BRANCH_LIMITS) — в схему объекта; в описании вида (GET /kinds/det) их нет
+  C/api/profiles.js:3744-3751 // Внешний распознаватель (recognizer.ext, F63; профиля нет): связь в status.link — online у включённого с адресом, иначе unknown.
+  C/api/fixture.js:1-5 /* Собрано tools/build_api.py из api/fixtures/{demo,one-domain,large,agents,xl}.json — руками не править */
+  C/api/TESTS.md:99-121 | `api-devices.js` | камера; исключения — механизм, поток, поддетектор, видео | 113 | добавление устройств группой (номер от сервера, частичный успех, повт
+  C/api/server.js:664-669 // Проходки (0.83.0): сработки и отметки — по id проходки
+  C/api/server.js:1683-1719 const from = Date.parse(x.from), to = Date.parse(x.to);
+  C/api/server.js:6398-6560 if (x.maxEvents !== undefined) ps.maxEvents = x.maxEvents;
+  C/api/BACKEND.md:237-238 - **Проходки архива (с 0.83.0, `x-layer: video`).** Скан сразу создаёт свою проходку (`passId`): снимок того, с чем шёл прогон (`detector`: `detectorKind`,
+  C/api/README.md:307-325 - **Тесты** «Проходки: сравнение двух прогонов (0.84.0)…», «Проходки: пропуски детектора и перенос разметки…», «Проходки в ходе ассистента (0.84.0, П-К7)…»
+  internal/httpapi/routes.go:194-202 "нужен вход: разработческий вход З-1 выключен"))
+  C/api/openapi.json:4509 "operationId": "continueArchiveScan",
+  C/api/openapi.json:4563 "operationId": "listArchivePasses",
+  C/api/openapi.json:4688 "operationId": "createArchivePass",
+  C/api/openapi.json:4738 "operationId": "getArchivePass",
+  C/api/openapi.json:4783 "operationId": "deleteArchivePass",
+  C/api/openapi.json:4825 "operationId": "listArchivePassHits",
+  C/api/openapi.json:4946 "operationId": "listArchivePassVerdicts",
+  C/api/openapi.json:5032 "operationId": "putArchivePassVerdict",
+  C/api/openapi.json:5096 "operationId": "deleteArchivePassVerdict",
+  C/api/openapi.json:5143 "operationId": "createArchivePassFrameLinks",
+  C/api/openapi.json:5211 "operationId": "listArchivePassMisses",
+  C/api/openapi.json:5294 "operationId": "createArchivePassMiss",
+  C/api/openapi.json:5353 "operationId": "deleteArchivePassMiss",
+  C/api/openapi.json:5400 "operationId": "compareArchivePasses",
+  C/api/openapi.json:17005-17025 "ArchivePass": {
+  C/api/openapi.json:17242-17265 "ArchivePassCreate": {
+  C/api/openapi.json:17266-17356 "ArchivePassHit": {
+  C/api/openapi.json:17357-17430 "ArchivePassVerdict": {
+  C/api/openapi.json:17431-17477 "ArchivePassFrameLinks": {
+  C/api/openapi.json:17478-17567 "ArchivePassMiss": {
+  C/api/openapi.json:17568-17649 "ArchivePassMatch": {
+  C/api/openapi.json:16006-16050 "AssistTurnRequest": {
+  C/api/openapi.json:16717-17004 "ArchiveScanResult": {
+  C/api/openapi.json:11731-11749 "JournalEvent": {
+  C/api/openapi.json:12504-12554 "Capabilities": {
+  C/api/openapi.json:21036-21063 "UnitKind": {
+  C/api/openapi.json:21458-21479 "Unit": {
+  C/api/README.md:318 - **Поток:** `entity.created`, `entity.changed`, `entity.deleted` с `kind: archivePass`; изменилась отметка — `entity.changed` с `kind: archivePassVerdict`
+  C/api/server.js:6529 send("entity.changed", { kind: "archivePassVerdict", entityId: ps.id, payload: { hitId: h.id, verdict: v.verdict } });
+  internal/journal/project.go:78-86 entry.DeviceID = ctx.resolve(entry.AccessPoint)
+  C/api/requests/2026-12-12-213953Z-ngp-journal-export-without-search-response.md:8-14 ## 1. Строка без `journalSearch` — сделано, вариант (а)
+  C/tests/api-journal.js:221-240 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+  internal/httpapi/journal.go:105-127 func parseJournalFilter(query url.Values) (journal.Filter, *problem.Problem) {
+  internal/httpapi/journal_export.go:99-140 var unavailable []journal.SourceUnavailable
+  internal/httpapi/journal_export.go:186-212 for _, field := range []string{"tz", "lang", "delimiter"} {
+  internal/httpapi/journal_export.go:218-254 func csvEntry(entry journal.Entry, zone *time.Location, lang string, labels map[string]string) []string {
+  tests/scenarios/journal_test.go:336-352 // jexport: запись первой в журнале после выгрузки, в файл не попала (В-164).
+  C/tests/api-journal.js:196-219 test("Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)", async () => {
+  tests/acceptance/manifest.yaml:1860 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWat
+  C/api/requests/2026-12-13-181909Z-ngp-journal-unavailable-test-response.md:8-10 ## 1. Выгрузка с `limit=5` — исправлено
+  internal/httpapi/journal_export.go:63-78 query := r.URL.Query()
+  internal/httpapi/journal_export.go:175-185 // parseExportOptions разбирает tz, lang и delimiter и убирает их из query,
+  C/api/requests/2026-12-13-181909Z-ngp-journal-unavailable-test-response.md:12-20 ## 2. Серверы без связи с самого начала — сравнение с исходным ответом
+  C/tests/api-journal.js:63-90 // пометка стенда заменяет настоящий список; у выгрузки нет limit — базовый отбор category
+  internal/journal/reader.go:374-400 func (r Reader) plan(ctx context.Context, sess ngp.Session, filter Filter, after cursorMark) (readPlan, error) {
+  internal/httpapi/journal_export.go:99-114 var unavailable []journal.SourceUnavailable
+  internal/httpapi/journal_export.go:131-148 rows := 0
+  internal/httpapi/cors.go:30 h.Set("Access-Control-Expose-Headers", "ETag, Location, Retry-After, Content-Disposition, Vary, X-Unavailable")
+  C/api/requests/2026-12-13-181909Z-ngp-journal-unavailable-test-response.md:22-26 ## 3. Пометка заменяет список — подтверждаем
+  internal/httpapi/journal.go:70-86 default:
+  internal/httpapi/journal_export.go:131-134 rows := 0
+  internal/httpapi/warmup.go:83-128 func (t TestSupport) partial(w http.ResponseWriter, r *http.Request) {
+  docs/plans/пин-c698371e.md:169 | Р-3 (В-177) | Метка `testPartial` заменяет естественный список или дополняет | Заменяет | Описание ручки: ответы несут «этот список». Подтверждение спрош
+  docs/plans/пин-c698371e.md:170 | Р-4 (В-178) | Новый тест журнала | `known_fail` этапа 4 со ссылкой на 181909Z до ответа владельца контракта | Тест противоречит описанию CSV (`limit`) и 
+  docs/adr/034-journal-projection-order-completeness/034-journal-projection-order-completeness.md:89 Итог на 2026-12-14 (поле `unavailable`, этап 0.13.1): модульные тесты и сценарий T-Полнота зелёные, приёмка на подделке и стенде принята (`docs/dev-notes/п
+  tests/scenarios/journal_test.go:422 func TestJournalCompleteness(t *testing.T) {
+  tests/acceptance/manifest.yaml:1901 - {test: "Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет", until: owner, rea
+  C/api/requests/2026-12-13-172800Z-ngp-journal-503-stale-list-response.md:8-10 ## 1. Записи прежнего отбора под новым заголовком — исправлено
+  internal/journal/reader.go:403-429 func (p readPlan) finish(ctx context.Context, source IndexSource, sess ngp.Session) error {
+  internal/httpapi/journal.go:61-74 switch {
+  C/api/requests/2026-12-13-172800Z-ngp-journal-503-stale-list-response.md:12-20 ## 2. Уведомление пропадало после первого повтора — исправлено
+  internal/httpapi/journal.go:61-65 switch {
+  internal/httpapi/warmup.go:126-160 problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "частичный ответ стенда не записан"))
+  internal/httpapi/cors.go:30 h.Set("Access-Control-Expose-Headers", "ETag, Location, Retry-After, Content-Disposition, Vary, X-Unavailable")
+  C/api/requests/2026-12-13-172800Z-ngp-journal-503-stale-list-response.md:22-24 ## 4. Другие списки с `keepPreviousData`
+  C/tests/api-journal.js:233-235 assert.eq(row[0], list[0].id, "новые первыми");
+  C/api/openapi.json:3340-3341 "summary": "Журнал: выгрузка в CSV (с 0.9.0)",
+  C/api/server.js:495 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+  C/api/fixtures/one-domain.json:37538 "id": "c0000004-0000-4000-8000-000000000000",
+  tests/fakengp/fixture.go:366-371 func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
+  tests/fakengp/fixture.go:440-445 // загрузки набора (сброса), а не старт процесса: иначе сдвиг отстаёт на возраст стенда. Начало записи
+  tests/fakengp/journal_fixture.go:33-42 func (st *Store) seedJournal(rows []fixtureJournalEntry, shift time.Duration) error {
+  tests/fakengp/journal_fixture.go:77-78 setJournalString(body, "guid", row.ID)
+  tests/fakengp/events_read.go:20 journalTimeLayout  = "20060102T150405.000000"
+  internal/journal/project.go:103-107 entry := Entry{Text: localized}
+  internal/journal/project.go:205-211 func parseTimestamp(value string) time.Time {
+  internal/httpapi/journal_export.go:25 const csvTimeLayout = "2006-01-02T15:04:05-07:00"
+  internal/httpapi/journal_export.go:218-231 func csvEntry(entry journal.Entry, zone *time.Location, lang string, labels map[string]string) []string {
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:5-21 Кому: mockup, ngp, w2c
+  C/api/profiles/vms.detector.md:18 | `analyticsKind` | string: `tracker`, `neural`, `meta`, `faceTV`, `faceVA`, `faceVL`, `neuralCounter`, `pose`, `ppe`, `fight`, `fireSmoke`, `audio`, `queu
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:25-32 ### 1. Как объявить вид
+  internal/kinds/data/kinds.json:3829-3890 "kind": "det",
+  docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:45-69 ## 3. Н-198. Обход как конфигурация NGP
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:34-46 ### 2. Где лежат настройки правила
+  docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:55-60 | `detectorKind` | Список `settingsProviders` из серверных детекторов, связанных с декодерами камеры. | Нужна правка. NGP собирает подходящие серверные дет
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:48-50 ### 3. Что показывает карточка
+  docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:11-14 - Н-198 — **нет**. Конфигурация запускает и восстанавливает серверный анализ кадров. Полный обход с настройками задания, подтверждённым курсором, потерями 
+  docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:65-69 | `alarms` | Макрос может отобрать код и фазу события. | Нужна правка для хранимой настройки обхода и подачи его событий в такой отбор. `P/logic/Macro.prot
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:52-59 ### 4. Кто объявляет
+  docs/adr/033-archive-scan-watch-in-ngp/033-archive-scan-watch-in-ngp.md:67 Пока правки NGP нет, бакенд не объявляет ни скан, ни обход. **Решение владельца 2026-12-14 (К-56):** поскольку все семь операций в контракте необязательны 
+  C/api/requests/2026-12-14-162859Z-mockup-detector-kinds-props-done-response.md:8-30 ## Владелец контракта (joynickray), 2026-12-14, UTC
+  internal/kinds/data/kinds.json:5889-5898 "id": "vms.detector/1",
+  internal/httpapi/driver_params.go:38-46 if err != nil {
+  C/api/requests/2026-12-15-080023Z-ngp-edge-history-needs-request.md:3-35 - Дата: 2026-12-15, 08:00 UTC
+  C/tests/api-read.js:318-330 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+  C/tests/api-view.js:68-82 assert.ok(all.items.every((s) => s.spanId && s.recordingId && s.archiveId && Date.parse(s.end) > Date.parse(s.start)), "поля спана");
+  C/api/requests/2026-12-01-145218Z-ngp-2.1-archive-export-request.md:7 **Статус: отвечен** — [ответы владельца и mockup](2026-12-01-145218Z-ngp-2.1-archive-export-response.md)
+  C/api/requests/2026-12-01-192007Z-ngp-pos-source-fixture-request.md:7 **Статус: отвечен** — [ответы владельца и mockup](2026-12-01-192007Z-ngp-pos-source-fixture-response.md)
+  C/api/requests/2026-12-02-175609Z-ngp-edge-gaps-unknown-request.md:7 **Статус: отвечен** — [ответы владельца и mockup](2026-12-02-175609Z-ngp-edge-gaps-unknown-response.md)
+  C/api/requests/2026-12-05-115658Z-ngp-stop-discovery-other-client-request.md:7 **Статус: отвечен** — [ответы владельца и mockup](2026-12-05-115658Z-ngp-stop-discovery-other-client-response.md)
+  C/api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-request.md:7 **Статус: отвечен** — [ответы владельца и mockup](2026-12-05-203041Z-ngp-discovery-single-domain-response.md)
+  docs/dev-notes/контракт-пин-e14a3f17.md:34-78 ## 2. `gaps` без истории пропусков
+  C/api/requests/2026-12-12-181925Z-owner-w2c-archive-scan-watch-response.md:1 # Ответ w2c: как у нас работают скан и обход архива (пп. 1, 3, 5 запроса ngp 132524Z)
+  C/api/requests/2026-12-13-165526Z-w2c-detector-archive-eval-response.md:1 # Ответ: Детектор открытого словаря с VLM-проверкой и быстрая оценка качества на архиве
+  C/api/requests/2026-12-13-180324Z-owner-w2c-archive-passes-response.md:1 # Ответ: проходки архива — модель оценки детектора на архиве
+  C/api/requests/2026-12-13-184405Z-owner-w2c-go-gates-request.md:5-7 Кому: w2c
+  C/api/requests/2026-12-13-184405Z-owner-w2c-go-gates-response.md:1 # Ответ w2c: `govulncheck`, `gosec` и вендоринг в воротах генерации Go-кода
+  C/api/requests/2026-12-14-095733Z-mockup-detector-defaults-readonly-done-response.md:5 - Итог ngp: принято, нам делать нечего.
+  C/api/requests/2026-12-14-102327Z-mockup-edge-gaps-discovery-busy-done-response.md:6 - Итог ngp: все три пункта выполнены, возражений нет; вопросы к тестам edge — запросом [2026-12-15-080023Z](2026-12-15-080023Z-ngp-edge-history-needs-reque
+  C/api/requests/2026-12-14-115114Z-mockup-detector-neural-kinds-done-response.md:6 - Итог ngp: принято, нам делать нечего.
+  internal/discovery/service.go:214 p.Params = map[string]any{"reason": "otherClient"}
+  internal/httpapi/unitrender.go:114-116 // Историю пропусков бакенд не ведёт, поэтому gaps не отдаёт: пустой список по контракту 0.82.0
+  C/api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-request.md:5-7 Кому: владелец контракта, mockup
+  C/api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-response.md:1 # Ответ: однострочные сценарии задач (`runWork`, `on`, `loop`) и группы «Задачи» и «Шаги» в разделе «Автоматизация»
+  C/api/requests/2026-12-14-201400Z-w2c-work-steps-tasks-llm-accounts-request.md:5-7 Кому: владелец контракта, mockup
+  C/api/requests/README.md:1-12 # Запросы к API от команд VMS
+  C/api/profiles/vms.detector.json:1260-1704 "fireTarget": {
+  C/api/profiles/vms.detector.md:17-18 | `analysisFps` | number | «Кадров в секунду»: С профиля 1.4. Детектор движения и трекеры: сколько кадров в секунду детектор разбирает. Больше — точнее для
+  C/api/profiles/vms.detector.md:89-137 | `stopWaitSec` | integer | «Время ожидания»: С профиля 1.20. Детектор остановившегося объекта (analyticsKind: stoppedObject): сколько секунд детектор ждёт
+  C/api/profiles.js:2232-2270 // С профиля 1.23: пределы полей по виду детектора. Схема объекта (GET /units/{uid}/schema) отдаёт их интерфейсу (хук unitSchema), сервер судит их
+  C/api/profiles.js:2458-2473 // С профиля 1.23: пределы по виду (BRANCH_LIMITS) — в схему объекта; в описании вида (GET /kinds/det) их нет
+  C/api/profiles/vms.detector.md:136 | 1.23 | Группа 7 отчёта против Axxon One (прототип 158): свойства видов аналитики. Новые поля вида det: fireTarget, scanMode, ignoreMonochrome, confirmFra
+  C/api/profiles.js:2155-2185 // - свой файл на сервере Windows: 422 NOT_SUPPORTED, /properties/<блок>/file (у ppeNets — /segmentation или /classification/<n>/file), params.reason os.
+  C/api/profiles/vms.detector.md:125-137 | `ppeNets` | object | «Нейросети средств защиты»: С профиля vms.detector/1 1.23. Детектор средств защиты (analyticsKind: ppe): файл сегментации, до пяти ф
+  C/api/profiles/vms.detector.md:18 | `analyticsKind` | string: `tracker`, `neural`, `meta`, `faceTV`, `faceVA`, `faceVL`, `neuralCounter`, `pose`, `ppe`, `fight`, `fireSmoke`, `audio`, `queu
+  C/api/profiles/vms.detector.md:135-136 | 1.24 | Перенос прототипа 158: у детектора дыма и огня (analyticsKind: fireSmoke) схема объекта прячет scanWindow (x-hidden) — его заменяет scanMode, «Иск
+  C/api/profiles.js:3744-3751 // Внешний распознаватель (recognizer.ext, F63; профиля нет): связь в status.link — online у включённого с адресом, иначе unknown.
+  scripts/kinds-extract.py:15-26 BASE_REVISION = "5c3d80f"
+  scripts/kinds-extract.py:154-163 "det": (
+  scripts/kinds-extract.py:422-465 def main():
+  internal/kinds/data/kinds.json:3829 "kind": "det",
+  internal/kinds/data/kinds.json:5889-5898 "id": "vms.detector/1",
+  internal/httpapi/driver_params.go:27-46 func getUnitSchema(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *UnitWriter) http.Handler {
+  C/api/fixtures/one-domain.json:13295 "kind": "det",
+  C/api/fixtures/one-domain.json:16731 "profiles": [
+  C/api/fixtures/one-domain.json:17694 "units": [
+  C/api/fixtures/one-domain.json:29523-29524 "network": [],
+  C/api/fixtures/one-domain.json:37456 "journal": [
+  C/api/fixtures/one-domain.json:38260 "continueArchiveScan",
+  C/tests/api-devices.js:1679-1691 test("Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7", async () => {
+  C/api/fixtures/demo.json:60162-60477 "uid": "30000038-0085-4000-8000-000000000001",
+  C/api/fixtures/demo.json:83597 "continueArchiveScan",
+  scripts/stand-fixture.py:364-388 def write_output(out, fixture):
+  C/api/fixtures/large.json:26816 "continueArchiveScan",
+  C/api/fixtures/large.json:27432 "journal": {
+  docs/dev-notes/работа/simulate_caps.p4-plan.5f6ebe4c.out.txt:1 # simulate_caps.py: consolem /tmp/consolem-pin-5f6ebe4c-71fxz5c8 rev=5f6ebe4c; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChil
+  tests/fakengp/data/embed.go:8 //go:embed one-domain.json
+  tests/fakengp/fixture.go:415-438 for _, kind := range f.Kinds {
+  tests/fakengp/fixture.go:468-499 for _, u := range f.Units {
+  scripts/stand-fixture.py:26-47 def pinned_commit():
+  scripts/stand-fixture.py:329-388 def build_fixture(original, units, me, stand_users=None, backend_users=None, backend_admin=None):
+  scripts/stand-fixture.py:405-415 def stale_references(original, fixture):
+  scripts/stand-fixture.py:467-485 expected = pinned_commit()
+  tests/acceptance/manifest.yaml:879-886 patch: tests/acceptance/ownset/p31.json
+  tests/acceptance/manifest.yaml:1846-1859 # Второй том у хранилища 50000001 (К8 доводки 0.11.1, Р-5, 3 = Б): наложение собирает go run ./cmd/volumeset.
+  scripts/snapshot.sh:13-29 # --- контракт и набор ---
+  C/tests/harness.js:261-285 function test(name, fn, opts) {
+  C/api/TESTS.md:99-121 | `api-devices.js` | камера; исключения — механизм, поток, поддетектор, видео | 113 | добавление устройств группой (номер от сервера, частичный успех, повт
+  C/tests/api-archive.js:719-754 test("Скан архива: быстрый режим (0.83.0) — maxEvents, stopReason, recordRejected, снимок settings, продолжение в ту же проходку; отказы", async () => {
+  C/tests/api-archive.js:755-810 test("Проходки: разметка человека — одна на прогон, отметка заменяет прежнюю, счётчики, выборка, кадры; снятый скан проходку не снимает", async () => {
+  C/tests/api-archive.js:811-837 test("Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY", async () => {
+  C/tests/api-archive.js:838-873 test("Проходки: сравнение двух прогонов (0.84.0) — общие куски, совпадение ±2 с, отметки разметки в строках; отказы", async () => {
+  C/tests/api-archive.js:874-915 test("Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0) — отметки на совпавшие сработки, найденный пропуск — «да»", async () => {
+  C/tests/api-archive.js:916-928 test("Проходки в ходе ассистента (0.84.0, П-К7): passIds — номера, служба читает сама; отказы", async () => {
+  C/tests/api-archive.js:437-461 test("Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403", async () => {
+  C/tests/api-archive.js:601-660 test("Обход архива: завести, умолчания, правка, снять; отказы", async () => {
+  C/tests/harness.js:73-87 class Undeclared extends Error {
+  C/tests/harness.js:516-519 if (err instanceof Undeclared) {
+  C/tests/harness.js:574-583 // Необъявленные операции — 404 NO_ROUTE до разбора тела и адреса: клиент так узнаёт «не поддержано»
+  docs/dev-notes/работа/simulate_caps.p4-plan.5f6ebe4c.out.txt:198-211 SKIP  [API видео] Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403 — система не умеет: createArchiveScan
+  C/tests/api-devices.js:1348-1351 }, { needs: ["createUnits", "patchUnit", "runUnitAction", "kind:det", "prop:det.analyticsKind", "kind:server", "prop:det.neuralNet", "prop:det.neuralFilter
+  C/tests/api-devices.js:1425 const KIND_123 = { needs: ["createUnits", "patchUnit", "getUnitSchema", "kind:det", "prop:det.analyticsKind", "prop:det.confirmFrames"], layer: "profile:vm
+  C/tests/api-devices.js:1546-1551 test("Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, как раньше", async () => {
+  C/tests/api-devices.js:1553 const NEURAL_123 = { ...NEURAL_122, since: "1.23", needs: [...NEURAL_122.needs, "prop:det.confirmFrames"] };
+  C/tests/api-devices.js:1608 }, { ...NEURAL_123, needs: [...NEURAL_123.needs, "prop:det.ppeNets"] });
+  C/tests/api-devices.js:1676 }, { ...NEURAL_123, needs: [...NEURAL_123.needs, "prop:det.ppeNets"] });
+  C/tests/api-devices.js:1281-1348 test("Файл нейросети (1.9): neuralNet и neuralFilter; список и проверка файлов — команды сервера; отказы — нейрофильтр без файла, файл и процессор, сервер 
+  C0/tests/api-devices.js:1360-1389 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1360-1390 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-devices.js:1404-1411 test("Файл нейросети (1.22): смена вида на pose с хранимым neuralNet, файл которого не работает на процессоре, — 200, как до 1.22", async () => {
+  C/tests/api-devices.js:1427-1430 test("x-events (1.23): первое событие вида — главное: у нейросетевого трекера neural.triggered, у средств защиты ppe", async () => {
+  C/tests/api-devices.js:1454-1468 test("Свойства видов (1.23): новое поле у своего вида — записывается и читается; значение вне пределов вида — 422 по этому полю", async () => {
+  C/tests/api-devices.js:1470-1486 test("Свойства видов (1.23): поле чужого вида — 422 reason notThisKind; null (сброс) — можно; при создании тоже", async () => {
+  C/tests/api-devices.js:1488-1511 test("Свойства видов (1.23): старые запросы отвечают как раньше — sensitivity 100, confidence и analysisFps у дыма и огня; neuralNet.standard у вида без не
+  C/tests/api-devices.js:1513-1544 test("Свойства видов (1.23): схема объекта — виду видны свои поля, чужие скрыты; пределы, умолчания и список нейросети — по ветке вида", async () => {
+  C/tests/api-devices.js:1546-1551 test("Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, как раньше", async () => {
+  C/tests/api-devices.js:1556-1577 ["fireSmoke", "barcode", "waterLevel", "objectPresence", "unattendedMoney", "privacy"].forEach((ak) => test(`Файл нейросети (1.23): neuralNet у ${ak} — фай
+  C/tests/api-devices.js:1579-1608 test("Файл нейросети (1.23): ppeNets — файл сегментации и до пяти файлов классификации; те же проверки процессора и сервера Windows для каждого файла", asy
+  C/tests/api-devices.js:1618-1629 test("Свойства видов (1.23): смена вида при хранимом значении другого вида — 200, значение остаётся, правка другого поля потом тоже 200; в запросе то же зн
+  C/tests/api-devices.js:1631-1641 test("Свойства видов (1.23): пределы вида судят только заданное запросом поле — в схеме объекта они есть, в описании вида ветки пределов нет", async () => 
+  C/tests/api-devices.js:1643-1658 test("Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями", async () => {
+  C/tests/api-devices.js:1660-1667 test("Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре — 200, как до 1.23", async () => {
+  C/tests/api-devices.js:1669-1676 test("Файл нейросети (1.23): ppeNets.classification — invert у пятого файла принимается и хранится (в Axxon One он у первых четырёх, у пятого не действует)
+  C/tests/api-devices.js:1679-1691 test("Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7", async () => {
+  C/tests/api-devices.js:2822-2836 
+  C/tests/api-journal.js:63-90 // пометка стенда заменяет настоящий список; у выгрузки нет limit — базовый отбор category
+  C/tests/api-journal.js:221-240 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+  tests/acceptance/check_manifest.py:103-118 with open(args.manifest, encoding="utf-8") as f:
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5 и К-56 (ADR-033, ответ 132524Z)"}
+  tests/acceptance/run.py:127-169 def evaluate(manifest, prototype, report, baseline, passed_before, summary, target="fake"):
+  C/tests/api-edge.js:41-71 test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+  tests/acceptance/manifest.yaml:1889 - {test: "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", reason: "SKIP на любой системе: у вида
+  C/tests/api-edge.js:149-173 test("Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done",
+  C/tests/api-edge.js:175-190 test("Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает", async () => {
+  C/tests/api-edge.js:192-218 test("Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed", async () => {
+  C/tests/api-edge.js:220-275 test("Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правил
+  C/tests/api-edge.js:311-325 test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", async 
+  tests/acceptance/manifest.yaml:2014 - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", un
+  C/tests/api-edge.js:383-399 test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", async (
+  tests/acceptance/manifest.yaml:1893 - {test: "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", rea
+  C/tests/api-edge.js:401-424 test("Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ", async () => {
+  C/tests/api-edge.js:24 const needs = ["patchUnit", "implements:vms.edge/1"];
+  C/tests/harness.js:292-299 const usableKind = (code) => !!KINDS && KINDS.items.some((k) => k.kind === code && ((k.capabilities || []).includes("create") || ((RAW && RAW.units) || [])
+  C/api/openapi.json:22270-22329 "gaps": {
+  internal/httpapi/unitrender.go:114-116 // Историю пропусков бакенд не ведёт, поэтому gaps не отдаёт: пустой список по контракту 0.82.0
+  tests/acceptance/run.py:133-169 required = []
+  tests/acceptance/manifest.yaml:879-886 patch: tests/acceptance/ownset/p31.json
+  tests/acceptance/manifest.yaml:2004 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volum
+  tests/acceptance/manifest.yaml:2036 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:1838-1844 # Срез плана — 81 операция (78 из 3.4 + listJournal, listJournalKinds, exportJournal); эталон — 314/18/356
+  tests/acceptance/manifest.yaml:1860 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWat
+  docs/dev-notes/работа/simulate_caps_rebaseline_07362540.py:48-70 core = re.sub(r"\.94a5291a$", "", core)
+  docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt:1-5 # simulate_caps.py: consolem /tmp/consolem-e14a3f17-qafxjvw6/consolem rev=e14a3f17; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTre
+  docs/dev-notes/работа/simulate_caps.p4-plan.5f6ebe4c.out.txt:1-5 # simulate_caps.py: consolem /tmp/consolem-pin-5f6ebe4c-71fxz5c8 rev=5f6ebe4c; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChil
+  C/tools/check_api.py:342-345 "continueArchiveScan": _STORAGE, "listArchivePasses": _STORAGE, "createArchivePass": _STORAGE, "getArchivePass": _STORAGE,
+  C/tools/check_api.py:1190 PAGED = ["/units", "/journal", "/operations", "/rules/{ruleId}/fires", "/archive-watches", "/archive-scans", "/archive-passes", "/archive-passes/{id}/hits"
+  tests/acceptance/run.py:342-370 def _load_check_stand(api, tests):
+  tests/acceptance/run.py:574-625 baseline = parse_report(baseline_path.read_text(encoding="utf-8"))
+  scripts/accept.sh:28-32 # start_stand [наложение]: стенд run2.sh; с наложением поддельный NGP грузит свой набор
+  scripts/accept.sh:67-86 # Сценарии вне consolem (make scenarios) — до приёмки, пока стенд свежий; итог решает run.py.
+  C/tools/layers.py:36-37 "AssistFoundFilter.noRecord": "после части 04",
+  C/tests/harness.js:261-285 function test(name, fn, opts) {
+  docs/dev-notes/работа/simulate_caps.py:65-72 REV = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
+  C/tools/profile_fixture.py:82-93 DROP_PROPS = {"det": ["analyticsKind", "extraZones", "direction", "objectSize", "classes", "confidence", "minDurationSec", "plateWidth", "crowdMin", "crowd
+  C/tools/profile_fixture.py:362-369 # Профили: без свойств и без профиля, которых у системы нет (см. DROP_PROPS, PLUGIN_KINDS)
+  scripts/stand-fixture.py:364-388 def write_output(out, fixture):
+  docs/dev-notes/работа/simulate_caps.py:55-72 A = ap.parse_args()
+  docs/dev-notes/работа/simulate_caps.py:316-321 url = ("file://" + os.path.join(ROOT, "tests/api.html") + "?" +
+  C/tools/cards_api.json:338-344 "dfxSecsHtml",
+  C0/tools/cards.allow.json:523-527 {
+  C0/tools/cards.allow.json:821-860 "to": "nn"
+  scripts/webui-build.sh:58-79 tmp=$(mktemp -d "${TMPDIR:-/tmp}/webui-build.XXXXXX")
+  C/webui/package.json:16-22 "build": "vite build",
+  C/webui/vite.config.ts:6-11 import { addSiteFiles, type PlaceConfig } from "./tools/site-files.ts";
+  api/PIN:1-5 commit=e14a3f1
+  scripts/snapshot.sh:13-29 # --- контракт и набор ---
+  internal/caps/reference.go:56-86 // Reference возвращает JSON раздела reference набора one-domain, где
+  C/webui/src/sections/journal/Journal.tsx:67-82 const page = usePage();
+  C/webui/src/core/api/request.ts:51-61 } finally {
+  C/webui/src/core/api/send.ts:7-12 starting: (wait) => {
+  C/webui/src/shell/ConnectionNotes.tsx:21-32 // «Запускается» — только по params.reason: starting (BACKEND.md, 503), иначе — «сервер недоступен»
+  tests/demo/4.md:160-165 **7. Отказ узла.** Если узел отказал во время чтения, список отвечает `503`, а не неполной страницей. Если узел был недоступен уже до запроса, журнал прихо
+  tests/demo/4.md:221 - **При `503` WebUI показывает прежний список под новым заголовком.** Консоль повторяет запрос до пяти минут, а уведомление «Бэкенд запускается» видно толь
+  C/webui/src/cards/vms.detector/kinds/useKind.ts:47-79 export function useKind(unit: Unit, schema: FieldSchema, settings: Settings) {
+  C/webui/src/form/detectors/wizard/useCheck.ts:41-58 if (!choice || !camera || !can("validateUnits")) return true;
+  C/webui/src/form/detectors/wizard/usePlan.ts:37-42 if (!can("createOperation")) return undefined;
+  C/webui/src/form/detectors/wizard/usePlan.ts:318-319 withRules: system.can("createRule") && parent?.actions?.some((a) => a.id === "record" && a.ruleAction) === true,
+  C/webui/src/form/service/useCreate.ts:12-14 const create = createAction<UnitsCreateRequest, UnitsCreateResult>((body) => createUnits(body));
+  C/webui/src/cards/vms.camera/copy/useDetectorCopy.ts:85-100 const sources = await Promise.all(
+  C/webui/src/cards/vms.camera/copy/useDetectorCopy.ts:156-174 const to = { camera, server: facts(serverOf(camera)), streams, detectors: detectorsHere };
+  C/webui/src/cards/vms.detector/DetectorWindow.tsx:153 <Fires unit={unit} plain={plain && !list.subs.length} changed={changed} />
+  C/webui/src/cards/vms.detector/Fires.tsx:30-74 /** Журнал сработок детектора с from; записи потока — сверху, без повторов. */
+  C/api/openapi.json:3055 "description": "Виды события (JournalEvent.kind) через запятую (ИЛИ). Только с возможностью journalSearch (capabilities.features)"
+  C/api/openapi.json:3113 "description": "Как понимать deviceId: related (по умолчанию, как до 0.8.0) — объект, его дети, его камера и источники с ней; exact — только записи, где de
+  internal/httpapi/journal.go:105-123 func parseJournalFilter(query url.Values) (journal.Filter, *problem.Problem) {
+  internal/journal/reader.go:654-667 add(root)
+  tests/acceptance/manifest.yaml:1860 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWat
+  docs/dev-notes/контракт-пин-e14a3f17.md:276 **Решение владельца 2026-12-14 (В-179): вариант А.** Отбор журнала по детектору не включает записи родительской камеры. Виды записей и ADR-034 не меняются.
+  C/webui/src/form/add/useDiscovery.ts:83-97 // Отказ остановки — словами: 409 BUSY reason otherClient — поиск продлевает другой клиент, он закончится сам (запрос ngp 115658Z)
+  internal/discovery/service.go:214 p.Params = map[string]any{"reason": "otherClient"}
+  C/webui/src/form/storage/useFound.ts:23-53 export function useCanFind(place: VolumePlace) {
+  tests/smoke/webui_smoke.py:154-176 def check_card_dom(dom, kind, uid, require_streams=True):
+  tests/smoke/webui_smoke.py:294-376 errors = []
+  tests/smoke/webui_smoke.py:1262 cards = select_cards(list_units)
+  C/webui/src/cards/vms.detector/DetectorWindow.tsx:102 <div className="dw">
+  tests/demo/4.md:34-45 4. **Выгрузка (п. 5).** «Все события» → «1 час» → «Экспорт CSV». Консоль пишет: «Консоль выгрузила 605 событий в файл journal-….csv». Откройте «Аудит»: пер
+  tests/demo/4.md:160-165 **7. Отказ узла.** Если узел отказал во время чтения, список отвечает `503`, а не неполной страницей. Если узел был недоступен уже до запроса, журнал прихо
+  tests/demo/4.md:221 - **При `503` WebUI показывает прежний список под новым заголовком.** Консоль повторяет запрос до пяти минут, а уведомление «Бэкенд запускается» видно толь
+  api/PIN:1-5 commit=e14a3f1
+  tests/acceptance/manifest.yaml:2 # Манифест приёмки (ADR-004). Список operations получен скриптом из api/openapi.json.
+  scripts/snapshot.sh:13-29 # --- контракт и набор ---
+  tests/acceptance/check_manifest.py:103-118 with open(args.manifest, encoding="utf-8") as f:
+  tests/acceptance/manifest.yaml:73-79 listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5 и К-56 (ADR-033, ответ 132524Z)"}
+  tests/acceptance/manifest.yaml:1844-1860 baseline: docs/dev-notes/работа/simulate_caps.p4-plan.e14a3f17.out.txt
+  tests/acceptance/manifest.yaml:1845-1859 scenarios: [tests/scenarios]
+  tests/scenarios/journal_test.go:336-352 // jexport: запись первой в журнале после выгрузки, в файл не попала (В-164).
+  tests/scenarios/journal_test.go:422 func TestJournalCompleteness(t *testing.T) {
+  tests/demo/4.md:160-165 **7. Отказ узла.** Если узел отказал во время чтения, список отвечает `503`, а не неполной страницей. Если узел был недоступен уже до запроса, журнал прихо
+  C/tests/api-journal.js:221 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+  tests/acceptance/manifest.yaml:1901 - {test: "Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет", until: owner, rea
+  C/tests/api-journal.js:64 test("Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было", async () => {
+  tests/acceptance/test_check_manifest.py:166 def test_known_fail_names_exist(self):
+  tests/acceptance/manifest.yaml:1879-1882 - "Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)"  # api-journal.js:53
+  tests/acceptance/manifest.yaml:2051-2052 - {test: "Журнал: новые первыми, фильтр по категории", overrides_required: true, reason: "журнал стенда не совпадает с FX.journal: тест ждёт записи и ID на
+  tests/acceptance/manifest.yaml:1903 - {test: "Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", until: owner, reason: "В-172: тест ждёт lastLoginDate,
+  tests/acceptance/manifest.yaml:885 - "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle"
+  tests/acceptance/manifest.yaml:2004 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volum
+  tests/acceptance/manifest.yaml:2036 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domai
+  tests/acceptance/manifest.yaml:1889 - {test: "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", reason: "SKIP на любой системе: у вида
+  tests/acceptance/manifest.yaml:1893 - {test: "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", rea
+  tests/acceptance/manifest.yaml:2014 - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", un
+  C/tests/api-archive.js:719-928 test("Скан архива: быстрый режим (0.83.0) — maxEvents, stopReason, recordRejected, снимок settings, продолжение в ту же проходку; отказы", async () => {
+  C/tests/api-devices.js:1425 const KIND_123 = { needs: ["createUnits", "patchUnit", "getUnitSchema", "kind:det", "prop:det.analyticsKind", "prop:det.confirmFrames"], layer: "profile:vm
+  C/tests/api-devices.js:2836 }, { needs: ["createUnits", "patchUnit", "kind:recognizer.ext"], layer: "mechanism" });
+  C/tests/api-devices.js:1348-1351 }, { needs: ["createUnits", "patchUnit", "runUnitAction", "kind:det", "prop:det.analyticsKind", "kind:server", "prop:det.neuralNet", "prop:det.neuralFilter
+  C/tests/api-devices.js:1360-1411 const NEURAL_FIELDS = { neuralNet: ["pose", "neuralCounter", "stoppedObject"], neuralFilter: ["neural", "pose"] };
+  C/tests/api-journal.js:196-219 test("Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)", async () => {
+  docs/plans/пин-c698371e.md:169-170 | Р-3 (В-177) | Метка `testPartial` заменяет естественный список или дополняет | Заменяет | Описание ручки: ответы несут «этот список». Подтверждение спрош
+  docs/adr/034-journal-projection-order-completeness/034-journal-projection-order-completeness.md:89 Итог на 2026-12-14 (поле `unavailable`, этап 0.13.1): модульные тесты и сценарий T-Полнота зелёные, приёмка на подделке и стенде принята (`docs/dev-notes/п
+  C/api/requests/2026-12-15-080023Z-ngp-edge-history-needs-request.md:14-35 ## 1. Тесты edge и система без истории пропусков — mockup
+  C/webui/src/cards/vms.detector/Fires.tsx:30-69 /** Журнал сработок детектора с from; записи потока — сверху, без повторов. */
+  C/api/openapi.json:3055 "description": "Виды события (JournalEvent.kind) через запятую (ИЛИ). Только с возможностью journalSearch (capabilities.features)"
+  C/api/openapi.json:3113 "description": "Как понимать deviceId: related (по умолчанию, как до 0.8.0) — объект, его дети, его камера и источники с ней; exact — только записи, где de
+  C/api/openapi.json:12581 "journal.event": "Новая запись журнала об устройстве: entityId — устройство, payload — JournalEvent. Наблюдающим устройство, его родителя или камеру, к кот
+  C/tests/api-journal.js:237-240 const top = (await env.ok("GET", "/journal?limit=1")).items[0];
+  tests/scenarios/journal_test.go:336-352 // jexport: запись первой в журнале после выгрузки, в файл не попала (В-164).
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:23-59 ## Что просим
+  C/api/requests/2026-12-14-162859Z-mockup-detector-kinds-props-done-response.md:12-19 1. **`NEURAL_BLOCKS` и `ppeNets`.** Проверка процессора и сервера Windows идёт по каждому файлу блока (`blockFiles`: у `ppeNets` — сегментация и файлы клас
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:25-54 ### 1. Как объявить вид
+  docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:45-69 ## 3. Н-198. Обход как конфигурация NGP
+  docs/plans/передача.md:40 * **Запрос команде NGP не написан:** Т2-5 (IPv6 при входе пишется пустым адресом) и признак готовности истории узла (В-171, вариант «в»). Владелец не решал
+Опор 26, ссылок 363
+Расхождений 0

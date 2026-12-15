@@ -1,0 +1,204 @@
+DetectorPack: объявления и ссылки detectorModule
+  CoreDetector.rep (10 / 10): TamperingDetector, SceneChange, QualityDegradation, MotionDetection, QualityDegradation_v2, BlurredDegradation, CompressedDegradation, NullAudioDetection, NoiseAudioDetection, SignalAudioDetection
+  GlowEstimateDetector.rep (1 / 1): GlowEstimateDetector
+  QosDetector.rep (2 / 2): PeopleCounter, QueueDetector
+  SituationDetector.rep (13 / 13): CrossOneLine, StripeCross, LongInZone, StopInZone, LostObject, MaskingObject, MoveInZone, ComeInZone, OutOfZone, LotsObjects, SceneDescription, AreaToArea, AreaToArea_V2
+  Репозиториев: 4. Объявлений: 26. Ссылок detectorModule: 26.
+  Шаблоны объявлений и свойств: rule_pipeline|metadetector|blipdetector|reportimagedescriptor|prompt|open.?vocab|text.to.object|grounding.?dino|yolo.?world|owl.?vit|поиск по описанию|\b(?:clip|siglip|vlm|llm|qwen|llava|ppe|helmet)\b|vision.?language|visual.?language|verify.?frame|image.?caption|describe.?image | id="(?:params|settings|pipeline|customParams|jsonParams|rule_pipeline)"
+  Совпадений в .rep: 0.
+  Имена .so по meta|blip|ppe|prompt|vlm: 0.
+Исходники NGP: BL/NativeBL, BL/bl.grpc.proto/protos, BL/LogicServer, ITV/DetectorManager2, Notification/ObjectSearcher, mmss (cpp, h, proto, rep, idl)
+Текст, дескрипторы и поиск (16 файлов): rule_pipeline|MetaDetector|BlipDetector|ReportImageDescriptor|FindByPrompt|(^|[^[:alnum:]_])prompts?([^[:alnum:]_]|$)|text.?prompt|search.?by.?text
+  BL/NativeBL/ComponentConverter.cpp, BL/NativeBL/ComponentModel.cpp, BL/NativeBL/ComponentModel.h, BL/NativeBL/DetectorConfigurator.cpp, BL/NativeBL/EventHistoryService.cpp, BL/NativeBL/NodeEventHistoryService.cpp, BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.Internal.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto, Notification/ObjectSearcher/src/CFindByPromptImpl.cpp, Notification/ObjectSearcher/src/CFindByPromptImpl.h, Notification/ObjectSearcher/src/CObjectSearcher.cpp, Notification/ObjectSearcher/src/CObjectSearcher.h, Notification/ObjectSearcher/src/CRecognizerPrompt.cpp, Notification/ObjectSearcher/src/CRecognizerPrompt.h, mmss/HttpPlugin/RTSPArchiveStreamContext.cpp
+Открытый словарь и альтернативные имена (5 файлов): open.?vocab|text.to.object|grounding.?dino|yolo.?world|owl.?vit|поиск по описанию|(^|[^[:alnum:]_])(clip|siglip)([^[:alnum:]_]|$)
+  mmss/MMCoding/BurnSubtitleFilter.cpp, mmss/VideoFileSystem/AsyncVolume.cpp, mmss/VideoFileSystem/IVolume.h, mmss/VideoFileSystem/PacketWriter.cpp, mmss/VideoFileSystem/PacketWriter.h
+Проверка кадра языковой моделью (0 файлов): (^|[^[:alnum:]_])(vlm|llm|qwen|llava)([^[:alnum:]_]|$)|vision.?language|visual.?language|verify.?frame|image.?caption|describe.?image|visual.?question|verify[._]model|vlmVerdict
+  Совпадений нет.
+Ошибки и состояния (27 файлов): ServiceStatus|ServiceLifeEvent|SystemError|DetectorError|StartingFailed|Abended|ReadLogs|GetLogs
+  BL/NativeBL/DomainNotificationService.cpp, BL/NativeBL/EventTransform.cpp, BL/NativeBL/EventTransform.h, BL/NativeBL/EventTypeTraits.h, BL/NativeBL/Events.cpp, BL/NativeBL/ExportService.cpp, BL/NativeBL/LicenseService.cpp, BL/NativeBL/Localizer.cpp, BL/NativeBL/Localizer.h, BL/NativeBL/LogicService.cpp, BL/NativeBL/NodeService.cpp, BL/NativeBL/StateEventsBroker.cpp, BL/NativeBL/Utility.cpp, BL/NativeBL/Utility.h, BL/NativeBL/gRpcEventsFactory.cpp, BL/NativeBL/gRpcEventsFactory.h, BL/bl.grpc.proto/protos/axxonsoft/bl/errors/DetectorError.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.Internal.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto, BL/bl.grpc.proto/protos/axxonsoft/bl/realtimeRecognizer/RealtimeRecognizer.proto, CIS/ExecManager2/ExecutionManager.cpp, CIS/ExecManager2/HostProcessSynchronizer.cpp, CIS/ExecManager2/HostProcessSynchronizer.h, CIS/ExecManager2/tests/TestExecutionManager.cpp
+
+Опоры
+  NBL/DeviceInfoLoader.cpp:88: if (!fs::is_regular_file(dirIt1->status()) || NUtils::NFileSystem::Extension(*dirIt1) != REP_EXT)
+  NBL/DeviceInfoLoader.cpp:185: for (const auto& detId : dl.detectorModule.detectors)
+  NBL/DetectorConfigurator.cpp:106: const char* const PROP_DETECTOR_TYPE = "detector";
+  NBL/DetectorConfigurator.cpp:2308: EConfigurationError::CONFIG_ERROR_NOT_FOUND, PROP_DETECTOR_TYPE);
+  P/events/EventHistory.proto:386: string prompt = 1;               // Textual description to match events against.
+  P/events/EventHistory.proto:388: float minimal_score = 3;         // Minimum score required to consider a match successful. Range: [0.0, 1.0].
+  P/events/EventHistory.proto:535: rpc FindByPrompt(FindByPromptRequest) returns (stream FindByPromptResponse);
+  NBL/EventHistoryService.cpp:1061: &TExtIface::Stub::AsyncFindByPrompt,
+  NBL/NodeEventHistoryService.cpp:1350: req.minimal_score(),
+  OS/CRecognizerPrompt.cpp:14: constexpr auto DRIVER_NAME = "BlipDetector";
+  OS/CRecognizerPrompt.cpp:15: constexpr auto DRIVER_VERSION = "2.0.0";
+  OS/CRecognizerPrompt.cpp:61: return detectorManager->ListPromptSearchSupportedDescriptors(DRIVER_NAME, DRIVER_VERSION, commonFactory.get(), detectorLogger.get());
+  OS/CRecognizerPrompt.cpp:98: const auto err = promptSearch.BuildDescriptor(&desc, prompt.c_str());  // No ownership transfer!
+  OS/CFindHelpersImpl.cpp:410: match = (score > minimalScore);
+  OS/CFindHelpersImpl.cpp:461: auto eventsRange = eventsDb.GetItems(timeInterval);  // to prevent excessive comparations outside search interval
+  OS/CFindByPromptImpl.cpp:51: // TODO (ACR-84933): set `error`
+  NBL/DetectorConfigurator.cpp:539: if (auto reportImageDescriptor = getValueOptional<bool>(PROP_REPORT_IMAGE_DESCRIPTOR, mainConf.publicParams))
+  NBL/ComponentConverter.cpp:664: detector->mutable_report_image_descriptor()->set_value(in.ReportImageDescriptor.get());
+  NBL/DetectorConfigurator.cpp:1301: changeVisualElement(GET_LOGGER_PTR, visualElementID, changed, current.mainConf.name, detectorInfo, current.mainConf.visualElements);
+  DP/SituationDetector.rep:165: <property id="TimeAlarm" name="RequiredTriggeringSec" xsi:type="PropertyIntRangeType">
+  DP/SituationDetector.rep:174: <value>Greater</value>
+  DP/SituationDetector.rep:260: <input>TargetList</input>
+  DP/SituationDetector.rep:315: <property id="StopDuration" name="StopInZone_StopDuration" xsi:type="PropertyIntRangeType">
+  DP/SituationDetector.rep:350: <polylines minCount="1" maxCount="1" default="BC 0,0 0,1 1,1 1,0" type="polygon"/>
+  DP/en/SituationDetector.rep.loc:132: <at:description>Events when reacting to a group will be held for a specified period of time.</at:description>
+  NBL/EventTransform.cpp:713: return axxonsoft::bl::events::DetectorEvent_VLPpeDetectorInfo::EHelmet;
+  NBL/EventTransform.cpp:802: out.add_details()->mutable_ppe_detector()->set_ppe_type_enum(converted.get());
+  NBL/DetectorConfigurator.cpp:2450: if (validateAppDataSource(appDataId, inputType))
+  NBL/media/src/AppDataSinks.cpp:311: tracklet->set_id(id);
+  LS/MacroEventFilter.cpp:155: Subscribe(ORM::MIT_DetectorEvent, cond.Source);
+  LS/WebQueryHandler.cpp:240: CBaseActionHandler::Finish(NSystem::CError::NO_ERROR_HAPPENED);
+  C/api/profiles/vms.detector.md:49: | `params` | string | Настройки серверного детектора строкой | 1.0 |
+  NBL/IpintChangeUnit.cpp:1155: cp.SetStringValue(prop.value_string());
+  NBL/IpintChangeUnit.cpp:1207: // Skip non repository properties.
+  NBL/IpintChangeUnit.cpp:1212: if (auto pr = getProperty(i, iter->second))
+  NBL/ConfigurationService.cpp:2707: if (!req.force_add_units())
+  NBL/ConfigurationService.cpp:2715: frd->add_properties(p);
+  NBL/ConfigurationService.cpp:2783: addErrorResp(req, resp, child, err.code(), err.what(), err.props());
+  NBL/DetectorConfigurator.cpp:820: detectorUnit->set_status(current.GetEnabled() ? bl::config::UNIT_STATUS_ACTIVE : bl::config::UNIT_STATUS_INACTIVE);
+  NBL/ComponentConverter.cpp:653: detector->set_is_activated(m_states->GetState(in.Id()));
+  NBL/StateEventsBroker.cpp:154: return current;
+  NBL/EventTransform.cpp:1707: return ServiceStatus::ABENDED;
+  NBL/EventTransform.cpp:1723: out.set_status(convertStatus(in.Status));
+  MM/Detector2/DetectorBase.cpp:303: _wrn_ << "Error during detector v2 adjusting. Internal error code: " << res;
+  NBL/OfflineAnalyticsConfig.cpp:256: current.displayName = getPropertyStringOrDefault(changed->properties(), PropertyName::DISPLAY_NAME, current.displayName);
+  NBL/OfflineAnalyticsConfig.cpp:401: item.appDataDetectors.emplace_back(CObjectName::FromString(appDataDetector->Id()).GetObjectTypeId(), appDataType);
+  MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:83: & boost::serialization::make_nvp("settings_providers", settingsProviders);
+  MM/MMServer/OfflineAnalytics.cpp:566: if (!m_analyzersInitialized)
+  MM/MMServer/OfflineAnalytics.cpp:850: InfraServer::New::TConfigPackets_var packets = configRepo->GetSeveralConfigs(names);
+  MM/MMServer/OfflineAnalytics.cpp:855: XmlConfigUtils::FromMainConfig(packet.Main, settings);
+  MM/MMServer/OfflineAnalytics.cpp:857: if (packet.Meta.StartupType != InfraServer::New::START_AUTO)
+  internal/kinds/data/kinds.json:3843: "vms.detector/1"
+
+Ссылки
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:9-21: ## Зачем … Значит, всё, что профиль добавит детектору, сразу проверяется на архиве через `settings`, без новой правки механизма.
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:25-54: ### 1. Как объявить вид … ngp: скажите, будет ли у вас такой вид. Если нет — что вам нужно, чтобы правило не мешало вашей системе. По правилу слоёв поле, которого у вас нет, вы просто не объявляете в `GET /kinds`.
+  NBL/DeviceInfoLoader.cpp:70-91: bool LoadDriversInfoList(DECLARE_LOGGER_ARG, DriverInfoList& out, std::vector<std::string> const& paths) noexcept … }
+  NBL/DeviceInfoLoader.cpp:173-198: DetectorInfoIndex BuildDetectorIndex(DECLARE_LOGGER_ARG, const DriverInfoList& list) … return index;
+  NBL/DetectorConfigurator.cpp:106: const char* const PROP_DETECTOR_TYPE = "detector";
+  NBL/DetectorConfigurator.cpp:2299-2308: const auto& detectorIndex = … EConfigurationError::CONFIG_ERROR_NOT_FOUND, PROP_DETECTOR_TYPE);
+  P/events/EventHistory.proto:384-399: message FindByPromptRequest … }
+  P/events/EventHistory.proto:533-535: // Searches for events produced by MetaDetector and stored in the database. Events are selected based on … rpc FindByPrompt(FindByPromptRequest) returns (stream FindByPromptResponse);
+  NBL/EventHistoryService.cpp:1038-1066: void FindByPromptHandler( … LIGHT_PORTION_SIZE);
+  NBL/NodeEventHistoryService.cpp:1339-1360: { … resp.mutable_error()->set_error(NNativeBL::Utility::converToErrorCode(GET_LOGGER_PTR, error));
+  OS/CFindByPromptImpl.cpp:33-51: const auto& config = m_commonSearcher.GetConfig(); … // TODO (ACR-84933): set `error`
+  OS/CFindHelpersImpl.cpp:404-412: float matchScore = 0; … matchScore = score;
+  OS/CFindHelpersImpl.cpp:446-464: std::list<ORM::SimilarObject> CFindHelpersImpl::LoadVectorsAndFindSimilar( … }
+  OS/CRecognizerPrompt.cpp:14-23: constexpr auto DRIVER_NAME = "BlipDetector"; … return search;
+  OS/CRecognizerPrompt.cpp:37-51: std::string CRecognizerPrompt::GetBlobFrameName() … };
+  OS/CRecognizerPrompt.cpp:92-103: BuildDescriptorResult CRecognizerPrompt::BuildDescriptor(const std::string& prompt) … return TypedDescriptor(PBlobDescriptor(desc), m_desc3XType);
+  NGP/ITV/DetectorManager2/src/DetectorManager.cpp:238-253: DetPackUPtr<ITV8::Analytics::IPromptSearch> DetectorManager::CreatePromptSearch( … drv, "CreatePromptSearch", serveForThisType, drvRepoDir.c_str(), factory, commonFactory, logger);
+  P/domain/Domain.proto:276-286: // Shows whether neurotracker determines color of objects … VisualElements visual_elements = 26;
+  NBL/DetectorConfigurator.cpp:114: const char* const PROP_REPORT_IMAGE_DESCRIPTOR = "ReportImageDescriptor";
+  NBL/DetectorConfigurator.cpp:536-540: if (auto isColorRecognitionEnabled = getValueOptional<bool>(PROP_CALC_HSV, mainConf.publicParams)) … detectorEventOffer.addBoolProp(OffersConsts::REPORT_IMAGE_DESCRIPTOR_PROP, reportImageDescriptor.get());
+  NBL/ComponentModel.cpp:1090-1092: boost::optional<bool> reportImageDescriptor; … reportImageDescriptor = *enabled;
+  NBL/ComponentConverter.cpp:663-664: if (in.ReportImageDescriptor.has_value()) … detector->mutable_report_image_descriptor()->set_value(in.ReportImageDescriptor.get());
+  NBL/DetectorConfigurator.cpp:1065-1072: // Add sub units … detectorUnit);
+  NBL/DetectorConfigurator.cpp:1295-1305: if (!parsedUnitId.UnitPath.empty()) … getVisualElementType(current.mainConf.visualElements, visualElementID, current.mainConf.name).value_or(std::string{}),
+  NBL/ComponentConverter.cpp:739: *detector->mutable_visual_elements() = in.GetVisualElements();
+  DP/SituationDetector.rep:253-260: <visualElement id="polyline" name="LongInZone_polyline"> … <input>TargetList</input>
+  DP/SituationDetector.rep:349-356: <visualElement id="polyline" name="StopInZone_polyline"> … <input>TargetList</input>
+  DP/SituationDetector.rep:160-176: <detector id="LongInZone" name="LongInZone"> … </property>
+  DP/SituationDetector.rep:233-266: <property id="ObjectClass" name="LongInZone_ObjectClass" xsi:type="PropertyStringEnumType"> … <event id="equalInZoneGroup" name="EqualInZoneGroupDetected" xsi:type="DetectorTwoPhaseEventType"/>
+  DP/en/SituationDetector.rep.loc:92-100: <at:translate source="RequiredTriggeringSec" translation="Event duration for detection triggering (sec)"> … <at:translate source="Less" translation="Shorter than specified time"/>
+  DP/en/SituationDetector.rep.loc:129-138: <at:description>Specify the number of alarm objects that will trigger Loitering In Area detection.</at:description> … <at:description>Polygonal area for detection triggering.</at:description>
+  P/vmda/Query.proto:155-165: // Search for objects moving in specified area. … }
+  NGP/vmda2/queryExecutor/src/QueryExecutor.cpp:237-244: case bl::vmda::QueryDescription::kLoitering: … break;
+  DP/SituationDetector.rep:315-341: <property id="StopDuration" name="StopInZone_StopDuration" xsi:type="PropertyIntRangeType"> … <property id="EnableGroupEvent" name="StopInZone_EnableGroupEvent" default="false" xsi:type="PropertyBoolType"/>
+  DP/SituationDetector.rep:349-358: <visualElement id="polyline" name="StopInZone_polyline"> … <event id="stopInZoneGroup" name="StopInZoneGroupDetected" xsi:type="DetectorTwoPhaseEventType"/>
+  DP/en/SituationDetector.rep.loc:165-175: <at:translate source="StopInZone_StopDuration" translation="Stop in area duration"> … <at:description>Events when reacting to a group will be held for a specified period of time.</at:description>
+  NBL/EventTransform.cpp:704-715: boost::optional<axxonsoft::bl::events::DetectorEvent_VLPpeDetectorInfo_EAbsentPpeType> Convert(const ITV8::Analytics::EAbsentPpeType input) … return axxonsoft::bl::events::DetectorEvent_VLPpeDetectorInfo::EHood;
+  NBL/EventTransform.cpp:794-807: if (value.isMember(ITV8_DETECTOR_VL_PPE)) … }
+  P/events/Events.proto:887-899: message VLPpeDetectorInfo … EAbsentPpeType ppe_type_enum = 2;
+  DP/Events/AddonCommon/enums.json:151-155: "AbsentPpeType": { … "x-enumNames": ["EGloves", "EVest", "EHelmet", "EHood"]
+  NBL/DetectorConfigurator.cpp:2434-2454: else if (parentId.UnitPath.empty() … s.ParentDetector = detectorId;
+  NBL/DetectorConfigurator.cpp:2031-2066: bool checkByParentDetectorSubtype(DetectorInfoRef const& ref, boost::optional<DetectorSubtype> const parentDetectorSubtype) … }
+  NBL/DetectorConfigurator.cpp:2530-2538: parentDetectorInfo = embeddedParentIt->second; … EConfigurationError::CONFIG_ERROR_INVALID_ARGUMENT);
+  DP/SituationDetector.rep:253-266: <visualElement id="polyline" name="LongInZone_polyline"> … <event id="equalInZoneGroup" name="EqualInZoneGroupDetected" xsi:type="DetectorTwoPhaseEventType"/>
+  NBL/media/src/AppDataSinks.cpp:303-318: void EndFrame() override … rect->set_h(target.bottom - target.top);
+  NBL/EventTransform.cpp:772-782: out.set_state(static_cast<::axxonsoft::bl::events::DetectorEvent::AlertState>(value["phase"].asInt())); … }
+  P/logic/Macro.proto:74-81: message DetectorMacroCondition … }
+  P/logic/Macro.proto:748-811: message MacroCheckRule … repeated string camera_bindings = 6;
+  LS/MacroEventFilter.cpp:152-156: case ORM::MIT_DetectorEvent: … break;
+  LS/ActiveMacro.cpp:721-748: void CMacroWaitRuleHandler::MatchedCondition(PMacroEventAdapter ev) … }
+  LS/WebQueryHandler.cpp:231-248: req.set_request_uri(path); … CBaseActionHandler::Finish(NSystem::CError(error, NSystem::CError::RUNTIME_ERROR));
+  P/detectors/ExternalDetectorService.proto:11-27: service ExternalDetectorService … 
+  NBL/src/services/ExternalDetectorService.cpp:104-128: auto const& servant = resolveDetectorExServant(GET_THIS_LOGGER_PTR, cont, req.access_point()); … resp.set_error(bl::detectors::BAD_DATA);
+  OS/CRecognizerPrompt.cpp:14-23: constexpr auto DRIVER_NAME = "BlipDetector"; … return search;
+  OS/CRecognizerPrompt.cpp:54-68: std::vector<Descriptor3XTypesPredicate> CRecognizerPrompt::ListSupportedDescriptors(DECLARE_LOGGER_ARG) … }
+  OS/CRecognizerPrompt.cpp:92-103: BuildDescriptorResult CRecognizerPrompt::BuildDescriptor(const std::string& prompt) … return TypedDescriptor(PBlobDescriptor(desc), m_desc3XType);
+  NGP/ITV/DetectorManager2/src/DetectorManager.cpp:270-284: DetPackUPtr<ITV8::Analytics::IPredDescriptor3XType> DetectorManager::ListPromptSearchSupportedDescriptors( … return makeUPtr(result ? predicate : nullptr);
+  P/events/EventHistory.proto:384-399: message FindByPromptRequest … }
+  P/errors/DetectorError.proto:7-26: message DetectorError … }
+  NBL/NodeEventHistoryService.cpp:1345-1360: CORBA::Long error = 0; … resp.mutable_error()->set_error(NNativeBL::Utility::converToErrorCode(GET_LOGGER_PTR, error));
+  OS/CFindByPromptImpl.cpp:44-51: const auto delimiterGapLength = config->FIND_BY_PROMPT_TIME_PROXIMITY_DELIMITER_GAP; … // TODO (ACR-84933): set `error`
+  P/config/DynamicParametersService.proto:9-30: message AcquireDynamicParametersRequest … }
+  LS/WebQueryHandler.cpp:231-248: req.set_request_uri(path); … CBaseActionHandler::Finish(NSystem::CError(error, NSystem::CError::RUNTIME_ERROR));
+  C/api/profiles/vms.detector.md:49: | `params` | string | Настройки серверного детектора строкой | 1.0 |
+  P/config/Property.proto:17-60: message Property … StringListValue string_list_value = 53;
+  NBL/DetectorConfigurator.cpp:1019-1020: addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->properties : nullptr, … reqUnit.WithPropertyRanges(), trDrvCtx);
+  NBL/DetectorConfigurator.cpp:1052-1056: addOpaqueParams(detectorUnit, mainConf.privateParams, … PROPERTY_NAME_ENABLE_REALTIME_RECOGNITION,
+  NBL/DetectorConfigurator.cpp:2205-2206: // Init device … initProperties(GET_LOGGER_PTR, cit->detectorInfo->properties, settings.mainConf.publicParams);
+  MM/DetectorSettings/include/DetectorSettings/DetectorSettings.h:25-32: std::string name; … NStructuredConfig::TVisualElementSettings visualElements;
+  NBL/DetectorConfigurator.cpp:1395-1400: } … changeHsvColorRanges(detectorInfo, changed, current.mainConf.publicParams);
+  NBL/DetectorConfigurator.cpp:2556-2562: if (mayHaveKeyFramesProperty(settings)) … 
+  NBL/IpintChangeUnit.cpp:1146-1181: if (prop.value_case() == ::axxonsoft::bl::config::Property::kValueString) … }
+  NBL/IpintChangeUnit.cpp:1195-1230: return boost::none; … }
+  MM/Detector2/DetectorBase.cpp:297-309: _dbg_ << "Set param: name='" << param.name << "' type='" << param.Type() << "' value='" << param.ValueUtf8() << "'"; … }
+  NBL/DetectorConfigurator.cpp:106: const char* const PROP_DETECTOR_TYPE = "detector";
+  NBL/DetectorConfigurator.cpp:2299-2308: const auto& detectorIndex = … EConfigurationError::CONFIG_ERROR_NOT_FOUND, PROP_DETECTOR_TYPE);
+  NBL/ConfigurationService.cpp:2700-2716: auto addErrorResp = [](const bl::config::ChangeConfigRequest& req, … };
+  NBL/ConfigurationService.cpp:2779-2793: catch (const XConfigurationError& err) … throw;
+  NBL/ConfigurationService.cpp:2800-2821: void scheduleChangeUnits(const bl::config::ChangeConfigRequest& req, … }
+  NBL/ConfigurationService.cpp:2283-2291: bl::config::ChangeConfigResponse runMacrosRequest(const NGrpcHelpers::RpcContext& ctx, bl::config::internal::ChangeConfigResponse& inResp) … return resp;
+  P/config/ConfigurationService.proto:199-216: message ChangeConfigRequest … repeated DetailedConfigurationError failed_reason = 5;
+  P/config/Errors.proto:15-20: message DetailedConfigurationError … repeated string properties = 3;
+  NBL/DetectorConfigurator.cpp:813-830: bl::config::UnitDescriptor* detectorUnit = resp.add_units(); … addBoolPropLocalized(detectorUnit, OffersConsts::ENABLED_PROP, current.GetEnabled(), trSettings);
+  NBL/DetectorConfigurator.cpp:3108-3117: const auto& offersCache = scoppedAccess.Offers(); … FillConfigInfo(detectorUnit, serviceName.ToString(), scoppedAccess.GetConfigVersion(facility.ServiceConfig()));
+  P/config/ConfigurationService.proto:12-17: enum EUnitStatus … }
+  NBL/NodeService.cpp:418-425: void operator()(const NComponents::Detector& d) … }
+  NBL/ComponentConverter.cpp:95-111: void fillPrimaryInfo( … fillPrimaryInfo(in, in, out, idDecorator, nameDecorator);
+  NBL/ComponentConverter.cpp:648-659: void ConvertComponent(const Detector& in, bl::domain::Detector* detector) const override … detector->set_storyboard(in.Storyboard);
+  P/domain/Domain.proto:255-269: message Detector … bool is_recording_objects_tracking_enabled = 20;
+  NBL/StateEventsBroker.cpp:146-155: bool isActive(const InfraServer::EStatus& state, bool current) … }
+  NBL/StateEventsBroker.cpp:240-247: bool GetState(const std::string& ap) const override … return false;
+  NBL/StateEventsBroker.cpp:319-349: void processItemStatusEvent(const TItemStatusEvent* const itemEv) … setState(id, itemEv->Status, itemEv);
+  NBL/StateEventsBroker.cpp:366-398: template<typename TState, typename TType> … prepareSendEvent(id, type, active, m_corbaSupplier, m_provider);
+  NGP/CIS/ExecManager2/HostProcessSynchronizer.cpp:712-744: void notifyAllServicesHaveEndedWithStatus(const std::string& hostProcessName, InfraServer::EStatus status, const std::string& statusLog) … notifyAllServicesHaveEndedWithStatus(hostProcessName, InfraServer::S_Abended, "crashed");
+  NGP/CIS/ExecManager2/HostProcessSynchronizer.cpp:875-886: void sendEvents(const std::vector<InfraServer::SServiceStatus>& eventsToSend) … }
+  NBL/NodeNotificationService.cpp:45-60: if (container) … m_localizer);
+  NBL/Events.cpp:113-123: using EventTypesMap = boost::mpl::map< … mpl_pair<InfraServer::New::SConfigChangedEvent, ::axxonsoft::bl::events::ConfigChangedEvent>,
+  NBL/Events.cpp:463-468: void ProcessEvents(const Notification::Events& input) override … }
+  P/events/Notification.proto:214-227: service NodeNotifier … };
+  NBL/EventTypeTraits.h:152-164: struct EventTypeTraits<::axxonsoft::bl::events::ServiceStatus> … }
+  NBL/EventTransform.cpp:1693-1725: bool Converter::transform(const InfraServer::SServiceStatus& in, ::axxonsoft::bl::events::ServiceStatus& out) const … return true;
+  P/events/Events.proto:2143-2163: // The status of the service (the server's app) … }
+  NBL/EventTransform.cpp:3208-3214: default: … return true;
+  MM/Detector2/DetectorBase.cpp:297-309: _dbg_ << "Set param: name='" << param.name << "' type='" << param.Type() << "' value='" << param.ValueUtf8() << "'"; … }
+  NBL/EventTransform.cpp:1970-1992: bool Converter::transform(const ORM::ServiceLifeEvent& in, ::axxonsoft::bl::events::ServiceLifeEvent& out) const … out.set_state(in.State);
+  P/events/Events.Internal.proto:47-56: message ServiceLifeEvent … }
+  P/events/EventHistory.proto:506-518: // So what to do: … }
+  P/config/ServerSettings.proto:56-76: rpc GetLogLevel(GetLogLevelRequest) returns (GetLogLevelResponse){ … }
+  NBL/gRpcEventsFactory.cpp:27-42: bl::events::SystemError MakeSystemError(const bl::events::DiagnosticAlertEvent& alert) … return sysError;
+  NBL/DomainNotificationService.cpp:430-448: auto len = CORBA::ULong(req.alerts().size() + req.actions().size()); … }
+  MM/Detector2/DetectorBase.cpp:297-309: _dbg_ << "Set param: name='" << param.name << "' type='" << param.Type() << "' value='" << param.ValueUtf8() << "'"; … }
+  docs/dev-notes/ngp-ответы-3.5-средства-ngp.md:45-69: ## 3. Н-198. Обход как конфигурация NGP … | `version` | `ListUnits` отдаёт версию конфигурации пакета, позиция живёт в журнале. | Нужна версия наблюдаемого состояния и условная запись для `If-Match`. Правка OA читает пакет и меняет имя без клиентской проверки версии. `NBL/OfflineAnalyticsConfig.cpp:212-224`, `NBL/OfflineAnalyticsConfig.cpp:240-257`, `P/config/ConfigurationService.proto:108-123`, `C/api/openapi.json:15528-15532`. |
+  NBL/OfflineAnalyticsConfig.cpp:240-257: virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override … }
+  NBL/OfflineAnalyticsConfig.cpp:353-405: const auto* const inputType = findStringPropertyOrThrow(added->properties(), PROP_STORAGE_SOURCE); … });
+  MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85: struct SOfflineAnalyticsSettings … };
+  MM/MMServer/OfflineAnalytics.cpp:560-576: try … if (EstablishSourceConenction(cont, sink))
+  MM/MMServer/OfflineAnalytics.cpp:828-884: auto configCount = std::accumulate(m_settings.settingsProviders.begin(), m_settings.settingsProviders.end(), 0, [](const auto& a, const auto& c) … m_analyzersInitialized = true;
+  proto/ngp/PIN:1: commit=034b26a545
+  internal/kinds/data/kinds.json:3829-3891: "kind": "det", … "description": "Вид детектора. other — вид вне перечня, подпись — name из detectorOptions по template",
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:25-32: ### 1. Как объявить вид … Наше мнение — (а): так меньше нового и меньше риска для тех, кто уже работает по профилю. Но решать вам.
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:34-46: ### 2. Где лежат настройки правила … - **модель VLM:** откуда консоль берёт список вариантов `verify.model` — из перечня в схеме вида, из команды вида или из справочника. Каких моделей у кластера нет — тех и не показывать.
+  P/config/Property.proto:17-60: message Property … StringListValue string_list_value = 53;
+  P/domain/Domain.proto:279-286: // Whether to compare vectors with specified prompts or only save to DB … VisualElements visual_elements = 26;
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:48-50: ### 3. Что показывает карточка … w2c просит явно показывать причину сбоя правила (`failed` с текстом `rule_pipeline: …`). Скажите, где эта причина живёт у детектора: в `status`, в событии или в `result.why` скана. Ошибка VLM на отдельной сработке уже есть в контракте (`vlmVerdict: "error"` у `ArchivePassHit`). Профилю она не нужна, если речь только о прогоне по архиву.
+  P/domain/Domain.proto:255-269: message Detector … bool is_recording_objects_tracking_enabled = 20;
+  P/events/Events.proto:2143-2163: // The status of the service (the server's app) … }
+  C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md:52-54: ### 4. Кто объявляет … ngp: скажите, будет ли у вас такой вид. Если нет — что вам нужно, чтобы правило не мешало вашей системе. По правилу слоёв поле, которого у вас нет, вы просто не объявляете в `GET /kinds`.
+  MM/MMServerSettings/include/MMServerSettings/OfflineAnalyticsSettings.h:74-85: struct SOfflineAnalyticsSettings … };
+  MM/MMServer/OfflineAnalytics.cpp:828-878: auto configCount = std::accumulate(m_settings.settingsProviders.begin(), m_settings.settingsProviders.end(), 0, [](const auto& a, const auto& c) … appDataAnalyzers[parentDetector][appDataType].emplace_back(createAnalyzerNoAppData(cont.Get(), settings, serviceName, true));
+Итог: опор 52, ссылок 129, расхождений 0.
