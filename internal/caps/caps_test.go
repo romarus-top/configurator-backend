@@ -20,8 +20,8 @@ func TestLoadCountsOperations(t *testing.T) {
 		}
 	}
 	t.Logf("операций %d, служебных %d", len(all), ts)
-	if len(all) != 147 || ts != 8 {
-		t.Errorf("операций %d (ожидали 147), служебных %d (ожидали 8)", len(all), ts)
+	if len(all) != 161 || ts != 8 {
+		t.Errorf("операций %d (ожидали 161), служебных %d (ожидали 8)", len(all), ts)
 	}
 }
 
