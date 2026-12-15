@@ -1,27 +1,29 @@
 == 1. Страницы: новые первыми, курсор читает другой экземпляр
 сброс one-domain → 200 за 0.1 с
-GET /journal на А → 200: записей набора 18
-  2026-12-13T00:52:47 audit/audit «Изменено хранилище «Хранилище — Офис»», автор admin, IP 10.20.1.9
-  2026-12-13T00:29:47 info/motion «Движение · Главный вход в нерабочее время», автор система
-  2026-12-13T00:06:47 info/ntp «Сервер — Цех: синхронизация времени», автор система
-  2026-12-12T23:43:47 audit/audit «Добавлен пользователь guard13», автор root, IP 10.20.1.5
-добавлено 600 записей двух узлов; обход по 200, А и Б по очереди: страницы [200, 200, 200, 18], всего 618, самая долгая 9 мс
+GET /journal на А → 200: записей набора 23
+  2026-12-15T07:57:41 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:50:24 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:39:02 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:22:36 info/det.triggered «Детектор сработал: Номера», автор система
+добавлено 600 записей двух узлов; обход по 200, А и Б по очереди: страницы [200, 200, 200, 23], всего 623, самая долгая 8 мс
   повторов 0, порядок от новых к старым: True, записей без автора 0
 == 2. Отборы
 сброс one-domain → 200 за 0.1 с
 категория «Тревоги» → 200: записей 1, виды {'device.lost': 1}
-камера «Главный вход» → 200: записей 1, виды {'motion': 1}
-источник cam → 200: записей 6, виды {'motion': 1, 'device.lost': 1, 'linecross': 1, 'device.state': 2, 'abandoned': 1}
-последний час → 200: записей 0, виды {}
+камера «Главный вход» → 200: записей 6, виды {'det.triggered': 5, 'motion': 1}
+детектор номеров «Главного входа» → 200: записей 5, виды {'det.triggered': 5}
+источник cam → 200: записей 11, виды {'det.triggered': 5, 'motion': 1, 'device.lost': 1, 'linecross': 1, 'device.state': 2, 'abandoned': 1}
+последний час → 200: записей 5, виды {'det.triggered': 5}
 сутки 2020-01-01 → 200: записей 0, виды {}
 limit=0 → 422 VALIDATION_FAILED field=limit
 limit=1001 → 422 VALIDATION_FAILED field=limit
 cursor=garbage → 422 INVALID_CURSOR field=cursor
 == 3. Каталог видов
-GET /journal/kinds → 200 за 1 мс: видов 130
+GET /journal/kinds → 200 за 2 мс: видов 130
   abandoned: Оставленный предмет
   acfa.event: Событие контроля доступа
   audit: Аудит
+  det.triggered: Детектор сработал
   device.lost: Камера: нет связи
   device.state: Состояние устройства
   export: Экспорт видео
@@ -31,37 +33,40 @@ GET /journal/kinds → 200 за 1 мс: видов 130
   volume.state: Состояние тома
 == 4. Правка камеры: адрес клиента в вызове NGP
 сброс one-domain → 200 за 0.1 с
-PATCH имени камеры на А с X-Forwarded-For: 203.0.113.9 → 200 за 26 мс
+PATCH имени камеры на А с X-Forwarded-For: 203.0.113.9 → 200 за 15 мс
   BatchGetCameras: x-ngp-request-origin-address = 127.0.0.1
   ChangeConfig: x-ngp-request-origin-address = 127.0.0.1
   Commit: x-ngp-request-origin-address = 127.0.0.1
   GetHistory2: x-ngp-request-origin-address = 127.0.0.1
   GetPresetsInfo: x-ngp-request-origin-address = 127.0.0.1
   GetRecordsStream: x-ngp-request-origin-address = 127.0.0.1
-  GetVolumesState: x-ngp-request-origin-address = 127.0.0.1
   ListGroups: x-ngp-request-origin-address = 127.0.0.1
   ListUnitsByAccessPointsStream: x-ngp-request-origin-address = 127.0.0.1
   ListUnitsStream: x-ngp-request-origin-address = 127.0.0.1
   ListUserGlobalPermissions: x-ngp-request-origin-address = 127.0.0.1
-  ReadEvents: x-ngp-request-origin-address = 127.0.0.1
   запись аудита о правке пишет только настоящий NGP: шаг stand
 == 5. CSV: пояс Asia/Tokyo, разделитель «;», защита от формул
 сброс one-domain → 200 за 0.1 с
-GET /journal/export → 200 за 5 мс: text/csv; charset=utf-8; attachment; filename="journal-20261214-0105.csv"
-  BOM: True, CRLF везде: True, строк 601
+GET /journal/export → 200 за 9 мс: text/csv; charset=utf-8; attachment; filename="journal-20261215-1703.csv"
+  BOM: True, CRLF везде: True, строк 606
   заголовок: ID;Случилось;Записано;Группа;Код события;Событие;Объект;ID объекта;Кто;IP-адрес;Было → стало;Описание
-  первая строка: dec3516f-ed2a-4035-a08c-102c6e54321b;2026-12-14T00:45:47+09:00;2026-12-14T00:45:47+09:00;Аудит;login;Вход в систему;;;'=HYPERLINK(1);10.0.0.2;;Вход в систему
+  первая строка: c0000051-0000-4000-8000-000000000000;2026-12-15T16:57:41+09:00;2026-12-15T16:57:41+09:00;Информация;det.triggered;Детектор сработал;Номера;30000013-0073-4000-8000-000000000002;система;;;Детектор сработал: Номера
   время со смещением +09:00 во всех строках: True
   логин «=HYPERLINK(1)» в столбце «Кто»: '=HYPERLINK(1)
-запись выгрузки в журнале через 0.05 с: 2026-12-13T16:05:48 audit/jexport «Выгрузка журнала с 2026-12-14T00:15:47+09:00 по 2026-12-14T01:05:48+09:00», автор root, IP 127.0.0.1; первая в списке: True, в файле: False
+запись выгрузки в журнале через 0.06 с: 2026-12-15T08:03:33 audit/jexport «Выгрузка журнала с 2026-12-15T16:13:33+09:00 по 2026-12-15T17:03:33+09:00», автор root, IP 127.0.0.1; первая в списке: True, в файле: False
 tz=Mars/Base → 422 VALIDATION_FAILED field=tz
 == 6. Права
 сброс one-domain → 200 за 0.1 с
 commissioning, без права журнала: GET /journal → 403 PERMISSION_DENIED
 commissioning, без права журнала: GET /journal/kinds → 403 PERMISSION_DENIED
 commissioning, без права журнала: GET /journal/export → 403 PERMISSION_DENIED
-olga, доступ не ко всем камерам: записей 17 из 18; скрыты:
-  2026-12-13T00:29:48 info/motion «Движение · Главный вход в нерабочее время», автор система
+olga, доступ не ко всем камерам: записей 17 из 23; скрыты:
+  2026-12-15T07:57:41 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:50:24 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:39:02 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:22:36 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-15T07:14:50 info/det.triggered «Детектор сработал: Номера», автор система
+  2026-12-14T16:27:33 info/motion «Движение · Главный вход в нерабочее время», автор система
   аудит виден: 7 из 7
 сброс one-domain → 200 за 0.1 с
 == 7. Отказ узла
