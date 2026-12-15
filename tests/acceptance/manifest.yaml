@@ -77,6 +77,20 @@ operations:
   listArchiveScans: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics"}
   createArchiveScan: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics"}
   deleteArchiveScan: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics"}
+  compareArchivePasses: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  continueArchiveScan: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  createArchivePass: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  createArchivePassFrameLinks: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  createArchivePassMiss: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  deleteArchivePass: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  deleteArchivePassMiss: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  deleteArchivePassVerdict: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  getArchivePass: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  listArchivePassHits: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  listArchivePassMisses: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  listArchivePassVerdicts: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  listArchivePasses: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
+  putArchivePassVerdict: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics; пин 5f6ebe4c: операция добавлена в контракт, В-179"}
   listRulePrompts: {status: owner-pending, reason: "П-33-3: шага ask в NGP нет, своего исполнения нет"}
   answerRulePrompt: {status: owner-pending, reason: "П-33-3: шага ask в NGP нет, своего исполнения нет"}
   getTreeChildren: {prototype: "0.1", status: declared}
@@ -1878,6 +1892,7 @@ prototypes:
       # Цели раздела 4.1 плана 4, PASS в красном прогоне П0 (отчёт tests/acceptance/reports/4-20261213T103240Z.txt).
       - "Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)"  # api-journal.js:53
       - "Журнал: каталог видов — код, подпись Text, группа; коды не повторяются"  # api-journal.js:115
+      - "Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было"  # api-journal.js:64 (В-178, пин 5f6ebe4c)
       - "Журнал: новые первыми, фильтр по категории"  # api-read.js:298
       - "Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount"  # api-read.js:384
       # Волна П1, П0-1: limit у /operations.
@@ -1899,7 +1914,6 @@ prototypes:
       - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды вызывает POST /units/{uid}/live и ждёт OTHER_CLUSTER/params.url и whepUrl (api-cluster.js:92-110); живое видео — 3.7 (контракт-3.1, раздел 1.7)"}
     known_fail:
       - {test: "Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", until: owner, reason: "пин 5f6ebe4c: новый тест (api-journal.js:221); бакенд пишет время CSV с точностью до секунды (internal/httpapi/journal_export.go:218-231), тест сравнивает с исходным моментом в миллисекундах; вопрос владельцу РВ-3, запрос api/requests/2026-12-15-105945Z"}
-      - {test: "Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; ответили все — нет", until: owner, reason: "тест противоречит описанию CSV (limit) и набору one-domain с серверами без связи (В-178); запрос владельцу контракта api/requests/2026-12-13-181909Z; поведение доказывает сценарий TestJournalCompleteness"}
       # П0 этапа 4, П0-3 (docs/dev-notes/приёмка-4-находки.md, раздел 5): решение В-172, 2026-12-13.
       - {test: "Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", until: owner, reason: "В-172: тест ждёт lastLoginDate, а в NGP даты входа нет — бакенд отдаёт null (В-131, internal/access/pages.go contractUser). Сдвиг времени журнала (первая половина теста) доказывает свой тест волны П1 (П0-2)"}  # api-read.js:155
       # 3.3, раздел 4.2 плана: строки правил без пары NGP или без трассы.
