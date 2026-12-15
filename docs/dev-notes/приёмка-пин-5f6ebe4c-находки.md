@@ -109,3 +109,12 @@ $ python3 docs/dev-notes/работа/accept_eval_all.py tests/acceptance/report
 | ngp.axxon | — | `034b26a545` (не открывался) |
 
 Отчёты прогонов: старый пин — `4-20261214T153401Z`, `3.1-20261214T150558Z`, `3.1-ownset-20261214T150811Z`, `4-volume2-bulk-20261214T153405Z`, `4-volume2-storage-20261214T153408Z`; новый пин — `4-20261215T114904Z`, `3.1-20261215T120233Z`, `3.1-ownset-20261215T120449Z`, `4-volume2-bulk-20261215T114906Z`, `4-volume2-storage-20261215T114908Z` (все в `tests/acceptance/reports/`).
+
+## 6. ПЗ: полный зелёный (2026-12-15)
+
+Лицензия стенда обновлена владельцем (Node1 и Node2 — «License key file is OK», «updated the restrictions»; в логе Node3 последняя строка от 18:00 — INACTIVE). `make accept` запускает два экземпляра с перезапуском, код не правился.
+
+* `PROTOTYPE=4 make accept` — «Прототип 4 принят», прогоны `volume2-bulk` и `volume2-storage` приняты; отчёт `tests/acceptance/reports/4-20261215T145751Z.txt`.
+* `PROTOTYPE=3.1 make accept` — «Прототип 3.1 принят», прогон `ownset` принят; отчёт `tests/acceptance/reports/3.1-20261215T151124Z.txt`.
+* `accept_eval_all.py` по обоим отчётам: «прототипов с ошибками: 0 из 15».
+* Красные строки основных прогонов — записи `known_fail`; новых нет.
