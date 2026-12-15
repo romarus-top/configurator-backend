@@ -3,7 +3,6 @@
 	"permissions": {
 		"additionalDirectories": ["../consolem", "../ngp.axxon", "../server-vms-course"],
 		"deny": [
-			"Edit(//**/consolem/**)",
 			"Edit(//**/ngp.axxon/**)",
 			"Edit(//**/server-vms-course/**)",
 			"Read(**/.env)",

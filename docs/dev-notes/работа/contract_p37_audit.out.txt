@@ -1,0 +1,257 @@
+Тесты (слой, итоговый needs):
+  api-automation.js:1904 | Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше | profile:vms.talk/1 | kind:spk, createRule, profile:vms.talk/1@1.3
+  api-cluster.js:92 | Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой | mechanism | patchUnit, startUnitLive
+  api-devices.js:467 | Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind | video | startUnitLive, implements:vms.live/1
+  api-devices.js:480 | Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи | video | startUnitLive, moveUnitLive, kind:stream
+  api-devices.js:505 | Переразместить: право, без связи, вид без vms.live/1, другой кластер | video | moveUnitLive
+  api-devices.js:2738 | Динамик (A14, 1.2): аудиофайлы, режим, громкость, кодек, проверка звука; динамик сервера — один и без кодека | profile:vms.talk/1 | createUnits, patchUnit, moveUnit, runUnitAction, kind:spk, prop:spk.playbackMode, profile:vms.talk/1@1.2
+  api-units.js:1299 | Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1 | mechanism | listKinds, kind:camera
+  api-view.js:22 | Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер | video | startUnitTalk, implements:vms.talk/1
+Прямых тестов 5 ({'api-cluster.js': 1, 'api-devices.js': 3, 'api-view.js': 1}), связанных с профилями 3.
+Feature для путей live/talk: []
+POST /units/{uid}/live startUnitLive vms.live/1 #/components/schemas/LiveRequest -> 200, 404, 409, 422, 503, 401, default
+PUT /units/{uid}/live moveUnitLive vms.live/1 #/components/schemas/LiveMove -> 204, 403, 404, 409, 422, 401, default
+POST /units/{uid}/talk startUnitTalk vms.talk/1 — -> 200, 403, 404, 409, 422, 503, 401, default
+LiveRequest: обязательные width, height; все width, height, network, streamId
+LiveResult: обязательные whepUrl, token, expiresAt; все whepUrl, token, expiresAt, gateway
+LiveMove: обязательные network; все network
+TalkResult: обязательные url, token, expiresAt; все url, token, expiresAt, gateway
+vms.live/1 1.0: версий 1; свойств 0; apis ['live']
+vms.talk/1 1.3: версий 4; свойств 9; apis ['talk']
+one-domain camera: видов 1, объектов 81
+one-domain stream: видов 1, объектов 162
+one-domain spk: видов 0, объектов 0
+Прогоны и изменения к базе 4:
+  база: операций 81, PASS 316, FAIL 17, SKIP 395; изменений статуса 0
+    
+    api-automation.js:1904: SKIP
+    api-cluster.js:92: SKIP
+    api-devices.js:467: SKIP
+    api-devices.js:480: SKIP
+    api-devices.js:505: SKIP
+    api-devices.js:2738: SKIP
+    api-units.js:1299: PASS
+    api-view.js:22: SKIP
+    FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+    PASS  Ответы соответствуют openapi.json — 7211 ответов и сообщений потока
+    LAYER API видео — прошли 21, не прошли 0, пропущено 25
+    LAYER vms.talk/1 — не объявлен, пропущено 2
+  live: операций 83, PASS 320, FAIL 17, SKIP 391; изменений статуса 4
+    SKIP → PASS: 4
+    SKIP → PASS | Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind
+    SKIP → PASS | Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи
+    SKIP → PASS | Переразместить: право, без связи, вид без vms.live/1, другой кластер
+    SKIP → PASS | Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+    api-automation.js:1904: SKIP
+    api-cluster.js:92: PASS
+    api-devices.js:467: PASS
+    api-devices.js:480: PASS
+    api-devices.js:505: PASS
+    api-devices.js:2738: SKIP
+    api-units.js:1299: PASS
+    api-view.js:22: SKIP
+    FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+    PASS  Ответы соответствуют openapi.json — 7248 ответов и сообщений потока
+    LAYER API видео — прошли 24, не прошли 0, пропущено 22
+    LAYER vms.talk/1 — не объявлен, пропущено 2
+  live-talk: операций 84, PASS 320, FAIL 17, SKIP 391; изменений статуса 4
+    SKIP → PASS: 4
+    SKIP → PASS | Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind
+    SKIP → PASS | Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи
+    SKIP → PASS | Переразместить: право, без связи, вид без vms.live/1, другой кластер
+    SKIP → PASS | Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+    api-automation.js:1904: SKIP
+    api-cluster.js:92: PASS
+    api-devices.js:467: PASS
+    api-devices.js:480: PASS
+    api-devices.js:505: PASS
+    api-devices.js:2738: SKIP
+    api-units.js:1299: PASS
+    api-view.js:22: SKIP
+    FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+    PASS  Ответы соответствуют openapi.json — 7249 ответов и сообщений потока
+    LAYER API видео — прошли 24, не прошли 0, пропущено 22
+    LAYER vms.talk/1 — не объявлен, пропущено 2
+B/api/PIN:1-2 — commit=5f6ebe4
+B/tests/acceptance/manifest.yaml:122-124 — startUnitLive: {prototype: "3.7", status: planned}
+C/tests/harness.js:240-279 — // needs — что тесту нужно от системы: operationId, "type:<вид устройства>", "feature:<возможность>",
+C/tests/harness.js:287-298 — // Профили системы (GET /kinds) — строятся после чтения видов
+C/tests/harness.js:323-337 — // У теста слоя профиля (в needs — profile:<id>) свойство профиля — ещё и в списке профиля у системы (GET /kinds →
+C/tests/layers.js:37-59 — function declaredProfiles(kindsBody, usableKind) {
+C/api/TESTS.md:80 — **Слои тестов.** Каждый тест принадлежит слою — чью договорённость он проверяет. Слой — строка: `mechanism` (механизм: его обязан делать каждый бэкенд), `profile:<id>` (профиль под
+C/api/openapi.json:7612 — "x-layer": "vms.live/1"
+C/api/openapi.json:7667 — "x-layer": "vms.talk/1"
+C/tests/api-devices.js:467 — test("Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind", async () => {
+C/tests/api-devices.js:464-478 — const kindNo = (res, msg) => field(res, "NOT_SUPPORTED", "/kind", msg);
+C/tests/api-devices.js:480 — test("Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи", async () => {
+C/tests/api-devices.js:393-399 — const camWith = async (env, more) => {
+C/tests/api-devices.js:480-503 — test("Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи", async () => {
+C/tests/api-devices.js:505 — test("Переразместить: право, без связи, вид без vms.live/1, другой кластер", async () => {
+C/tests/api-devices.js:505-515 — test("Переразместить: право, без связи, вид без vms.live/1, другой кластер", async () => {
+C/tests/api-cluster.js:92 — test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", async () => {
+C/tests/api-cluster.js:14-17 — const d1 = FX.domains[0];
+C/tests/api-cluster.js:92-110 — test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", async () => {
+C/tests/api-view.js:22 — test("Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер", async () => {
+C/tests/api-view.js:12-36 — const cam = FX.devices.find((d) => d.type === "camera" && d.archiveId && d.online && d.serverId);
+C/tests/api-devices.js:7-22 — ApiTest.fileLayer("profile:vms.camera/1");
+C/tests/api-view.js:4-11 — (() => {
+C/tests/api-cluster.js:3-13 — ApiTest.fileLayer("profile:vms.camera/1");
+C/tests/api-cluster.js:92-110 — test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", async () => {
+B/tests/acceptance/manifest.yaml:935 — - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды 
+C/tests/api-units.js:1299 — test("Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1", async () => {
+C/tests/api-units.js:4 — ApiTest.fileLayer("mechanism");
+C/tests/api-units.js:1300-1322 — const env = await makeEnv();
+C/tests/api-devices.js:2738 — test("Динамик (A14, 1.2): аудиофайлы, режим, громкость, кодек, проверка звука; динамик сервера — один и без кодека", async () => {
+C/tests/api-devices.js:2738-2767 — test("Динамик (A14, 1.2): аудиофайлы, режим, громкость, кодек, проверка звука; динамик сервера — один и без кодека", async () => {
+C/tests/api-automation.js:1904 — test("Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше", async () => {
+C/tests/api-automation.js:1904-1922 — test("Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше", async () => {
+C/tests/api-devices.js:467-515 — test("Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind", async () => {
+C/tests/api-cluster.js:98-110 — const other = await makeEnv({ fixturePatch: { stand: { otherCluster: { [cam.id]: url } } } });
+C/tests/api-view.js:22-36 — test("Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер", async () => {
+C/tests/harness.js:567-573 — const problems = ConsolemContract.problems(spec, recorded);
+C/api/BACKEND.md:242-249 — - **Живое видео** (`vms.live/1`). Закладка «Просмотр» в карточке камеры и показ для настройки — один клиент WHEP, порядок V/08.3 Н1.2. `POST /units/{uid}/live {width, height, netwo
+C/api/BACKEND.md:254 — - **Разговор** (`vms.talk/1`). `POST /units/{uid}/talk` динамика → `{url, token, expiresAt, gateway?}`. Форма: микрофон, эта дверь, офер только на отправку на `url`. Занятость — `4
+C/api/openapi.json:16295-16306 — "whepUrl": {
+C/api/openapi.json:7621 — "description": "Предметный API объекта по uid (профиль vms.talk/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.talk/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:18980-18990 — "url": {
+C/js/video.js:109-114 — const whepRetryable=(r,d)=>!r||r.status===500||r.status===503||(r.status===404&&d.error!=="stream refused");
+C/js/video.js:125-132 — if(typeof RTCPeerConnection!=="function")return liveRefuse(v,i18n("Браузер не умеет WebRTC"));
+C/webui/src/core/video/whep.ts:31-59 — const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+C/webui/src/core/video/talk.ts:51-76 — for (const t of pc.getTransceivers()) t.direction = "sendonly";
+C/api/BACKEND.md:248-249 — - **CSP консоли** задаёт только `script-src`, `object-src`, `base-uri`, `default-src` нет: `connect-src`, `media-src` не ограничены, офер на шлюз другого адреса проходит. Появится 
+C/api/profiles.js:2672-2674 — const ask = body.streamId !== undefined ? `stream=${encodeURIComponent(body.streamId)}` : `width=${body.width}&height=${body.height}`;
+C/api/profiles.js:2715-2722 — start(rec, ctx) {
+C/api/whep-stub.js:56-83 — const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+C/api/whep-stub.js:105-113 — async fetch(url, opts = {}) {
+C/tests/ui-live.js:34-53 — // Старт: офер на whepUrl с токеном, только приём
+C/tests/ui-live.js:168-204 — // Настоящий адрес: заголовки и Location через fetch
+C/tests/ui-view.js:103-134 — await open(spkOwner, "view");
+C/api/openapi.json:7500-7538 — "/units/{uid}/live": {
+C/api/openapi.json:16250-16314 — "LiveRequest": {
+C/api/BACKEND.md:242-244 — - **Живое видео** (`vms.live/1`). Закладка «Просмотр» в карточке камеры и показ для настройки — один клиент WHEP, порядок V/08.3 Н1.2. `POST /units/{uid}/live {width, height, netwo
+C/api/openapi.json:7507-7557 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:21221-21228 — "apiRights": {
+C/tests/api-devices.js:467-498 — test("Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind", async () => {
+C/api/openapi.json:7560-7591 — "put": {
+C/api/openapi.json:18949-18970 — "LiveMove": {
+C/api/BACKEND.md:245 — - **Другая сеть.** `409 OTHER_NETWORK`, `params.labels` — метки раздачи. `PUT /units/{uid}/live {network}` переразмещает и рвёт сессии, форма переподключается сама, `403 PERMISSION
+C/api/openapi.json:7566-7608 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/profiles.js:2655-2660 — const otherCluster = (rec, id, ctx) => {
+C/api/profiles.js:2676-2681 — move(rec, body, ctx) {
+C/tests/api-devices.js:509-515 — const env = await makeEnv({ fixturePatch: { stand: { liveMoveDenied: true } } });
+C/api/openapi.json:7614-7643 — "/units/{uid}/talk": {
+C/api/openapi.json:18971-18997 — "TalkResult": {
+C/api/BACKEND.md:254 — - **Разговор** (`vms.talk/1`). `POST /units/{uid}/talk` динамика → `{url, token, expiresAt, gateway?}`. Форма: микрофон, эта дверь, офер только на отправку на `url`. Занятость — `4
+C/api/openapi.json:7621-7663 — "description": "Предметный API объекта по uid (профиль vms.talk/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.talk/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/tests/api-view.js:22-36 — test("Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер", async () => {
+C/api/profiles.js:2715-2722 — start(rec, ctx) {
+C/api/requests/2026-11-19-161705Z-owner-setup-ui-step2-response.md:34-37 — | Операции из `BRIDGE_CLOSED` | Экран и зачем | Основание / условие |
+C/api/openapi.json:7539-7557 — },
+C/api/openapi.json:7592-7609 — "403": {
+C/api/openapi.json:7644-7664 — "403": {
+C/tests/api-cluster.js:92-110 — test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", async () => {
+C/tests/api-view.js:29-35 — const r = await (await makeEnv({ fixturePatch: { stand: { talkRefused: true } } })).call("POST", `/units/${spk.id}/talk`);
+C/api/openapi.json:20964-21011 — "Profile": {
+C/api/openapi.json:12504-12527 — "Capabilities": {
+C/api/openapi.json:12377-12415 — "Feature": {
+C/api/openapi.json:12433 — "exportLiveFrame": "Живой кадр",
+C/tests/api-units.js:1301-1322 — const list = await env.ok("GET", "/kinds");
+C/api/profiles/vms.live.json:2-19 — "id": "vms.live/1",
+C/api/profiles/vms.live.md:6-22 — Использует: —
+C/api/profiles/vms.talk.json:10-35 — "uses": [],
+C/api/profiles/vms.talk.json:120-122 — "apis": [
+C/api/profiles/vms.talk.md:6-16 — Использует: —
+C/api/profiles/vms.talk.md:24-26 — ## Состояние (`status.observed`)
+C/api/profiles/vms.talk.json:27-35 — "short": {
+C/api/profiles/vms.talk.json:132-139 — {
+C/api/profiles/vms.talk.json:36-118 — "audioFiles": {
+C/api/profiles/vms.talk.json:128-131 — {
+C/api/profiles/vms.talk.json:120-139 — "apis": [
+C/tests/api-automation.js:1904-1922 — test("Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше", async () => {
+C/api/openapi.json:7614-7643 — "/units/{uid}/talk": {
+C/api/profiles/vms.talk.json:10 — "uses": [],
+C/tests/api-view.js:22-36 — test("Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер", async () => {
+C/tests/harness.js:337 — if (n.startsWith("implements:")) return !KINDS || !KINDS.items.some((k) => (k.implements || []).includes(n.slice(11)) && usableKind(k.kind));
+C/webui/src/core/kinds/system.ts:53-60 — const operations = new Set(capabilities.operations);
+C/webui/src/core/kinds/abilities.ts:7-8 — export const isOf = ({ kinds }: Can, kind: string, profile: string) =>
+C/webui/src/cards/vms.camera/index.ts:11-22 — export const cameraCard: ProfileCard = {
+C/webui/src/cards/vms.camera/view/ViewTab.tsx:41-50 — const kids = useChildList(uid);
+C/webui/src/cards/vms.camera/view/PlayerBar.tsx:42-75 — <div className="vw-bar live-row">
+C/webui/src/cards/vms.camera/index.ts:11-22 — export const cameraCard: ProfileCard = {
+C/webui/src/cards/vms.camera/view/PlayerBar.tsx:42-84 — <div className="vw-bar live-row">
+C/webui/src/cards/vms.camera/view/ViewTab.tsx:82-99 — <PlayerBar
+C/api/BACKEND.md:250-256 — - **Закладка «Просмотр»: работа с живым (этап 8, часть 2).**
+C/api/openapi.json:7507 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/js/video.js:25-44 — function liveSync(){
+C/js/video.js:1524-1528 — // Рамка настройки: видео включается само, поверх рисуются зоны; кадр растянут, зона — в долях кадра
+C/webui/src/form/frame/LiveVideo.tsx:19-51 — /** Живое видео камеры под рисунком: идёт сразу, без звука. */
+C/webui/src/cards/vms.camera/frame/LiveFrame.tsx:43-68 — /** Живое видео во вкладке настройки: идёт сразу. */
+C/webui/src/cards/vms.camera/streams/VidTab.tsx:110 — items.push(...(can("startUnitLive") ? [video] : []), streamsSection, ...driver);
+C/api/BACKEND.md:243-248 — - **Клиент.** Офер только на приём, видео и звук, `Authorization: Bearer`, `201`, `Location`. Повторы 404 `not yet`, 500, 503, сбой сети и `503` этой двери — через 1,5 с, всего 21 
+C/js/video.js:98-109 — async function liveAsk(v,gen,body){
+C/js/video.js:148-201 — for(;;){
+C/webui/src/cards/vms.camera/view/VideoFrame.tsx:163-198 — /** Отказ, который можно обойти: другая сеть, другой кластер. */
+C/api/BACKEND.md:247 — - **H.265** идёт как отдаёт камера. У браузера без него форма отказывает словами до офера, если выбранный поток или все потоки камеры — H.265; статические номера нагрузки уходят в 
+C/api/BACKEND.md:254 — - **Разговор** (`vms.talk/1`). `POST /units/{uid}/talk` динамика → `{url, token, expiresAt, gateway?}`. Форма: микрофон, эта дверь, офер только на отправку на `url`. Занятость — `4
+C/tests/ui-live.js:207-225 — // H.265: браузер без него — отказ словами, без единого запроса
+C/tests/ui-view.js:112-134 — q("[data-talk]").click();
+B/Makefile:25-26 — smoke:
+B/tests/smoke/webui_smoke.py:613-630 — def live_rename(cdp, session_id, control, uid, name):
+B/tests/smoke/webui_smoke.py:1182-1205 — def live():
+B/tests/smoke/webui_smoke_old.py:540-568 — def live():
+C/tools/check_webui.py:1-16 — #!/usr/bin/env python3
+C/tools/check_webui.py:47-88 — def main():
+C/tests/selftest.js:17-21 — const SCENARIOS = ["ui-tree.js", "ui-cards-absent.js", "ui-cards.js", "ui-spisok-poisk.js", "ui-stream.js", "ui-cluster.js", "ui-topology.js", "ui-between.js", "ui-hardware.js", "u
+C/api/TESTS.md:219-220 — | `ui-live.js` | 73 | живое видео на подставном шлюзе: закладка только у камер, офер только на приём, повторы и 21 офер, `stream refused`, 403, обрыв, поток и сеть, `409` с перераз
+C/tools/check_live.py:1-7 — #!/usr/bin/env python3
+C/tools/check_live.mjs:61-72 — ok(await click(`#main .tab[data-tab="view"]`), "закладка «Просмотр»: мышью");
+C/tools/check_live.mjs:93-97 — await until(`tab==="view"&&!!document.querySelector("[data-tl-bar]")&&!document.querySelector("[data-talk]").hidden`);
+C/api/fixtures/one-domain.json:4905-4913 — "dynamicCreate": true,
+C/api/fixtures/one-domain.json:16358-16369 — "kind": "stream",
+C/api/fixtures/one-domain.json:17122-17133 — "id": "vms.live/1",
+C/api/fixtures/one-domain.json:17358-17379 — "id": "vms.talk/1",
+C/tests/harness.js:287-298 — // Профили системы (GET /kinds) — строятся после чтения видов
+C/tests/harness.js:336-337 — if (n.startsWith("profile:")) return !!ConsolemTestLayers.profileLack(n, DECLARED);
+B/docs/dev-notes/работа/simulate_caps.py:175-199 — def _handle(self):
+B/docs/dev-notes/работа/simulate_caps.p4-plan.5f6ebe4c.out.txt:1-3 — # simulate_caps.py: consolem /home/roman/Work/consolem rev=5f6ebe4c; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds',
+C/tests/api-view.js:12-15 — const cam = FX.devices.find((d) => d.type === "camera" && d.archiveId && d.online && d.serverId);
+C/tests/api-view.js:22-36 — test("Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер", async () => {
+C/tests/harness.js:476-491 — for (const t of selected) {
+C/tests/harness.js:591-603 — // Покрытие — по объявленным операциям; служебные стенда — те, что нужны в этом режиме часов
+B/docs/dev-notes/работа/simulate_caps.p37-live.5f6ebe4c.out.txt:242-244 — PASS  [API видео] Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind
+B/docs/dev-notes/работа/simulate_caps.p37-live.5f6ebe4c.out.txt:450-457 — PASS  [механизм] Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+B/docs/dev-notes/работа/simulate_caps.p37-live-talk.5f6ebe4c.out.txt:457 — SKIP  [API видео] Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер — система не умеет: implements:vms.talk/1
+B/docs/dev-notes/работа/simulate_caps.p37-live-talk.5f6ebe4c.out.txt:734-736 — PASS  Ответы соответствуют openapi.json — 7249 ответов и сообщений потока
+B/docs/dev-notes/работа/simulate_caps.py:250-266 — self.send_response(res.status)
+B/docs/dev-notes/работа/simulate_caps.py:323-341 — started = time.time()
+B/docs/dev-notes/работа/simulate_caps.p37-live.5f6ebe4c.out.txt:758-764 — LAYER vms.subdetector/1 — не объявлен, пропущено 13
+B/docs/dev-notes/работа/simulate_caps.p37-live-talk.5f6ebe4c.out.txt:758-764 — LAYER vms.subdetector/1 — не объявлен, пропущено 13
+C/tests/api-devices.js:480-515 — test("Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи", async () => {
+C/tests/api-cluster.js:14-17 — const d1 = FX.domains[0];
+C/tests/api-cluster.js:92-110 — test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", async () => {
+C/tests/harness.js:118-137 — const resetBody = (opts) => ({
+C/api/BACKEND.md:574 — | `POST /test/reset` | Загружает набор `fixture` заново: `demo` — [`fixtures/demo.json`](fixtures/demo.json), `one-domain` — [`fixtures/one-domain.json`](fixtures/one-domain.json),
+B/tests/acceptance/manifest.yaml:935 — - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды 
+C/tests/api-view.js:12-36 — const cam = FX.devices.find((d) => d.type === "camera" && d.archiveId && d.online && d.serverId);
+C/tests/api-devices.js:2738-2767 — test("Динамик (A14, 1.2): аудиофайлы, режим, громкость, кодек, проверка звука; динамик сервера — один и без кодека", async () => {
+C/tests/api-automation.js:1904-1922 — test("Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше", async () => {
+C/api/openapi.json:7507 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:7566 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:7621 — "description": "Предметный API объекта по uid (профиль vms.talk/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.talk/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/BACKEND.md:242-249 — - **Живое видео** (`vms.live/1`). Закладка «Просмотр» в карточке камеры и показ для настройки — один клиент WHEP, порядок V/08.3 Н1.2. `POST /units/{uid}/live {width, height, netwo
+C/api/BACKEND.md:608 — - Каждый профиль со своим слоем тестов, который бэкенд объявил (в `implements` видов), — своя строка `LAYER <id> …` без «не прошли». Строку слоя тесты печатают, только если в прого
+C/api/TESTS.md:121 — Итого 718 на эталонном наборе (вместе со сквозными проверками; часть тестов порождается циклом, поэтому в таблице строк меньше). По слоям на `demo`: механизм 380 (с 0.73.0 — «содер
+C/tests/api-devices.js:2767 — }, { needs: ["createUnits", "patchUnit", "moveUnit", "runUnitAction", "kind:spk", "prop:spk.playbackMode"], layer: "profile:vms.talk/1", since: "1.2" });
+C/tests/api-automation.js:1922 — }, { needs: ["kind:spk", "createRule"], layer: "profile:vms.talk/1", since: "1.3" });
+B/docs/dev-notes/работа/simulate_caps.p37-live-talk.5f6ebe4c.out.txt:759 — LAYER vms.talk/1 — не объявлен, пропущено 2
+C/api/BACKEND.md:243 — - **Клиент.** Офер только на приём, видео и звук, `Authorization: Bearer`, `201`, `Location`. Повторы 404 `not yet`, 500, 503, сбой сети и `503` этой двери — через 1,5 с, всего 21 
+C/js/video.js:172-179 — if(offers>=LIVE_OFFERS||Date.parse(door.expiresAt)-Date.now()-LIVE_RETRY_MS<LIVE_ICE_WAIT){
+C/webui/src/core/video/live.ts:136-145 — offers++;
+C/api/openapi.json:7507 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:7566 — "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:7621 — "description": "Предметный API объекта по uid (профиль vms.talk/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.talk/1 — 422 NOT_SUPPORTED, field /kind. fiel
+C/api/openapi.json:21221-21228 — "apiRights": {
+C/api/requests/2026-11-19-161705Z-owner-setup-ui-step2-response.md:37 — | `startUnitTalk` | карточка `spk`, разговор через громкоговоритель | V/11.4 N1.15, V/11.17 N1.2; отдельное действие с правом `edit` |
+B/api/PIN:1-2 — commit=5f6ebe4
+B/tests/acceptance/manifest.yaml:1-4 — # ссылки consolem — 5f6ebe4
+Итог: 39 опор, 182 ссылок (156 уникальных), расхождений 0.

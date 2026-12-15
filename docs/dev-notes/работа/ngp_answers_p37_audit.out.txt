@@ -1,0 +1,372 @@
+== Опорные строки ==
+[ok] HP/Constants.cpp:5 | const char* const HOST_PREFIX = "hosts/";
+[ok] HP/Constants.cpp:59 | const char* const RTSP_PROXY_PATH = "/rtspproxy";
+[ok] HP/GstreamerRTSP.cpp:2889 | mode = ERTSP_LIVE;
+[ok] HP/GstreamerRTSP.cpp:1879 | rl->set_access_point(NPluginUtility::convertToMainStream(videoEp));
+[ok] HP/CommonUtility.cpp:207 | return cam.substr(0, cam.size() - 1) + "0";
+[ok] NBL/IpintConfiguratorHelper.cpp:1828 | return objectName.ReplaceAccessPoint(setPointSeparator(SOURCE_ENDPOINT, VIDEO) + ":" + std::to_string(channel) + ":" + std::to_string(streamIndex)).ToString();
+[ok] NBL/IpintConfiguratorHelper.cpp:2836 | const std::string origin = composeVideoAP(serviceName, chIndex, 0);
+[ok] NBL/ComponentModel.cpp:620 | VideoStreaming streaming{ f.AccessPoint(), {}, accessPointIds.back(), origin->Ref,
+[ok] NBL/ComponentConverter.cpp:641 | video_stream->set_stream_acess_point(in.Id());
+[ok] NBL/NodeService.cpp:413 | auto* video = m_device.add_video_streams();
+[ok] NBL/DomainService.cpp:306 | auto partitionedRequests = split_request_by_node(req);
+[ok] HP/MMCache.cpp:28 | endpoint = NMMSS::CreatePullConnectionByNsref(GET_LOGGER_PTR,
+[ok] HP/RTSPLiveStreamContext.cpp:577 | m_videoOrigin = m_mmCache->GetMMOrigin(m_stream.c_str(), this->m_onlyKeyFrames);
+[ok] internal/index/build.go:437 | NGPUID:     stream.AccessPoint,
+[ok] HP/GstreamerRTSP.cpp:668 | {"127.0.0.1"},
+[ok] HP/GstreamerRTSP.cpp:669 | {"::1"}
+[ok] HP/GstreamerRTSP.cpp:1658 | token = m_systemToken;
+[ok] HP/GstreamerRTSP.cpp:1664 | session.data = m_authentificator(ip, NUnicode::FromUtf8(user), NUnicode::FromUtf8(pass));
+[ok] HP/GstreamerRTSP.cpp:2924 | gchar *base64_credentials = gst_rtsp_auth_make_basic("bridge", "bridge");
+[ok] HP/GstreamerRTSP.cpp:2941 | GstRTSPResult res = gst_rtsp_message_get_header(msg, GST_RTSP_HDR_AUTHORIZATION, &value, 0);
+[ok] HP/GstreamerRTSP.cpp:2971 | ok = rtspServer->AuthentificateBasic(msg, *it, connCtx, ip, archiveMode, echdLink);
+[ok] HP/GstreamerRTSP.cpp:1721 | authenticated = expiresAt > boost::posix_time::second_clock::local_time();
+[ok] HP/UrlBuilder.cpp:31 | static int const KEY_SIZE_BYTES = 64;
+[ok] HP/UrlBuilder.cpp:43 | NSecurityManager::CalculateSHA160HMAC(secret.data(), secret.size(),
+[ok] HP/UrlBuilder.cpp:132 | proxyUrl = signUrl(proxyUrl, expiresAt, hmacAuth);
+[ok] HP/UrlBuilder.cpp:237 | authSession.id = TOKEN_AUTH_SESSION_ID;
+[ok] HP/LivePlugin.cpp:166 | if (cameraAccessLevel < axxonsoft::bl::security::CAMERA_ACCESS_MONITORING_ON_PROTECTION)
+[ok] HP/LivePlugin.cpp:204 | m_rtspManager->handleLiveRtsp(resp, epName, enableTokenAuth, expiresAt);
+[ok] HP/BearerAuthInterceptor.cpp:95 | auto it = params.find("auth_token");
+[ok] HP/CommonUtility.cpp:229 | return NGrpcHelpers::NGPAuthTokenCallCredentials(NSecurityManager::CreateSystemSession(cont.Get(), THIS_FUNCTION));
+[ok] HP/GstreamerRTSP.cpp:520 | const bl::security::GlobalPermissions& p = res.permissions().begin()->second;
+[ok] HP/GstreamerRTSP.cpp:530 | if (features.cend() != std::find(features.cbegin(), features.cend(), bl::security::FEATURE_ACCESS_WEB_UI_LOGIN))
+[ok] NBL/SecurityService.cpp:4021 | NSecurityManager::ISessionReader::RolesRange rr = session->GetActiveRoles();
+[ok] HP/GstreamerRTSP.cpp:231 | return (wr.faceRestricted ? 1u : 0u)
+[ok] HP/GstreamerRTSP.cpp:234 | | (wr.simSearchRestricted ? 8u : 0u);
+[ok] HP/GstreamerRTSP.cpp:245 | g_snprintf(suffix, sizeof(suffix), "/pm%x", profile);
+[ok] HP/GstreamerRTSP.cpp:1700 | if (nullptr == clientProfile || factoryProfile == clientProfile)
+[ok] HP/GstreamerRTSP.cpp:1895 | connCtx.m_cameraAllowed = c.camera_access() >= (isArchive ? axxonsoft::bl::security::CAMERA_ACCESS_ONLY_ARCHIVE : axxonsoft::bl::security::CAMERA_ACCESS_MONITORING_ON_PROTECTION);
+[ok] NBL/NodeService.cpp:1495 | resp.add_not_found_objects(item.access_point());
+[ok] NBL/PermissionsChecker.cpp:721 | bool const isArmedForUser = (cs.State == NVRBL::EZS_Arm) || (cs.State == NVRBL::EZS_ArmPrivate && cs.User == login);
+[ok] NBL/PermissionsIO.cpp:717 | result[NSecurityManager::GetSystemRoleId()] = UNRESTRICTED_PERMISSIONS;
+[ok] HP/GstreamerRTSP.cpp:1908 | if (masksAllowed && !wr.unrestrictedAccess && det.has_is_privacy_detector_info() && det.is_privacy_detector_info().value())
+[ok] HP/GstreamerRTSP.cpp:1942 | for (const auto& mask : c.privacy_mask())
+[ok] HP/RTSPLiveStreamContext.cpp:99 | "encoding-name=(string)vnd.onvif.metadata,payload=(int)98\" ";
+[ok] HP/RTSPLiveStreamContext.cpp:386 | this->SendOnvifMetadata(onvifMetadataFrame(maskObjectsFor(frameTime, !preroll), frameTime),
+[ok] HP/RTSPLiveStreamContext.cpp:390 | this->SendVideoSample(sample.Get());
+[ok] V/default.config:92 | NGP_RTSP_PORT_W=554
+[ok] V/default.config:93 | NGP_RTSP_PORT_L=20554
+[ok] V/default.config:94 | NGP_RTSP_OVER_HTTP_PORT=8554
+[ok] HP/Service.cpp:564 | m_rtspServer->Start();
+[ok] HP/GstreamerRTSP.cpp:1829 | g_object_set(m_rtspServer, "service", m_rtspPort.c_str(), NULL);
+[ok] ../ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:136 | mainConfig.Tls = STlsConfig{ certificateFile, privateKeyFile };
+[ok] HP/RTSPBaseStreamContext.cpp:23 | return (boost::format(pipelineMask) % "h264parse" % "rtph264pay").str();
+[ok] HP/RTSPBaseStreamContext.cpp:25 | return (boost::format(pipelineMask) % "h265parse" % "rtph265pay").str();
+[ok] HP/RTSPBaseStreamContext.cpp:27 | return (boost::format(pipelineMask) % "jpegparse" % "rtpjpegpay").str();
+[ok] HP/RTSPBaseStreamContext.cpp:29 | return (boost::format(pipelineMask) % "mpeg4videoparse" % "rtpmp4vpay").str();
+[ok] HP/RTSPLiveStreamContext.cpp:470 | "appsrc name=asrc format=time ! identity drop-allocation=true signal-handoffs=false ! queue ! rawaudioparse name=prsr ! audioconvert ! audioresample ! avenc_aac ! rtpmp4gpay name=pay1 pt=97" :
+[ok] HP/RTSPLiveStreamContext.cpp:471 | "appsrc name=asrc format=time ! identity drop-allocation=true signal-handoffs=false ! queue ! rawaudioparse name=prsr ! audioconvert ! audioresample ! audio/x-raw, format=S16BE ! rtpL16pay name=pay1 pt=97");
+[ok] HP/LivePlugin.cpp:229 | uint32_t width = npu::GetParam<int>(params, WIDTH_PARAMETER, 0);
+[ok] HP/VideoSourceCache.cpp:78 | , scaler(NMMSS::CreateSizeFilter(GET_LOGGER_PTR, width, height))
+[ok] HP/Service.cpp:441 | m_server->Install("/hls", CreateStaticContentServlet(m_hlsContent, SM_Read, indices));
+[ok] HP/Service.cpp:470 | m_server->InstallRaw("/ws", ERawHttpMode::WebSocket, CreateWebSocketServlet(cont, rtspUrlBuilder, m_grpcManager, m_rightsChecker,
+[ok] HP/Hls.cpp:298 | json["stream_url"] = streamUrl;
+[ok] HP/GstreamerMuxer.cpp:703 | makeGstElement("mpegtsmux", "mp4Muxer", m_mp4Muxer);
+[ok] HP/WebSocket.cpp:1738 | if (owner && cameraAccessLevel >= axxonsoft::bl::security::CAMERA_ACCESS_MONITORING_ON_PROTECTION)
+[ok] HP/WebSocket.cpp:927 | ctx->CreateConnection(*speakerAP, findAudioCodec(res.units(0)));
+[ok] HP/WebSocket.cpp:1069 | const auto decryptedData = NCrypto::FromBase64(audioData.data(), audioData.size());
+[ok] HP/OpusConverter.cpp:85 | makeGstElement("matroskademux", "mkvDmx", m_mkvDemux);
+[ok] HP/OpusConverter.cpp:86 | makeGstElement("opusdec", "opusDec", m_opusDecoder);
+[ok] NBL/IpintConfigurator.cpp:177 | if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+[ok] P/media/MediaService.proto:239 | rpc PushStream(stream PushStreamRequest) returns (stream PushStreamResponse);
+[ok] NBL/media/src/MediaService.cpp:712 | ensureHasAccess(sinkEndpoint, ctx);
+[ok] NBL/media/src/MediaService.cpp:722 | handle = sink->ConnectByNameRef(sourceEndpoint.c_str(), initialReq.request().priority());
+[ok] NBL/media/src/MediaService.cpp:1028 | config.mutable_config()->set_endpoint(m_globalObjectName + "/" + MakePushStreamEndpointName(name));
+[ok] NBL/media/src/MediaService.cpp:1062 | attachment.source->Push(req.sample().body().body());
+[ok] NBL/PermissionsChecker.cpp:429 | const std::string cameraAP = FindCameraByComponent(GET_LOGGER_PTR, m_scoppedAccess, s.Id());
+[ok] HP/GstreamerRTSP.cpp:714 | return GST_RTSP_STS_UNAUTHORIZED;
+[ok] HP/GstreamerRTSP.cpp:723 | return GST_RTSP_STS_FORBIDDEN;
+[ok] HP/GstreamerRTSP.cpp:823 | return GST_RTSP_STS_NOT_FOUND;
+[ok] HP/DataSink.cpp:1082 | , m_peekTimeout(std::chrono::milliseconds(15000))
+[ok] HP/DataSink.cpp:1428 | status = m_condition.wait_for(lock, m_peekTimeout, [this]() { return !m_samples.empty(); });
+[ok] HP/GstreamerRTSP.cpp:1105 | server->teardownContextIfCurrent(resource, ctx);
+[ok] HP/GstreamerRTSP.cpp:1864 | gst_rtsp_thread_pool_set_max_threads(tp, max_threads);
+Опор: 83, расхождений: 0
+
+== Ссылки заметки ==
+[ok] заметка:3 notes/11-единый-openapi-сначала-бакенд.md:124 | | Превью живого видео (`vms.live/1`) | RTSP-сервер живого видео в HttpPlugin на GStreamer (`mmss/HttpPlugin/RTSPLiveStreamContext.cpp`, `GstreamerRTSP.cpp`); WebRTC в NGP нет | Контракт требует от бакенда только адрес и токен шлюза WHEP (`consolem/api/BACKEND.md:173`; схема `LiveResult`). Шлюз — готовый (например, MediaMTX): забирает RTSP из NGP и отдаёт WHEP. Бакенд выбирает поток под размер окна и выдаёт токен | Нет |
+[ok] заметка:3 notes/13-проверка-документа-11-и-сравнение-с-10.md:344-352 | ### 7.4. Учётки потоков и топология
+[ok] заметка:24 HP/Constants.cpp:5 | const char* const HOST_PREFIX = "hosts/";
+[ok] заметка:24 HP/Constants.cpp:59 | const char* const RTSP_PROXY_PATH = "/rtspproxy";
+[ok] заметка:24 HP/GstreamerRTSP.cpp:2868-2908 | ERTSPMode extractVideoSource(const std::string& uri, NHttp::TEndpointList& ep)
+[ok] заметка:24 HP/RTSPLiveStreamContext.cpp:326-337 | const std::string& resourcePath,
+[ok] заметка:24 HP/RTSPLiveStreamContext.cpp:573-578 | if (!trackEndpoints.empty() || !maskEndpoints.empty())
+[ok] заметка:24 HP/GstreamerRTSP.cpp:1874-1884 | void getConnectionCtx(const std::string& credData, const std::string& videoEp,
+[ok] заметка:24 HP/CommonUtility.cpp:205-208 | std::string convertToMainStream(const std::string& cam)
+[ok] заметка:25 NBL/ComponentConverter.cpp:94-111 | template<typename TEntry, typename TGrpsMessage>
+[ok] заметка:25 NBL/ComponentConverter.cpp:194-204 | const GroupsSnapshot& groups,
+[ok] заметка:25 NBL/NodeService.cpp:405-415 | void operator()(const NComponents::VideoStreaming& v)
+[ok] заметка:25 NBL/NodeService.cpp:928-939 | }
+[ok] заметка:25 NBL/NodeService.cpp:1506-1514 | fillCamera(
+[ok] заметка:25 NBL/NodeService.cpp:2132-2152 | void fillCamera(const NComponents::Camera& in,
+[ok] заметка:25 P/domain/Domain.proto:15-21 | message VideoStreaming
+[ok] заметка:25 NBL/ComponentModel.cpp:617-632 | std::deque<std::string> accessPointIds;
+[ok] заметка:25 NBL/ComponentConverter.cpp:637-645 | void ConvertComponent(const VideoStreaming& in, bl::domain::VideoStreaming* video_stream) const override
+[ok] заметка:25 NBL/IpintConfiguratorHelper.cpp:1826-1829 | std::string composeVideoAP(const NCorbaHelpers::CObjectName& objectName, const int channel, const int streamIndex)
+[ok] заметка:25 NBL/IpintConfiguratorHelper.cpp:2833-2839 | for (const auto& ch : mainConf.videoChannels)
+[ok] заметка:25 NBL/IpintConfiguratorHelper.cpp:2901-2922 | for (int streamIndex = 0; streamIndex < static_cast<int>(ch.streamings.size()); ++streamIndex)
+[ok] заметка:26 NBL/DomainService.cpp:56-75 | template<typename TRequest>
+[ok] заметка:26 NBL/DomainService.cpp:301-318 | void BatchGetCamerasHandler(
+[ok] заметка:26 NBL/NodeService.cpp:1488-1514 | DeviceMap_t devices;
+[ok] заметка:26 HP/MMCache.cpp:17-30 | SMMOrigin(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* cont, const std::string& sourceAddress, bool keyFrames)
+[ok] заметка:26 ../ngp.axxon/mmss/MMTransport/SinkEndpoint.cpp:1024-1037 | CNamingEndpointFactory(DECLARE_LOGGER_ARG, CosNaming::NamingContextExt* naming, const char* epName)
+[ok] заметка:26 ../ngp.axxon/mmss/MMTransport/SinkEndpoint.cpp:1251-1262 | ISinkEndpoint* CreatePullConnectionByNsref(DECLARE_LOGGER_ARG,
+[ok] заметка:28 NBL/IpintListUnit.cpp:576-605 | auto const& cameraAP = composeVideoAP(qualifiedServiceName, vc.id, 0);
+[ok] заметка:28 NBL/IpintConfiguratorHelper.cpp:1937-1943 | if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+[ok] заметка:28 NBL/IpintConfiguratorHelper.cpp:1826-1829 | std::string composeVideoAP(const NCorbaHelpers::CObjectName& objectName, const int channel, const int streamIndex)
+[ok] заметка:28 NBL/UnitConfigurator.h:23-25 | const char* const SOURCE_ENDPOINT = "SourceEndpoint";
+[ok] заметка:28 NBL/UnitConfigurator.h:49-52 | inline std::string setPointSeparator(const std::string& head, const std::string& tail)
+[ok] заметка:28 HP/UrlBuilder.cpp:123-149 | void sendResponseForRtsp(const std::string& u, int rtspPort, int httpPort, bool enableTokenAuth,
+[ok] заметка:28 HP/UrlBuilder.cpp:163-168 | void UrlBuilder::handleLiveRtsp(NHttp::PResponse resp, const std::string& endpoint, bool enableTokenAuth,
+[ok] заметка:28 HP/GstreamerRTSP.cpp:2887-2907 | else if (0 == uri.find(HOST_PREFIX))
+[ok] заметка:30 ../consolem/api/openapi.json:16279-16282 | "streamId": {
+[ok] заметка:30 internal/kinds/source.go:82 | {kind: "stream", prop: "streamId", source: PropertySource{From: SourceStream, Name: "stream_index"}},                    // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:201-202 — строка, как stream_index привязки (СП-2); streaming_id — целое
+[ok] заметка:30 internal/ngp/cameras.go:94-100 | pageCtx, cancel := context.WithTimeout(ctx, c.timeout)
+[ok] заметка:30 internal/ngp/cameras.go:167-181 | func convertCamera(item *domainpb.Camera) Camera {
+[ok] заметка:30 internal/ngp/cameras.go:198-205 | for _, stream := range item.GetVideoStreams() {
+[ok] заметка:30 internal/index/load.go:473-481 | if child.Type != "Streaming" {
+[ok] заметка:30 internal/index/build.go:402-405 | UID:                  cameraID,
+[ok] заметка:30 internal/index/build.go:425-443 | for _, stream := range camera.Streams {
+[ok] заметка:36 ../ngp.axxon/mmss/HttpPlugin/GstreamerRTSP.cpp:1636-1683 | bool AuthentificateBasic(GstRTSPMessage* msg, const std::string& res,
+[ok] заметка:36 ../ngp.axxon/mmss/HttpPlugin/GstreamerRTSP.cpp:661-677 | bool isLoopback(const std::string& ip, const std::string& user, const std::string& pass)
+[ok] заметка:36 ../ngp.axxon/mmss/HttpPlugin/GstreamerRTSP.cpp:1709-1725 | bool AuthentificateHmac(const std::string& resource, const std::string& exp)
+[ok] заметка:42 HP/Service.cpp:197-215 | NHttp::IRequest::PChangedAuthSessionData Authorized(const std::wstring& ip, const std::wstring& user, const std::wstring& pass)
+[ok] заметка:42 HP/Service.cpp:248-274 | int64_t passwordTimeLeft;
+[ok] заметка:42 HP/GstreamerRTSP.cpp:698-724 | std::string ipUtf8;
+[ok] заметка:42 HP/GstreamerRTSP.cpp:1636-1684 | bool AuthentificateBasic(GstRTSPMessage* msg, const std::string& res,
+[ok] заметка:43 HP/GstreamerRTSP.cpp:661-678 | bool isLoopback(const std::string& ip, const std::string& user, const std::string& pass)
+[ok] заметка:43 HP/GstreamerRTSP.cpp:1655-1677 | std::string token;
+[ok] заметка:43 HP/GstreamerRTSP.cpp:1902-1909 | // Masks are not used on ECHD links: the stream there is what the platform
+[ok] заметка:43 HP/GstreamerRTSP.cpp:1940-1957 | if (masksAllowed)
+[ok] заметка:44 HP/GstreamerRTSP.cpp:2920-2930 | if (NRuntimeConfig::CEnvar::IsArpagentBridge())
+[ok] заметка:44 HP/GstreamerRTSP.cpp:1655-1659 | std::string token;
+[ok] заметка:44 V/RuntimeConfig/src/Envar.cpp:484 | constexpr const char* NGP_ARPAGENT_BRIDGE = "NGP_ARPAGENT_BRIDGE";
+[ok] заметка:44 V/RuntimeConfig/src/Envar.cpp:1123-1131 | void CEnvar::SetArpagentBridge(bool value) noexcept
+[ok] заметка:45 HP/LivePlugin.cpp:163-205 | static void isCameraAllowed(boost::weak_ptr<CVideoContentImpl> owner, const PRequest req, PResponse resp, std::string epName,
+[ok] заметка:45 HP/UrlBuilder.cpp:114-168 | std::string signUrl(const std::string& url, boost::posix_time::ptime expiresAt, TokenAuthenticatorSP hmacAuth)
+[ok] заметка:45 HP/GstreamerRTSP.cpp:2932-2973 | if (GST_RTSP_DESCRIBE != ctx->method)
+[ok] заметка:46 HP/GstreamerRTSP.cpp:2940-2973 | gchar* value = 0;
+[ok] заметка:46 HP/BearerAuthInterceptor.cpp:78-134 | virtual PResponse Process(const PRequest req, PResponse resp)
+[ok] заметка:46 HP/CommonUtility.cpp:224-234 | NGrpcHelpers::PCredentials GetCommonCredentials(NCorbaHelpers::PContainer cont, const NHttp::IRequest::AuthSession& as)
+[ok] заметка:46 NBL/NodeService.cpp:1480-1495 | auto operation = [&]()
+[ok] заметка:48 HP/Service.cpp:420-434 | auto tokenAuthentificator = std::make_shared<TokenAuthenticator>();
+[ok] заметка:48 HP/Service.cpp:531-538 | m_rtspServer = NPluginHelpers::CreateRTSPServer(
+[ok] заметка:48 HP/Constants.cpp:17-22 | const char* const FORMAT_PARAMETER = "format";
+[ok] заметка:48 HP/Constants.cpp:33-34 | const char* const PARAM_ENABLE_TOKEN_AUTH = "enable_token_auth";
+[ok] заметка:48 HP/LivePlugin.cpp:88-112 | npu::PObjName endpoint = npu::ObjName(3, "hosts/");
+[ok] заметка:48 HP/LivePlugin.cpp:163-205 | static void isCameraAllowed(boost::weak_ptr<CVideoContentImpl> owner, const PRequest req, PResponse resp, std::string epName,
+[ok] заметка:48 HP/UrlBuilder.cpp:23-55 | const std::string EXPIRATION_FIELD = "exp";
+[ok] заметка:48 HP/UrlBuilder.cpp:63-85 | std::string TokenAuthenticator::signUrl(const std::string& url)
+[ok] заметка:48 HP/UrlBuilder.cpp:114-168 | std::string signUrl(const std::string& url, boost::posix_time::ptime expiresAt, TokenAuthenticatorSP hmacAuth)
+[ok] заметка:50 HP/GstreamerRTSP.cpp:1709-1727 | bool AuthentificateHmac(const std::string& resource, const std::string& exp)
+[ok] заметка:50 HP/GstreamerRTSP.cpp:2910-2990 | gboolean authentificateAndAuthorize(GstRTSPAuth *auth, GstRTSPContext *ctx)
+[ok] заметка:50 HP/Service.cpp:508-513 | PInterceptor bearerAuthInterceptor(NHttp::CreateBearerAuthInterceptor(GET_LOGGER_PTR, basicAuthInterceptor));
+[ok] заметка:50 HP/UrlBuilder.cpp:222-250 | virtual PResponse Process(const PRequest req, PResponse resp)
+[ok] заметка:50 HP/RightsChecker.cpp:42-57 | void IsCameraAllowed(const std::string& cam, const AuthSession& session, NPluginUtility::IsAllowCallbackInt_t acb) override
+[ok] заметка:50 HP/CommonUtility.cpp:224-234 | NGrpcHelpers::PCredentials GetCommonCredentials(NCorbaHelpers::PContainer cont, const NHttp::IRequest::AuthSession& as)
+[ok] заметка:52 HP/Service.cpp:489-494 | // Install proxy servlet as interceptor and servant to handle request with out authentication.
+[ok] заметка:52 HP/ProxyServlet.cpp:54-62 | RTSPProxySession(DECLARE_LOGGER_ARG, boost::asio::io_context& service, const int port, const std::string& sessionId,
+[ok] заметка:52 HP/ProxyServlet.cpp:474-486 | std::ostringstream stream;
+[ok] заметка:52 HP/GstreamerRTSP.cpp:698-707 | std::string ipUtf8;
+[ok] заметка:58 ../ngp.axxon/mmss/HttpPlugin/GstreamerRTSP.cpp:1686-1707 | 
+[ok] заметка:62 NBL/SecurityService.cpp:4008-4031 | void ListUserGlobalPermissionsHandler(
+[ok] заметка:62 HP/GstreamerRTSP.cpp:502-554 | bool getWebUiAllowed(NGrpcHelpers::PCredentials metaCredentials, NHttp::WebRestrictions& wr)
+[ok] заметка:62 HP/GstreamerRTSP.cpp:226-246 | // Which privacy masks a user has to see, as a bit set. These flags decide which detector
+[ok] заметка:62 HP/GstreamerRTSP.cpp:771-784 | GstRTSPStatusCode onPreDescribeRequest(GstRTSPClient* client, GstRTSPContext* ctx)
+[ok] заметка:63 HP/GstreamerRTSP.cpp:1874-1898 | void getConnectionCtx(const std::string& credData, const std::string& videoEp,
+[ok] заметка:63 P/security/ObjectsPermissions.proto:33-41 | {
+[ok] заметка:63 NBL/NodeService.cpp:1488-1514 | DeviceMap_t devices;
+[ok] заметка:63 NBL/NodeService.cpp:2132-2144 | void fillCamera(const NComponents::Camera& in,
+[ok] заметка:63 NBL/PermissionsChecker.cpp:713-724 | bl::security::CAMERA_ACCESS_FULL,
+[ok] заметка:63 NBL/DomainService.cpp:69-75 | template<typename TRequest, typename TResponse>
+[ok] заметка:63 internal/ngp/cameras.go:253-267 | func (c *Conn) BatchGetCameras(ctx context.Context, accessPoints []string) (cameras []Camera, notFound, unreachable []string, err error) {
+[ok] заметка:63 internal/ngp/permissions.go:16-30 | 
+[ok] заметка:63 internal/ngp/security_convert.go:103-131 | func globalFromProto(permissions *securitypb.GlobalPermissions) GlobalPermissions {
+[ok] заметка:64 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:814-819 | std::string CreateSystemSession(const std::string& serviceName) override
+[ok] заметка:64 ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:61-71 | std::string IssueSystemToken(std::string sessionId, JWT::AudienceClaim audience, const std::string& name) override
+[ok] заметка:64 NBL/PermissionsIO.cpp:716-717 | // Set the system role's permissions at the end (to override any deserialized ACLs)
+[ok] заметка:64 NBL/PermissionsChecker.cpp:633-643 | for (const SRole::index_type& r : roles)
+[ok] заметка:64 NBL/ComponentConverter.cpp:161-179 | void fillPrivacyMasks(const Camera& c, bl::domain::Camera* camera)
+[ok] заметка:64 NBL/ComponentConverter.cpp:225-229 | camera->set_is_activated(states.GetState(c.Id()));
+[ok] заметка:64 HP/GstreamerRTSP.cpp:519-527 | {
+[ok] заметка:64 HP/GstreamerRTSP.cpp:1902-1957 | // Masks are not used on ECHD links: the stream there is what the platform
+[ok] заметка:65 HP/GstreamerRTSP.cpp:226-252 | // Which privacy masks a user has to see, as a bit set. These flags decide which detector
+[ok] заметка:65 HP/GstreamerRTSP.cpp:781-795 | const bool echdLink = NHttp::IsECHDMode() && NHttp::IsECHDUrl(ctx->uri->abspath);
+[ok] заметка:65 HP/GstreamerRTSP.cpp:1051-1092 | // The pipeline carries the masks of the client that builds it and every client
+[ok] заметка:65 HP/GstreamerRTSP.cpp:1686-1707 | 
+[ok] заметка:65 HP/GstreamerRTSP.cpp:2932-2937 | if (GST_RTSP_DESCRIBE != ctx->method)
+[ok] заметка:66 HP/RTSPLiveStreamContext.cpp:93-99 | // HttpPlugin allocates live appsrc buffers; allocation queries must not drain the paced queues.
+[ok] заметка:66 HP/RTSPLiveStreamContext.cpp:360-390 | if (sample)
+[ok] заметка:66 HP/RTSPLiveStreamContext.cpp:428-449 | NPluginHelpers::TOnDisconnected onVideoDisconnected =
+[ok] заметка:66 HP/RTSPLiveStreamContext.cpp:481-490 | if (m_hasMaskTrack && !this->m_rtspPipeline.empty())
+[ok] заметка:66 HP/RTSPLiveStreamContext.cpp:596-619 | const char* const kind = fromTrack ? "track" : "privacy mask";
+[ok] заметка:68 HP/GstreamerRTSP.cpp:1127-1159 | GstRTSPStatusCode onPrePlayRequest(GstRTSPClient* client, GstRTSPContext* ctx)
+[ok] заметка:74 ../ngp.axxon/Vendor/default.config:81-100 | 
+[ok] заметка:78 V/default.config:84-95 | ### DEFAULT NGP PORTS ###
+[ok] заметка:78 V/VersionInfo/templates/PortsInformation.h.in:17-25 | #ifdef WIN32
+[ok] заметка:78 V/VersionInfo/src/ngpPorts.c:8-16 | .NativeBLPort = NGP_NATIVE_BL_PORT,
+[ok] заметка:78 ../ngp.axxon/mmss/HttpServerConfig/include/HttpServerConfig/detail/WebServer/ConfigRaw.h:22-29 | public:
+[ok] заметка:78 ../ngp.axxon/mmss/HttpServerConfig/include/HttpServerConfig/detail/WebServer/ConfigRaw.h:48-54 | void SerializeBaseFields(TArchive& ar)
+[ok] заметка:78 ../ngp.axxon/mmss/HttpServerConfig/src/WebServerConfig.cpp:174-201 | void HttpServerConfig::RtspPort(uint16_t value)
+[ok] заметка:78 ../ngp.axxon/mmss/HttpServerConfig/src/WebServerConfig.cpp:372-378 | 
+[ok] заметка:78 V/RuntimeConfig/src/Envar.cpp:1133-1159 | namespace
+[ok] заметка:78 NBL/HttpServerConfigurator.cpp:176-185 | 
+[ok] заметка:79 ../ngp.axxon/mmss/MMServer/dicts/MMSS.xml:1-6 | <?xml version="1.0" encoding="utf-8"?>
+[ok] заметка:79 HP/Service.cpp:527-540 | m_gstManager = NPluginHelpers::CreateGstManager(GET_LOGGER_PTR);
+[ok] заметка:79 HP/Service.cpp:554-566 | void Start()
+[ok] заметка:79 HP/GstreamerRTSP.cpp:1823-1858 | bool createGstServer()
+[ok] заметка:80 HP/Service.cpp:402-418 | void Create(const std::string &objectId, NCorbaHelpers::IContainerNamed *cont)
+[ok] заметка:80 HP/Service.cpp:489-494 | // Install proxy servlet as interceptor and servant to handle request with out authentication.
+[ok] заметка:80 ../ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:116-165 | SListenerConfig base;
+[ok] заметка:80 ../ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:520-531 | ERawHttpMode CHttpServer::RawMode(PSharedCtx ctx, PSharedCtx rootCtx, const TRequestHead& head)
+[ok] заметка:80 HP/ProxyServlet.cpp:54-65 | RTSPProxySession(DECLARE_LOGGER_ARG, boost::asio::io_context& service, const int port, const std::string& sessionId,
+[ok] заметка:92 HP/RTSPBaseStreamContext.cpp:20-32 | std::string constructVideoPipeline(std::uint32_t fourCC, const char* const pipelineMask)
+[ok] заметка:92 HP/RTSPLiveStreamContext.cpp:93-99 | // HttpPlugin allocates live appsrc buffers; allocation queries must not drain the paced queues.
+[ok] заметка:92 HP/RTSPLiveStreamContext.cpp:423-456 | std::string SLiveRTSPStreamContext::connectDataSources(const NWebGrpc::PGrpcManager grpcManager,
+[ok] заметка:92 HP/GstreamerRTSP.cpp:1051-1068 | // The pipeline carries the masks of the client that builds it and every client
+[ok] заметка:93 HP/GstreamerRTSP.cpp:1894-1899 | const bl::domain::Camera& c = res.items().Get(0);
+[ok] заметка:93 HP/RTSPLiveStreamContext.cpp:460-479 | bool audioBranchAdded = false;
+[ok] заметка:93 HP/RTSPLiveStreamContext.cpp:535-567 | void SLiveRTSPStreamContext::createLiveConnection(NCorbaHelpers::IContainer* c,
+[ok] заметка:94 HP/Constants.cpp:14-22 | const char* const WIDTH_PARAMETER = "w";
+[ok] заметка:94 HP/LivePlugin.cpp:189-260 | const std::string format = npu::GetParam(params, FORMAT_PARAMETER, std::string(FORMAT_VALUE_MJPEG));
+[ok] заметка:94 HP/VideoSourceCache.cpp:36-43 | NMMSS::CConnectionResource connection;
+[ok] заметка:94 HP/VideoSourceCache.cpp:76-85 | SAdapted(DECLARE_LOGGER_ARG, POrigin o, int width, int height, int compression)
+[ok] заметка:94 HP/WebSocket.cpp:67-72 | const char* const JSON_QUERY_FORMAT_FIELD = "format";
+[ok] заметка:94 HP/WebSocket.cpp:1765-1781 | case EJPEG:
+[ok] заметка:94 HP/GstreamerRTSP.cpp:985-1032 | case ERTSP_COMPOSITE:
+[ok] заметка:94 HP/RTSPCompositeStreamContext.cpp:91-104 | NCorbaHelpers::IContainer* cont)
+[ok] заметка:94 HP/RTSPCompositeStreamContext.cpp:158-174 | if (m_compositor)
+[ok] заметка:94 HP/RTSPCompositeStreamContext.cpp:198-210 | }
+[ok] заметка:106 HP/Service.cpp:425-449 | PInterceptor basicAuthInterceptor(NHttp::CreateBasicAuthInterceptor(
+[ok] заметка:106 HP/Service.cpp:498-513 | PAccessChecker rightsInterceptor(NHttp::CreateRightsInterceptor(GET_LOGGER_PTR, m_grpcManager));
+[ok] заметка:106 HP/BearerAuthInterceptor.cpp:78-134 | virtual PResponse Process(const PRequest req, PResponse resp)
+[ok] заметка:106 HP/RightsInterceptor.cpp:31-85 | void HasPermissions(const NHttp::PRequest creq, NHttp::AllowCallback_t ac, NHttp::DenyCallback_t dc) override
+[ok] заметка:106 ../ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:468-505 | BOOST_FOREACH(NHttp::PInterceptor i, ctx->Interceptors)
+[ok] заметка:110 HP/LivePlugin.cpp:88-112 | npu::PObjName endpoint = npu::ObjName(3, "hosts/");
+[ok] заметка:110 HP/LivePlugin.cpp:163-174 | static void isCameraAllowed(boost::weak_ptr<CVideoContentImpl> owner, const PRequest req, PResponse resp, std::string epName,
+[ok] заметка:110 HP/LivePlugin.cpp:227-260 | else
+[ok] заметка:110 HP/LiveSnapshotServlet.cpp:434-490 | for (; it1 != it2; ++it1)
+[ok] заметка:111 HP/LivePlugin.cpp:163-174 | static void isCameraAllowed(boost::weak_ptr<CVideoContentImpl> owner, const PRequest req, PResponse resp, std::string epName,
+[ok] заметка:111 HP/LivePlugin.cpp:218-225 | if (format == FORMAT_VALUE_MP4)
+[ok] заметка:111 HP/LivePlugin.cpp:281-304 | PResponse resp,
+[ok] заметка:112 HP/LivePlugin.cpp:163-193 | static void isCameraAllowed(boost::weak_ptr<CVideoContentImpl> owner, const PRequest req, PResponse resp, std::string epName,
+[ok] заметка:112 HP/Hls.cpp:23-39 | const char* const PLAYLIST_NAME = "playlist.m3u8";
+[ok] заметка:112 HP/Hls.cpp:160-165 | void ConnectToEnpoint(PRequest req, PResponse resp, const std::string& endpoint, const npu::TParams& params)
+[ok] заметка:112 HP/Hls.cpp:281-305 | hlsCtx->Schedule(boost::posix_time::seconds(p.keep_alive), sf);
+[ok] заметка:112 HP/Service.cpp:439-446 | m_server->Install("", CreateRedirectionServlet("/"));
+[ok] заметка:112 HP/VideoSourceCache.cpp:1140-1175 | NHttp::PClientContext CreateHlsContext(NHttp::PResponse r,
+[ok] заметка:112 HP/GstreamerMuxer.cpp:694-720 | void InitHlsPipeline()
+[ok] заметка:113 HP/WebSocket.cpp:1304-1337 | void runLiveMP4(PStreamContext sc, const std::string& streamId,
+[ok] заметка:113 HP/Service.cpp:470-471 | m_server->InstallRaw("/ws", ERawHttpMode::WebSocket, CreateWebSocketServlet(cont, rtspUrlBuilder, m_grpcManager, m_rightsChecker,
+[ok] заметка:113 HP/WebSocket.cpp:62-85 | const char* const JSON_QUERY_STREAMID_FIELD = "streamId";
+[ok] заметка:113 HP/WebSocket.cpp:780-809 | if (data.isMember(JSON_QUERY_ENDPOINT_FIELD))
+[ok] заметка:113 HP/WebSocket.cpp:1726-1783 | m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(),
+[ok] заметка:113 HP/WebSocket.cpp:2678-2704 | 
+[ok] заметка:113 HP/WebSocket.cpp:2993-3013 | npu::TParams params;
+[ok] заметка:113 HP/WebSocket.cpp:3040-3068 | const std::string subscriptionId(NCrypto::GenerateUUIDString());
+[ok] заметка:113 HP/WebSocket.cpp:3111-3118 | NGrpcHelpers::PCredentials getCredentials(const std::string& authToken, const NHttp::PRequest req)
+[ok] заметка:114 P/media/MediaService.proto:212-215 | service MediaService
+[ok] заметка:114 NBL/media/src/MediaService.cpp:355-362 | void StreamHandler(
+[ok] заметка:114 NBL/media/src/MediaService.cpp:91-124 | bl::media::MediaSample ProcessSample(NMMSS::PSample const& sample)
+[ok] заметка:114 NBL/media/src/MediaStreamingService.h:357-369 | void ensureHasAccess(std::string const& accessPoint, NGrpcHelpers::RpcContext const& ctx) const
+[ok] заметка:114 NBL/media/src/MediaCommon.cpp:21-52 | bool HasAccessToEndpoint(std::string accessPoint,
+[ok] заметка:115 HP/Service.cpp:431-449 | if (!NHttp::IsECHDMode())
+[ok] заметка:115 HP/Service.cpp:465-494 | m_server->Install("/archive/health", CreateArchiveHealthServlet(cont, m_grpcManager));
+[ok] заметка:115 HP/Service.cpp:527-540 | m_gstManager = NPluginHelpers::CreateGstManager(GET_LOGGER_PTR);
+[ok] заметка:127 HP/WebSocket.cpp:62-64 | const char* const JSON_QUERY_STREAMID_FIELD = "streamId";
+[ok] заметка:127 HP/WebSocket.cpp:89-98 | const char* const METHOD_FIELD_TOKEN_STATE = "update_token";
+[ok] заметка:127 HP/WebSocket.cpp:177-206 | void CreateConnection(const std::string& ep, NWeb::PAudioDestinationFormat adFormat)
+[ok] заметка:127 HP/WebSocket.cpp:852-934 | void ProcessInitAudioCommand(const Json::Value& data)
+[ok] заметка:127 HP/WebSocket.cpp:963-965 | NWebBL::TEndpoints eps{ data[PARAM_AUDIO_ENDPOINT].asString() };
+[ok] заметка:127 HP/WebSocket.cpp:972-1017 | NWeb::PAudioDestinationFormat findAudioCodec(const bl::config::UnitDescriptor& unit)
+[ok] заметка:127 HP/WebSocket.cpp:1039-1094 | void ProcessSendAudioCommand(const Json::Value& data)
+[ok] заметка:127 HP/WebSocket.cpp:2787-2797 | else if (METHOD_FIELD_INIT_AUDIO == method)
+[ok] заметка:127 HP/OpusConverter.cpp:79-96 | void InitPipeline()
+[ok] заметка:127 HP/OpusConverter.cpp:452-468 | 
+[ok] заметка:128 HP/WebSocket.cpp:891-915 | int speakerCount = c.speakers_size();
+[ok] заметка:128 HP/WebSocket.cpp:963-965 | NWebBL::TEndpoints eps{ data[PARAM_AUDIO_ENDPOINT].asString() };
+[ok] заметка:128 NBL/NodeService.cpp:973-1007 | const auto& converter = makeConverter(loc, repo);
+[ok] заметка:128 NBL/IpintConfigurator.cpp:175-197 | std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const
+[ok] заметка:128 NBL/IpintConfigurator.cpp:408-412 | else if (subUnitIt->Type == SPEAKER_UNITTYPE && isLastSubUnit())
+[ok] заметка:129 P/media/MediaService.proto:116-151 | message ConnectEndpointRequest
+[ok] заметка:129 P/media/MediaService.proto:154-208 | message TunnelRequest
+[ok] заметка:129 P/media/MediaService.proto:224-239 | // Connect multimedia producer to multimedia consumer. For example, an audio stream of microphone/player to a speaker of server/camera
+[ok] заметка:129 NBL/media/src/MediaService.cpp:696-755 | bl::media::ConnectEndpointRequest initialReq;
+[ok] заметка:129 NBL/media/src/MediaService.cpp:790-821 | if (res.status() != bl::media::ConnectEndpointResponse::DONE)
+[ok] заметка:129 NBL/media/src/MediaService.cpp:884-930 | void RequestTunnelHandler(
+[ok] заметка:129 NBL/media/src/MediaService.cpp:1001-1032 | if (req.data_case() != bl::media::PushStreamRequest::kInit || req.init().name().empty())
+[ok] заметка:129 NBL/media/src/MediaService.cpp:1057-1084 | return false;
+[ok] заметка:129 ../ngp.axxon/mmss/MMClient/SinkEndpointFactory.cpp:361-376 | void doPublished(const std::string& endpoint)
+[ok] заметка:129 ../ngp.axxon/mmss/MMClient/SinkEndpointFactory.cpp:503-537 | AudioGrabberTunnelConnection(DECLARE_LOGGER_ARG, NMMSS::PGrpcSinkEndpointClient client, int device, uint8_t volume)
+[ok] заметка:129 ../ngp.axxon/mmss/Audio/AudioGrabber.cpp:481-496 | //копируем сэмплы в выходной буфер
+[ok] заметка:130 NBL/media/src/MediaService.cpp:708-723 | auto sinkEndpoint = initialReq.request().sink_endpoint();
+[ok] заметка:130 NBL/media/src/MediaService.cpp:1001-1017 | if (req.data_case() != bl::media::PushStreamRequest::kInit || req.init().name().empty())
+[ok] заметка:130 NBL/media/src/MediaService.cpp:1176-1206 | // The JWT subject: unlike the login, it is in every token and is not personal data.
+[ok] заметка:130 NBL/media/src/MediaCommon.cpp:21-52 | bool HasAccessToEndpoint(std::string accessPoint,
+[ok] заметка:130 NBL/PermissionsChecker.cpp:427-431 | bool operator()(const NComponents::Speaker& s)
+[ok] заметка:130 NBL/PermissionsChecker.cpp:716-724 | // If the access level is MONITORING_ON_PROTECTION, we need to verify the current state of the camera.
+[ok] заметка:131 HP/GstreamerRTSP.cpp:566-583 | static void client_connected(GstRTSPServer * server, GstRTSPClient * client, gpointer)
+[ok] заметка:131 HP/RTSPLiveStreamContext.cpp:460-484 | bool audioBranchAdded = false;
+[ok] заметка:131 HP/RTSPLiveStreamContext.cpp:542-567 | if (this->m_onlyKeyFrames)
+[ok] заметка:131 HP/Service.cpp:431-481 | if (!NHttp::IsECHDMode())
+[ok] заметка:133 ../consolem/api/openapi.json:7614-7621 | "/units/{uid}/talk": {
+[ok] заметка:133 HP/WebSocket.cpp:887-915 | int itemCount = items.size();
+[ok] заметка:133 NBL/media/src/MediaService.cpp:708-723 | auto sinkEndpoint = initialReq.request().sink_endpoint();
+[ok] заметка:145 HP/GstreamerRTSP.cpp:680-728 | GstRTSPStatusCode unrestrictedByPolicy(GstRTSPContext* ctx, NHttp::WebRestrictions& wr)
+[ok] заметка:145 HP/GstreamerRTSP.cpp:771-779 | GstRTSPStatusCode onPreDescribeRequest(GstRTSPClient* client, GstRTSPContext* ctx)
+[ok] заметка:145 HP/GstreamerRTSP.cpp:2940-2953 | gchar* value = 0;
+[ok] заметка:146 HP/GstreamerRTSP.cpp:502-554 | bool getWebUiAllowed(NGrpcHelpers::PCredentials metaCredentials, NHttp::WebRestrictions& wr)
+[ok] заметка:146 HP/GstreamerRTSP.cpp:710-724 | auto data = m_authentificator(ip, NUnicode::FromUtf8(user), NUnicode::FromUtf8(pass));
+[ok] заметка:147 NBL/NodeService.cpp:1488-1514 | DeviceMap_t devices;
+[ok] заметка:147 HP/RTSPBaseStreamContext.h:62-76 | struct ConnectionCtx
+[ok] заметка:147 HP/GstreamerRTSP.cpp:1874-1898 | void getConnectionCtx(const std::string& credData, const std::string& videoEp,
+[ok] заметка:147 HP/GstreamerRTSP.cpp:1674-1684 | NHttp::WebRestrictions wr;
+[ok] заметка:147 HP/GstreamerRTSP.cpp:2965-3004 | NHttp::ConnectionCtx connCtx;
+[ok] заметка:148 HP/GstreamerRTSP.cpp:771-779 | GstRTSPStatusCode onPreDescribeRequest(GstRTSPClient* client, GstRTSPContext* ctx)
+[ok] заметка:148 HP/GstreamerRTSP.cpp:815-830 | else
+[ok] заметка:148 HP/GstreamerRTSP.cpp:2868-2908 | ERTSPMode extractVideoSource(const std::string& uri, NHttp::TEndpointList& ep)
+[ok] заметка:149 HP/GstreamerRTSP.cpp:1891-1904 | int size = res.items().size();
+[ok] заметка:149 HP/DataSink.cpp:1079-1087 | CGstreamerRTSPSink(DECLARE_LOGGER_ARG, const TOnDisconnected& cb, std::uint32_t timeout, std::uint64_t boundaryTime, bool reverse,
+[ok] заметка:149 HP/DataSink.cpp:1422-1434 | NMMSS::PSample PeekSample()
+[ok] заметка:149 HP/RTSPLiveStreamContext.cpp:440-479 | createLiveConnection(c, connCtx.m_audioEndpoint, connCtx.m_trackEndpoints, connCtx.m_maskEndpoints);
+[ok] заметка:149 HP/RTSPBaseStreamContext.cpp:164-191 | bool SBaseRTSPStreamContext::CreatePipeline(const NWebGrpc::PGrpcManager grpcManager,
+[ok] заметка:149 HP/GstreamerRTSP.cpp:1775-1794 | bool SetPermissions(const std::string& resource, const std::string& user,
+[ok] заметка:150 HP/DataSink.cpp:1152-1188 | NMMSS::PSample s;
+[ok] заметка:150 HP/DataSink.cpp:1229-1244 | else if (allowFiller && m_fillerSample)
+[ok] заметка:150 HP/DataSink.cpp:1747-1764 | virtual void onDisconnected(boost::mutex::scoped_lock& lock)
+[ok] заметка:150 HP/Constants.cpp:76 | const uint32_t SAMPLE_TIMEOUT = 60000;
+[ok] заметка:150 HP/RTSPLiveStreamContext.cpp:423-433 | std::string SLiveRTSPStreamContext::connectDataSources(const NWebGrpc::PGrpcManager grpcManager,
+[ok] заметка:150 HP/GstreamerRTSP.cpp:1094-1107 | {
+[ok] заметка:150 HP/GstreamerRTSP.cpp:362-376 | void teardownContextIfCurrent(const std::string& resourcePath, NHttp::PRTSPStreamContext ctx)
+[ok] заметка:150 HP/GstreamerRTSP.cpp:1141-1159 | NHttp::PRTSPStreamContext streamCtx = getContext(resorcePath);
+[ok] заметка:151 NBL/DomainService.cpp:69-75 | template<typename TRequest, typename TResponse>
+[ok] заметка:151 NBL/DomainService.cpp:301-318 | void BatchGetCamerasHandler(
+[ok] заметка:151 HP/GstreamerRTSP.cpp:1886-1898 | NGrpcHelpers::SimpleLambdaResponseHandler<bl::domain::BatchGetCamerasResponse> handler(
+[ok] заметка:151 HP/GstreamerRTSP.cpp:2004-2008 | auto future = handler.getStatusFuture();
+[ok] заметка:151 HP/GstreamerRTSP.cpp:1829-1854 | g_object_set(m_rtspServer, "service", m_rtspPort.c_str(), NULL);
+[ok] заметка:153 HP/GstreamerRTSP.cpp:1860-1869 | GstRTSPThreadPool * tp = gst_rtsp_server_get_thread_pool(m_rtspServer);
+[ok] заметка:153 HP/GstreamerRTSP.cpp:1051-1092 | // The pipeline carries the masks of the client that builds it and every client
+[ok] заметка:153 HP/RTSPLiveStreamContext.cpp:45-54 | gchar* liveMediaKey(GstRTSPMediaFactory*, const GstRTSPUrl* url)
+[ok] заметка:153 HP/RTSPLiveStreamContext.cpp:487-492 | const auto origin = videoTime && audioTime ? std::min(videoTime, audioTime) : (videoTime ? videoTime : audioTime);
+[ok] заметка:153 HP/Service.cpp:540 | m_server->Install("/rtsp/stat", CreateRtspStatServlet(GET_LOGGER_PTR, m_rtspServer));
+[ok] заметка:153 HP/GstreamerRTSP.cpp:3067-3076 | CRtspStatServletImpl(DECLARE_LOGGER_ARG, const NPluginHelpers::PGstRTSPServer rtspServer)
+[ok] заметка:153 ../ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:116-128 | SListenerConfig base;
+[ok] заметка:153 ../ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:160-165 | if (!rtspOverHttpPort.empty() && rtspOverHttpPort != "0" && rtspOverHttpPort != port)
+[ok] заметка:172 ../consolem/api/openapi.json:7560-7566 | "put": {
+[ok] заметка:172 HP/GstreamerRTSP.cpp:2887-2908 | else if (0 == uri.find(HOST_PREFIX))
+[ok] заметка:172 HP/RTSPLiveStreamContext.cpp:573-578 | if (!trackEndpoints.empty() || !maskEndpoints.empty())
+[ok] заметка:198 proto/ngp/PIN:1 | commit=034b26a545
+[ok] заметка:198 api/PIN:1-2 | commit=5f6ebe4
+Ссылок: 273, расхождений: 0
+
+== Поиски по исходникам NGP ==
+[ok] Определения и вызовы AuthentificateHmac | совпадений 1, ожидалось 1
+  mmss/HttpPlugin/GstreamerRTSP.cpp:1709:    bool AuthentificateHmac(const std::string& resource, const std::string& exp)
+[ok] RPC выдачи RTSP/HMAC URL или WebRTC | совпадений 0, ожидалось 0
+[ok] WebRTC/WHEP в исходниках и proto | совпадений 0, ожидалось 0
+[ok] Приём аудио или TLS в живом RTSP HttpPlugin | совпадений 0, ожидалось 0
+[ok] Явная квота RTSP-сессий в HttpPlugin | совпадений 0, ожидалось 0
+Поисков: 5, расхождений: 0
+
+ИТОГ: расхождений 0

@@ -1,0 +1,410 @@
+Опоры
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:470 — m_server->InstallRaw("/ws", ERawHttpMode::WebSocket, CreateWebSocketServlet(cont, rtspUrlBuilder, m_grpcManager, m_rightsChecker,
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:479 — m_server->Install("/grpc", CreateGrpcServlet(cont, m_grpcManager, m_grpcRegistrator));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:510 — PInterceptor tokenAuthInterceptor(CreateTokenAuthInterceptor(GET_LOGGER_PTR, tokenAuthentificator, bearerAuthInterceptor));
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:527 — && HasToken(head.Headers, "Upgrade", "websocket") && HasToken(head.Headers, "Connection", "upgrade")
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:364 — presp << SHttpHeader("Access-Control-Allow-Origin", *origin);
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/RawExchange.cpp:42 — m_channel->Close();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3013 — boost::optional<const std::string&> h = req->GetHeader("Sec-WebSocket-Key");
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3033 — resp->SetStatus(NHttp::IResponse::SwitchingProtocols);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:95 — const char* const PARAM_AUTH_TOKEN = "auth_token";
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:797 — playMode = EARCHIVE;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1111 — m_streams.erase(streamId);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1726 — m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(),
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1738 — if (owner && cameraAccessLevel >= axxonsoft::bl::security::CAMERA_ACCESS_MONITORING_ON_PROTECTION)
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1775 — PClientContext cc(m_videoSourceCache->CreateClientContext("hosts/" + ep, width, height, vc, sink));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2699 — uint64_t payloadSize = bodySize + nameLen + sizeof(std::uint64_t) + sizeof(std::uint16_t) + sizeof(std::uint8_t);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2725 — header->push_back(static_cast<std::uint8_t>(dataType));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2727 — std::uint16_t netNameLen = htons(nameLen);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2731 — header->insert(header->end(), streamId.begin(), streamId.end());
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2734 — std::uint64_t netTS = NWebWS::hton64(dataTime);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2843 — error["error_code"] = NextWebErrorCodeToString(errCode);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2859 — session->SendError();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2878 — m_streams.insert(std::make_pair(streamId, sc));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3005 — boost::posix_time::hours(std::min(abs(validForHours), 24 * 7));  // Lease a week at max.]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3009 — m_uriBuilder->handleHttpToken(resp, req, params, expiresAt);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:33 — const size_t MAX_OUT_QUEUE_SIZE = 200;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:111 — //SetPingTimer();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:421 — SendPongMessage();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:516 — message->insert(message->end(), m_fragmentedMessage.begin(), m_fragmentedMessage.end());
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/BearerAuthInterceptor.cpp:95 — auto it = params.find("auth_token");
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsInterceptor.cpp:77 — if (features.cend() != std::find(features.cbegin(), features.cend(), bl::security::FEATURE_ACCESS_WEB_UI_LOGIN))
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:46 — acb(axxonsoft::bl::security::ARCHIVE_ACCESS_FULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:196 — json["path"] = url;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:237 — authSession.id = TOKEN_AUTH_SESSION_ID;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/CommonUtility.cpp:229 — return NGrpcHelpers::NGPAuthTokenCallCredentials(NSecurityManager::CreateSystemSession(cont.Get(), THIS_FUNCTION));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MetaCredentialsStorage.cpp:87 — m_metaCredentials = newCreds;
+  /home/roman/Work/ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:170 — return grpc::Status(grpc::UNAUTHENTICATED, "expired auth token");
+  /home/roman/Work/ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1440 — constexpr uint64_t DEFAULT_AUTH_TOKEN_TTL = 300;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:557 — makeGstElement("voaacenc", "audioEnc", m_audioEnc);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:567 — g_object_set(m_mp4Muxer, "fragment-duration", 100, "faststart", 1, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:668 — gst_element_link_many(this->m_videoSource, m_videoQueue, m_streamParser, m_mp4Muxer, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:935 — NHttp::PDataBuffer db = NHttp::CreateMaskDataBufferFromSample(maskSample.Get());
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1182 — makeGstElement("h265parse", "streamParser", m_streamParser);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMediaConverter.cpp:719 — const auto* subheader = NMMSS::NMediaType::GetSampleOfSubtype<NMMSS::NMediaType::Audio::PCM::SubtypeHeader>(sample);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataSink.cpp:2723 — m_maskJSON["buffer_base64"] = NCrypto::ToBase64Padded(m_mask.buffer.data(), safeSize);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:865 — m_response->Cancel();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:1097 — return Track(NHttp::PClientContext(new SMp4ClientContext(cont.Get(), r,
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Constants.cpp:77 — const uint32_t KEY_SAMPLE_TIMEOUT = 120000;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:58 — return keyFrames < rhs.keyFrames;
+  /home/roman/Work/ngp.axxon/BL/NativeBL/DomainService.cpp:336 — &bl::domain::NgpNodeService::Stub::AsyncGetCamerasByComponents,
+  /home/roman/Work/ngp.axxon/BL/NativeBL/NodeService.cpp:985 — auto access = m_permissions->HasCameraAccess(cameraAP, bl::security::CAMERA_ACCESS_ONLY_ARCHIVE, session, topology);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:177 — if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:193 — m_connHandle = m_sinkEndpoint->ConnectByObjectRef(endpoint, MMSS::SinkEndpoint::PRIORITY_LIVESTREAMING);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:211 — m_timer.expires_from_now(boost::posix_time::seconds(5));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:898 — if (sp.is_activated())
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1033 — v["status"] = status;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1069 — const auto decryptedData = NCrypto::FromBase64(audioData.data(), audioData.size());
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:85 — makeGstElement("matroskademux", "mkvDmx", m_mkvDemux);
+  /home/roman/Work/ngp.axxon/mmss/DeviceIpint_3/SinkEndpointImpl.cpp:142 — if (connection->priority() >= priority)
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:257 — const idByteLen = dv.getUint8(1) + dv.getUint8(2);
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:264 — const payload = bindata.slice(signLen + idLen + idByteLen + tsLen);
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/constants.ts:6 — export const MEDIA_RECONNECT_MS = 3 * SECOND;
+  /home/roman/Shared/axxonnext.webclient/src/entities/camera/model/sagas.ts:31 — const MIME_TYPE = 'audio/webm;codecs=opus';
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/ws/index.ts:81 — params.set('enable_token_auth', '1');
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/video/index.ts:40 — return ManagedMediaSource;
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/camera-stream/index.ts:77 — sortedStreams.find(({width}) => currentWidth <= width * 1.1) || lastStream;
+  /home/roman/Shared/axxonnext.webclient/src/features/mask/model/useMaskWsPackets.ts:181 — const maskData: MaskData = JSON.parse(rawData);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/constants.ts:46 — export const RECOVERY_JITTER = 0.2;
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1004 — this.buffer.appendBuffer(
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1967 — this.buffer = this.mse.addSourceBuffer(codec.mime);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:2264 — this.video.currentTime = this.bufferEnd;
+  /home/roman/Shared/axxonnext.webclient/package.json:121 — "license": "ISC",
+
+Ссылки
+  /home/roman/Work/configurator-backend/docs/dev-notes/ngp-ответы-3.7.md:101-137 — ## 6. Н-227. Другие пути живого видео … [пустая строка]
+  /home/roman/Work/configurator-backend/docs/dev-notes/ngp-ответы-3.7.md:182-196 — ## 10а. Правки по ревью (note-reviewer, 2026-12-15) … [пустая строка]
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/constants.ts:13-15 — export const WS_OPT_IN_PARAM = 'wsFeatures'; … export const WS_OPT_IN = [WS_FEATURE.SEEK, WS_FEATURE.SEEK_PAUSE].join(',');
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:115-125 — function addOptIn(params: URLSearchParams) { … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:431-433 — if (!NHttp::IsECHDMode()) … auto rtspUrlBuilder = std::make_shared<UrlBuilder>(m_config.RtspPort(), m_config.RtspOverHttpPort(), tokenAuthentificator);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:470-471 — m_server->InstallRaw("/ws", ERawHttpMode::WebSocket, CreateWebSocketServlet(cont, rtspUrlBuilder, m_grpcManager, m_rightsChecker, … m_videoCache, m_statisticsCache, m_config));
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:520-531 — ERawHttpMode CHttpServer::RawMode(PSharedCtx ctx, PSharedCtx rootCtx, const TRequestHead& head) … return ERawHttpMode::None;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2993-3038 — npu::TParams params; … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:663-689 — std::string streamId; … break;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2863-2885 — void addContext(const std::string& streamId, PMediaContext sc) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2948-2954 — std::mutex m_streamMutex; … std::deque<WMediaContext> m_dataToSend;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:753-818 — void ProcessPlayCommand(const std::string& streamId, const Json::Value& data) … ProcessArchivePlayCommand(cont, streamId, fmt, ep, archiveTime, data);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1726-1729 — m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(), … streamId, fmt, ep, data, boost::placeholders::_1));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1753-1775 — switch (fmt) … PClientContext cc(m_videoSourceCache->CreateClientContext("hosts/" + ep, width, height, vc, sink));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2749-2755 — EStreamFormat parseFormat(const std::string& format) … return EUNKNOWN_FORMAT;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1311-1337 — bool keyFrames = false; … keyFrames != 0);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1765-1782 — case EJPEG: … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:22-29 — auto qos = NMMSS::MakeQualityOfService( … sourceAddress.c_str(), cont->GetRootNC(), distributor->GetSink(),
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:838-859 — if (m_streamInfo && … m_dp(db);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1304-1337 — void runLiveMP4(PStreamContext sc, const std::string& streamId, … keyFrames != 0);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1765-1782 — case EJPEG: … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2806-2829 — void parseJpegParameters(const Json::Value& data, int& width, int& height, … vc = data[JSON_QUERY_VC_FIELD].asInt();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:793-818 — EPlayState playMode = ELIVE; … ProcessArchivePlayCommand(cont, streamId, fmt, ep, archiveTime, data);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1606-1642 — bool keyFrames = false; … aCtx->forward = forward;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2054-2074 — int speed = 1; … if (0 == speed)
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2366-2397 — bool ProcessArchivePlayCommand(NCorbaHelpers::PContainer cont, const std::string& streamId, … m_metaCredentialsStorage->GetMetaCredentials(), ep, ac);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/buildPlaybackOptions.ts:157-175 — const cellPlayback = playOptions?.playback ?? playback; … });
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/buildPlaybackOptions.ts:190-209 — const opts: MediaStateOptions = { … ...(isMultidomain ? {domainId: camera.domainId} : {}),
+  /home/roman/Work/ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1826-1829 — std::string composeVideoAP(const NCorbaHelpers::CObjectName& objectName, const int channel, const int streamIndex) … }
+  /home/roman/Shared/axxonnext.webclient/src/modules/CmdCollector.ts:33-40 — "keyFrames": false, … "id": "136edea3-5bdd-8385-73d2-1b22aa2f472c"
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:801-809 — switch (playMode) … break;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1101-1119 — void ProcessStopCommand(const std::string& streamId) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1334-1347 — cc = m_videoSourceCache->CreateMp4Context(m_response, streamInfo, … sendEoSonError(sc, (boost::format("Cannot create live MP4 context for stream %1%. Reason: %2%") % streamId % e.what()).str());
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2863-2885 — void addContext(const std::string& streamId, PMediaContext sc) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:648-680 — void OnMessage(const std::string& msg) override … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2838-2860 — void sendErrorTextMessage(NWebWS::PWebSocketSession session, NextWebErrorCode errCode, const std::string& errMsg, const std::string& streamId) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:35-48 — enum class EWebSocketStatusCode … EUnexpected,
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:149-153 — [пустая строка] … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:474-491 — void SendCloseMessage(uint16_t statusCode) … callClose();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:753-790 — void ProcessPlayCommand(const std::string& streamId, const Json::Value& data) … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2832-2847 — void sendErrorTextMessage(NextWebErrorCode errCode, const std::string& errMsg, const std::string& streamId) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1705-1723 — _log_ << "Process live stream " << streamId << " for source " << ep; … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:682-713 — switch (st) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:404-428 — if (FIRST_BIT_MASK & m_header.code) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:507-521 — void SendPongMessage() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:624-643 — /*void SetPingTimer() … }*/
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/Transport/Beast/BeastSession.cpp:550-578 — } … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2679-2746 — const std::string streamId(ctx->GetStreamId()); … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataBuffer.h:15-22 — enum class EDataType : std::uint8_t … };
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2681-2699 — std::uint16_t nameLen = streamId.size(); … uint64_t payloadSize = bodySize + nameLen + sizeof(std::uint64_t) + sizeof(std::uint16_t) + sizeof(std::uint8_t);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2725-2746 — header->push_back(static_cast<std::uint8_t>(dataType)); … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2930-2934 — void sendEoSonError(PMediaContext sc, const std::string& errMsg) … onSampleProcessing(sc, data);
+  /home/roman/Work/ngp.axxon/Primitives/Utils/src/PtimeConvert.cpp:13-21 — // Fixed number of milliseconds between 1900-01-01 and 1970-01-01. … return e;
+  /home/roman/Work/ngp.axxon/Primitives/Utils/src/PtimeConvert.cpp:39-46 — std::uint64_t PtimeTo1900Ms(const boost::posix_time::ptime& t) noexcept … }
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:24-32 — const EPOCH: number = Date.UTC(0, 0); // offset to Jan 1 1900 … const WAIT_TIME = MEDIA_RECONNECT_MS;
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:253-272 — // signLen(1)|idLen(2)|idBytes(var)|tsBytes(8)|prerollByte(1)|dataBytes(var) … };
+  /home/roman/Shared/axxonnext.webclient/src/shared/constants/common/index.ts:26-27 — export const EOS_PTS = 253402300799999; … export const MAX_RESTART_TRIES = 3;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2993-3013 — npu::TParams params; … boost::optional<const std::string&> h = req->GetHeader("Sec-WebSocket-Key");
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:425-429 — PInterceptor basicAuthInterceptor(NHttp::CreateBasicAuthInterceptor( … m_authorization->Callback()));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:498-513 — PAccessChecker rightsInterceptor(NHttp::CreateRightsInterceptor(GET_LOGGER_PTR, m_grpcManager)); … m_server->Install(ipTrustedListInterseptor);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/BearerAuthInterceptor.cpp:78-135 — virtual PResponse Process(const PRequest req, PResponse resp) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsInterceptor.cpp:31-85 — void HasPermissions(const NHttp::PRequest creq, NHttp::AllowCallback_t ac, NHttp::DenyCallback_t dc) override … dc();
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:400-417 — auto l = [presp]() { Error(presp, IResponse::Forbidden); }; … ProcessServlet(s->second, presp, head, transport, rootCtx, s->first, std::move(body), l);
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:468-502 — BOOST_FOREACH(NHttp::PInterceptor i, ctx->Interceptors) … DemuxMethod(s, preq, resp);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:576-582 — PSessionReader GetReaderUnsafe(std::string_view token) const override … return m_securityManagerImpl->GetSessionReader(token, m_tokenVerifier);
+  /home/roman/Work/ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:42-50 — static std::atomic<std::int64_t> g_instanceCounter; … [пустая строка]
+  /home/roman/Work/ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:143-190 — try … formatLogin(*reader),
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:95-98 — const char* const PARAM_AUTH_TOKEN = "auth_token"; … const char* const PARAM_AUDIO_ENDPOINT = "endpoint";
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:834-850 — void ProcessUpdateTokenCommand(const Json::Value& data) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1096-1099 — void ProcessRejectToken(const std::string newToken) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3040-3068 — const std::string subscriptionId(NCrypto::GenerateUUIDString()); … m_recodeVideoStream);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MetaCredentialsStorage.cpp:63-115 — void UpdateToken(const std::string& new_token, NHttp::DenyCallback_t dc) override … dc();
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/ws/index.ts:44-75 — const isMultidomain = url.pathname.includes('/multidomain'); … params.set(isMultidomain ? 'authToken' : 'auth_token', token);
+  /home/roman/Shared/axxonnext.webclient/src/containers/MediaConn/sagas.ts:17-23 — mediaConn.postMessage({method: 'connect', baseUrl: window.location.href}); … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:42-57 — void IsCameraAllowed(const std::string& cam, const AuthSession& session, NPluginUtility::IsAllowCallbackInt_t acb) override … NWebBL::QueryBLComponent(GET_LOGGER_PTR, m_grpcManager, metaCredentials, eps, action, boost::optional<std::string>(boost::none));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:188-212 — void onCameraInfo(PCameraContext ctxOut, NPluginUtility::IsAllowCallbackInt_t acb, … ctxOut->m_cameraAccessLevel = c.camera_access();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1726-1762 — m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(), … m_metaCredentialsStorage->GetMetaCredentials(), videoEp, ac);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2634-2676 — { … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:205-220 — m_waitForData = sc != NPluginHelpers::EHLS_CONTAINER; … m_audioConnection = NMMSS::CConnectionResource(audioSource->GetSource().Get(), audioSink.Get(), GET_LOGGER_PTR);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MetaCredentialsStorage.cpp:83-90 — void ProcessUpdateToken(const std::string newToken, NGrpcHelpers::PCredentials newCreds) … }
+  /home/roman/Work/ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:554-582 — void Init(PConfigSnapshot cs) … return m_securityManagerImpl->GetSessionReader(token, m_tokenVerifier);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:159-180 — const auto& issuer = reader->GetIssuer(); … break;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3000-3011 — int enableTokenAuth = 0; … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:63-73 — std::string TokenAuthenticator::signUrl(const std::string& url) … return payloadToSign.str();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:177-199 — void UrlBuilder::handleHttpToken(NHttp::PResponse resp, … NPluginUtility::SendText(resp, Json::writeString(writer, json));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:222-239 — virtual PResponse Process(const PRequest req, PResponse resp) … return resp;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:420-433 — auto tokenAuthentificator = std::make_shared<TokenAuthenticator>(); … auto rtspUrlBuilder = std::make_shared<UrlBuilder>(m_config.RtspPort(), m_config.RtspOverHttpPort(), tokenAuthentificator);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsInterceptor.cpp:31-41 — void HasPermissions(const NHttp::PRequest creq, NHttp::AllowCallback_t ac, NHttp::DenyCallback_t dc) override … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:42-48 — void IsCameraAllowed(const std::string& cam, const AuthSession& session, NPluginUtility::IsAllowCallbackInt_t acb) override … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/CommonUtility.cpp:224-234 — NGrpcHelpers::PCredentials GetCommonCredentials(NCorbaHelpers::PContainer cont, const NHttp::IRequest::AuthSession& as) … }
+  /home/roman/Work/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:33-41 — { … CAMERA_ACCESS_FULL = 60;
+  /home/roman/Work/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:65-71 — [пустая строка] … }
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/BasicAuthInterceptor.cpp:54-125 — virtual PResponse Process(const PRequest req, PResponse resp) … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:248-274 — int64_t passwordTimeLeft; … return PChangedAuthSessionData(session, sData);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/BearerAuthInterceptor.cpp:78-135 — virtual PResponse Process(const PRequest req, PResponse resp) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MetaCredentialsStorage.cpp:34-46 — CMetaCredentialsStorage(DECLARE_LOGGER_ARG, … }
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:336-379 — bool isOptionsRequest = (head.Method == "OPTIONS"); … }
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:520-531 — ERawHttpMode CHttpServer::RawMode(PSharedCtx ctx, PSharedCtx rootCtx, const TRequestHead& head) … return ERawHttpMode::None;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2993-3038 — npu::TParams params; … return;
+  /home/roman/Work/ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1436-1451 — std::chrono::seconds CEnvar::AuthTokenTTL() noexcept … return ttl;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1726-1762 — m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(), … m_metaCredentialsStorage->GetMetaCredentials(), videoEp, ac);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3000-3009 — int enableTokenAuth = 0; … m_uriBuilder->handleHttpToken(resp, req, params, expiresAt);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3111-3118 — NGrpcHelpers::PCredentials getCredentials(const std::string& authToken, const NHttp::PRequest req) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:63-94 — std::string TokenAuthenticator::signUrl(const std::string& url) … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:222-239 — virtual PResponse Process(const PRequest req, PResponse resp) … return resp;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/CommonUtility.cpp:224-234 — NGrpcHelpers::PCredentials GetCommonCredentials(NCorbaHelpers::PContainer cont, const NHttp::IRequest::AuthSession& as) … }
+  /home/roman/Work/ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:143-190 — try … formatLogin(*reader),
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:533-540 — void InitMP4Pipeline(NPluginHelpers::EStreamFormat sf, NMMSS::PSample as) … makeGstElement("appsink", "mixerSink", m_appSink);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:650-668 — configurePipeline(); … gst_element_link_many(this->m_videoSource, m_videoQueue, m_streamParser, m_mp4Muxer, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1177-1189 — void makeStreamParser(NPluginHelpers::EStreamFormat sf) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1380-1414 — NPluginHelpers::EStreamFormat verifyVideoFormat(NMMSS::PSample s) … return NPluginHelpers::EUNSUPPORTED;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:294-310 — m_dp = dp; … m_videoSink->SetInitCallback(std::bind(ph, NMMSS::PSample{}, std::placeholders::_1), fh);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:565-570 — gst_util_set_object_arg(G_OBJECT(this->m_videoSource), "format", "time"); … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1095-1130 — static GstFlowReturn newSample(GstElement* sink, gpointer h) … m_dp(data);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1923-1960 — const {queue} = this; … this.remote0 = msToSec(pkt.pts);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/constants.ts:60-66 — export const RECOVERY_MAX_LIMITER_WAITS = 3; … TFHD: 'tfhd',
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.test.ts:638-644 — const frame = (pts: number) => … frames.forEach((pts) => player.push(frame(pts)));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/BLQueryHelper.cpp:238-244 — if (items.size() > 0) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:1068-1074 — boost::mutex::scoped_lock lock(m_mutex); … #endif
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:542-585 — #ifdef ENV64 … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:654-658 — #ifdef ENV64 … gst_element_link_many(this->m_audioSource, m_audioQueue, m_audioParser, m_audioConvert, m_audioResample, m_audioEnc, m_mp4Muxer, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMediaConverter.cpp:711-734 — bool CGstreamerMediaConverter::PushAudioSample(NMMSS::ISample* sample) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMediaConverter.cpp:894-903 — return true; … return false;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:17-30 — SMMOrigin(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* cont, const std::string& sourceAddress, bool keyFrames) … MMSS::EAUTO, &qos);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataSink.cpp:875-911 — virtual void Receive(NMMSS::ISample* sample) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:63-69 — std::uint64_t getTimestamp() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1122-1130 — void sendSample(WrappedGstSample sample) … m_dp(data);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/groupSamples.ts:179-203 — for (let i = 0; i < count; i += 1) { … });
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1707-1723 — if ((fmt == EStreamFormat::EJPEG) && !m_recodeVideoStream) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1765-1782 — case EJPEG: … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.h:139-142 — [пустая строка] … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:38-53 — SOrigin(DECLARE_LOGGER_ARG, const std::string& sourceAddress, NCorbaHelpers::IContainer* cont, float fps, bool keyFrames) … MMSS::EAUTO, &qos);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:66-85 — struct SAdapted : public boost::noncopyable … origin2scaler = NMMSS::CConnectionResource(src.Get(), scaler->GetSink(), GET_LOGGER_PTR);
+  /home/roman/Work/ngp.axxon/mmss/MMCoding/SizeTransformer.cpp:33-39 — NMMSS::ETransformResult operator()(NMMSS::ISample* sample, NMMSS::CDeferredAllocSampleHolder& holder) … return NMMSS::ETHROUGH;
+  /home/roman/Work/ngp.axxon/mmss/MMCoding/SizeTransformer.cpp:117-145 — private: … return false;
+  /home/roman/Work/ngp.axxon/mmss/MMCoding/SizeTransformer.cpp:307-315 — IFilter* CreateSizeFilter(DECLARE_LOGGER_ARG, uint32_t width, uint32_t height … crop, crop_x, crop_y, crop_width, crop_height)
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/camera-stream/index.ts:46-83 — export const getGreenStreamIdx = ( … );
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/usePlayerDeps.ts:94-107 — const activeStreamData = useMemo( … [activeStreamData?.accessPoint, activeStreamData?.format]
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/buildPlaybackOptions.ts:190-209 — const opts: MediaStateOptions = { … ...(isMultidomain ? {domainId: camera.domainId} : {}),
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1304-1337 — void runLiveMP4(PStreamContext sc, const std::string& streamId, … keyFrames != 0);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/ComponentModel.cpp:484-489 — auto privacyMaskAP = channelAP + ":" + PRIVACY_MASK_OFFER; … }
+  /home/roman/Work/ngp.axxon/BL/NativeBL/ComponentConverter.cpp:161-178 — void fillPrivacyMasks(const Camera& c, bl::domain::Camera* camera) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/BLQueryHelper.cpp:252-279 — for (const auto& detector : c.detectors()) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1324-1337 — NHttp::PStreamInfo streamInfo = NHttp::PStreamInfo(new NHttp::StreamInfo( … keyFrames != 0);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1765-1782 — case EJPEG: … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:914-939 — void onPrepareMaskData(NMMSS::PSample sample, size_t maskIndex) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataBuffer.h:15-22 — enum class EDataType : std::uint8_t … };
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataSink.cpp:2627-2636 — enum class EMaskType : int8_t … EMT_PrivateMask = 2,
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataSink.cpp:2704-2725 — Json::Value GetMetadataSample() override … return std::move(m_maskJSON);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataSink.cpp:2734-2738 — int32_t bufferSize = 0; … };
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/SampleFormatting.h:117-143 — try … NMMSS::PSample pFormattedSample(m_sampleAllocator->Alloc(dataLen + sizeof(dataLen)));
+  /home/roman/Shared/axxonnext.webclient/src/features/mask/model/useMaskWsPackets.ts:118-139 — const applyMask = useCallback( … restartExpiration(maskTypeNum);
+  /home/roman/Shared/axxonnext.webclient/src/features/mask/model/useMaskWsPackets.ts:173-185 — return; … } catch (e) {
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/privacy-mask/index.ts:91-116 — export function decodePrivacyMaskToDataUrl(maskData: MaskData) { … return canvas.toDataURL('image/png');
+  /home/roman/Shared/axxonnext.webclient/src/widgets/video-cell/ui/VideoCell.tsx:638-653 — <RotateContainer rotateAngle={rotateAngle}> … onObjectCountChange={setObjectCount}
+  /home/roman/Shared/axxonnext.webclient/src/features/mask/ui/VideoMaskLayer.tsx:86-137 — const isPageMasking = !nativeCamera; … {masks!.map(({id, value}) => (
+  /home/roman/Shared/axxonnext.webclient/src/features/mask/ui/PrivacyMaskOverlay.tsx:47-94 — }: PropsWithChildren<PrivacyMaskOverlayProps>) { … />
+  /home/roman/Shared/axxonnext.webclient/src/shared/ui/mosaic-overlay/index.tsx:24-49 — const isBlack = privacyMaskType === PrivacyMaskType.BLACK; … }),
+  /home/roman/Shared/axxonnext.webclient/src/entities/permissions/model/selectors.ts:131-143 — export const selectHasPrivacyVideoPermission = createSelector( … );
+  /home/roman/Shared/axxonnext.webclient/src/entities/preferences/model/saga.ts:52-87 — function* loadGDPRSettings() { … // Update GDPR settings
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/BLQueryHelper.cpp:226-282 — void ResolveCameraStreams(DECLARE_LOGGER_ARG, NWebGrpc::PGrpcManager grpcManager, … QueryBLComponent(GET_LOGGER_PTR, grpcManager, metaCredentials, eps, action, boost::optional<std::string>(boost::none));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:533-540 — void InitMP4Pipeline(NPluginHelpers::EStreamFormat sf, NMMSS::PSample as) … makeGstElement("appsink", "mixerSink", m_appSink);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:654-668 — #ifdef ENV64 … gst_element_link_many(this->m_videoSource, m_videoQueue, m_streamParser, m_mp4Muxer, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:914-939 — void onPrepareMaskData(NMMSS::PSample sample, size_t maskIndex) … }
+  /home/roman/Work/ngp.axxon/BL/NativeBL/DomainService.cpp:321-338 — void GetCamerasByComponentsHandler( … );
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1753-1763 — switch (fmt) … break;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2650-2676 — std::unique_lock<std::mutex> lock(m_dataMutex); … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:1053-1109 — NHttp::PClientContext CreateMp4Context(NHttp::PResponse r, NHttp::PStreamInfo streamInfo, … streamInfo, m_limits, m_diagnostics, m_producers)));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:17-30 — SMMOrigin(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* cont, const std::string& sourceAddress, bool keyFrames) … MMSS::EAUTO, &qos);
+  /home/roman/Work/ngp.axxon/mmss/MMTransport/SinkEndpoint.cpp:753-768 — MMSS::NetworkTransportSeq* generateTransport() … return nts._retn();
+  /home/roman/Work/ngp.axxon/mmss/MMTransport/SinkEndpoint.cpp:1251-1261 — ISinkEndpoint* CreatePullConnectionByNsref(DECLARE_LOGGER_ARG, … _pSink, transport, qos, bufferingPolicy, endpointAddress);
+  /home/roman/Work/ngp.axxon/Vendor/default.config:90-95 — NGP_HTTP_PORT_W=80 … NGP_SSL_PORT=443
+  /home/roman/Work/ngp.axxon/mmss/HttpServerConfig/src/WebServerConfig.cpp:355-377 — auto overridePort = … overridePort( m_rtspOverHttpPort_overridden, m_config.rtspOverHttpPort, NRuntimeConfig::CEnvar::MmssRtspOverHttpPort(), "RTSP/HTTP port");
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:402-418 — void Create(const std::string &objectId, NCorbaHelpers::IContainerNamed *cont) … m_config.ProtocolSettings()));
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:130-157 — // In secure mode the main listener serves HTTPS on sslPort while the upgrade … AddListener(GET_LOGGER_PTR, "HTTP-to-HTTPS upgrade listener", upgrade, handlers, poolLimits);
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:420-443 — void CHttpServer::Upgrade(PSharedCtx ctx, const TRequestHead &head, TRequestTransport transport, IRequest::PBody body) … }
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:454-460 — const TRequestTransport& transport, PSharedCtx ctx, const std::string& context, … return transport.Exchange->Cancel(boost::system::errc::make_error_code(boost::system::errc::protocol_not_supported));
+  prompts/разработка-бакенда-конфигуратора.md:169-175 — | **6 Вход через HttpPlugin** | WebUI под `/backend/` на порту NGP | Прокси HttpPlugin и запуск бакенда дочерним процессом, правка NGP на C++ | Весь манифест через прокси | не начат | … Превью (3.7) идёт после 3.1–3.6 и до журнала (4): этапы 3.1–3.6 и 4 от него не зависят, кроме строки `api-cluster.js:92`. Позже этапа 6 его ставить нельзя: на этапе 6 весь манифест идёт через прокси HttpPlugin, и `whepUrl` должен работать за `/backend/` (решение владельца 2026-12-05).
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:489-499 — // Install proxy servlet as interceptor and servant to handle request with out authentication. … m_server->Install(rightsInterceptor);
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/HttpServer.cpp:512-531 — ERawHttpMode CHttpServer::RegisteredRawMode(PSharedCtx ctx, PSharedCtx rootCtx, const std::string& target) … return ERawHttpMode::None;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3013-3037 — boost::optional<const std::string&> h = req->GetHeader("Sec-WebSocket-Key"); … if (resp->FlushHeaders())
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:184-194 — std::string url = [req, params] … url = m_hmacAuth->signUrl(url);;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:228-238 — TQueryMap map = req->GetQueryMap(); … req->SetAuthSession(authSession);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 — DeviceMap_t devices; … access.second);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:25-34 — DECLARE_LOGGER_HOLDER; … typedef std::shared_ptr<SCameraContext> PCameraContext;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:188-212 — void onCameraInfo(PCameraContext ctxOut, NPluginUtility::IsAllowCallbackInt_t acb, … ctxOut->m_cameraAccessLevel = c.camera_access();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1732-1744 — static void sProcessLivePlayCommand(boost::weak_ptr<CWSContext> obj, PStreamContext sc, … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1726-1782 — m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(), … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1005-1018 — void onPrepareVideoData(NMMSS::PSample sample) … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1245-1251 — void sendEoS() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:1374-1378 — void requestStopDataTransmit(bool eos) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:524-530 — void onStopPipeline(std::uint64_t ts, boost::system::error_code error = {}) … m_fp(error);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:699-719 — void onSourceDataExhausted(boost::system::error_code error = {}) override … sendDataBuffer();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:769-773 — if (!db) … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:837-870 — void finishResponse() … m_onDisconnected.clear();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2420-2428 — void dataSinkDisconnected(WStreamContext ctx) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Constants.cpp:76-77 — const uint32_t SAMPLE_TIMEOUT = 60000; … const uint32_t KEY_SAMPLE_TIMEOUT = 120000;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:195-199 — , m_dataTimer(std::make_shared<SDataTimer>()) … , m_currentTs(0)
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:463-478 — void Init(NHttp::DataFunction df) override … {}
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:874-920 — void startDataTimer() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1334-1348 — cc = m_videoSourceCache->CreateMp4Context(m_response, streamInfo, … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1765-1782 — case EJPEG: … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2626-2640 — static void onSampleHandler(boost::weak_ptr<CWSContext> obj, WMediaContext ctx, … owner->onSampleProcessing(streamContext, data);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/DomainService.cpp:321-338 — void GetCamerasByComponentsHandler( … );
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:188-212 — void onCameraInfo(PCameraContext ctxOut, NPluginUtility::IsAllowCallbackInt_t acb, … ctxOut->m_cameraAccessLevel = c.camera_access();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1732-1762 — static void sProcessLivePlayCommand(boost::weak_ptr<CWSContext> obj, PStreamContext sc, … m_metaCredentialsStorage->GetMetaCredentials(), videoEp, ac);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:900-920 — void handle_timeout(const boost::system::error_code& error) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:832-870 — void finishProcessing() override … m_onDisconnected.clear();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:900-920 — void handle_timeout(const boost::system::error_code& error) … }
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/src/RawExchange.cpp:35-43 — boost::system::error_code AsyncFinish(FWrite) override … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2411-2428 — static void onDataSinkDisconnected(boost::weak_ptr<CWSContext> obj, WStreamContext ctx) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:35-48 — enum class EWebSocketStatusCode … EUnexpected,
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:214-241 — void read_handler(boost::system::error_code ec, const char* data, size_t dataSize) … callClose();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:386-394 — bool SelectProcessingMode(NWebWS::EOpCode opCode) … return false;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:474-491 — void SendCloseMessage(uint16_t statusCode) … callClose();
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/constants.ts:1-8 — import {MINUTE, SECOND} from 'shared/constants'; … // The server leaves a close frame without a status code unanswered and keeps the session
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:103-113 — CONN_STATUS = ONLINE; … }
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:135-194 — function tryToConnect() { … }
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/usePlayerEngine.ts:277-285 — const restored = … }
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/usePlayerEngine.ts:380-383 — startStream( … );
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/usePlayerPacketHandler.ts:233-267 — if (isMse && isEOS) { … return;
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/usePlayerPacketHandler.ts:288-305 — if (isMse) { … nonStopRestartsRef.current = 0;
+  /home/roman/Shared/axxonnext.webclient/src/shared/constants/common/index.ts:26-27 — export const EOS_PTS = 253402300799999; … export const MAX_RESTART_TRIES = 3;
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/constants.ts:40-50 — export const RECOVERY_BACKOFF_MS = [3 * SECOND, 10 * SECOND] as const; … export const RECOVERY_STABLE_MS = 60 * SECOND;
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/recoveryPolicy.ts:28-39 — if (!failure.recoverable || !failure.afterFirstFrame) { … return RECOVERY_VERDICT.RECOVER;
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/recoveryPolicy.ts:74-79 — export const nextDelay = (attempt: number, rand: number) => { … };
+  /home/roman/Work/configurator-backend/docs/dev-notes/ngp-ответы-3.7.md:191 — - **Динамик в `/ws` (раздел 7).** При нескольких камерах побеждает динамик последней: `break` выходит только из внутреннего цикла. `CreateConnection` идёт через контейнер CORBA, а не под правами пользователя. Права проверяют только два предварительных RPC (`ONLY_ARCHIVE` и `DEVICES_SETUP`), поэтому говорить может пользователь только с архивным доступом, если у него есть право настройки устройств. `HP/WebSocket.cpp:887-903`, `HP/WebSocket.cpp:919-921`.
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:663-707 — std::string streamId; … break;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:852-875 — void ProcessInitAudioCommand(const Json::Value& data) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:963-965 — NWebBL::TEndpoints eps{ data[PARAM_AUDIO_ENDPOINT].asString() }; … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:852-965 — void ProcessInitAudioCommand(const Json::Value& data) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1020-1036 — void sendAudioStatus(const std::string& audioEp, bool status, bool clearContext = true) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:453-468 — namespace NWeb … }
+  /home/roman/Shared/axxonnext.webclient/src/entities/camera/model/sagas.ts:94-115 — const initCommand: WSCommand = { … mediaRecorder.start(100);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1039-1074 — void ProcessSendAudioCommand(const Json::Value& data) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:78-90 — private: … g_object_set(G_OBJECT(m_appSource), "is-live", TRUE, "format", GST_FORMAT_TIME, NULL);
+  /home/roman/Shared/axxonnext.webclient/src/entities/camera/model/sagas.ts:31 — const MIME_TYPE = 'audio/webm;codecs=opus';
+  /home/roman/Shared/axxonnext.webclient/src/entities/camera/model/sagas.ts:48-63 — function getAudioStatus(accessPoint: string) { … });
+  /home/roman/Shared/axxonnext.webclient/src/entities/camera/model/sagas.ts:102-150 — const wsResponse: WsAudioResponse = yield call(getAudioStatus, accessPoint); … yield call([mediaConn, 'postMessage'], command);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:163-174 — ~SAudioContext() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:203-206 — void Stop() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1076-1094 — void ProcessStopAudioCommand(const Json::Value& data) … }
+  /home/roman/Shared/axxonnext.webclient/src/entities/camera/model/sagas.ts:163-181 — } finally { … yield call([mediaConn, 'postMessage'], command);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 — DeviceMap_t devices; … access.second);
+  /home/roman/Work/ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1913-1946 — PSessionReader session = m_checker->GetReader(ctx.client_metadata()); … }
+  /home/roman/Work/ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-193 — std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const … std::string uid = composeUid(on);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:887-927 — int itemCount = items.size(); … ctx->CreateConnection(*speakerAP, findAudioCodec(res.units(0)));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:177-195 — void CreateConnection(const std::string& ep, NWeb::PAudioDestinationFormat adFormat) … scheduleKeepAlive();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:972-1017 — NWeb::PAudioDestinationFormat findAudioCodec(const bl::config::UnitDescriptor& unit) … return adFormat;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:16-29 — const char* const PCM_CODEC = "PCM"; … EG711_MULAW,
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:78-90 — private: … g_object_set(G_OBJECT(m_appSource), "is-live", TRUE, "format", GST_FORMAT_TIME, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:368-398 — void COpusConverter<EAudioCodec::EPCM>::prepareOutput() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/OpusConverter.cpp:453-468 — namespace NWeb … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:177-195 — void CreateConnection(const std::string& ep, NWeb::PAudioDestinationFormat adFormat) … scheduleKeepAlive();
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:917-952 — grpcReader->asyncRequest(creq, [this, pSelf, audioEndpoint, speakerAP](const bl::config::ListUnitsResponse& res, grpc::Status grpcStatus) … sendAudioStatus(audioEndpoint, false);
+  /home/roman/Work/ngp.axxon/mmss/DeviceIpint_3/AudioDestination.cpp:71-85 — virtual ::CORBA::Long ConnectByObjectRef( … }
+  /home/roman/Work/ngp.axxon/mmss/DeviceIpint_3/SinkEndpointImpl.cpp:136-154 — handle_t SinkEndpointImpl::create(connectionfactory_t connectionfactory, int priority, … return newHandle;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:99-104 — ~CWebSocketSession() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:634-646 — void Stop() override … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:163-175 — ~SAudioContext() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:209-232 — void scheduleKeepAlive() … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:924-934 — try … sendAudioStatus(audioEndpoint, true, false);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:967-970 — void onAudioError(const std::string& audioEp) … }
+  /home/roman/Work/ngp.axxon/mmss/DeviceIpint_3/SinkEndpointImpl.h:16-35 — const boost::posix_time::seconds KEEP_ALIVE_TIME(5); … boost::posix_time::time_duration timeout = KEEP_ALIVE_TIME * 2);
+  /home/roman/Work/ngp.axxon/mmss/DeviceIpint_3/SinkEndpointImpl.cpp:151-168 — m_connection = detail::TimedConnection::create(timeout, … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:17-41 — SMMOrigin(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* cont, const std::string& sourceAddress, bool keyFrames) … {
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:48-67 — struct RequestParams … using TMMOrigins = std::map<RequestParams, WPMMOrigin>;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MMCache.cpp:84-110 — NHttp::PMMOrigin GetMMOrigin(const char* const access_point, bool keyFrames) override … return res;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:204-249 — bool hasSubtitles = false; … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:1040-1049 — NHttp::PClientContext CreateClientContext(const std::string& address, … else
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:1068-1109 — boost::mutex::scoped_lock lock(m_mutex); … streamInfo, m_limits, m_diagnostics, m_producers)));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:1182-1221 — PAdapted lookupAdapted(boost::mutex::scoped_lock& lock, const RequestParams& r, bool keyFrames) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:453-464 — size_t active; … m_pipeline.reset(gst_pipeline_new("pipeline"));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:565-569 — gst_util_set_object_arg(G_OBJECT(this->m_videoSource), "format", "time"); … g_object_set(m_appSink, "max-buffers", 100, "drop", TRUE, NULL);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:100-105 — const size_t SAMPLE_THRESHOLD = 1000; … const std::uint16_t DATA_WAIT_TIMEOUT = 30;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:303-344 — bool AddData(NHttp::PDataBuffer s) … if (!m_data.empty())
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:31-34 — const uint32_t PING_TIMEOUT = 30; … [пустая строка]
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocketSession.cpp:197-212 — void enqueueMessage(SOutMessage msg) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/VideoSourceCache.cpp:463-479 — void Init(NHttp::DataFunction df) override … );
+  /home/roman/Work/ngp.axxon/CIS/HttpServer/include/HttpServer/HttpResourceLimits.h:23-38 — struct SHttpOutputLimits … };
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2863-2885 — void addContext(const std::string& streamId, PMediaContext sc) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3053-3056 — { … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:3123-3130 — std::mutex m_mutex; … const bool m_recodeVideoStream;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/DataSink.cpp:875-911 — virtual void Receive(NMMSS::ISample* sample) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/GstreamerMuxer.cpp:565-569 — gst_util_set_object_arg(G_OBJECT(this->m_videoSource), "format", "time"); … g_object_set(m_appSink, "max-buffers", 100, "drop", TRUE, NULL);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:2249-2265 — !this.video || … }
+  /home/roman/Shared/axxonnext.webclient/src/entities/media/model/MediaConn.wrk.ts:241-274 — function handleIncoming({data}: MessageEvent<ArrayBuffer | string>) { … self.postMessage(pkt);
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:957-1008 — consume() { … );
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1039-1058 — archiveAppendBatch(first: WSPacket) { … return packets;
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1923-1992 — const {queue} = this; … }
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:80-84 — const MAX_DELAY = 2; … const BUF_LIMIT = 60; // seconds
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:801-848 — handleProgress({target}: ProgressEvent) { … }
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:926-953 — flushBeforeAppend(pkt: WSPacket) { … [пустая строка]
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1061-1091 — handleQuota(batch: WSPacket[]) { … }
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:2249-2285 — !this.video || … return this.bufferEnd - this.bufferStart;
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/video/index.ts:12-79 — const AVC_MIME = 'video/mp4; codecs="avc1.42c00d, mp4a.40.2"'; … }
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:655-694 — this.correctTimestamp = throttle(this.correctTimestamp.bind(this), SECOND); … this.handleData = this.initBuffer;
+  /home/roman/Shared/axxonnext.webclient/src/shared/lib/utils/ws/index.ts:64-97 — return () => { … return Promise.resolve(replaceProtocolAndGetUrl(url));
+  /home/roman/Shared/axxonnext.webclient/src/features/player/model/lib/PlayerMSE.ts:1-49 — import once from 'lodash/fp/once'; … import type {PlayerConstructorHandlers, PlayerPlayOptions} from './PlayerNull';
+  /home/roman/Shared/axxonnext.webclient/package.json:2-12 — "name": "axxonnext.webclient", … "@emotion/react": "^11.14.0",
+  /home/roman/Shared/axxonnext.webclient/package.json:117-122 — "storybook": "storybook dev -p 6006", … "prettier": {
+  /home/roman/Shared/axxonnext.webclient/README.md:1-11 — AxxonNext WebClient … not answer without a token: on a fresh machine `npm install` stops on these packages with
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:24-46 — [пустая строка] … return NCrypto::ToBase64Url(hmac.data(), hmac.size());
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:177-199 — void UrlBuilder::handleHttpToken(NHttp::PResponse resp, … NPluginUtility::SendText(resp, Json::writeString(writer, json));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:222-239 — virtual PResponse Process(const PRequest req, PResponse resp) … return resp;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2993-3038 — npu::TParams params; … return;
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/CommonUtility.cpp:224-234 — NGrpcHelpers::PCredentials GetCommonCredentials(NCorbaHelpers::PContainer cont, const NHttp::IRequest::AuthSession& as) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/RightsChecker.cpp:42-57 — void IsCameraAllowed(const std::string& cam, const AuthSession& session, NPluginUtility::IsAllowCallbackInt_t acb) override … NWebBL::QueryBLComponent(GET_LOGGER_PTR, m_grpcManager, metaCredentials, eps, action, boost::optional<std::string>(boost::none));
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:648-713 — void OnMessage(const std::string& msg) override … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:793-819 — EPlayState playMode = ELIVE; … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1726-1762 — m_rightsChecker->IsCameraAllowed("hosts/" + ep, m_metaCredentialsStorage->GetAuthSession(), … m_metaCredentialsStorage->GetMetaCredentials(), videoEp, ac);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/MetaCredentialsStorage.cpp:63-90 — void UpdateToken(const std::string& new_token, NHttp::DenyCallback_t dc) override … }
+  /home/roman/Work/ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 — DeviceMap_t devices; … access.second);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:2993-3013 — npu::TParams params; … boost::optional<const std::string&> h = req->GetHeader("Sec-WebSocket-Key");
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:682-713 — switch (st) … }
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/WebSocket.cpp:1753-1762 — switch (fmt) … m_metaCredentialsStorage->GetMetaCredentials(), videoEp, ac);
+  /home/roman/Work/ngp.axxon/mmss/HttpPlugin/Service.cpp:470-479 — m_server->InstallRaw("/ws", ERawHttpMode::WebSocket, CreateWebSocketServlet(cont, rtspUrlBuilder, m_grpcManager, m_rightsChecker, … m_server->Install("/grpc", CreateGrpcServlet(cont, m_grpcManager, m_grpcRegistrator));
+
+Количество команд, размеров и примеров
+  Команд в CWSContext: 9 (play, snapshot, stop, batch, sync, update_token, init_audio, send_audio, stop_audio)
+  PlayerMSE.ts: 2327 строк
+  PlayerNull.ts: 70 строк
+  mp4Boxes.ts: 25 строк
+  groupSamples.ts: 314 строк
+  presentedTimeline.ts: 159 строк
+  reverseFrames.ts: 291 строк
+  reverseSteps.ts: 30 строк
+  MediaConn.wrk.ts: 459 строк
+  Всего в выбранных файлах веб-клиента: 3675 строк
+  Пример заголовка: 00 00 02 73 31 00 00 00 00 00 00 00 01
+  EOS (мс от 1900): 255611289599999, 00 00 e8 7a 24 1d ff ff
+  Ссылки, NGP: 254
+  Ссылки, веб-клиент: 59
+  Ссылки, проект: 4
+
+Итог: опор 71, ссылок 317, расхождений 0
