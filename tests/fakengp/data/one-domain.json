@@ -13574,7 +13574,13 @@
          "person",
          "personTop",
          "vehicle",
-         "personVehicle"
+         "personVehicle",
+         "personTopNano",
+         "personTopMedium",
+         "personTopLarge",
+         "personVehicleNano",
+         "personVehicleMedium",
+         "personVehicleLarge"
         ],
         "default": "person",
         "x-enum-labels": {
@@ -13597,9 +13603,39 @@
           "key": "enum.neuralStandard.personVehicle",
           "text": "Человек и машина",
           "lang": "ru"
+         },
+         "personTopNano": {
+          "key": "enum.neuralStandard.personTopNano",
+          "text": "Человек сверху, Nano",
+          "lang": "ru"
+         },
+         "personTopMedium": {
+          "key": "enum.neuralStandard.personTopMedium",
+          "text": "Человек сверху, Medium",
+          "lang": "ru"
+         },
+         "personTopLarge": {
+          "key": "enum.neuralStandard.personTopLarge",
+          "text": "Человек сверху, Large",
+          "lang": "ru"
+         },
+         "personVehicleNano": {
+          "key": "enum.neuralStandard.personVehicleNano",
+          "text": "Человек и машина, Nano",
+          "lang": "ru"
+         },
+         "personVehicleMedium": {
+          "key": "enum.neuralStandard.personVehicleMedium",
+          "text": "Человек и машина, Medium",
+          "lang": "ru"
+         },
+         "personVehicleLarge": {
+          "key": "enum.neuralStandard.personVehicleLarge",
+          "text": "Человек и машина, Large",
+          "lang": "ru"
          }
         },
-        "description": "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается"
+        "description": "Что ищет стандартная нейросеть. Файл сервер подбирает по процессору. Действует, когда file не задан. У детектора поз (pose) не учитывается. С профиля 1.23 у нейросетевого трекера и нейросчётчика — ещё personTop и personVehicle размеров Nano, Medium, Large; у остальных видов поле standard не учитывается"
        },
        "file": {
         "type": [
@@ -13638,7 +13674,7 @@
         "description": "Процессор нейросети. Файл, который на нём не работает, — 422 VALIDATION_FAILED, field /properties/neuralNet/processor, params.processors — процессоры файла"
        }
       },
-      "description": "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, stoppedObject; кроме neural — с профиля 1.22): какую нейросеть использовать — стандартную (standard) или свой файл (file) — и на каком процессоре. Нет поля — детектор работает как раньше. У детектора поз сервер standard не учитывает: без file работает стандартная нейросеть поз."
+      "description": "С профиля vms.detector/1 1.9. Нейросетевой трекер, детектор поз, нейросчётчик и детектор остановившегося объекта (analyticsKind: neural, pose, neuralCounter, stoppedObject; кроме neural — с профиля 1.22): какую нейросеть использовать — стандартную (standard) или свой файл (file) — и на каком процессоре. Нет поля — детектор работает как раньше. У детектора поз сервер standard не учитывает: без file работает стандартная нейросеть поз. С профиля 1.23 нейросеть есть и у дыма и огня, штрихкодов, уровня воды, нейроклассификатора, оставленных денег и маскирования по людям: у них только file и processor."
      },
      "neuralFilter": {
       "x-label": {
@@ -14538,7 +14574,46 @@
          "x-hidden": true
         },
         "neuralNet": {
-         "x-hidden": true
+         "properties": {
+          "file": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "server-file",
+           "maxLength": 1000,
+           "description": "Путь к своему файлу *.ann на сервере детектора: файл из neural.listModels или путь вручную после neural.checkModel. null или нет поля — стандартная нейросеть. Только на сервере Linux: на сервере Windows поля нет в схеме объекта (GET /units/{uid}/schema), запись — 422 NOT_SUPPORTED"
+          },
+          "processor": {
+           "type": "string",
+           "enum": [
+            "cpu",
+            "gpu",
+            "npu"
+           ],
+           "default": "cpu",
+           "x-enum-labels": {
+            "cpu": {
+             "key": "enum.neuralProcessor.cpu",
+             "text": "CPU",
+             "lang": "ru"
+            },
+            "gpu": {
+             "key": "enum.neuralProcessor.gpu",
+             "text": "GPU NVIDIA",
+             "lang": "ru"
+            },
+            "npu": {
+             "key": "enum.neuralProcessor.npu",
+             "text": "NPU Intel",
+             "lang": "ru"
+            }
+           },
+           "description": "Процессор нейросети. Файл, который на нём не работает, — 422 VALIDATION_FAILED, field /properties/neuralNet/processor, params.processors — процессоры файла"
+          }
+         },
+         "additionalProperties": true,
+         "description": "Свой файл нейросети и процессор. Без своего файла работает стандартная нейросеть; поле standard сервер у маскирования по людям не учитывает"
         },
         "neuralFilter": {
          "x-hidden": true
@@ -16855,7 +16930,7 @@
     "text": "Детектор",
     "lang": "ru"
    },
-   "version": "1.22",
+   "version": "1.24",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -38182,6 +38257,20 @@
     "listArchiveScans",
     "createArchiveScan",
     "deleteArchiveScan",
+    "continueArchiveScan",
+    "listArchivePasses",
+    "createArchivePass",
+    "getArchivePass",
+    "deleteArchivePass",
+    "listArchivePassHits",
+    "listArchivePassVerdicts",
+    "putArchivePassVerdict",
+    "deleteArchivePassVerdict",
+    "createArchivePassFrameLinks",
+    "listArchivePassMisses",
+    "createArchivePassMiss",
+    "deleteArchivePassMiss",
+    "compareArchivePasses",
     "listRulePrompts",
     "answerRulePrompt",
     "getTreeChildren",

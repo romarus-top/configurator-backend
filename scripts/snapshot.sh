@@ -2,7 +2,7 @@
 # Снимки контракта consolem и публичных proto NGP. Берутся только через git show.
 set -euo pipefail
 
-CONSOLEM_COMMIT=e14a3f1
+CONSOLEM_COMMIT=5f6ebe4
 NGP_COMMIT=034b26a545
 EXPECTED_PUBLIC=115
 

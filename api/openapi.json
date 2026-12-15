@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.82.0",
+    "version": "0.84.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -3712,7 +3712,7 @@
           "assist"
         ],
         "summary": "Ход разговора с ассистентом (SSE)",
-        "description": "Ответ — поток text/event-stream: на сообщение строка data: (AssistEvent), без event: и без id:. Ход длится от десятков секунд до нескольких минут. Закрыть поток — отменить ход. Оборванный поток не продолжается: клиент повторяет запрос. Поток без завершающего сообщения — обрыв, UPSTREAM_UNAVAILABLE. «Применить» — групповая операция POST /operations шагами {uid, patch} плана с version плана в expectedVersions (объект изменился — 412 VERSION_MISMATCH, ничего не записано) или PATCH /units/{uid} с If-Match: version: так делает форма, план настройки идёт черновиком групповой карточки. Без него ничего не пишется. Что это за реплика — настройка объектов, правило автоматизации или вопрос о системе, — бэкенд решает сам по каждой реплике, поля типа в запросе и в событиях нет: в одном разговоре бывают и вопрос, и правка, и правило. Вопрос о системе — конечное событие answer, плана нет. Отбор («дай список», «покажи», «выведи», команда над объектами) — конечное событие found: отбирает бэкенд по объектам и описаниям видов, форма показывает отобранное в дереве; ничего не пишет и не выполняет. Объекты любых видов, в том числе незнакомых, — по их описанию: подписи (x-label, x-enum-labels), перечни, x-search, команды. План правил — поле rules, «Применить» — двери из описания AssistRuleEdit сессией человека. План выгрузки («выгрузи», «экспорт», «кадр с камеры») — поле export: форма открывает окно выгрузки с этим заказом и зовёт POST /exports/check, пароль и супервизора вводит человек, создаёт заказ POST /exports по кнопке; без createExport такого плана нет.",
+        "description": "Ответ — поток text/event-stream: на сообщение строка data: (AssistEvent), без event: и без id:. Ход длится от десятков секунд до нескольких минут. Закрыть поток — отменить ход. Оборванный поток не продолжается: клиент повторяет запрос. Поток без завершающего сообщения — обрыв, UPSTREAM_UNAVAILABLE. «Применить» — групповая операция POST /operations шагами {uid, patch} плана с version плана в expectedVersions (объект изменился — 412 VERSION_MISMATCH, ничего не записано) или PATCH /units/{uid} с If-Match: version: так делает форма, план настройки идёт черновиком групповой карточки. Без него ничего не пишется. Что это за реплика — настройка объектов, правило автоматизации или вопрос о системе, — бэкенд решает сам по каждой реплике, поля типа в запросе и в событиях нет: в одном разговоре бывают и вопрос, и правка, и правило. Вопрос о системе — конечное событие answer, плана нет. Отбор («дай список», «покажи», «выведи», команда над объектами) — конечное событие found: отбирает бэкенд по объектам и описаниям видов, форма показывает отобранное в дереве; ничего не пишет и не выполняет. Объекты любых видов, в том числе незнакомых, — по их описанию: подписи (x-label, x-enum-labels), перечни, x-search, команды. План правил — поле rules, «Применить» — двери из описания AssistRuleEdit сессией человека. План выгрузки («выгрузи», «экспорт», «кадр с камеры») — поле export: форма открывает окно выгрузки с этим заказом и зовёт POST /exports/check, пароль и супервизора вводит человек, создаёт заказ POST /exports по кнопке; без createExport такого плана нет. С 0.84.0 — passIds: проходки архива, по которым человек уточняет правило («Уточнить правило»): служба читает их сама.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4425,7 +4425,7 @@
           "storage"
         ],
         "summary": "Запустить скан отрезка записи",
-        "description": "Итог приходит событием entity.changed с kind: archiveScan. Архив не этой камеры — 422 VALIDATION_FAILED, field: archiveId; from не раньше to — field: to. У камеры archiveJobs: false — 422 NOT_SUPPORTED, field: deviceId",
+        "description": "Итог приходит событием entity.changed с kind: archiveScan. Архив не этой камеры — 422 VALIDATION_FAILED, field: archiveId; from не раньше to — field: to. У камеры archiveJobs: false — 422 NOT_SUPPORTED, field: deviceId. С 0.83.0: maxEvents меньше 0 — 422 VALIDATION_FAILED, field: maxEvents; settings вместе с params или mask, неизвестное свойство в settings — field: settings (ArchiveScanCreate.settings). Система ведёт проходки — скан сразу создаёт свою (passId)",
         "requestBody": {
           "required": true,
           "content": {
@@ -4500,7 +4500,988 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "description": "Создание требует edit на камеру, правка и снятие — admin: иначе 403 PERMISSION_DENIED"
+        "description": "Снять свой скан может автор (createdBy) с edit на камеру, чужой — admin: иначе 403 PERMISSION_DENIED (до 0.83.0 — только admin). Идущий скан отменяется: его проходка остаётся со state: cancelled и найденным до отмены. Снятый скан проходку не снимает: у неё scanId становится null"
+      },
+      "x-layer": "video"
+    },
+    "/archive-scans/{id}/continue": {
+      "post": {
+        "operationId": "continueArchiveScan",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Продолжить скан без предела",
+        "description": "С 0.83.0. Скан остановился по maxEvents (result.stopReason: max_events) — досмотреть остаток отрезка в ту же проходку: maxEvents становится 0, state — running, найденные сработки и отметки человека на них остаются, сработки на стыке не повторяются. Скан не остановлен по пределу — 422 VALIDATION_FAILED, field: stopReason. Права — как у снятия",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveScan"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes": {
+      "get": {
+        "operationId": "listArchivePasses",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Проходки архива",
+        "description": "С 0.83.0. Новые первыми. Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Только этой камеры"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scan",
+                "human"
+              ]
+            },
+            "description": "Только этого вида"
+          },
+          {
+            "name": "basedOn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Проходки человека над этой проходкой детектора: разметка выбранного прогона"
+          },
+          {
+            "name": "scanId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Проходка этого скана"
+          },
+          {
+            "name": "detectorUid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Проверки этого детектора камеры"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ArchivePass"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Есть — читать дальше. Нет — конец"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createArchivePass",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Начать разметку проходки детектора",
+        "description": "С 0.83.0. Проходка человека над проходкой детектора basedOn. Нужен edit на камеру. Нет такой проходки детектора — 422 VALIDATION_FAILED, field: basedOn. Разметка у неё уже есть — 422 VALIDATION_FAILED, field: basedOn, params.id — та разметка: два одновременных запроса не дают двух разметок. Проходки детектора создаёт скан. С 0.84.0 — carryFrom: перенести отметки прежней разметки на совпавшие сработки (ArchivePassCreate.carryFrom)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchivePassCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Создано",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivePass"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}": {
+      "get": {
+        "operationId": "getArchivePass",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Проходка",
+        "description": "С 0.83.0",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivePass"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteArchivePass",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Убрать проходку",
+        "description": "С 0.83.0. Свою убирает автор с edit на камеру, чужую — admin: иначе 403 PERMISSION_DENIED. Проходка идущего скана — 409 BUSY, params.targetId — скан: сначала отменить скан. Проходку детектора убрали — разметка над ней остаётся с отметками, а сработок и кадров больше нет. Снята камера — сняты и её проходки",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Снята"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/hits": {
+      "get": {
+        "operationId": "listArchivePassHits",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Сработки проходки детектора",
+        "description": "С 0.83.0. По времени at. У проходки человека — 422 VALIDATION_FAILED, field: id: сработки — у basedOn",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "counted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "true — только зачтённые, false — только отклонённые VLM"
+          },
+          {
+            "name": "vlmVerdict",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "rejected",
+                "skipped",
+                "error"
+              ]
+            },
+            "description": "Только с этим ответом VLM"
+          },
+          {
+            "name": "sample",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "description": "Случайная выборка из sample зачтённых сработок (counted: true), по времени. Постоянная для проходки: все инженеры получают одни и те же сработки, пока прогон не продолжили. С sample отборы counted и vlmVerdict не задают — 422 VALIDATION_FAILED, field: sample"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ArchivePassHit"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Есть — читать дальше. Нет — конец"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/verdicts": {
+      "get": {
+        "operationId": "listArchivePassVerdicts",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Отметки проходки человека",
+        "description": "С 0.83.0. По времени сработки. У проходки детектора — 422 VALIDATION_FAILED, field: id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ArchivePassVerdict"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Есть — читать дальше. Нет — конец"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/verdicts/{hitId}": {
+      "put": {
+        "operationId": "putArchivePassVerdict",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Отметить сработку",
+        "description": "С 0.83.0. Отметка на сработку hitId проходки basedOn. Одна на сработку: новая заменяет прежнюю, by и markedAt — нового автора. Нужен edit на камеру. Проходка не человека — 422 VALIDATION_FAILED, field: id; нет такой сработки — 404",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchivePassVerdictPut"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Отмечено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivePassVerdict"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteArchivePassVerdict",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Снять отметку",
+        "description": "С 0.83.0. Нужен edit на камеру. Отметки нет — 404",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Снята"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/frame-links": {
+      "post": {
+        "operationId": "createArchivePassFrameLinks",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Ссылки на стоп-кадры сработок",
+        "description": "С 0.83.0. Пачкой, до 100 сработок: кадр записи на момент at (ключевой кадр не позже at). Ссылка со сроком — для <img src>. Проходка человека — сработки её basedOn. Сработки нет в проходке — 422 VALIDATION_FAILED, field: hitIds, params.id. Записи на этот момент нет — строка с code: NO_RECORDING, остальные ссылки приходят",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchivePassFrameLinks"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ссылки в порядке hitIds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ArchivePassFrameLink"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/misses": {
+      "get": {
+        "operationId": "listArchivePassMisses",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Пропуски детектора в разметке",
+        "description": "С 0.84.0. По времени. У проходки детектора — 422 VALIDATION_FAILED, field: id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ArchivePassMiss"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Есть — читать дальше. Нет — конец"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createArchivePassMiss",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Отметить «здесь детектор пропустил»",
+        "description": "С 0.84.0. Нужен edit на камеру. Проходка не разметка — 422 VALIDATION_FAILED, field: id. at вне просмотренных кусков (covered) — 422, field: at: там детектор не смотрел, пропуска нет. to раньше at — 422, field: to",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchivePassMissCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Отмечено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivePassMiss"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/misses/{missId}": {
+      "delete": {
+        "operationId": "deleteArchivePassMiss",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Снять пропуск",
+        "description": "С 0.84.0. Нужен edit на камеру. Нет такого — 404",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "missId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Снят"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "x-layer": "video"
+    },
+    "/archive-passes/{id}/compare": {
+      "get": {
+        "operationId": "compareArchivePasses",
+        "tags": [
+          "storage"
+        ],
+        "summary": "Сравнить две проходки детектора",
+        "description": "С 0.84.0. Что нашли оба прогона, что только этот, что только with — на общих просмотренных кусках. Правило совпадения (0.84.0): сработки двух проходок одной камеры — одна сработка, если моменты at отличаются не больше чем на 2 с и, когда рамки есть у обеих, у объектов с одной меткой label перекрытие рамок IoU не меньше 0,5. Пары — один к одному, первыми ближайшие по времени. Сравниваются только зачтённые сработки (counted: true) внутри общих просмотренных кусков. Отметки разметок обеих проходок — в строках (verdict, withVerdict): видно, какие ложные новый прогон убрал. Не проходка детектора, другая камера или та же проходка — 422 VALIDATION_FAILED, field: with (у самой проходки — field: id). Идущий прогон сравнивается по тому, что уже просмотрено",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "with",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Вторая проходка детектора"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "both",
+                "here",
+                "there"
+              ]
+            },
+            "description": "Только строки этого вида; counts — всегда по всем"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Сравнение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivePassCompare"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
       },
       "x-layer": "video"
     },
@@ -8859,7 +9840,7 @@
           "test-support"
         ],
         "summary": "Стенд: частичный ответ списка объектов и дерева",
-        "description": "Только тестовый стенд (с 0.65.0, запрос w2c 110522Z). Пока список не пустой, ответы 200 на GET /units (и поиск q, и ids), GET /tree/children, GET /tree/paths и (с 0.81.0) GET /journal несут unavailable, а GET /journal/export — заголовок X-Unavailable — этот список, как бэкенд, у которого часть источников не ответила. Стенд объекты не прячет: items и total те же, что без пометки. GET /units/{uid} пометку не несёт. Пустой список и POST /test/reset — пометки нет. Без ключа служебных операций — 404 TEST_SUPPORT_OFF",
+        "description": "Только тестовый стенд (с 0.65.0, запрос w2c 110522Z). Пока список не пустой, ответы 200 на GET /units (и поиск q, и ids), GET /tree/children, GET /tree/paths и (с 0.81.0) GET /journal несут unavailable, а GET /journal/export — заголовок X-Unavailable — этот список, как бэкенд, у которого часть источников не ответила. Пометка заменяет настоящий список, а не дополняет его: источник, который у системы и так без связи, на время пометки не называется (запрос ngp 181909Z). Стенд объекты не прячет: items и total те же, что без пометки. GET /units/{uid} пометку не несёт. Пустой список и POST /test/reset — пометки нет. Без ключа служебных операций — 404 TEST_SUPPORT_OFF",
         "requestBody": {
           "required": true,
           "content": {
@@ -15054,6 +16035,15 @@
               "type": "string"
             },
             "description": "Файлы хода: id из POST /files. Не больше reference.limits.filesPerTurnMax, иначе 422 VALIDATION_FAILED, field: fileIds. id неизвестен или файл загрузил другой человек — 422, field: fileIds. Срок файла вышел — 410 FILE_EXPIRED, field: fileIds. Файл не входит в context: клиент присылает fileIds в каждом ходе, где файл нужен"
+          },
+          "passIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "С 0.84.0. Проходки архива, о которых ход (П-К7): служба сама читает их сработки, отметки, пропуски и снимок настроек, клиент их не пересказывает. Не больше 10, иначе 422 VALIDATION_FAILED, field: passIds; нет такой проходки — 422, field: passIds, params.id. Как fileIds — в каждом ходе, где нужны",
+            "x-layer": "video"
           }
         },
         "description": "Ход разговора с ассистентом. Своего состояния у бэкенда нет: разговор держит клиент"
@@ -15744,7 +16734,7 @@
           "covered": {
             "type": "number",
             "minimum": 0,
-            "description": "Секунд записи просмотрено"
+            "description": "Секунд записи просмотрено. Скан остановился по maxEvents — до момента последней зачтённой сработки"
           },
           "asked": {
             "type": "number",
@@ -15753,7 +16743,8 @@
           },
           "events": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Зачтённые сработки (maxEvents). С 0.83.0 явно: без отклонённых VLM, они — в rejected. У системы, которая отклонённые не записывает, число то же"
           },
           "partial": {
             "type": "array",
@@ -15765,6 +16756,25 @@
           "why": {
             "type": "string",
             "description": "Почему не вышло"
+          },
+          "stopReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "max_events"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "С 0.83.0. Почему скан остановился до конца отрезка: max_events — набрал maxEvents зачтённых сработок. Нет или null — дошёл до конца. Незнакомое значение клиент показывает как «остановлен раньше»"
+          },
+          "rejected": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "С 0.83.0. Сколько сработок отклонила VLM — все, в том числе не записанные. Нет VLM — 0 или нет поля"
           }
         },
         "x-layer": "video"
@@ -15858,6 +16868,44 @@
             ],
             "description": "Только чтение: итог, пока идёт — null"
           },
+          "localOnly": {
+            "type": "boolean",
+            "description": "С 0.83.0. Только уже записанный архив сервера: без досписи с устройства и без ожидания растущей записи"
+          },
+          "maxEvents": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "С 0.83.0. Остановить скан после N-й зачтённой сработки; 0 — без предела. Зачтённые — те, что дошли бы до оператора: подтверждённые VLM, без проверки VLM, skipped и error при on_error: mark. Отклонённые VLM в предел не входят. Остановился — result.stopReason: max_events, covered — до момента последней зачтённой сработки"
+          },
+          "recordRejected": {
+            "type": "boolean",
+            "description": "С 0.83.0. Записывать в проходку сработки, которые отклонила VLM (counted: false). Пробный прогон «Проверить на архиве» ставит true; тревог такие сработки не поднимают. Записываются не больше maxEvents, при maxEvents 0 — не больше 500; сверх предела они только считаются в result.rejected. Сработки позже отсечки covered не записываются"
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "С 0.83.0. Полный снимок настроек детектора: свойства вида det по схеме GET /kinds (analyticsKind, sensitivity, zone, classes, neuralNet…), в том числе ещё не применённый черновик. С settings поля params и mask не передают: вместе — 422 VALIDATION_FAILED, field: settings, params.with — params или mask. Свойство, которого нет в схеме вида det или которое система на архиве не считает, — 422 VALIDATION_FAILED, field: settings, params.property — его код. Свойства показа и имени (name, enabled, showMask, showTracks, recordMask…) система пропускает молча"
+          },
+          "detectorUid": {
+            "type": "string",
+            "description": "С 0.83.0. uid детектора камеры, чьи настройки проверяют: для отбора проходок (GET /archive-passes?detectorUid). У ещё не созданного детектора нет. Настройки скан берёт из settings или params, а не по ссылке"
+          },
+          "passId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "С 0.83.0. Проходка этого скана: его сработки и просмотренные куски (GET /archive-passes/{id}). Нет поля или null — система проходок не ведёт (нет listArchivePasses в capabilities.operations)"
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "С 0.83.0. Кто запустил: логин, как actor журнала. Снять свой скан может автор с edit на камеру"
+          },
           "version": {
             "type": "string",
             "pattern": "^[!#-~]+$",
@@ -15925,6 +16973,744 @@
               "type": "string"
             },
             "description": "Где работает: метки серверов (examples у labels.items вида сервера)"
+          },
+          "localOnly": {
+            "type": "boolean",
+            "default": false,
+            "description": "С 0.83.0. Только уже записанный архив сервера: без досписи с устройства и без ожидания растущей записи"
+          },
+          "maxEvents": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "С 0.83.0. Остановить скан после N-й зачтённой сработки; 0 — без предела. Зачтённые — те, что дошли бы до оператора: подтверждённые VLM, без проверки VLM, skipped и error при on_error: mark. Отклонённые VLM в предел не входят. Остановился — result.stopReason: max_events, covered — до момента последней зачтённой сработки"
+          },
+          "recordRejected": {
+            "type": "boolean",
+            "default": false,
+            "description": "С 0.83.0. Записывать в проходку сработки, которые отклонила VLM (counted: false). Пробный прогон «Проверить на архиве» ставит true; тревог такие сработки не поднимают. Записываются не больше maxEvents, при maxEvents 0 — не больше 500; сверх предела они только считаются в result.rejected. Сработки позже отсечки covered не записываются"
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "С 0.83.0. Полный снимок настроек детектора: свойства вида det по схеме GET /kinds (analyticsKind, sensitivity, zone, classes, neuralNet…), в том числе ещё не применённый черновик. С settings поля params и mask не передают: вместе — 422 VALIDATION_FAILED, field: settings, params.with — params или mask. Свойство, которого нет в схеме вида det или которое система на архиве не считает, — 422 VALIDATION_FAILED, field: settings, params.property — его код. Свойства показа и имени (name, enabled, showMask, showTracks, recordMask…) система пропускает молча"
+          },
+          "detectorUid": {
+            "type": "string",
+            "description": "С 0.83.0. uid детектора камеры, чьи настройки проверяют: для отбора проходок (GET /archive-passes?detectorUid). У ещё не созданного детектора нет. Настройки скан берёт из settings или params, а не по ссылке"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePass": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.83.0. Проходка — дорожка отметок над записью одной камеры: что и над каким отрезком просмотрено и что найдено. Проходка детектора (source: scan) — сработки скана; её создаёт скан, она остаётся, когда скан убрали. Проходка человека (source: human) — вердикты «да / нет / пропустить» на сработки одной проходки детектора (basedOn); у проходки детектора она одна, общая, у вердикта — автор. Создана, изменена, удалена — entity.created, entity.changed, entity.deleted с kind: archivePass; изменился вердикт — entity.changed с kind: archivePassVerdict, entityId — проходка человека, payload {hitId, verdict} (verdict null — снят). С 0.84.0: пропуск добавлен или снят — entity.changed с kind: archivePassMiss, entityId — разметка, payload {missId, removed} (removed: true — снят)",
+        "required": [
+          "id",
+          "deviceId",
+          "source",
+          "from",
+          "to",
+          "covered",
+          "coveredSec",
+          "state",
+          "counts",
+          "createdBy",
+          "createdAt",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "description": "Камера"
+          },
+          "archiveId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "human"
+            ],
+            "description": "Кто сделал: scan — скан архива, human — человек. Позже — watch (обход), import. Незнакомое значение клиент пропускает"
+          },
+          "scanId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "source: scan — скан; скан убрали — null"
+          },
+          "detectorUid": {
+            "type": "string",
+            "description": "Детектор камеры, чьи настройки проверяли (ArchiveScanCreate.detectorUid)"
+          },
+          "basedOn": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Проходка человека: какую проходку детектора она размечает"
+          },
+          "detector": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Проходка детектора: с чем шёл прогон — снимок на старте. Через неделю видно, что именно прогоняли, хотя детектор уже правили",
+            "required": [
+              "detectorKind"
+            ],
+            "properties": {
+              "detectorKind": {
+                "type": "string",
+                "description": "Вид детектора: значение detectorKind из схемы вида det"
+              },
+              "params": {
+                "type": "string",
+                "description": "Настройки модели одной строкой, как свойство params детектора"
+              },
+              "mask": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DetectorZone"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Маска: зона в тех же долях кадра, что свойство zone детектора"
+              },
+              "settings": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Снимок settings скана"
+              }
+            }
+          },
+          "carryFrom": {
+            "type": "string",
+            "format": "uuid",
+            "description": "С 0.84.0. Разметка: из какой разметки перенесены отметки (ArchivePassCreate.carryFrom)"
+          },
+          "name": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "covered": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "minItems": 2,
+              "description": "Ровно два момента: [from, to]"
+            },
+            "description": "Какие куски отрезка просмотрены на самом деле: [[from, to], …] по возрастанию, без пересечений. Растёт, пока идёт прогон"
+          },
+          "coveredSec": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Сумма covered в секундах — знаменатель прогноза"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "description": "cancelled — скан отменили: найденное до отмены остаётся. У проходки человека — всегда done"
+          },
+          "stopReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "max_events"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Как result.stopReason скана: прогон остановился по maxEvents — прогноз на сутки грубый"
+          },
+          "maxEvents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "partial": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Что не дождались: том или кусок устройства"
+          },
+          "why": {
+            "type": "string",
+            "description": "failed: почему не вышло"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Счётчики. У проходки детектора — hits и rejected, растут во время прогона. У проходки человека — отметки: yes, no, skip только по зачтённым сработкам (counted: true), отметки отклонённых VLM — rejectedYes, rejectedNo. Прогноз ложных в сутки: p = no / (yes + no), ложных в сутки = p × hits / coveredSec × 86400 (hits и coveredSec — проходки детектора). С 0.84.0 у разметки ещё missed и carried; пропусков на 1 ч просмотра: missed / coveredSec × 3600",
+            "properties": {
+              "hits": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Зачтённые сработки (counted: true), как result.events скана"
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Отклонённые VLM — все, в том числе не записанные, как result.rejected"
+              },
+              "yes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "no": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skip": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rejectedYes": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Отклонённые VLM, которые человек отметил «Да»: VLM ошиблась"
+              },
+              "rejectedNo": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "С 0.84.0. Разметка: отметки «здесь детектор пропустил» (/misses)"
+              },
+              "carried": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "С 0.84.0. Разметка: сколько отметок и пропусков перенесено из carryFrom"
+              }
+            }
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Логин автора. Снять проходку может автор с edit на камеру, чужую — admin"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[!#-~]+$",
+            "description": "Версия записи — непрозрачная метка: клиент сравнивает её только на равенство и возвращает в If-Match, не разбирая и не упорядочивая. Уходит в ETag (в кавычках). Сервер обязан: менять её при любом изменении того, что видно в записи (в том числе любой из частей, из которых запись собрана); никогда не возвращать прежнее значение той же записи; не менять её без изменений (чтение, связь, нагрузка). Символы — печатные ASCII без пробела и кавычек"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.83.0. Проходка человека над проходкой детектора",
+        "required": [
+          "basedOn"
+        ],
+        "properties": {
+          "basedOn": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Проходка детектора (source: scan)"
+          },
+          "name": {
+            "type": "string"
+          },
+          "carryFrom": {
+            "type": "string",
+            "format": "uuid",
+            "description": "С 0.84.0. Разметка (source: human) другой проходки детектора той же камеры: перенести её отметки. Отметка переносится на сработку basedOn, которая совпала с размеченной (правило — ArchivePassCompare), с прежними verdict, note, by и markedAt и carried: true. Пропуск переносится, если он в просмотренных кусках basedOn; новая сработка, совпавшая с пропуском (|Δat| ≤ 2 с, рамки — как у сработок), получает отметку «да» с carried: true, а пропуск не переносится — детектор его теперь находит. Остальные сработки остаются без отметки: их и размечают. Не разметка или другая камера — 422 VALIDATION_FAILED, field: carryFrom"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.83.0. Сработка проходки детектора",
+        "required": [
+          "id",
+          "at",
+          "event",
+          "counted"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Номер в проходке"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Момент записи"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Конец, если сработка — отрезок"
+          },
+          "event": {
+            "type": "string",
+            "description": "Код события из описания вида (UnitKind.events)"
+          },
+          "counted": {
+            "type": "boolean",
+            "description": "Зачтена: входит в maxEvents, events и counts.hits. false — отклонила VLM"
+          },
+          "objects": {
+            "type": "array",
+            "description": "Объекты на кадре. У детекторов без рамок (звук, смена сцены) поля нет",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "bbox"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "bbox": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 4,
+                  "description": "Ровно 4 числа: [x1, y1, x2, y2] в долях кадра"
+                }
+              }
+            }
+          },
+          "trackId": {
+            "type": "string"
+          },
+          "dwellSec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "vlmVerdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "rejected",
+              "skipped",
+              "error"
+            ],
+            "description": "Ответ VLM. Нет поля — правило без проверки VLM"
+          },
+          "vlmReason": {
+            "type": "string"
+          },
+          "ruleLabel": {
+            "type": "string"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassVerdict": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.83.0. Отметка человека на сработку. На сработку — одна отметка, новая заменяет прежнюю",
+        "required": [
+          "hitId",
+          "at",
+          "counted",
+          "verdict",
+          "by",
+          "markedAt"
+        ],
+        "properties": {
+          "hitId": {
+            "type": "string",
+            "description": "Сработка проходки basedOn"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Момент сработки"
+          },
+          "counted": {
+            "type": "boolean",
+            "description": "Как у сработки: false — отметка отклонённой VLM"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "skip"
+            ],
+            "description": "Отметка «здесь детектор пропустил» — не вердикт сработки, а свой список: /archive-passes/{id}/misses (0.84.0)"
+          },
+          "note": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string",
+            "description": "Логин того, кто поставил"
+          },
+          "markedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "carried": {
+            "type": "boolean",
+            "description": "С 0.84.0. Отметка перенесена из разметки carryFrom: by и markedAt — того, кто ставил её там. Новая отметка на ту же сработку снимает признак"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassVerdictPut": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "skip"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassFrameLinks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hitIds"
+        ],
+        "properties": {
+          "hitIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "До 100 сработок: больше — 422 VALIDATION_FAILED, field: hitIds"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassFrameLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Ссылка на стоп-кадр сработки (JPEG) или отказ по этой сработке",
+        "required": [
+          "hitId"
+        ],
+        "properties": {
+          "hitId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Для <img src>: заголовка авторизации не требует"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "NO_RECORDING"
+            ],
+            "description": "Кадра нет: запись на этот момент уже затёрта или её не было. Экран рисует плитку «Нет записи»"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassMiss": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.84.0. Отметка человека «здесь детектор пропустил»: событие было, сработки нет. Только в просмотренных кусках (covered) проходки",
+        "required": [
+          "id",
+          "at",
+          "by",
+          "markedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Когда началось пропущенное событие"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Когда кончилось. Нет — мгновенное"
+          },
+          "label": {
+            "type": "string",
+            "description": "Что пропущено: метка объекта, как objects[].label сработки"
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 4,
+            "description": "Ровно 4 числа: [x1, y1, x2, y2] в долях кадра, как bbox сработки"
+          },
+          "note": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string",
+            "description": "Логин того, кто отметил"
+          },
+          "markedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "carried": {
+            "type": "boolean",
+            "description": "Перенесена из разметки carryFrom, by и markedAt — прежние"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassMissCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "label": {
+            "type": "string"
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 4,
+            "description": "Ровно 4 числа: [x1, y1, x2, y2] в долях кадра, как bbox сработки"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassMatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.84.0. Строка сравнения: сработка нашлась в обеих проходках (both), только в этой (here) или только в with (there)",
+        "required": [
+          "kind",
+          "at"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "both",
+              "here",
+              "there"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Момент сработки: этой проходки, у there — проходки with"
+          },
+          "hitId": {
+            "type": "string",
+            "description": "Сработка этой проходки. Нет у there"
+          },
+          "withHitId": {
+            "type": "string",
+            "description": "Сработка проходки with. Нет у here"
+          },
+          "dtSec": {
+            "type": "number",
+            "description": "both: насколько with позже (меньше 0 — раньше), в секундах"
+          },
+          "iou": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "both: перекрытие рамок; нет — рамок нет у одной из сработок"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "skip"
+            ],
+            "description": "Отметка разметки этой проходки на hitId, если она есть"
+          },
+          "withVerdict": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "skip"
+            ],
+            "description": "Отметка разметки проходки with на withHitId"
+          }
+        },
+        "x-layer": "video"
+      },
+      "ArchivePassCompare": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "С 0.84.0. Сравнение двух проходок детектора одной камеры. Правило совпадения (0.84.0): сработки двух проходок одной камеры — одна сработка, если моменты at отличаются не больше чем на 2 с и, когда рамки есть у обеих, у объектов с одной меткой label перекрытие рамок IoU не меньше 0,5. Пары — один к одному, первыми ближайшие по времени. Сравниваются только зачтённые сработки (counted: true) внутри общих просмотренных кусков",
+        "required": [
+          "id",
+          "with",
+          "common",
+          "commonSec",
+          "counts",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "with": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "common": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "minItems": 2,
+              "description": "Ровно два момента: [from, to]"
+            },
+            "description": "Общие просмотренные куски обеих проходок; вне них сработки не сравниваются"
+          },
+          "commonSec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "both",
+              "here",
+              "there"
+            ],
+            "properties": {
+              "both": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "here": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "there": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hereNo": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Из here — с отметкой «нет» разметки этой проходки: ложные, которые with убрала"
+              },
+              "thereNo": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Из there — с отметкой «нет» разметки with"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchivePassMatch"
+            },
+            "description": "По времени. Страница, как у списков"
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Есть — читать дальше. Нет — конец"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "x-layer": "video"
