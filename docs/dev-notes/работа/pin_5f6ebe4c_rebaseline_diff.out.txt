@@ -1,0 +1,379 @@
+== p00
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p01
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p02b
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p03
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p11
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p12.no-pause
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p13-s2
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p13b-caps
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p21-caps
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p31-caps
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p32-caps
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p33-plan
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p34-plan
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+== p4-plan
+  — -> SKIP: [API видео] Проходки в ходе ассистента (0.84.0, П-К7): passIds
+  — -> SKIP: [API видео] Проходки: пропуски детектора и перенос разметки на новый прогон (0.84.0)
+  — -> SKIP: [API видео] Проходки: разметка человека
+  — -> SKIP: [API видео] Проходки: снятие
+  — -> SKIP: [API видео] Проходки: сравнение двух прогонов (0.84.0)
+  — -> SKIP: [API видео] Скан архива: быстрый режим (0.83.0)
+  — -> SKIP: [vms.detector/1] x-events (1.23): первое событие вида
+  — -> SKIP: [vms.detector/1] Дым и огонь (1.24): схема объекта прячет scanWindow, его заменяет scanMode; запись scanWindow сервер принимает, к
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): в наборе есть по детектору каждого вида группы 7
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): новое поле у своего вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): поле чужого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): пределы вида судят только заданное запросом поле
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): сброс null у своего вида при непустом значении; defaults со всеми новыми полями
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): смена вида при хранимом значении другого вида
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): старые запросы отвечают как раньше
+  — -> SKIP: [vms.detector/1] Свойства видов (1.23): схема объекта
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у barcode
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у fireSmoke
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у objectPresence
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у privacy
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у unattendedMoney
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): neuralNet у waterLevel
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): ppeNets.classification
+  — -> SKIP: [vms.detector/1] Файл нейросети (1.23): смена вида на fireSmoke и privacy при хранимом neuralNet с файлом не на этом процессоре
+  — -> SKIP: [механизм] Внешний распознаватель (F63): созданный выключенным
+  SKIP -> PASS: [механизм] Журнал: выгрузка CSV
