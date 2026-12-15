@@ -94,6 +94,12 @@ $ python3 docs/dev-notes/работа/accept_eval_all.py tests/acceptance/report
 * **`TestChangeGroupsReparentEventCounts` нестабилен** (раздел 2.2). Причина и связь с новым `one-domain.json` не проверены. Вне кластеров.
 * **Не проверено в П0:** стенд (РВ-6), консоль React и `422 GET /journal` у ленты сработок (Т7), живая лента `journal.event`.
 
+## 5а. Т7: консоль React и дымовая проверка (2026-12-15)
+
+`make webui-build` — сборка `.run/webui/5f6ebe4`, опись 132 файла, хеши совпадают. `make smoke` на поддельном NGP (`scripts/run2.sh`): карточки `camera`, `det`, `server`, `archive.local`, K9, LIVE, MOVE, TIMELINE, EXPORT, ADD — pass. Итог `SMOKE fail`: одна ошибка консоли — `422` на `GET /journal?deviceId=…&deviceMatch=exact&kind=det.triggered&from=…&limit=200` от ленты сработок карточки `det`.
+
+Это ожидаемый отказ (РВ-2, вариант (а)): бакенд не объявляет `journalSearch` и отвечает `422` на `kind` и `deviceMatch` (`internal/httpapi/journal.go:105-123`). Консоль без этой возможности не отбирает на клиенте (`C/webui/src/cards/vms.detector/Fires.tsx:30-69`). Правка экрана — в consolem, запрос владельцу контракта — 105945Z. Бакенд не меняем. Стенд NGP не использовали: демо-окно лицензии закрылось в 18:00 (РВ-6).
+
 ## 6. Источники и ревизии
 
 | Репозиторий | Ветка | Коммит |
