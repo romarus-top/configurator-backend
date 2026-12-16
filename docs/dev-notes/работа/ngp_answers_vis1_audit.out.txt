@@ -1,0 +1,289 @@
+Опора SM/SecurityManagerImpl.cpp:811 return getTokenManager()->IssueToken(std::move(sessionId), std::move(audience), userId, query.GetRolesByUserId(userId), login);
+Опора SM/ConfigurationImpl.cpp:550 std::pair<const_iterator, const_iterator> range = uas.equal_range(userId);
+Опора SM/ConfigurationImpl.cpp:555 if (it != roles.end())
+Опора SM/SecurityManagerImpl.cpp:2294 allowed = isInTimezone(timezone);
+Опора SM/LDAPSynchronizationManager.cpp:235 for (const auto& role : group.rolesAssignments)
+Опора SM/LDAPSynchronizationManager.cpp:299 NCorbaHelpers::PushBack(configChanges.addedUserAssignments, userAssignment);
+Опора SM/TokenManager.cpp:55 std::transform(roles.begin(), roles.end(), std::back_inserter(claims.Roles),
+Опора SMC/src/JWT.cpp:434 j[CLAIM_RLS].append(roleId);
+Опора SM/SessionImpl.cpp:135 return boost::adaptors::transform(m_claims.Roles, lambda);
+Опора NBL/AuthenticateService.cpp:954 resp.add_roles_ids(NCrypto::StringifyUUID(roleId));
+Опора NBL/AuthenticateService.cpp:790 fillResponse(resp, new_token_str);
+Опора NBL/SecurityService.cpp:3838 for (const ISM::SUserAssignment& ua : NCorbaHelpers::make_range(config->userAssignments))
+Опора NBL/SecurityService.cpp:3856 fillRole(r, *resp.add_current_roles());
+Опора NBL/SecurityService.cpp:4021 NSecurityManager::ISessionReader::RolesRange rr = session->GetActiveRoles();
+Опора NBL/AuthMetadataProcessor.cpp:170 return grpc::Status(grpc::UNAUTHENTICATED, "expired auth token");
+Опора NBL/AuthMetadataProcessor.cpp:199 return grpc::Status(grpc::PERMISSION_DENIED, "no active roles");
+Опора SM/SecurityManagerImpl.cpp:1579 return !userInfo.info.enabled || userInfo.info.lockedTill > NUtils::PtimeToUnixTimestamp(bpt::second_clock::universal_time());
+Опора SM/SecurityManagerImpl.cpp:863 query.GetRolesByUserId(userId), sessionInfo.login);
+Опора SM/ConfigurationImpl.cpp:311 d.userAssignments.get<by_role>().erase(roleId);
+Опора SM/ChangeSetConverter.h:1280 modified.Mask = NIS::CONF_MAIN | NIS::CONF_SECRETS;
+Опора IS/ConfigCodec.cpp:303 if (mask & nis::CONF_META)
+Опора IS/ConfigCodec.cpp:327 OverlayPacket(src, dest, src.Mask);
+Опора NBL/PermissionsChecker.cpp:647 auto const& objectPerm = mapGetter(getObjectPermissionsOrDefault(m_objects, ap, roleId));
+Опора NBL/PermissionsChecker.cpp:654 return castGroupPermissions<TEnum>(calcGroupPermissions(groupsExtractor(ap), m_groups, roleId, groupsSnapshot));
+Опора NBL/PermissionsChecker.cpp:665 result.HasAccess |= res.HasAccess;
+Опора NBL/PermissionsChecker.cpp:721 bool const isArmedForUser = (cs.State == NVRBL::EZS_Arm) || (cs.State == NVRBL::EZS_ArmPrivate && cs.User == login);
+Опора NBL/ConfigurationService.cpp:100 constexpr auto DEFAULT_PORTION_SIZE = 100;
+Опора NBL/ConfigurationService.cpp:1840 perNodeRequests[nodeId].add_access_points(ap);
+Опора NBL/ConfigurationService.cpp:1844 (perNodeRequests.size() > 1 || perNodeRequests.begin()->first != currentNode))
+Опора NBL/ConfigurationService.cpp:1857 result->add_unreachable_objects(ap);
+Опора NBL/ConfigurationService.cpp:1866 ctx.yield(), NGrpcHelpers::InheritNGPAuthToken(ctx.client_metadata()),
+Опора NBL/ConfigurationService.cpp:1868 &bl::config::ConfigurationService::Stub::AsyncListUnitsByAccessPoints,
+Опора NBL/ConfigurationService.cpp:1945 resp.add_not_found_objects(ap);
+Опора NBL/ConfigurationService.cpp:1995 packetToSend.set_more_data(end < totalDataSize || writingQueue.size() > 1);
+Опора NBL/FanoutCall.h:87 m_handler.onError(nodeId, request, status);
+Опора NBL/Chunker.h:21 static constexpr int MAX_BYTES_SIZE = 4 * 1024 * 1024;
+Опора GH/src/GrpcServer.cpp:117 m_builder.AddChannelArgument(GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH, NRuntimeConfig::CEnvar::GrpcMaxReceiveMessageLength());
+Опора GH/src/ConnectionManager.cpp:66 channelArgs.SetMaxReceiveMessageSize(NRuntimeConfig::CEnvar::GrpcMaxReceiveMessageLength());
+Опора internal/index/load.go:244 listRequestBatchSize = 2000
+Опора internal/ngp/units.go:49 initialListUnitsPortion = 1000
+Опора internal/ngp/units.go:179 return units, notFound, unreachable, nil
+Опора NBL/SecurityService.cpp:4479 nis::SCommitResult_var info = m_configRepo->Commit(changeSet, "Object Permissions update.");
+Опора NBL/SecurityService.cpp:2602 return saveConfig(GET_LOGGER_PTR, m_sharedDb, changeSet, "Groups Permissions update.");
+Опора NBL/SecurityService.cpp:2409 pt.packet.Meta.AccessControlList = SerializeGlobalACL(GET_LOGGER_PTR, perms);
+Опора NBL/SecurityService.cpp:2438 auto result = saveConfig(GET_LOGGER_PTR, m_sharedDb, changeset, "Global Permissions update.");
+Опора SM/SecurityManagerImpl.cpp:1276 InfraServer::New::SCommitResult_var(m_sharedRepo->Commit(*changes_set, comment));
+Опора IS/ConfigRepo.cpp:837 configChanged.Repository = (m_eventsScope == Notification::SCOPE_DOMAIN) ? nis::RT_LOCAL : nis::RT_SHARED;
+Опора NBL/EventTransform.cpp:1730 if (in.Repository != InfraServer::New::RT_LOCAL)
+Опора NBL/EventTransform.cpp:1752 if (in.Repository != InfraServer::New::RT_SHARED)
+Опора NBL/DomainNotificationService.cpp:64 case bl::events::ET_SharedConfigChangedEvent:
+Опора NBL/DomainNotificationService.cpp:104 if (unspecified && !strictlyCurrentNode)
+Опора NBL/audit/src/AuditController.cpp:16 const boost::posix_time::seconds SEND_AUDIT_EVENTS_TIMEOUT{ 2 };
+Опора NBL/ConfigSnapshot.cpp:209 constexpr auto WAIT_DURATION = std::chrono::seconds(5);
+Опора NBL/PermissionsChecker.cpp:560 strong->updateObjectPermissions(updates);
+Опора NBL/PermissionsChecker.cpp:567 strong->updateGlobalPermissions(updates);
+Опора NBL/PermissionsChecker.cpp:642 return PermisionCheckerResult<TEnum>(true, true, maxLevel);
+Опора NBL/PermissionsChecker.cpp:1251 if (gp.unrestricted_access() == bl::security::UNRESTRICTED_ACCESS_YES)
+Опора NBL/PermissionsChecker.cpp:1522 if (TEnum objAccess = objectAccessGetter(currentAccessPoint))
+Опора NBL/NodeService.cpp:93 return permChecker->HasArchiveAccess(a.Id(), bl::security::ARCHIVE_ACCESS_FULL, session).first;
+Опора NBL/NodeService.cpp:907 const auto& access = m_permissions->HasCameraAccess(id, bl::security::CAMERA_ACCESS_ONLY_ARCHIVE, session, topology);
+Опора NBL/GroupManager.cpp:587 for (const auto& g : groups)
+Опора NBL/EventSender.cpp:321 m_unrestrictedAccess = m_checker->HasUnrestrictedAccess(m_session);
+Опора NBL/EventSender.cpp:362 && !CheckOnlyGlobalAccessGranted(item.required_permissions(), permChecker, session))
+Опора NBL/SecurityService.cpp:3956 sm->SetConfig(packet);
+Опора NBL/SecurityService.cpp:3960 updatePasswords(session, peer, sm, reqCopy, oldConfig);
+Опора P/security/SecurityService.proto:410 repeated UserAssignment added_users_assignments = 11;
+Опора P/security/SecurityService.proto:446 map<string, GlobalPermissions> permissions = 1;
+Опора P/security/SecurityService.proto:505 map<string /*role_id*/, ObjectsPermissions> role_to_permissions = 3;
+Опора P/security/ObjectsPermissions.proto:10 map<string, ECameraAccess> camera_access = 1;
+Опора P/security/ObjectsPermissions.proto:35 CAMERA_ACCESS_FORBID = 10;
+Опора P/security/ObjectsPermissions.proto:36 CAMERA_ACCESS_ONLY_ARCHIVE = 15; // access only to archive(live video forbidden).
+Опора P/security/GlobalPermissions.proto:57 FEATURE_ACCESS_DEVICES_SETUP = 1;
+Опора P/security/GlobalPermissions.proto:109 UNRESTRICTED_ACCESS_YES = 20;
+Ссылка docs/adr/022-system-index-and-visibility/022-system-index-and-visibility.md:54-65 **Заглушка (К-32).** Реализация сейчас — `httpapi.AllVisible` «все видят всё» (`internal/httpapi/indexsource.go:35-37`). Она включается только флагом `CONFIGURATOR_VISIBILITY_ALL=1`. Без флага бакенд с индексом не стартует (`internal/config/config.go:119`), а с флагом пишет предупреждение в журнал при старте (`cmd/configurator/main.go:90`). Так заглушку нельзя включить случайно. `Unit.writable` берётся из `camera_access` сеанса системного аккаунта и завышен у всех (В-45а): отказ приходит от NGP при записи (`403`). Условие заглушки — стенд и доверенные пользователи. … * Ручки и поток не меняются: фильтр подключается через `Visibility`.
+Ссылка docs/dev-notes/компромиссы.md:485-498 ## К-32. Один системный индекс; видимость — заглушка «все видят всё» («Большой домен») … **Как снять.** Реализовать `Visibility` по варианту «Г» ADR-022: видимость задаёт ответ `ListUnitsByAccessPointsStream` токеном пользователя и право `FEATURE_ACCESS_DEVICES_SETUP`, кэш — на набор активных ролей (частная охрана — на пользователя); `ListCameras` и `BatchGetCameras` для видимости не используются (решение владельца 2026-11-22); хранилища и папки — своя политика (В-44). Ручки менять не нужно: тесты `internal/index/visible_test.go`, `internal/httpapi/system_index_test.go` и `internal/sse/visible_test.go` проверяют фильтр «скрыть uid» на каждом чтении и в потоке.
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:25-66 ### 1.1. Таблица «RPC × уровень доступа» … Неизменяемый вариант не стирает значения обычных свойств: он ставит `readonly`, маскирует строковые секреты звёздочками и удаляет `reset_operations` и `factory` (`NBL/IpintConfiguratorHelper.cpp:2064-2089`).
+Ссылка docs/dev-notes/ngp-ответы-скрытые-объекты.md:120-147 ## 6. Н-245. Что придётся менять … - **П-3.** Владелец определяет название поля и его область для глобальных и дополнительных прав и сущностей за пределами `/units`. Дата поставки зависит от этих решений.
+Ссылка P/auth/Authentication.proto:12-16 message AuthenticateRequest … }
+Ссылка NBL/AuthenticateService.cpp:986-998 const auto error = … TFAType);
+Ссылка IS/SecurityManager.cpp:849-863 throw InfraServer::SecurityManager::AuthFailed(); … try
+Ссылка IS/SecurityManager.cpp:949-962 if (rc == VRFail) … memcpy(sessionToken->get_buffer(), &tokenBuf[0], tokenBuf.size());
+Ссылка SM/SecurityManagerImpl.cpp:801-812 std::string CreateSession(bool /*insecureToken*/, const std::string& domain, const SUser::index_type& userId, const std::string& login) override … }
+Ссылка SM/ConfigurationImpl.cpp:543-559 std::set<SRole> GetRolesByUserId(const SUser::index_type& userId) const override … }
+Ссылка SM/SecurityManagerImpl.cpp:2280-2297 bool isInTimezone(const boost::uuids::uuid& tz) … }
+Ссылка docs/dev-notes/ngp-ответы-стенд-с.md:126-145 #### Кто попадает в JWT … - После первого этапа входа токен уже создан; затем код запрашивает сведения второго фактора (`../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:179-201`). После успешного второго фактора NativeBL вызывает `RenewSession2` с тем же пользователем (`NBL/AuthenticateService.cpp:692-715`). Второй фактор меняет путь подтверждения входа, а не правило набора ролей.
+Ссылка SM/LDAPSynchronizationManager.cpp:205-241 for (const auto& ldapUser : ldapUsers) … }
+Ссылка SM/LDAPSynchronizationManager.cpp:293-307 void addUserAssigment(ISM::SConfigPacket& configChanges, const UserId& userId, const RoleId& roleId) … addUserAssigment(configChanges, userId, roleId);
+Ссылка SM/LDAPSynchronizationManager.cpp:449-465 constexpr int MAX_ATTEMPTS = 20; … break;
+Ссылка SM/ConfigurationImpl.cpp:543-559 std::set<SRole> GetRolesByUserId(const SUser::index_type& userId) const override … }
+Ссылка NBL/PermissionsChecker.cpp:1008-1033 GroupAccessData doGetGroupAccess(const roleId_t& roleId, const groupId_t& groupId, boost::shared_lock<boost::shared_mutex>& lock) const … // In case whole group tree doesn't have specific permissions, return default role permissions.
+Ссылка SM/TokenManager.cpp:40-58 std::string IssueToken(std::string sessionId, … return Issue(claims, *m_signer);
+Ссылка SMC/src/JWT.cpp:66 const char* const CLAIM_RLS = "rls";
+Ссылка SMC/src/JWT.cpp:431-437 for (const auto& r : c.Roles) … j[CLAIM_RLS_NAME].append(r.Name.empty() ? roleId : roleName);
+Ссылка SM/SessionImpl.cpp:132-136 RolesRange GetActiveRoles() const override … }
+Ссылка NBL/AuthenticateService.cpp:930-955 template < typename TResp > … }
+Ссылка NBL/AuthenticateService.cpp:783-792 auto sm = resolveSmOrThrow(c.Get()); … }
+Ссылка docs/dev-notes/проверки-на-стенде.md:195 | П-С-4 | `roles_ids` при входе и продлении для администратора, системного аккаунта и узкой учётки; две роли с разными расписаниями: вход при одной активной, обе в JWT, отказ продления, когда обе выключены | Н-81, `docs/dev-notes/ngp-ответы-стенд-с.md`, раздел 3 | С | частично 2026-11-24: `roles_ids` при входе и продлении совпадают с `rls` в JWT у `root`; при входе `root2` (`admin`) и узкой учётки `u1` (`operator`) `roles_ids` совпадают с `rls` и `roles_names` (`docs/dev-notes/работа/stand_probe_users.out.txt`). Продление `root2` бакендом под `actAs` — косвенно 2026-11-24: 5 запросов `/me` за 330 с при сроке токена 300 с по умолчанию, все `200 root2`, предупреждений «продление не удалось» нет; удачное продление бакенд в журнал не пишет (`docs/dev-notes/работа/stand_c_renew.out.txt`). Продление `u1` и роли с расписаниями не проверены (`docs/dev-notes/работа/стенд-подготовка.md`, разделы 2, 9, 10) |
+Ссылка NBL/SecurityService.cpp:3827-3857 auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]() … }
+Ссылка NBL/SecurityService.cpp:4014-4031 auto session = m_checker->GetReader(ctx.client_metadata()); … SafeWaitExec(call, GET_LOGGER_PTR, "ListUserGlobalPermissions");
+Ссылка NBL/AuthMetadataProcessor.cpp:132-202 grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std::string& domainName) … return grpc::Status::OK;
+Ссылка NBL/PermissionsChecker.cpp:576-583 PSessionReader GetReaderUnsafe(std::string_view token) const override … }
+Ссылка SM/SecurityManagerImpl.cpp:2380-2383 PSessionReader GetSessionReader(std::string_view token, const JWT::verifyerCallback_t& verifierGetter) override … }
+Ссылка SM/SessionImpl.cpp:45-48 CSessionReader(DECLARE_LOGGER_ARG, std::string_view token, const JWT::verifyerCallback_t& verifyerCallback) noexcept : … {
+Ссылка SM/SessionImpl.cpp:132-136 RolesRange GetActiveRoles() const override … }
+Ссылка NBL/PermissionsChecker.cpp:628-676 PermisionCheckerResult<TEnum> result {false, false, static_cast<TEnum>(0)}; … auto result = hasCameraAccess(accessPoint, level, session->GetActiveRoles(), session->GetLogin(), scoppedAccess);
+Ссылка NBL/PermissionsChecker.cpp:1245-1260 bool HasFeatureAccess(bl::security::EFeatureAccess feature, NSecurityManager::ISessionReader::RolesRange const& roles) const /*override*/ … }
+Ссылка SM/ConfigurationImpl.cpp:308-318 void CascadeDeleteRole(SSecurityManagerConfig& d … }
+Ссылка SM/ConfigurationImpl.cpp:543-559 std::set<SRole> GetRolesByUserId(const SUser::index_type& userId) const override … }
+Ссылка SM/ChangeSetConverter.h:914-925 BOOST_AUTO ( removed_roles_quantity, changes.removedRoles.length() ); … }
+Ссылка SM/ChangeSetConverter.h:940-945 void CleanDependencies( const NSM::SRole::index_type& index_of_role ) const { … }
+Ссылка SM/ChangeSetConverter.h:1275-1285 NIS::SChangeSet* ConvertConfigInChangeSet(const NSM::IConfiguration& current_security_config) … return changeset.release();
+Ссылка IS/SecurityManager.cpp:607-613 virtual void SetConfig( const InfraServer::SecurityManager::SConfigPacket& factual_config_changes ) … }
+Ссылка IS/ConfigSnapshot.cpp:470-503 auto applyOne = [&](const nis::SConfigPacket& src) … applyOne(changeSet.Modified[i]);
+Ссылка IS/ConfigCodec.cpp:145-170 RepoStorageObject EncodePacket(const nis::SConfigPacket& packet, std::optional<std::string> secretsBlob, std::string key, bool qualifyOffers) … }
+Ссылка IS/ConfigCodec.cpp:296-307 void OverlayPacket(const nis::SConfigPacket& src, nis::SConfigPacket& dest, nis::TMask mask) … }
+Ссылка IS/ConfigCodec.cpp:325-336 void MergePacket(const nis::SConfigPacket& src, nis::SConfigPacket& dest, bool joinPartVersions) … destTokens[SLOT_META] = srcTokens[SLOT_META];
+Ссылка SM/SecurityManagerImpl.cpp:831-889 std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std::uint32_t clientType) override … return new_token;
+Ссылка SM/SecurityManagerImpl.cpp:1571-1579 bool IsUserLocked(SUser::index_type userID) override … return !userInfo.info.enabled || userInfo.info.lockedTill > NUtils::PtimeToUnixTimestamp(bpt::second_clock::universal_time());
+Ссылка NBL/AuthenticateService.cpp:778-822 auto ec = bl::auth::AuthenticateResponseEx_EAuthenticateCode_AUTHENTICATE_CODE_GENERAL_ERROR; … resp.set_error_code(ec);
+Ссылка NBL/SecurityService.cpp:3859-3865 for (const ISM::SUser& u : NCorbaHelpers::make_range(config->users)) … }
+Ссылка NBL/PermissionsChecker.cpp:554-571 void Init(PConfigSnapshot cs) … strong->updateMacrosPermissions(updates);
+Ссылка NBL/NotifierImpl.h:192-219 void runPullEventsWriter( … OnPullEvents(req);
+Ссылка NBL/EventSender.cpp:311-337 ContextAwareEventFilterHolder( … topology = m_topology](PEvents ev) -> PEvents
+Ссылка NBL/PermissionsChecker.cpp:628-669 PermisionCheckerResult<TEnum> result {false, false, static_cast<TEnum>(0)}; … return result;
+Ссылка NBL/PermissionsChecker.cpp:716-723 // If the access level is MONITORING_ON_PROTECTION, we need to verify the current state of the camera. … }
+Ссылка NBL/PermissionsChecker.cpp:1245-1260 bool HasFeatureAccess(bl::security::EFeatureAccess feature, NSecurityManager::ISessionReader::RolesRange const& roles) const /*override*/ … }
+Ссылка docs/dev-notes/ngp-ответы-бд-6.md:11-14 - **Подвопрос 1 — да.** `CameraStateWatcher` получает `JE_ZoneState` с точкой доступа камеры, состоянием и инициатором. Состояний ровно три: `Disarm`, `Arm`, `ArmPrivate`. Логин берётся из `initiator` только для частной охраны; для пользовательского RPC это логин сессии. … - **Подвопрос 4 — частично.** Состояние меняют `LogicService.ChangeArmState` и действие макроса `ArmStateAction`. Из состояния охраны `ListCameras` и `BatchGetCameras` возвращают только булево `armed`; отдельного унарного RPC для полного состояния с владельцем не найдено. Полный начальный снимок даёт новая подписка `PullEvents`, потому что событие охраны кэшируется по камере.
+Ссылка docs/dev-notes/ngp-ответы-бд-2.md:83 **Поправка 2026-11-22 (замечание владельца, сверено с кодом).** Вывод «стабильного отпечатка прав нет» неверен. Глобальные, объектные и групповые права NativeBL ищет только по `roleId` активной роли (`../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:633-654`), а активные роли сессии — роли из JWT (`../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:132-136`). Значит, пользователи с одним набором активных ролей видят одинаковый срез, и отсортированный набор `roles_ids`/`rls` годится ключом видимости. Правка ACL роли набор не меняет: это вопрос устаревания (сверка раз в 10 мин, К-14), а не ключа. Разные роли с одинаковым срезом дают только лишний ключ. Исключение — частная охрана: `CAMERA_ACCESS_MONITORING_ON_PROTECTION` сравнивает логин (`PermissionsChecker.cpp:721`). Решение — ADR-022, «Как снять заглушку».
+Ссылка internal/ngp/auth.go:15-43 type Session struct { … }
+Ссылка internal/ngp/renew.go:23-48 resp, err := c.auth.RenewSession2(WithToken(ctx, s.Token), &authpb.RenewSessionRequest{}) … }, nil
+Ссылка internal/httpapi/indexsource.go:122-142 err := s.asSystem(ctx, session, func(ctx context.Context, builder ngp.Session) error { … return idx.For(visible), nil
+Ссылка internal/index/visible.go:10-20 // For возвращает индекс, чтения которого видят только записи, разрешённые visible. … return &scoped
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:36-40 | RPC | `FORBID` | `ONLY_ARCHIVE` | `MONITORING` | `MONITORING_ON_PROTECTION` | `FULL` | … | `ListUnitsByAccessPointsStream([AP канала],5)` | канал **О** | канал **R** | канал **R** | канал **R**, если охрана даёт доступ; иначе **О** | канал **W** |
+Ссылка docs/dev-notes/ngp-ответы-бд-6.md:11-14 - **Подвопрос 1 — да.** `CameraStateWatcher` получает `JE_ZoneState` с точкой доступа камеры, состоянием и инициатором. Состояний ровно три: `Disarm`, `Arm`, `ArmPrivate`. Логин берётся из `initiator` только для частной охраны; для пользовательского RPC это логин сессии. … - **Подвопрос 4 — частично.** Состояние меняют `LogicService.ChangeArmState` и действие макроса `ArmStateAction`. Из состояния охраны `ListCameras` и `BatchGetCameras` возвращают только булево `armed`; отдельного унарного RPC для полного состояния с владельцем не найдено. Полный начальный снимок даёт новая подписка `PullEvents`, потому что событие охраны кэшируется по камере.
+Ссылка NBL/ConfigurationService.cpp:1829-1885 void listUnitsByAps(std::unordered_set<std::string>& aps, const int displayMode, bl::config::ListUnitsResponse& resp, … return;
+Ссылка NBL/ConfigurationService.cpp:1974-2009 void ListUnitsByAccessPointsStreamHandler(const bl::config::ListUnitsByAccessPointsStreamRequest& req, … }
+Ссылка P/config/ConfigurationService.proto:181-190 message ListUnitsByAccessPointsStreamRequest … int32 display_mode = 3;
+Ссылка GH/src/GrpcServer.cpp:115-118 m_builder.AddChannelArgument(GRPC_ARG_HTTP2_MIN_RECV_PING_INTERVAL_WITHOUT_DATA_MS, 15 * 1000); … m_builder.AddChannelArgument(GRPC_ARG_MAX_SEND_MESSAGE_LENGTH, NRuntimeConfig::CEnvar::GrpcMaxSendMessageLength());
+Ссылка GH/src/ConnectionManager.cpp:64-67 channelArgs.SetSslTargetNameOverride(sslNameOverride); … channelArgs.SetMaxSendMessageSize(NRuntimeConfig::CEnvar::GrpcMaxSendMessageLength());
+Ссылка ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1067-1077 int CEnvar::GrpcMaxReceiveMessageLength() … // in the future releases
+Ссылка NBL/ConfigurationService.cpp:100 constexpr auto DEFAULT_PORTION_SIZE = 100;
+Ссылка NBL/ConfigurationService.cpp:1829-1885 void listUnitsByAps(std::unordered_set<std::string>& aps, const int displayMode, bl::config::ListUnitsResponse& resp, … return;
+Ссылка NBL/ConfigurationService.cpp:1968-1991 void ListUnitsByAccessPointsHandler(const bl::config::ListUnitsByAccessPointsRequest& req, bl::config::ListUnitsResponse& resp, NGrpcHelpers::RpcContext const& ctx) … auto writingQueue = SplitToChunks<bl::config::ListUnitsResponse, bl::config::UnitDescriptor>(std::move(packet));
+Ссылка NBL/ConfiguratorUtils.cpp:450-462 std::string GetHandlerNodeByUID(const std::string& uid, const std::string& defaultNode) … }
+Ссылка NBL/FanoutCall.h:52-69 NGrpcHelpers::Future<void> start(TNodeRequestMap<TRequest> const& perNodeRequests, TRequestSenderPtr requestSenderPtr) … }
+Ссылка NBL/ConfigurationService.cpp:73-93 class ChunkerTraits<::axxonsoft::bl::config::ListUnitsResponse, ::axxonsoft::bl::config::UnitDescriptor> … using NCorbaHelpers::CObjectName;
+Ссылка NBL/ConfigurationService.cpp:1983-2009 int currentPosition = 0; … }
+Ссылка NBL/Chunker.h:19-53 std::queue<TMessage> SplitToChunks(TMessage&& message) … auto* mutableItems = traits.MutableItems(tmpMessage);
+Ссылка NBL/SendFanoutRequest.h:143-161 void SendFanoutRequestBase(DECLARE_LOGGER_ARG, … }
+Ссылка NBL/SendFanoutRequest.h:212-225 void SendFanoutRequest(DECLARE_LOGGER_ARG, … }
+Ссылка NBL/RequestSender.h:162-184 void asyncRequest(const std::string& node, const TRequest& req, F&& onresponse) … callTimeout);
+Ссылка internal/ngp/units.go:48-52 const ( … listUnitsMessageTimeout = 10 * time.Second
+Ссылка NBL/ConfigurationService.cpp:1834-1869 // MAP1: partition the incoming request … on_error
+Ссылка NBL/ConfigurationService.cpp:1978-2008 const int portionSize = req.portion_size() == 0 ? DEFAULT_PORTION_SIZE : req.portion_size(); … currentPosition = end;
+Ссылка internal/index/load.go:240-245 // vmWithProperties — EUnitDisplayMode.VM_WITH_PROPERTIES: свойства без детей … )
+Ссылка internal/index/load.go:424-430 for start := 0; start < len(accessPoints); start += listRequestBatchSize { … notFound = append(notFound, batchNotFound...)
+Ссылка internal/ngp/units.go:48-52 const ( … listUnitsMessageTimeout = 10 * time.Second
+Ссылка internal/ngp/units.go:88-105 loaded := make(map[string]bool, len(requested)) … read, attemptNotFound, attemptUnreachable, lastErr = collectListUnits(stream, listUnitsMessageTimeout)
+Ссылка internal/ngp/units.go:149-169 } else { … "iteration", iteration, "remaining", len(remaining), "next_portion", portion/10, "error", lastErr)
+Ссылка GH/src/ConnectionManager.cpp:64-67 channelArgs.SetSslTargetNameOverride(sslNameOverride); … channelArgs.SetMaxSendMessageSize(NRuntimeConfig::CEnvar::GrpcMaxSendMessageLength());
+Ссылка NBL/FanoutCall.h:81-92 protected: … }
+Ссылка NBL/SendFanoutRequest.h:39-52 void onResponse(std::string const& /*node*/, … }
+Ссылка NBL/ConfigurationService.cpp:1852-1882 std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsByAccessPointsRequest const&)> on_error( … resp.mutable_extern_enum_constraints()->insert(eec);
+Ссылка NBL/ConfigurationService.cpp:1926-1964 if (it != m_configurators.end()) … throw NGrpcHelpers::XGrpcServiceException(grpc::INTERNAL, std::string("std exception:") + ex.what());
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:36-53 | RPC | `FORBID` | `ONLY_ARCHIVE` | `MONITORING` | `MONITORING_ON_PROTECTION` | `FULL` | … Путь по точкам доступа преобразует AP в uid и вызывает тот же `ListUnit` с той же сессией (`NBL/ConfigurationService.cpp:1913-1945`). Потоковый обработчик лишь делит запрос на порции и вызывает этот общий путь (`NBL/ConfigurationService.cpp:1974-2009`). Следовательно, объектные права дают тот же ответ, что прямой uid канала.
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:130-150 [пустая строка] … [пустая строка]
+Ссылка docs/dev-notes/ngp-ответы-стенд-отказы.md:27-41 | `ListUnits` | хранилище | исходная AP; объект не проверяется | исходная AP | исходная AP | … `FullUnitId::FromString` требует точку в каждом сегменте пути после имени пакета (`NBL/UnitConfigurator.cpp:280-307`). Суффиксы `SourceEndpoint.video:0:0` и `MultimediaStorage` точки не содержат. Разбор возвращает пустой `FullUnitId`, ни один конфигуратор не принимает строку, и общий цикл добавляет в ответ исходный `unitId` (`NBL/ConfigurationService.cpp:584-613`). Отсутствие права меняет только причину отказа конфигуратора, но не эту строку.
+Ссылка NBL/ConfigurationService.cpp:1989-2005 bl::config::ListUnitsResponse packet {}; … }
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:51-66 При чтении канала `FillVideoSourceUnit` сначала заполняет `type`, `display_id`, `display_name`, `uid`, `access_point`, `stripped` и `status`. Отложенный блок затем выбирает `makeUnitImmutable` или `makeUnitOpaque`, но не удаляет объект из `resp.units` (`NBL/IpintListUnit.cpp:563-618`). Поэтому при `FORBID` запрошенный канал остаётся в `units`, а списки ошибок не пополняются. … Неизменяемый вариант не стирает значения обычных свойств: он ставит `readonly`, маскирует строковые секреты звёздочками и удаляет `reset_operations` и `factory` (`NBL/IpintConfiguratorHelper.cpp:2064-2089`).
+Ссылка internal/ngp/units.go:320-337 func convertUnit(descriptor *configpb.UnitDescriptor) Unit { … }
+Ссылка internal/ngp/driver.go:47-60 func driverParams(properties []*configpb.PropertyDescriptor, public map[string]bool) []DriverParam { … Internal:    property.GetInternal(),
+Ссылка internal/ngp/units.go:116-159 units = append(units, read...) … }
+Ссылка internal/ngp/units.go:172-189 if len(requested) == 0 { … return units, notFound, unreachable, listUnitsError(message, lastErr)
+Ссылка docs/adr/022-system-index-and-visibility/022-system-index-and-visibility.md:58-60 * **Ключ кэша видимости** — отсортированный набор id активных ролей из ответа входа (`roles_ids`) или JWT `rls`, а не пользователь. У ста операторов одной роли — один видимый набор и одно чтение NGP. … * **`Unit.writable`** камеры берётся из того же ответа: полный объект — поля из таблицы видов записываемы, неизменяемый — нет. Это снимает завышение В-45а.
+Ссылка NBL/SecurityService.cpp:4146-4158 ObjectsPermissionsMap_t loadObjectsPermissions(const std::vector<std::string>& objects) … return ParseObjectsACL(GET_LOGGER_PTR, *packets);
+Ссылка NBL/SecurityService.cpp:4394-4399 auto const session = m_checker->GetReader(ctx.client_metadata()); … auto maps = split_request_by_node(req);
+Ссылка NBL/SecurityService.cpp:4431-4444 SendFanoutRequest<bl::security::SecurityService>( … return;
+Ссылка NBL/SecurityService.cpp:4450-4479 auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [this, &req, &resp, &objects]() … nis::SCommitResult_var info = m_configRepo->Commit(changeSet, "Object Permissions update.");
+Ссылка NBL/SecurityService.cpp:2576-2605 // Load fresh permissions … return true; // Nothing changed
+Ссылка NBL/PermissionsIO.cpp:947-964 std::string getGroupPacketName(const std::string& groupId) … }
+Ссылка NBL/SecurityService.cpp:1491-1495 [this](const nis::SConfigPacket & p) … });
+Ссылка NBL/SecurityService.cpp:2396-2438 // Load fresh permissions … auto result = saveConfig(GET_LOGGER_PTR, m_sharedDb, changeset, "Global Permissions update.");
+Ссылка NBL/SecurityService.cpp:3949-3964 ISM::SConfigPacket packet; … ForceSyncConfigSnapshot(ctx, m_configSnapshot.lock());
+Ссылка SM/SecurityManagerImpl.cpp:994-1004 [пустая строка] … }
+Ссылка SM/SecurityManagerImpl.cpp:1270-1277 void SaveConfiguration( const InfraServer::SecurityManager::SConfigPacket& factual_config_changes, const char* comment ) … m_config.Reset();
+Ссылка SM/ChangeSetConverter.h:1264-1284 void StoreRemovedEntities( NSM::IConfiguration& current_security_config … [пустая строка]
+Ссылка IS/ConfigRepo.cpp:199-205 m_snapshot = std::make_unique<ConfigSnapshot>(GET_THIS_LOGGER_PTR, m_backend, m_qualifyOffers); … m_snapshot->Init();
+Ссылка IS/ConfigRepo.cpp:807-857 void OnSnapshotChanged(const SnapshotChanges& changes) … m_eventSink->SendEvents(events._retn());
+Ссылка IS/ConfigRepo.cpp:866-888 IConfigRepo* CreateConfigRepoHg( … return new ConfigRepo(container, eventSink, scope, std::move(backend), qualifyOffers);
+Ссылка IS/ConfigManager.cpp:284 return CreateConfigRepoConsul(container, eventSink, Notification::SCOPE_DOMAIN, prefix.str());
+Ссылка IS/SharedDatabaseManagerConsul.cpp:57-61 private: … }
+Ссылка NBL/EventTransform.cpp:1728-1777 bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::ConfigChangedEvent& out) const … }
+Ссылка P/events/Events.proto:79-82 ET_ConfigChangedEvent = 44; … ET_SharedConfigChangedEvent = 80;
+Ссылка NBL/DomainNotificationService.cpp:44-69 inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept … }
+Ссылка NBL/DomainNotificationService.cpp:95-112 for (const auto& eventFilters : boost::adaptors::values(m_sessionsMap)) … }
+Ссылка NBL/DomainNotificationService.cpp:315-353 void onChanged() … });
+Ссылка docs/dev-notes/ngp-ответы-0.3б.md:151-163 | 63 | `SharedConfigChangedEvent` и `HostStatusChangedEvent` строго локальны; локальный Host наблюдает весь домен | Верно. Удалённые события этих типов через `DomainNotifier` не запрашиваются. Host не теряет доменную картину, потому что локальный watchdog читает `EnumerateHostStatuses` | `NBL/DomainNotificationService.cpp:44-68`, `:96-111`, `NBL/NodeStatesWatchdog.cpp:393-427` | … Белый список 0.3 не должен включать тип 24 вместо 44, 80 или 81. NativeBL продолжает создавать `SItemStatus` как дополнительный legacy-результат, поэтому «устаревший» не означает «не доставляется» (`NBL/Events.cpp:139-195`, `:191-196`). Для индекса нужны исходные типы с явными полями.
+Ссылка NBL/SecurityService.cpp:1755-1759 for (const auto& ua : req.added_users_assignments()) … m_auditor->UserRoleAssignmentRemoved(session, peer, FindUserNameByIndex(ua.user_id(), oldConfig), FindRoleNameByIndex(ua.role_id(), oldConfig));
+Ссылка NBL/SecurityService.cpp:1798-1799 for (const auto& r : req.removed_roles()) … m_auditor->RoleRemove(session, peer, FindNameByIndex(listRoles, r));
+Ссылка NBL/SecurityService.cpp:1941-2032 void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::security::SetGlobalPermissionsRequest& req, const InfraServer::SecurityManager::SConfig& oldConfig, const GlobalPermissionsMap& perms) … }
+Ссылка NBL/SecurityService.cpp:2037-2076 void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::security::SetObjectPermissionsRequest& req, const InfraServer::SecurityManager::SConfig& config) … [пустая строка]
+Ссылка NBL/SecurityService.cpp:2432-2443 // Save … return result;
+Ссылка NBL/SecurityService.cpp:2618-2625 for (int i = 0; i < MAX_ATTEMPTS; ++i) … }
+Ссылка NBL/SecurityService.cpp:4405-4414 const auto& thisNodeReqIt = maps.find(NRuntimeConfig::CEnvar::NgpNodeName()); … }
+Ссылка NBL/SecurityService.cpp:4474-4479 // Commit updated permissions … nis::SCommitResult_var info = m_configRepo->Commit(changeSet, "Object Permissions update.");
+Ссылка NBL/audit/src/AuditController.cpp:105-164 void CAuditController::UserRoleAssignmentAdded(const PSessionReader& session, const std::string& peer, const std::string& userName, const std::string& roleName) … }
+Ссылка NBL/Events.cpp:86-93 using TypesFromJsonEvent_part2 = boost::mpl::vector< … using TypesFromJsonEvent = boost::mpl::joint_view<TypesFromJsonEvent_part1, TypesFromJsonEvent_part2>::type;
+Ссылка NBL/EventTypeTraits.h:661-671 struct EventTypeTraits<::axxonsoft::bl::events::AuditEvent> … {
+Ссылка NBL/EventTransform.cpp:2619-2646 bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::AuditEvent& out) const … {
+Ссылка NBL/Events.cpp:119-130 mpl_pair<InfraServer::Global::NativeBL::SGroupMembershipChangedEvent, ::axxonsoft::bl::events::GroupMembershipChangedEvent>, … mpl_pair<InfraServer::SecurityManager::SUserLockedEvent, ::axxonsoft::bl::events::UserLockedEvent>,
+Ссылка SM/SecurityManagerImpl.cpp:1660-1675 native_user.lockedTill = 0; … }
+Ссылка NBL/EventTransform.cpp:1284-1293 bool Converter::transform(const InfraServer::SecurityManager::SUserLockedEvent& in, ::axxonsoft::bl::events::UserLockedEvent& out) const … return true;
+Ссылка NBL/EventTransform.cpp:2981-2992 bool Converter::transform( … }
+Ссылка NBL/audit/src/AuditController.cpp:16 const boost::posix_time::seconds SEND_AUDIT_EVENTS_TIMEOUT{ 2 };
+Ссылка NBL/audit/src/AuditController.cpp:426-445 void CAuditController::setTimer() … }
+Ссылка NBL/audit/src/AuditController.cpp:521-525 void CAuditController::send(const Json::Value& v) … m_events.push_back(std::move(ev));
+Ссылка NBL/ConfigSnapshot.cpp:78-105 auto eventSink = NCommonNotification::CreateSimpleEventConsumerSink(GET_LOGGER_PTR, [weakThis](const Notification::Events& events) … pthis->Sync([]() {});
+Ссылка NBL/ConfigSnapshot.cpp:169-219 void Sync(TSyncHandler handler) override … });
+Ссылка NBL/ConfigSnapshot.cpp:380-388 void ForceSyncConfigSnapshot(const NGrpcHelpers::RpcContext& ctx, PConfigSnapshot cs) … future.get();
+Ссылка NBL/SecurityService.cpp:3956-3964 sm->SetConfig(packet); … ForceSyncConfigSnapshot(ctx, m_configSnapshot.lock());
+Ссылка NBL/SecurityService.cpp:3994-4005 void SetGlobalPermissionsHandler( … ForceSyncConfigSnapshot(ctx, m_configSnapshot.lock());
+Ссылка NBL/SecurityService.cpp:4132-4143 void SetGroupsPermissionsHandler( … ForceSyncConfigSnapshot(ctx, m_configSnapshot.lock());
+Ссылка NBL/SecurityService.cpp:4474-4487 // Commit updated permissions … SafeWaitExec(call, GET_LOGGER_PTR, "SetObjectPermissions", onError);
+Ссылка docs/dev-notes/компромиссы.md:281-287 ## К-14. Смена прав и правка групп на другом узле видны с задержкой (прототип 0.3) … **Решение.** Страховочная сверка индекса раз в 10 мин ловит обе правки, а заодно события, потерянные при переполнении очереди NGP. Задержка до 10 мин — цена отсутствия события.
+Ссылка docs/dev-notes/ngp-ответы-0.3б.md:151-177 | 63 | `SharedConfigChangedEvent` и `HostStatusChangedEvent` строго локальны; локальный Host наблюдает весь домен | Верно. Удалённые события этих типов через `DomainNotifier` не запрашиваются. Host не теряет доменную картину, потому что локальный watchdog читает `EnumerateHostStatuses` | `NBL/DomainNotificationService.cpp:44-68`, `:96-111`, `NBL/NodeStatesWatchdog.cpp:393-427` | … - Разорвать не только внешнюю подписку бакенда, но и связь между NativeBL; подтвердить потерю однократного события и повтор кэша после восстановления.
+Ссылка NBL/ConfigSnapshot.cpp:78-105 auto eventSink = NCommonNotification::CreateSimpleEventConsumerSink(GET_LOGGER_PTR, [weakThis](const Notification::Events& events) … pthis->Sync([]() {});
+Ссылка NBL/EventTransform.cpp:1728-1777 bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::ConfigChangedEvent& out) const … }
+Ссылка docs/dev-notes/работа/стенд-подготовка.md:64 **Ф-4. Системный аккаунт — тот же `root`.** К-32 задумывал отдельный системный аккаунт индекса. Сейчас обе учётки — один пользователь. Для С0 это не мешает; отдельная учётка нужна для П-С-4.
+Ссылка docs/dev-notes/работа/стенд-подготовка.md:255-265 ## 9. Учётки прогона (2026-11-24) … У обеих ролей нулевой `timezone_id`, расписания нет (Н-81). Для `root2` в `deploy/stand.env` задан свой `CONFIGURATOR_TEST_ACTAS_PASSWORD`, поэтому проба вошла с ним, а не с паролем З-1. Бакенд пока входит под `actAs` с паролем З-1 (`internal/httpapi/devlogin.go:163-175`). Совпадает ли пароль `root2` с паролем `root`, проба не сравнивает. Владелец ответил: пароль другой (В-82). Бакенд теперь берёт пароль `actAs` из `CONFIGURATOR_TEST_ACTAS_PASSWORD`, а без неё — пароль З-1 (`internal/httpapi/devlogin.go`, `forLogin`; `internal/config/config.go`, `DevLogin.ActAsPassword`). Тест `TestDevLoginActAsOwnPassword` на поддельном NGP с отдельным паролем логина (`fakengp.Options.Passwords`) падал без правки ошибкой `UNAUTHORIZED`. На стенде вход бакенда под `root2` не проверен: состояние стенда в SharedKV ещё не сделано (С-СОСТ).
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:25-40 ### 1.1. Таблица «RPC × уровень доступа» … | `ListUnitsByAccessPointsStream([AP канала],5)` | канал **О** | канал **R** | канал **R** | канал **R**, если охрана даёт доступ; иначе **О** | канал **W** |
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:130-150 [пустая строка] … [пустая строка]
+Ссылка NBL/ArchiveConfigurator.cpp:849-865 virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override … return {};
+Ссылка NBL/PermissionsChecker.cpp:633-643 for (const SRole::index_type& r : roles) … }
+Ссылка NBL/PermissionsChecker.cpp:1245-1260 bool HasFeatureAccess(bl::security::EFeatureAccess feature, NSecurityManager::ISessionReader::RolesRange const& roles) const /*override*/ … }
+Ссылка NBL/NodeService.cpp:893-911 const auto& session = m_permissions->GetReader(ctx.client_metadata()); … }
+Ссылка NBL/PermissionsChecker.cpp:633-643 for (const SRole::index_type& r : roles) … }
+Ссылка NBL/PermissionsChecker.cpp:687-723 PermisionCheckerResult<bl::security::ECameraAccess> hasCameraAccess( … }
+Ссылка NBL/NodeService.cpp:65-95 bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session, … }
+Ссылка NBL/NodeService.cpp:1037-1053 const auto& session = m_permissions->GetReader(ctx.client_metadata()); … }
+Ссылка NBL/PermissionsChecker.cpp:827-856 virtual std::pair<bool, bl::security::EArchiveAccess> HasArchiveAccess(const std::string& accessPoint, bl::security::EArchiveAccess level, PSessionReader session) const override … },
+Ссылка NBL/PermissionsChecker.cpp:633-643 for (const SRole::index_type& r : roles) … }
+Ссылка NBL/GroupManager.cpp:497-511 auto trCtx = getTranslationContext(ctx); … break;
+Ссылка NBL/GroupManager.cpp:574-602 inline void copyGroup(bl::groups::Group* out, const bl::groups::Group& in, PSessionReader session, const ITranslationContext& trCtx) … }
+Ссылка NBL/PermissionsChecker.cpp:1008-1052 GroupAccessData doGetGroupAccess(const roleId_t& roleId, const groupId_t& groupId, boost::shared_lock<boost::shared_mutex>& lock) const … return GroupAccessData(true, globalToGroupPermissions(getGlobalPermissionsOrDefault(m_globals, roleId)));
+Ссылка NBL/NotifierImpl.h:192-221 void runPullEventsWriter( … NNativeBL::SafeWaitExec(call, GET_LOGGER_PTR, method + ": connection");
+Ссылка NBL/EventSender.cpp:311-321 ContextAwareEventFilterHolder( … m_unrestrictedAccess = m_checker->HasUnrestrictedAccess(m_session);
+Ссылка NBL/EventSender.cpp:345-373 boost::optional<TopologyProvider::ScoppedAccess> scopedAccess; … return filter ? filter(copy) : copy;
+Ссылка NBL/PermissionsIO.cpp:672-708 GlobalPermissionsMap ParseGlobalACL(DECLARE_LOGGER_ARG, const nis::TObjectACL& acl) … [&opId, &global, &p](ConvertGlobalFunc funct) { return funct(opId, global, p.restrictions.in()); });
+Ссылка NBL/PermissionsChecker.cpp:1507-1539 PermisionCheckerResult<TEnum> checkAccessLevel( … return compareAccessLevel(defaultAccess, level, true);
+Ссылка NBL/NodeService.cpp:65-95 bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session, … }
+Ссылка NBL/NodeService.cpp:893-911 const auto& session = m_permissions->GetReader(ctx.client_metadata()); … }
+Ссылка NBL/SecurityService.cpp:3142-3147 void ensureHasPermissions(PSessionReader const& session, … }
+Ссылка NBL/SecurityService.cpp:3882-3885 auto const session = m_checker->GetReader(ctx.client_metadata()); … validateRequest(req, *session);
+Ссылка NBL/SecurityService.cpp:3943-3964 auto const& policy = policies[0]; … ForceSyncConfigSnapshot(ctx, m_configSnapshot.lock());
+Ссылка NBL/SecurityService.cpp:3999-4005 auto const session = m_checker->GetReader(ctx.client_metadata()); … ForceSyncConfigSnapshot(ctx, m_configSnapshot.lock());
+Ссылка NBL/SecurityService.cpp:4394-4397 auto const session = m_checker->GetReader(ctx.client_metadata()); … validateRequest(req, *session);
+Ссылка NBL/SecurityService.cpp:2338-2374 void updatePasswords(const PSessionReader& session, const std::string& peer, ISM::ISecurityManager_var sm, … ISM::SUserPasswordResultSeq_var res = sm->SetPasswordsEx(passwords);
+Ссылка SM/ChangeSetConverter.h:280-301 const std::string dateCreated = added.dateCreated.in(); … added_user_info.lockedTill = added.lockedTill;
+Ссылка SM/ChangeSetConverter.h:1235-1245 void StoreAddedEntities( NSM::IConfiguration& current_security_config … StoreAddedGroupPermissionData( query, manager, changes )();
+Ссылка P/security/SecurityService.proto:395-421 message ChangeConfigRequest … }
+Ссылка P/security/SecurityService.proto:777-781 message UserAssignment … }
+Ссылка P/security/Role.proto:15-26 message Role … }
+Ссылка P/security/User.proto:13-21 message User … bool enabled = 7;
+Ссылка P/security/Policies.proto:56-75 message UserPasswordAssignment … [пустая строка]
+Ссылка P/security/SecurityService.proto:437-447 message SetGlobalPermissionsRequest … }
+Ссылка P/security/GlobalPermissions.proto:10-28 message GlobalPermissions … EArchiveAccess default_archive_access = 13;
+Ссылка P/security/GlobalPermissions.proto:104-110 [пустая строка] … }
+Ссылка P/security/GlobalPermissions.proto:10-28 message GlobalPermissions … EArchiveAccess default_archive_access = 13;
+Ссылка P/security/GlobalPermissions.proto:53-60 enum EFeatureAccess … // Moved to EUserRightsSetupAccess.
+Ссылка NBL/PermissionsChecker.cpp:633-669 for (const SRole::index_type& r : roles) … return result;
+Ссылка NBL/PermissionsChecker.cpp:1519-1539 auto const& currentAccessPoint = maybeAccessPoint.value(); … return compareAccessLevel(defaultAccess, level, true);
+Ссылка P/security/SecurityService.proto:453-469 message ListObjectPermissionsRequest … }
+Ссылка P/security/SecurityService.proto:501-510 message SetObjectPermissionsRequest … repeated string failed = 1;
+Ссылка P/security/ObjectsPermissions.proto:8-10 { … map<string, ECameraAccess> camera_access = 1;
+Ссылка P/security/ObjectsPermissions.proto:32-42 enum ECameraAccess … }
+Ссылка NBL/SecurityService.cpp:1593-1599 void mergeObjectPermissions(const bl::security::ObjectsPermissions& perm, TDestGetter getter) … }
+Ссылка NBL/SecurityService.cpp:1632-1641 std::map<std::string, bl::security::SetObjectPermissionsRequest> split_request_by_node(const bl::security::SetObjectPermissionsRequest& req) … });
+Ссылка NBL/PermissionsChecker.cpp:694-706 auto result = hasObjectAccess( … return camIt->second.GroupIds();
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:36-40 | RPC | `FORBID` | `ONLY_ARCHIVE` | `MONITORING` | `MONITORING_ON_PROTECTION` | `FULL` | … | `ListUnitsByAccessPointsStream([AP канала],5)` | канал **О** | канал **R** | канал **R** | канал **R**, если охрана даёт доступ; иначе **О** | канал **W** |
+Ссылка NBL/NodeService.cpp:65-95 bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session, … }
+Ссылка docs/dev-notes/ngp-ответы-бд-5.md:88-100 ## 2. Н-77.2. Пороги полного, неизменяемого и непрозрачного варианта … 3. иначе применяется `makeUnitOpaque` — **О** (`NBL/IpintListUnit.cpp:609-618`).
+Ссылка proto/ngp/PIN:1 commit=034b26a545
+Ссылка api/PIN:1-2 commit=0df3d9d … version=0.90.0
+Модель: 250000 AP, 10 узлов, 125 внешних потоков по 2000 AP.
+Числа после порядка AP: обращения к узлам / унарные RPC / удалённые унарные RPC.
+Порция 100: 2500 порций; по узлам 2500 / 2250 / 2250; циклически 25000 / 25000 / 22500.
+Порция 1000: 250 порций; по узлам 250 / 225 / 225; циклически 2500 / 2500 / 2250.
+Тел запросов JSON: 5. UUID, назначения и ACL согласованы.
+Итог: опор 73, ссылок 210, расхождений 0.
