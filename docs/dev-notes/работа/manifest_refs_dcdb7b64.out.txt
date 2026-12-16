@@ -1,0 +1,73 @@
+ok manifest:68 api/BACKEND.md:559 -> 569
+ok manifest:104 api/BACKEND.md:320 -> 321
+ok manifest:105 api/BACKEND.md:320 -> 321
+ok manifest:106 api/BACKEND.md:320 -> 321
+ok manifest:545 api/openapi.json:12290 -> 12356
+ok manifest:555 tests/api-devices.js:526 -> 528
+ok manifest:651 api/openapi.json:12290 -> 12356
+ok manifest:661 tests/api-devices.js:526 -> 528
+ok manifest:788 api/openapi.json:12290 -> 12356
+ok manifest:795 tests/api-devices.js:526 -> 528
+ok manifest:824 tests/api-view.js:79-80 -> 102-103
+ok manifest:828 api/openapi.json:12290 -> 12356
+ok manifest:871 tests/api-devices.js:1484 -> 1486
+ok manifest:879 tests/api-view.js:136 -> 158
+ok manifest:983 api/openapi.json:12290 -> 12356
+ok manifest:990 tests/api-devices.js:526 -> 528
+ok manifest:1018 tests/api-view.js:79-80 -> 102-103
+ok manifest:1022 api/openapi.json:12290 -> 12356
+ПРОВЕРИТЬ manifest:1050 tests/api-read.js:320-321 — строка в изменённом ханке
+ok manifest:1068 tests/api-devices.js:1484 -> 1486
+ok manifest:1076 tests/api-view.js:136 -> 158
+ok manifest:1096 tests/api-pages.js:525 -> 530
+ok manifest:1097 tests/api-access.js:531 -> 550
+ok manifest:1111 tests/api-access.js:754 -> 784
+ok manifest:1112 tests/api-pages.js:525 -> 530
+ok manifest:1176 api/openapi.json:12290 -> 12356
+ok manifest:1183 tests/api-devices.js:526 -> 528
+ok manifest:1210 tests/api-view.js:79-80 -> 102-103
+ok manifest:1214 api/openapi.json:12290 -> 12356
+ПРОВЕРИТЬ manifest:1242 tests/api-read.js:320-321 — строка в изменённом ханке
+ok manifest:1269 tests/api-devices.js:1484 -> 1486
+ok manifest:1277 tests/api-view.js:136 -> 158
+ok manifest:1286 tests/api-access.js:754-768 -> 784-798
+ok manifest:1315 tests/api-access.js:531 -> 550
+ok manifest:1427 api/openapi.json:12290 -> 12356
+ok manifest:1434 tests/api-devices.js:526 -> 528
+ok manifest:1461 tests/api-view.js:79-80 -> 102-103
+ok manifest:1465 api/openapi.json:12290 -> 12356
+ПРОВЕРИТЬ manifest:1493 tests/api-read.js:320-321 — строка в изменённом ханке
+ok manifest:1520 tests/api-devices.js:1484 -> 1486
+ok manifest:1527 tests/api-access.js:727 -> 757
+ok manifest:1527 tests/api-access.js:774 -> 804
+ok manifest:1528 tests/api-view.js:136 -> 158
+ok manifest:1537 tests/api-access.js:754-768 -> 784-798
+ok manifest:1590 tests/api-access.js:531 -> 550
+ok manifest:1711 api/openapi.json:12290 -> 12356
+ok manifest:1718 tests/api-devices.js:526 -> 528
+ok manifest:1745 tests/api-view.js:79-80 -> 102-103
+ok manifest:1749 api/openapi.json:12290 -> 12356
+ПРОВЕРИТЬ manifest:1777 tests/api-read.js:320-321 — строка в изменённом ханке
+ok manifest:1804 tests/api-devices.js:1484 -> 1486
+ok manifest:1811 tests/api-access.js:727 -> 757
+ok manifest:1811 tests/api-access.js:774 -> 804
+ok manifest:1812 tests/api-view.js:136 -> 158
+ok manifest:1821 tests/api-access.js:754-768 -> 784-798
+ok manifest:1847 tests/api-access.js:657-659 -> 687-689
+ok manifest:1855 tests/api-read.js:384 -> 386
+ok manifest:1878 tests/api-access.js:531 -> 550
+ok manifest:1897 tests/api-read.js:384 -> 386
+ok manifest:1985 api/openapi.json:12290 -> 12356
+ok manifest:1992 tests/api-devices.js:526 -> 528
+ok manifest:2019 tests/api-view.js:79-80 -> 102-103
+ok manifest:2023 api/openapi.json:12290 -> 12356
+ПРОВЕРИТЬ manifest:2051 tests/api-read.js:320-321 — строка в изменённом ханке
+ok manifest:2067 tests/api-read.js:390-391 -> 392-393
+ok manifest:2067 tests/api-read.js:384 -> 386
+ok manifest:2082 tests/api-devices.js:1484 -> 1486
+ok manifest:2089 tests/api-access.js:727 -> 757
+ok manifest:2089 tests/api-access.js:774 -> 804
+ok manifest:2090 tests/api-view.js:136 -> 158
+ok manifest:2099 tests/api-access.js:754-768 -> 784-798
+ok manifest:2125 tests/api-access.js:657-659 -> 687-689
+сдвинуто ссылок 67, проверить вручную 5

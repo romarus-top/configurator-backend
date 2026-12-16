@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.84.0",
+    "version": "0.85.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -1030,9 +1030,12 @@
           },
           "403": {
             "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
           }
         },
-        "description": "Содержимое правила целиком. Сервер пишет версию истории; historyNote — пометка «восстановлена версия», «отмена». Приглушение и порядок — /rules/update и /rules/reorder. Включённое правило вне каталога системы — 422 NOT_SUPPORTED, выключенное хранится как есть (reference.ruleActions). Автор должен иметь право на всё, что правило называет: устройства триггеров и шагов, папки, серверы, домены, цель ожидаемого события. Нет права — 403 PERMISSION_DENIED, params.target — {kind, id}, ничего не записано. Право судится только при записи: снятие права у автора правило не останавливает"
+        "description": "Содержимое правила целиком. Сервер пишет версию истории; historyNote — пометка «восстановлена версия», «отмена». Приглушение и порядок — /rules/update и /rules/reorder. Включённое правило вне каталога системы — 422 NOT_SUPPORTED, выключенное хранится как есть (reference.ruleActions). Автор должен иметь право на всё, что правило называет: устройства триггеров и шагов, папки, серверы, домены, цель ожидаемого события. Нет права — 403 PERMISSION_DENIED, params.target — {kind, id}, ничего не записано. Право судится только при записи: снятие права у автора правило не останавливает. С 0.85.0: сценарию, к которому привязана задача, нельзя сменить start: work — 409 IN_USE, params.usedBy"
       }
     },
     "/rules/{ruleId}/fires": {
@@ -1113,6 +1116,24 @@
               "type": "string"
             },
             "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          },
+          {
+            "name": "workId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "С 0.85.0. Только запуски этой корневой работы"
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "С 0.85.0. true — только идущие (result: waiting). false или нет — все"
           }
         ],
         "description": "Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}, пустые items при живом nextCursor законны."
@@ -7263,7 +7284,7 @@
           "units"
         ],
         "summary": "Удалить объект",
-        "description": "С дочерними по описаниям видов и смыслу профиля; откат — стопкой операций. moveTo — перенос содержимого (область системы, домен). С 0.44.0 — параметры удаления по UnitKind.deleteOptions вида: в строке запроса (options), незнакомый параметр или значение не по схеме — 422 VALIDATION_FAILED, field — имя параметра",
+        "description": "С дочерними по описаниям видов и смыслу профиля; откат — стопкой операций. moveTo — перенос содержимого (область системы, домен). С 0.44.0 — параметры удаления по UnitKind.deleteOptions вида: в строке запроса (options), незнакомый параметр или значение не по схеме — 422 VALIDATION_FAILED, field — имя параметра. С 0.85.0: объектом пользуются (x-ref с onDelete: refuse, шаг стоит в сценарии или в правиле) — 409 IN_USE, params.usedBy",
         "parameters": [
           {
             "name": "uid",
@@ -7504,7 +7525,7 @@
           "hardware"
         ],
         "summary": "Живое видео",
-        "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer: в теле запроса (/streamId), свойство объекта — /properties/<имя>.\n\nАдрес и токен для WebRTC: клиент шлёт офер WHEP на whepUrl с token, только приём. Без streamId поток под размер окна выбирает сервер. Закладка «Просмотр» и настройка детекторов, зоны, пресетов — один клиент. Камера без связи — 409 DEVICE_OFFLINE, не камера — 422 NOT_SUPPORTED, чужой streamId — 422 VALIDATION_FAILED, field: /streamId. Вошли через другой кластер, в том числе камера w2c за NAT (direct: false) — 409 OTHER_CLUSTER, params.url: форма даёт кнопку «Открыть». Раздача уже создана для другой сети — 409 OTHER_NETWORK, params.labels: метки раздачи, форма предлагает переразместить (PUT этой же двери) или ждать конца срока раздачи. Шлюза ещё нет — 503 UPSTREAM_UNAVAILABLE: клиент повторяет в счёте оферов. Отбой — DELETE на Location ответа WHEP, у этой двери его нет. Адрес stub:// выдаёт только стенд: настоящего видео там нет, форма отвечает на офер сама тестовой картинкой.",
+        "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer: в теле запроса (/streamId), свойство объекта — /properties/<имя>.\n\nАдрес и токен для WebRTC: клиент шлёт офер WHEP на whepUrl с token, только приём. Без streamId поток под размер окна выбирает сервер. Закладка «Просмотр» и настройка детекторов, зоны, пресетов — один клиент. Право — UnitKind.apiRights вида, ключ vms.live/1: роль ниже — 403 PERMISSION_DENIED, params.right; нет записи — путь правом роли не судится. При уровнях view < edit < admin это view. Сервер камеры без связи — 409 SERVER_OFFLINE без params, раньше проверки самой камеры: о ней без сервера ничего не известно; система, которой сервер для видео не нужен, адрес выдаёт. Камера без связи — 409 DEVICE_OFFLINE, не камера — 422 NOT_SUPPORTED, чужой streamId — 422 VALIDATION_FAILED, field: /streamId. Вошли через другой кластер, в том числе камера w2c за NAT (direct: false) — 409 OTHER_CLUSTER, params.url: форма даёт кнопку «Открыть». Раздача уже создана для другой сети — 409 OTHER_NETWORK, params.labels: метки раздачи, форма предлагает переразместить (PUT этой же двери) или ждать конца срока раздачи. Шлюза ещё нет или сервер не ответил вовремя, хотя связь с ним не потеряна, — 503 UPSTREAM_UNAVAILABLE: клиент повторяет в счёте оферов. Отбой — DELETE на Location ответа WHEP, у этой двери его нет. Адрес stub:// выдаёт только стенд: настоящего видео там нет, форма отвечает на офер сама тестовой картинкой.",
         "parameters": [
           {
             "name": "uid",
@@ -7563,7 +7584,7 @@
           "hardware"
         ],
         "summary": "Переразместить раздачу в другую сеть",
-        "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer: в теле запроса (/streamId), свойство объекта — /properties/<имя>.\n\nРаздача камеры переходит на шлюз для network. Рвёт сессии всех зрителей, они подключаются заново, поэтому нужно право admin на камеру (V/03.1). После ответа клиент снова зовёт POST этой двери. Нет права — 403 PERMISSION_DENIED: право судит система, форма предлагает кнопку всем и показывает отказ словами. Камера без связи — 409 DEVICE_OFFLINE, другой кластер — 409 OTHER_CLUSTER.",
+        "description": "Предметный API объекта по uid (профиль vms.live/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.live/1 — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer: в теле запроса (/streamId), свойство объекта — /properties/<имя>.\n\nРаздача камеры переходит на шлюз для network. Рвёт сессии всех зрителей, они подключаются заново, поэтому нужно право admin на камеру (V/03.1). После ответа клиент снова зовёт POST этой двери. Нет права — 403 PERMISSION_DENIED: право судит система, форма предлагает кнопку всем и показывает отказ словами. Сервер камеры без связи — 409 SERVER_OFFLINE, камера без связи — 409 DEVICE_OFFLINE, другой кластер — 409 OTHER_CLUSTER.",
         "parameters": [
           {
             "name": "uid",
@@ -7618,7 +7639,7 @@
           "hardware"
         ],
         "summary": "Разговор через динамик",
-        "description": "Предметный API объекта по uid (профиль vms.talk/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.talk/1 — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer: в теле запроса (/streamId), свойство объекта — /properties/<имя>.\n\ndeviceId — динамик spk. Адрес и токен для WebRTC: говорит браузер, направление обратное живому, поэтому поле url, а не whepUrl. Просьба к устройству и раздача хозяина — на сервере. Занятость говорит дверь на офере: 409 busy, этой операцией не судится; 404 not yet, 500, 503 — клиент повторяет через 1,5 с, всего 9 оферов, после 500 зовёт эту дверь снова. Отбой — DELETE на Location ответа. Устройство отказало — 409 DEVICE_REFUSED, params.reason: refused. Без связи или выключен — 409 DEVICE_OFFLINE, другой кластер — 409 OTHER_CLUSTER, не spk — 422 NOT_SUPPORTED, field: /kind, нет права — 403. stub:// — подставной адрес стенда.",
+        "description": "Предметный API объекта по uid (профиль vms.talk/1): тело — схема ниже. Нет объекта — 404; вид объекта не реализует vms.talk/1 — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer: в теле запроса (/streamId), свойство объекта — /properties/<имя>.\n\ndeviceId — динамик spk. Адрес и токен для WebRTC: говорит браузер, направление обратное живому, поэтому поле url, а не whepUrl. Просьба к устройству и раздача хозяина — на сервере. Занятость говорит дверь на офере: 409 busy, этой операцией не судится; 404 not yet, 500, 503 — клиент повторяет через 1,5 с, всего 9 оферов, после 500 зовёт эту дверь снова. Отбой — DELETE на Location ответа. Устройство отказало — 409 DEVICE_REFUSED, params.reason: refused. Без связи или выключен — 409 DEVICE_OFFLINE, другой кластер — 409 OTHER_CLUSTER, сервер динамика без связи — 409 SERVER_OFFLINE без params, раньше проверки самого динамика, не spk — 422 NOT_SUPPORTED, field: /kind. Право — UnitKind.apiRights вида, ключ vms.talk/1: роль ниже — 403 PERMISSION_DENIED, params.right; нет записи — путь правом роли не судится. При уровнях view < edit < admin это edit: права view для разговора мало. stub:// — подставной адрес стенда.",
         "parameters": [
           {
             "name": "uid",
@@ -10324,9 +10345,10 @@
             "enum": [
               "event",
               "schedule",
-              "manual"
+              "manual",
+              "work"
             ],
-            "description": "Как запускается: по событию, по расписанию, вручную"
+            "description": "Как запускается: по событию, по расписанию, вручную. work (с 0.85.0) — по задаче: сценарий запускает создание корневой работы той задачи, у которой scenarioId — это правило (api/README.md, «Что добавлено в 0.85.0»). triggers пусты, runAt — null; кнопкой «Запустить», событием и другим правилом он не запускается (409 NOT_RUNNABLE, rule.needsWork; chain.work)"
           },
           "runMode": {
             "type": "string",
@@ -10577,9 +10599,24 @@
               "event",
               "sched",
               "manual",
-              "test"
+              "test",
+              "work"
             ],
-            "description": "Что запустило: событие, расписание, «Запустить» (и повтор), пробный запуск"
+            "description": "Что запустило: событие, расписание, «Запустить» (и повтор), пробный запуск, work (с 0.85.0) — создание корневой работы"
+          },
+          "workId": {
+            "type": "string",
+            "description": "С 0.85.0. uid корневой работы (core.work/1), по которой идёт сценарий задачи. У каждой живой работы свой запуск, предела 16 запусков и repeat у них нет. Дочерние работы — GET /units?parentId=<workId>"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "С 0.85.0. Раунд цикла, на котором запуск стоит сейчас. Нет поля — запуск вне цикла или закончен"
+          },
+          "maxRounds": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "С 0.85.0. Предел раундов этого цикла — вместе с round"
           },
           "logOnly": {
             "type": "boolean"
@@ -10674,13 +10711,14 @@
               "properties": {
                 "path": {
                   "type": "string",
-                  "description": "Путь шага в steps правила: «0», «2.no.1»; пусто — шаги запущенного правила"
+                  "description": "Путь шага в steps правила: «0», «2.no.1», «1.steps.0.rejected.0»; пусто — шаги запущенного правила"
                 },
                 "deviceId": {
                   "type": [
                     "string",
                     "null"
-                  ]
+                  ],
+                  "description": "uid объекта шага. У шага runWork (с 0.85.0) — uid дочерней работы; исход — note: {code: runWork.outcome, params: {outcome}}, пока ждёт — runWork.waiting. В обычном правиле — uid созданной корневой работы, note: runWork.started или runWork.notStarted"
                 },
                 "action": {
                   "anyOf": [
@@ -10728,7 +10766,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "Почему шаг не выполнен. У runWork причина исхода failed: work.timeout (params.sec) — вышел срок, work.cancelled (params.login) — шаг отменил человек; runWork.noBranch — у исхода нет ветки. В обычном правиле работа не создана: work.params (params.field) — параметры не по paramsSchema, work.gone — шага уже нет"
                 },
                 "note": {
                   "anyOf": [
@@ -10744,6 +10783,11 @@
                 "depth": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "round": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "С 0.85.0. Раунд цикла, в котором шаг выполнен: у шагов тела цикла path в каждом раунде один и тот же"
                 }
               },
               "additionalProperties": false,
@@ -10769,9 +10813,10 @@
               "fail",
               "skip",
               "watch",
-              "waiting"
+              "waiting",
+              "cancelled"
             ],
-            "description": "ok, part, fail, skip, watch — итог. waiting — запуск стоит на шаге ожидания или в очереди repeat: queue; когда пойдёт дальше, запись меняется, entity.changed с kind ruleFire. Правка, выключение, удаление правила снимают идущий запуск"
+            "description": "ok, part, fail, skip, watch — итог. waiting — запуск стоит на шаге ожидания или в очереди repeat: queue; когда пойдёт дальше, запись меняется, entity.changed с kind ruleFire. Правка, выключение, удаление правила снимают идущий запуск. cancelled (с 0.85.0) — корневую работу отменили: активная дочерняя отменена, следующих шагов не будет. Запуски сценариев задач правка и выключение правила не снимают: начатая работа доходит по той версии сценария, с которой стартовала"
           }
         },
         "additionalProperties": false,
@@ -12131,6 +12176,13 @@
                   "type": "string"
                 },
                 "description": "Типы MIME, которые принимает POST /files. Интерфейс читает пределы до отправки"
+              },
+              "ruleDepth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16,
+                "default": 2,
+                "description": "С 0.85.0. Вложенность шагов правила, которую исполняет система: верхний уровень — 0, шаг в ветке или в теле цикла — на 1 больше. Нет поля — 2. Глубже у включённого правила — 422 RULE_INVALID, rule.tooDeep, params.max"
               }
             },
             "additionalProperties": false,
@@ -12185,6 +12237,19 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "starts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "event",
+                      "schedule",
+                      "manual",
+                      "work"
+                    ]
+                  },
+                  "description": "У runWork: в правилах с каким запуском (Rule.start) система исполняет этот шаг. В сценарии задачи (work) он разрешён всегда, называть work не обязательно. Нет поля — только сценарий"
                 }
               },
               "additionalProperties": false,
@@ -12193,7 +12258,7 @@
                 "branches"
               ]
             },
-            "description": "Шаги хода выполнения, которые исполняет система. Что не объявлено, форма не предлагает; как судится — описание ruleActions. check (ветки yes, no), after и abort (веток нет) — с 0.3.0: система, которая их не объявила, не получает их от формы, включённое правило с ними — 422 NOT_SUPPORTED, control.notDeclared"
+            "description": "Шаги хода выполнения, которые исполняет система. Что не объявлено, форма не предлагает; как судится — описание ruleActions. check (ветки yes, no), after и abort (веток нет) — с 0.3.0: система, которая их не объявила, не получает их от формы, включённое правило с ними — 422 NOT_SUPPORTED, control.notDeclared. runWork (ветки ok, rejected, stagnation, failed), loop (ветки steps, onExhausted), continue и break — с 0.85.0, только в сценарии задачи (start: work); runWork — и в правилах, чей запуск назван в starts"
           },
           "ruleFeatures": {
             "type": "array",
@@ -12228,10 +12293,11 @@
               "enum": [
                 "event",
                 "schedule",
-                "manual"
+                "manual",
+                "work"
               ]
             },
-            "description": "Какие способы запуска исполняет система. Другой в правиле — как шаг вне справочника (описание ruleActions)"
+            "description": "Какие способы запуска исполняет система. Другой в правиле — как шаг вне справочника (описание ruleActions). work (с 0.85.0) — сценарии задач"
           },
           "ruleTargets": {
             "type": "object",
@@ -12741,7 +12807,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "device.signal — пропало или вернулось соединение с устройством (online), device.fault — причина без связи, device.found — устройство назвало новую запись под deviceId (found), device.lost — запись deviceId пропала, device.parent — у записи сменился родитель (parentId), io.input — сигнал входа deviceId (value): active запускает включённые правила по этому событию, normal кончает событие: эскалация с stop: reset останавливается, journal.event — новая запись журнала об устройстве deviceId (event): уходит в поток, unit.event — событие объекта deviceId из описания его вида (eventId, match): запускает включённые правила по этому событию, их шаги unitAction выполняются, pos.raw — касса источника событий deviceId передала сырую строку (text, необязательно at): сервер добавляет её к последним строкам, их отдаёт GET /units/{uid}/pos/raw; вид без vms.pos/1 — 422 NOT_SUPPORTED, clear: true очищает список; пустой text или длиннее 1000 символов — 422 VALIDATION_FAILED, field: text. edge.gap — встроенное хранилище (deviceId — uid хранилища) получило пропуск: cameraId (у регистратора), from, to, result (queued по умолчанию, lost или done); edge.check — mediaOk и profileG хранилища; edge.fail — серверу не удалось забрать записи: reason (no_link, media, archive, space), cameraId. unit.link (с 0.62.0) — у сервера deviceId (вид с профилем vms.server/1) пропала или вернулась связь (online): Unit.status.link — offline или online, версия не растёт. Шаг move с waitLink, который ждал связи этого сервера, выполняется на следующем такте. Объект другого вида — 422 NOT_SUPPORTED, field /kind: связь устройства меняет device.signal",
+            "description": "device.signal — пропало или вернулось соединение с устройством (online), device.fault — причина без связи, device.found — устройство назвало новую запись под deviceId (found), device.lost — запись deviceId пропала, device.parent — у записи сменился родитель (parentId), io.input — сигнал входа deviceId (value): active запускает включённые правила по этому событию, normal кончает событие: эскалация с stop: reset останавливается, journal.event — новая запись журнала об устройстве deviceId (event): уходит в поток, unit.event — событие объекта deviceId из описания его вида (eventId, match): запускает включённые правила по этому событию, их шаги unitAction выполняются, pos.raw — касса источника событий deviceId передала сырую строку (text, необязательно at): сервер добавляет её к последним строкам, их отдаёт GET /units/{uid}/pos/raw; вид без vms.pos/1 — 422 NOT_SUPPORTED, clear: true очищает список; пустой text или длиннее 1000 символов — 422 VALIDATION_FAILED, field: text. edge.gap — встроенное хранилище (deviceId — uid хранилища) получило пропуск: cameraId (у регистратора), from, to, result (queued по умолчанию, lost или done); edge.check — mediaOk и profileG хранилища; edge.fail — серверу не удалось забрать записи: reason (no_link, media, archive, space), cameraId. unit.link (с 0.62.0) — у сервера deviceId (вид с профилем vms.server/1) пропала или вернулась связь (online): Unit.status.link — offline или online, версия не растёт. Шаг move с waitLink, который ждал связи этого сервера, выполняется на следующем такте. Объект другого вида — 422 NOT_SUPPORTED, field /kind: связь устройства меняет device.signal. work.outcome (с 0.85.0) — исполнитель сообщил исход (outcome) работы deviceId (профиль core.work/1): дочерней — сценарий идёт дальше — или корневой по шагу, которую создало обычное правило. Корневая работа сценария или другой вид — 422 NOT_SUPPORTED, законченная — 409 NOT_RUNNABLE",
             "enum": [
               "device.signal",
               "device.fault",
@@ -12757,7 +12823,8 @@
               "edge.gap",
               "edge.check",
               "edge.fail",
-              "unit.link"
+              "unit.link",
+              "work.outcome"
             ],
             "x-layer": "vms"
           },
@@ -12898,6 +12965,16 @@
               "profile"
             ],
             "description": "edge.fail: причина отказа (profile — устройство не отдаёт записи по ONVIF Profile G)"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "rejected",
+              "stagnation",
+              "failed"
+            ],
+            "description": "work.outcome: исход работы"
           }
         },
         "additionalProperties": false,
@@ -13282,7 +13359,8 @@
           "KEY_MISMATCH",
           "FILE_TOO_LARGE",
           "FILE_TYPE_NOT_ALLOWED",
-          "FILE_EXPIRED"
+          "FILE_EXPIRED",
+          "IN_USE"
         ],
         "description": "Машинный код ошибки: интерфейс показывает свой текст по коду",
         "x-enum-descriptions": {
@@ -13337,7 +13415,8 @@
           "CERTIFICATE_INVALID": "Файл сертификата или ключа не в формате PEM, ключ с паролем или PFX (422), field: /params/certificate или /params/privateKey",
           "CERTIFICATE_EXPIRED": "Срок сертификата кончился или ещё не начался (422), field: /params/certificate",
           "KEY_MISMATCH": "Закрытый ключ не подходит к сертификату (422), field: /params/privateKey",
-          "NO_SPACE": "С 0.56.0: том на диске сервера больше свободного места диска (422), field: /properties/sizeBytes, params {freeBytes, disk}. Свободное место тома, который уже на диске, включает его нынешний объём. Когда сервер обязан так отказать — правило профиля vms.volume/1 (с его версии, которая это называет); сервер, который свободного места диска не знает, не проверяет"
+          "NO_SPACE": "С 0.56.0: том на диске сервера больше свободного места диска (422), field: /properties/sizeBytes, params {freeBytes, disk}. Свободное место тома, который уже на диске, включает его нынешний объём. Когда сервер обязан так отказать — правило профиля vms.volume/1 (с его версии, которая это называет); сервер, который свободного места диска не знает, не проверяет",
+          "IN_USE": "Удалить или сменить нельзя: этим пользуются (409). params.usedBy — [{kind, id, name}], кто держит: объект со ссылкой x-ref onDelete: refuse, правило, чей сценарий зовёт шаг (kind: rule), задача, к которой привязан сценарий. В POST /objects/delete — код строки в failed, без params. С 0.85.0"
         }
       },
       "ObjectsDeleteRequest": {
@@ -13446,9 +13525,10 @@
             "enum": [
               "event",
               "schedule",
-              "manual"
+              "manual",
+              "work"
             ],
-            "description": "Как запускается: по событию, по расписанию, вручную"
+            "description": "Как запускается: по событию, по расписанию, вручную. work (с 0.85.0) — по задаче: сценарий запускает создание корневой работы той задачи, у которой scenarioId — это правило (api/README.md, «Что добавлено в 0.85.0»). triggers пусты, runAt — null; кнопкой «Запустить», событием и другим правилом он не запускается (409 NOT_RUNNABLE, rule.needsWork; chain.work)"
           },
           "runMode": {
             "type": "string",
@@ -14237,9 +14317,18 @@
           },
           {
             "$ref": "#/components/schemas/RuleAbort"
+          },
+          {
+            "$ref": "#/components/schemas/RuleRunWork"
+          },
+          {
+            "$ref": "#/components/schemas/RuleLoop"
+          },
+          {
+            "$ref": "#/components/schemas/RuleLoopJump"
           }
         ],
-        "description": "Шаг «Тогда»: действие (action) или шаг хода выполнения (control: wait, waitEvent, ask, escalate, check, after, abort)"
+        "description": "Шаг «Тогда»: действие (action) или шаг хода выполнения (control: wait, waitEvent, ask, escalate, check, after, abort, с 0.85.0 — runWork, loop, continue, break)"
       },
       "RuleContent": {
         "type": "object",
@@ -14267,9 +14356,10 @@
             "enum": [
               "event",
               "schedule",
-              "manual"
+              "manual",
+              "work"
             ],
-            "description": "Как запускается: по событию, по расписанию, вручную"
+            "description": "Как запускается: по событию, по расписанию, вручную. work (с 0.85.0) — по задаче: сценарий запускает создание корневой работы той задачи, у которой scenarioId — это правило (api/README.md, «Что добавлено в 0.85.0»). triggers пусты, runAt — null; кнопкой «Запустить», событием и другим правилом он не запускается (409 NOT_RUNNABLE, rule.needsWork; chain.work)"
           },
           "runMode": {
             "type": "string",
@@ -14495,9 +14585,10 @@
             "enum": [
               "event",
               "schedule",
-              "manual"
+              "manual",
+              "work"
             ],
-            "description": "Как запускается: по событию, по расписанию, вручную"
+            "description": "Как запускается: по событию, по расписанию, вручную. work (с 0.85.0) — по задаче: сценарий запускает создание корневой работы той задачи, у которой scenarioId — это правило (api/README.md, «Что добавлено в 0.85.0»). triggers пусты, runAt — null; кнопкой «Запустить», событием и другим правилом он не запускается (409 NOT_RUNNABLE, rule.needsWork; chain.work)"
           },
           "runMode": {
             "type": "string",
@@ -14981,7 +15072,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Исход шагов хода выполнения по пути: «2» → «no», «ack:2»"
+            "description": "Исход шагов хода выполнения по пути: «2» → «no», «ack:2». У runWork — исход («0.steps.0» → «rejected»), в одном раунде цикла — «0.steps.0@2»"
           },
           "log": {
             "type": "boolean",
@@ -16307,7 +16398,7 @@
           },
           "gateway": {
             "type": "string",
-            "description": "Через какой шлюз идёт видео: подпись для оператора"
+            "description": "Через какой шлюз идёт видео: подпись для оператора. Раздачу пересоздали на другом шлюзе за прежним whepUrl — новое имя здесь: по нему клиент начинает новую серию оферов"
           }
         },
         "x-layer": "vms.live/1"
@@ -20758,7 +20849,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": true,
-        "description": "JSON Schema 2020-12 (подмножество): type, enum, const, minimum/maximum, exclusiveMinimum, minLength/maxLength, pattern, format (у строки: uuid, date, date-time — сервер проверяет запись; ещё server-folder — путь папки на сервере объекта и server-file — путь файла на сервере объекта: форма ставит у поля кнопку выбора из папок сервера (команда files.list сервера объекта; нет команды — кнопки нет), сервер по ним не проверяет; незнакомое значение format клиент и сервер пропускают — поле остаётся обычным текстом), items, minItems/maxItems, required, default, readOnly, writeOnly (секрет), if/then/else, allOf (независимые условия: каждая часть — своё if/then/else), dependentSchemas, description, title, examples (с 0.30.0: подсказки значений — форма предлагает их и принимает ввод руками; сервер по ним не проверяет), deprecated (аннотация: поле устарело, в описании — чем заменить; сервер принимает его как раньше). Расширения: x-hidden (форма поле не рисует; сервер отдаёт поле в properties, PATCH без поля его не меняет), x-search (поле участвует в поиске q), x-immutable (нельзя менять после создания), x-inherit {merge} (значение наследуется: объект → домен → умолчание), x-unique (уникально среди объектов; судит только сервер), x-ref {kinds, implements, scope, onDelete: clear | keep} (ссылка на объект: uid или массив uid; onDelete — что с ней, когда цель удалили: clear, по умолчанию, — ссылка снимается, keep — остаётся висеть, её состояние считает профиль), x-bound-to (смена этого поля требует заново задать указанный секрет), x-rights {scope: group | cluster} (правка требует прав шире объекта), x-enum-labels {значение: Text}, x-label (Text), x-ui-group, x-ui-tab, x-ui-order, x-ui-unit, x-ui-widget (text, textarea, number, switch, select, multiselect, ref, password, file, polygon, line, mask, point, schedule), x-ui-filter, x-ui-advanced. Ещё у поля: x-transient (только проверка и разовый выбор: значение идёт в запросе, сервер его судит, но не хранит и не отдаёт — confirmShrinkBytes тома, configMode и templateId камеры при добавлении; без него поле хранилось бы как обычное), x-template (строка — шаблон с подстановками {…} события правила: интерфейс предлагает подстановки; без него — простая строка), x-dev (параметр самого устройства, например драйвера камеры: бэкенд записывает его в устройство, только когда объект передаёт свои настройки устройству; иначе значение сообщает устройство, и интерфейс показывает поле только для чтения; без него — поле консоли, правится всегда), x-ui-manual (с 0.43.0, boolean: поле надо задать вручную — пока значения нет, интерфейс отмечает поле «Не задано» и называет его над формой; сервер по нему не проверяет и правку без поля не отклоняет, в отличие от required; обычно стоит в ветке схемы объекта, GET /units/{uid}/schema). Незнакомое ключевое слово или x-* клиент пропускает; поле незнакомого типа показывает только для чтения"
+        "description": "JSON Schema 2020-12 (подмножество): type, enum, const, minimum/maximum, exclusiveMinimum, minLength/maxLength, pattern, format (у строки: uuid, date, date-time — сервер проверяет запись; ещё server-folder — путь папки на сервере объекта и server-file — путь файла на сервере объекта: форма ставит у поля кнопку выбора из папок сервера (команда files.list сервера объекта; нет команды — кнопки нет), сервер по ним не проверяет; с 0.85.0 file в ActionDescriptor.params — файл: форма ставит кнопку загрузки, шлёт его в POST /files и кладёт в поле id ответа; сервер проверяет, что файл есть и срок не вышел: 422 VALIDATION_FAILED, keyword format, или 410 FILE_EXPIRED; незнакомое значение format клиент и сервер пропускают — поле остаётся обычным текстом), items, minItems/maxItems, required, default, readOnly, writeOnly (секрет), if/then/else, allOf (независимые условия: каждая часть — своё if/then/else), dependentSchemas, description, title, examples (с 0.30.0: подсказки значений — форма предлагает их и принимает ввод руками; сервер по ним не проверяет), deprecated (аннотация: поле устарело, в описании — чем заменить; сервер принимает его как раньше). Расширения: x-hidden (форма поле не рисует; сервер отдаёт поле в properties, PATCH без поля его не меняет), x-search (поле участвует в поиске q), x-immutable (нельзя менять после создания), x-inherit {merge} (значение наследуется: объект → домен → умолчание), x-unique (уникально среди объектов; судит только сервер), x-ref {kinds, implements, scope, onDelete: clear | keep | refuse} (ссылка на объект: uid или массив uid; onDelete — что с ней, когда цель удалили: clear, по умолчанию, — ссылка снимается, keep — остаётся висеть, её состояние считает профиль, refuse (с 0.85.0) — цель не удалить, пока на неё ссылаются: 409 IN_USE, params.usedBy), x-bound-to (смена этого поля требует заново задать указанный секрет), x-rights {scope: group | cluster} (правка требует прав шире объекта), x-enum-labels {значение: Text}, x-label (Text), x-ui-group, x-ui-tab, x-ui-order, x-ui-unit, x-ui-widget (text, textarea, number, switch, select, multiselect, ref, password, file, polygon, line, mask, point, schedule), x-ui-filter, x-ui-advanced. Ещё у поля: x-transient (только проверка и разовый выбор: значение идёт в запросе, сервер его судит, но не хранит и не отдаёт — confirmShrinkBytes тома, configMode и templateId камеры при добавлении; без него поле хранилось бы как обычное), x-template (строка — шаблон с подстановками {…} события правила: интерфейс предлагает подстановки; без него — простая строка), x-dev (параметр самого устройства, например драйвера камеры: бэкенд записывает его в устройство, только когда объект передаёт свои настройки устройству; иначе значение сообщает устройство, и интерфейс показывает поле только для чтения; без него — поле консоли, правится всегда), x-ui-manual (с 0.43.0, boolean: поле надо задать вручную — пока значения нет, интерфейс отмечает поле «Не задано» и называет его над формой; сервер по нему не проверяет и правку без поля не отклоняет, в отличие от required; обычно стоит в ветке схемы объекта, GET /units/{uid}/schema). Незнакомое ключевое слово или x-* клиент пропускает; поле незнакомого типа показывает только для чтения"
       },
       "AccessClass": {
         "type": "object",
@@ -23683,6 +23774,130 @@
             "description": "Что стенд назовёт не ответившим. Пустой список — все отвечают"
           }
         }
+      },
+      "RuleRunWork": {
+        "type": "object",
+        "properties": {
+          "control": {
+            "type": "string",
+            "enum": [
+              "runWork"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "description": "uid шага — объекта с профилем core.step/1. Нет такого — у включённого правила 422 RULE_INVALID, control.noWork"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Параметры дочерней работы по paramsSchema шага. Не по схеме — 422 RULE_INVALID, control.params, params.field"
+          },
+          "timeoutSec": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Сколько ждать исхода, 1…2592000 (30 суток), иначе control.sec. Нет поля или null — timeoutSec шага; нет и его — без срока. В обычном правиле — срок всей работы. Срок вышел — исход failed, причина work.timeout в RuleFire.steps[].reason"
+          },
+          "on": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleStep"
+                },
+                "description": "Работа выполнена"
+              },
+              "rejected": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleStep"
+                },
+                "description": "Результат отклонён"
+              },
+              "stagnation": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleStep"
+                },
+                "description": "Работа не продвигается"
+              },
+              "failed": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleStep"
+                },
+                "description": "Сбой, срок или отмена шага человеком"
+              }
+            },
+            "description": "Ветки по исходу, только в сценарии: в обычном правиле on — 422 RULE_INVALID, control.noWait. Исход с веткой — шаги ветки, затем следующий шаг; пустая ветка — сразу следующий шаг. Исход без ветки: ok — следующий шаг, остальные — сценарий кончается ошибкой (RuleFire.result: fail). Ветка исхода, которого нет в outcomes шага, — 422 RULE_INVALID, control.on, params.outcome"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "control",
+          "kind"
+        ],
+        "description": "С 0.85.0. В сценарии задачи (start: work) — создать дочернюю работу (parentId — корневая работа, свойство kind — этот шаг) и ждать её исхода; ход переживает перезапуск сервера. В обычном правиле (event, schedule, manual) — только если система назвала его start в reference.ruleControls[].starts: правило создаёт корневую работу по шагу (parentId: null) и не ждёт её — шаг сделан, когда работа создана. Не назвала — 422 RULE_INVALID, control.workOnly. Создать не вышло — шаг fail, причина в RuleFire.steps[].reason (work.params, work.gone), правило идёт дальше. Пробный запуск и «Только журнал» работ не создают"
+      },
+      "RuleLoop": {
+        "type": "object",
+        "properties": {
+          "control": {
+            "type": "string",
+            "enum": [
+              "loop"
+            ]
+          },
+          "maxRounds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32,
+            "description": "Предел раундов, у включённого правила 1…32, иначе 422 RULE_INVALID, loop.rounds"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleStep"
+            },
+            "description": "Тело цикла. Кончились шаги — следующий раунд. Пустое тело — loop.empty"
+          },
+          "onExhausted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleStep"
+            },
+            "description": "Раунды кончились без break: эти шаги, затем шаг после цикла. Нет поля — сценарий кончается ошибкой (RuleFire.result: fail); пустой список — сразу шаг после цикла"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "control",
+          "maxRounds",
+          "steps"
+        ],
+        "description": "С 0.85.0. Цикл с пределом раундов, только в сценарии задачи. Цикла в теле другого цикла не бывает (loop.nested): RuleFire называет один раунд; в onExhausted цикл можно"
+      },
+      "RuleLoopJump": {
+        "type": "object",
+        "properties": {
+          "control": {
+            "type": "string",
+            "enum": [
+              "continue",
+              "break"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "control"
+        ],
+        "description": "С 0.85.0. continue — следующий раунд охватывающего цикла, break — шаг после цикла (без onExhausted). Вне тела цикла — 422 RULE_INVALID, control.outsideLoop"
       }
     }
   }
