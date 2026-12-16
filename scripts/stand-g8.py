@@ -228,7 +228,9 @@ def main(argv=None) -> int:
     p.add_argument("node")
     p.add_argument("--supervisor", default=os.environ.get("STAND_SUPERVISOR", DEFAULT_SV))
     p.add_argument("--timeout", type=float, default=300)
-    p.add_argument("--settle", type=float, default=float(os.environ.get("G8_SETTLE", 20)))
+    # 90 с, а не 20: после перезапуска Node1 сброс стенда ещё ~1,5 мин отвечал 503 «чтение объектов NGP неполное:
+    # unreachable=1» (ПП-3 пина 0df3d9d, docs/dev-notes/приёмка-пин-0df3d9da-находки.md, раздел 5е).
+    p.add_argument("--settle", type=float, default=float(os.environ.get("G8_SETTLE", 90)))
     a = ap.parse_args(argv)
     return {"check": cmd_check, "watch": cmd_watch, "recover": cmd_recover}[a.cmd](a)
 

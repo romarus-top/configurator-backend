@@ -931,6 +931,18 @@ def pick_cameras(cdp, session_id, uids):
     return names, []
 
 
+# Группа «Архив камеры» консоли: без любой операции группы консоль снимает и getUnitRecordingDays
+# (../consolem/webui/src/core/kinds/declared.ts:12, :35, :44-46).
+ARCHIVE_GROUP = ("getUnitTimeline", "getUnitPlayback")
+
+
+def recording_days_declared(operations):
+    """Спрашивает ли календарь выгрузки дни с записью: can("getUnitRecordingDays") после снятия неполных групп
+    (../consolem/webui/src/form/export/Calendar.tsx:39)."""
+    ops = set(operations)
+    return "getUnitRecordingDays" in ops and all(op in ops for op in ARCHIVE_GROUP)
+
+
 def check_timeline(cdp, session_id, camera_uid=EXPORT_CAMERAS[0]):
     """План 2.1, раздел 2.1, п. 3: шкала и календарь дней с записью.
 
@@ -957,6 +969,23 @@ def check_timeline(cdp, session_id, camera_uid=EXPORT_CAMERAS[0]):
     if not wait_js(cdp, session_id, "const b = document.querySelector('#main button[aria-label=\"Выбрать дату\"]');"
                                     " b?.click(); return !!b;"):
         return ["Календарь: нет кнопки «Выбрать дату» за 10 с."]
+    operations = js("const r = await fetch('backend/reference'); return (await r.json()).capabilities?.operations || [];",
+                    cdp, session_id, wait=True, timeout=10) or []
+    if not recording_days_declared(operations):
+        # ПП-2 пина 0df3d9d: группа архива неполная (РВ-6 (а)) — консоль не спрашивает дни, выключение пустых дней
+        # не проверить. Проверяем только, что календарь открылся. Вернуть проверку после ответа на 120547Z.
+        shown = None
+        deadline = time.monotonic() + 10
+        while not shown and time.monotonic() < deadline:
+            shown = js("return $$('.exp-cal-d').length;", cdp, session_id)
+            time.sleep(0.2)
+        if not shown:
+            return ["Календарь: не показан за 10 с."]
+        missing = [op for op in ("getUnitRecordingDays", *ARCHIVE_GROUP) if op not in operations]
+        js("document.querySelector('#main button[aria-label=\"Выбрать дату\"]')?.click(); return true;", cdp, session_id)
+        print(f"TIMELINE pass: спанов за сутки {page['spans']}; календарь формы выгрузки показан, дней {shown}; "
+              f"выключение пустых дней не проверено: консоль не спрашивает дни без {missing} (группа архива)")
+        return []
     expression = """
         const start = byLabel(document.querySelector('#main'), 'Начало')?.value.match(/^\\d+\\.(\\d+)\\.(\\d+)/);
         const days = $$('.exp-cal-d');

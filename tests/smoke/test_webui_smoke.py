@@ -476,3 +476,17 @@ class StandTargetsTest(unittest.TestCase):
 
     def test_check_folder_move_skips_without_folder(self):
         self.assertEqual(smoke.check_folder_move(None, "s", folder_uid=None), [])
+
+
+class RecordingDaysDeclaredTest(unittest.TestCase):
+    # ПП-2 пина 0df3d9d: консоль снимает getUnitRecordingDays вместе с неполной группой архива
+    # (../consolem/webui/src/core/kinds/declared.ts:12, :35, :44-46), и календарь выгрузки дней не спрашивает.
+    def test_whole_archive_group(self):
+        self.assertTrue(smoke.recording_days_declared(
+            ["getUnitTimeline", "getUnitPlayback", "getUnitRecordingDays"]))
+
+    def test_group_without_playback(self):
+        self.assertFalse(smoke.recording_days_declared(["getUnitTimeline", "getUnitRecordingDays"]))
+
+    def test_no_recording_days(self):
+        self.assertFalse(smoke.recording_days_declared(["getUnitTimeline", "getUnitPlayback"]))
