@@ -4,7 +4,7 @@
 
 Кому: w2c, ngp
 
-**Статус: в работе** — [ответ ngp и w2c, 2026-12-10](2026-12-10-080151Z-owner-react-console-switch-response.md); ждём день переключения
+**Статус: отвечен** — [ответ ngp и w2c, 2026-12-10](2026-12-10-080151Z-owner-react-console-switch-response.md); переключено 2026-12-15, проверка на стенде w2c — в [202043Z](2026-12-15-202043Z-owner-react-main-address-request.md)
 
 ## Что происходит
 
