@@ -1,0 +1,426 @@
+Опорные строки
+OK R/2026-12-15-142012Z-owner-hidden-units-request.md:26 | `params.usedBy` в `409 IN_USE` | только видимые. Скрыты все — пустой массив: консоль говорит, что объект используют, но не называет кто |
+OK R/2026-12-15-142012Z-owner-hidden-units-request.md:40 - **Вид без своего класса доступа виден, только если виден его родитель.** Детектор виден вместе с камерой, поддетектор — вместе с детектором, том — вместе с хранилищем. Объекты без родителя видны, как сейчас.
+OK R/2026-12-15-142012Z-owner-hidden-units-response.md:19 - У нас человек без права на камеру уже **не видит** её детекторов, записей и событий: дочерние объекты камеры наследуют видимость и права от камеры. Правило «вид без своего класса доступа виден только вместе с родителем» и отдельный класс с нижним уровнем «Нет» для скрываемых дочерних видов (учётки ИИ и подобные) нам полностью подходят.
+OK C77/api/openapi.json:13436 "IN_USE": "Удалить или сменить нельзя: этим пользуются (409). params.usedBy — [{kind, id, name}], кто держит: объект со ссылкой x-ref onDelete: refuse, правило, которое зовёт шаг или задачу (kind: rule), задача, к которой привязан сценарий. В POST /objects/delete — код строки в failed, без params. С 0.85.0"
+OK C/api/openapi.json:20770 "description": "Класс доступа вида: виды с общим набором уровней. Роль задаёт уровень на класс (Role.kindAccess). Основной класс у вида один (class); дополнительные — also: у камеры телеметрия (tel), по ней судится PTZ. Вид без описания класса — класс = код вида, уровни view < edit < admin",
+OK C/api/BACKEND.md:500 - **`hiddenIds` шире старого макета:** скрытое от роли учитывается на всех перечнях `/units`, а `total` считается без фильтра; на `ids=` скрытое не отбирается. В старом макете скрывались только устройства.
+OK cmd/configurator/main.go:216 visibility := httpapi.AllVisible{}
+OK cmd/configurator/main.go:266 System: system, Visibility: visibility,
+OK internal/config/config.go:224 if !cfg.VisibilityAll {
+OK internal/httpapi/indexsource.go:37 func (AllVisible) For(context.Context, ngp.Session) (index.Visible, error) { return nil, nil }
+OK internal/httpapi/indexsource.go:138 visible, err := s.visibility.For(ctx, session)
+OK internal/httpapi/misswait.go:100 return idx.For(visible), nil
+OK internal/index/visible.go:19 scoped.visibleSummary = newSummaryCache()
+OK internal/index/build.go:710 if !ok || !i.sees(uid) {
+OK internal/httpapi/tree.go:107 problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, notFoundLabel+" не найден(а)"))
+OK internal/httpapi/units.go:70 if filter.IDs == nil && stand.hidden[item.Entry.UID] {
+OK internal/httpapi/units.go:105 if errors.Is(err, index.ErrNotFound) && wr != nil && wr.NGP != nil && wr.Versions != nil {
+OK internal/httpapi/units.go:175 old, next, err := updater.Update(ctx, session, func(*index.Index) *index.Index { return updated })
+OK internal/httpapi/patch.go:282 can, err := p.w.NGP.CanSetupDevices(ctx)
+OK internal/httpapi/patch.go:319 if fresh[p.uid].Access < ngp.CameraAccessFull {
+OK internal/httpapi/patch.go:1118 return problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Нет права на настройку камеры")
+OK internal/index/fresh.go:126 return nil, fmt.Errorf("%w: %v", ErrNotFound, notFound)
+OK internal/httpapi/units_write.go:477 entry, err := idx.Get(uid)
+OK internal/httpapi/units_write.go:549 return nil, http.StatusNoContent, nil
+OK internal/httpapi/units_write.go:825 // В-В3: AddNode и DropNode без права управлять доменом (Д1-3).
+OK internal/httpapi/units_write.go:1098 entry, err := idx.Get(uid)
+OK internal/httpapi/units_write.go:1251 entry, err := idx.Get(uid)
+OK internal/opstep/deletion.go:124 if errors.Is(err, index.ErrNotFound) {
+OK internal/index/list.go:73 if ok && i.sees(uid) {
+OK internal/index/list.go:117 for uid := range i.byUID.all() {
+OK internal/index/list.go:159 i.ordered.Ascend(func(entry *Entry) bool {
+OK internal/index/tree.go:107 rows, _ := i.treeRowsAll(layout, uid)
+OK internal/index/tree.go:243 for camera := range i.kindAll("camera") {
+OK internal/index/tree.go:345 parent, ok := i.lookup(top.ParentID)
+OK internal/httpapi/tree.go:91 if entry.Kind == "domain" || entry.Kind == "unalloc" {
+OK internal/index/summary.go:53 if entry.DomainID != domainID || !i.sees(entry.UID) {
+OK internal/httpapi/unitrender.go:16 properties[name] = value
+OK internal/index/versions.go:127 properties["archiveId"] = primary
+OK internal/httpapi/system_index_test.go:90 if rec := userReq(h, "bob", "/units/"+cameraUID); rec.Code != http.StatusNotFound {
+OK internal/httpapi/units_test.go:286 if !has(list(hidden, "/units?ids="+renderCameraUID)) {
+OK internal/httpapi/indexsource_test.go:94 if got := items(doReq(handlerB, http.MethodGet, target, "")); len(got) != 0 {
+OK tests/fakengp/domain.go:70 if s.store.Hidden[camera.VideoAP] || s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
+OK tests/fakengp/domain.go:175 if s.store.Hidden[accessPoint] || s.cameraAccessRoles(roles, camera) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
+OK internal/access/model.go:155 result.folders, result.err = s.security.GroupsPermissions(ctx, role.ID)
+OK internal/access/model.go:308 levels["spk"] = "FORBID"
+OK internal/access/apply.go:346 publisher.PublishAll(sse.Message{"type": "entity.changed", "kind": "access", "version": version})
+OK internal/live/live.go:866 w.m.o.Publisher.Publish("", changes)
+OK internal/sse/hub.go:205 if client.visible == nil || msg["kind"] == "operation" || msg["kind"] == "exportJob" {
+OK internal/sse/hub.go:368 id: h.options.NewClientID(), user: user, visible: visible, watch: watch, ch: make(chan Message, streamBuffer),
+OK internal/sse/hub.go:470 if out, ok := visibleMessage(client, entry.msg); ok {
+OK internal/index/build.go:261 entry.ParentID = parentID
+OK internal/index/build.go:519 ParentID:   cameraID,
+OK NBL/NodeService.cpp:907 const auto& access = m_permissions->HasCameraAccess(id, bl::security::CAMERA_ACCESS_ONLY_ARCHIVE, session, topology);
+OK NBL/NodeService.cpp:1495 resp.add_not_found_objects(item.access_point());
+OK NBL/NodeService.cpp:2143 out->set_camera_access(access);
+OK P/security/ObjectsPermissions.proto:35 CAMERA_ACCESS_FORBID = 10;
+OK NBL/PermissionsChecker.cpp:95 outBitset.get() |= permBitset.get();
+OK NBL/PermissionsChecker.cpp:721 bool const isArmedForUser = (cs.State == NVRBL::EZS_Arm) || (cs.State == NVRBL::EZS_ArmPrivate && cs.User == login);
+OK NBL/PermissionsChecker.cpp:1522 if (TEnum objAccess = objectAccessGetter(currentAccessPoint))
+OK NBL/PermissionsChecker.cpp:1758 if (!requiredPermissions.has_required_global_permissions())
+OK NBL/AuthMetadataProcessor.cpp:199 return grpc::Status(grpc::PERMISSION_DENIED, "no active roles");
+OK NBL/IpintConfigurator.cpp:161 if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+OK NBL/ConfigurationService.cpp:612 resp.add_not_found_objects(unitId);
+OK NBL/ConfigurationService.cpp:1945 resp.add_not_found_objects(ap);
+OK NBL/IpintListUnit.cpp:616 makeUnitOpaque(*videoUnit, true);
+OK NBL/IpintConfiguratorHelper.cpp:2129 makeUnitOpaque(subunit, traverseSubunits);
+OK NBL/NodesConfigurator.cpp:174 objectType == OffersConsts::UNIT_TYPE_APP_DATA_DETECTOR)
+OK NBL/DetectorConfigurator.cpp:782 makeUnitImmutable(*lastAdded, /* traverseSubunits */ true);
+OK NBL/DetectorConfigurator.cpp:2454 s.ParentDetector = detectorId;
+OK NBL/DetectorConfigurator.cpp:2920 AddStrippedDetectorUnit(
+OK NBL/ArchiveConfigurator.cpp:855 if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_ARCHIVES_SETUP, session))
+OK NBL/ArchiveConfigurator.cpp:924 GetBlockVolumeUnit(reqUnit, current.MainConf().vVolumes, resp, yield, loader, subUnitIt->ID, trCtx))
+OK NBL/NodeService.cpp:93 return permChecker->HasArchiveAccess(a.Id(), bl::security::ARCHIVE_ACCESS_FULL, session).first;
+OK NBL/NotifierImpl.h:208 m_checker->GetReader(ctx.client_metadata()),
+OK NBL/EventSender.cpp:362 && !CheckOnlyGlobalAccessGranted(item.required_permissions(), permChecker, session))
+OK NBL/BroadcastSearch.h:127 if (!status.ok() || get_size(*res) == 0)
+OK tests/perf/scale/dataset.go:51 snapshot := index.Snapshot{Domain: index.Domain{UID: scaleUID(0x10000000, 1), Name: "Домен замера"}}
+OK tests/perf/scale/dataset.go:69 snapshot.Nodes = append(snapshot.Nodes, index.Node{UID: nodeUID, Name: fmt.Sprintf("Сервер %04d", n+1), Allocated: true, State: state})
+OK tests/perf/scale/dataset.go:74 snapshot.Storages = append(snapshot.Storages, index.Storage{UID: storageUID, NodeUID: nodeUID, Name: fmt.Sprintf("Хранилище %04d", n+1), RetentionDays: 30, Storage: "object"})
+OK tests/perf/scale/dataset.go:78 snapshot.Volumes = append(snapshot.Volumes, index.Volume{UID: volumeUID, StorageUID: storageUID, Name: "D:"})
+OK tests/perf/scale/dataset.go:117 snapshot.Cameras = append(snapshot.Cameras, camera)
+
+Ссылки заметки
+OK R/2026-12-15-142012Z-owner-hidden-units-request.md:15-49 ## Что предлагаем
+OK R/2026-12-15-142012Z-owner-hidden-units-response.md:7-21 ## w2c (Murat Altuev), 2026-12-15, UTC
+OK cmd/configurator/main.go:213-217 // План «Большой домен», 3.5: один индекс на поколение стенда строит системный аккаунт,
+OK cmd/configurator/main.go:256-273 serverInfo := serverinfo.New(conn)
+OK internal/httpapi/system_index_test.go:36-63 // hideFrom — Visibility «скрыть uid от пользователя»: доказывает, что хук стоит на каждом чтении.
+OK internal/httpapi/units.go:97-117 err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+OK internal/httpapi/tree.go:104-114 func writeIndexProblem(w http.ResponseWriter, err error, notFoundLabel string) {
+OK internal/httpapi/patch.go:190-199 func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
+OK internal/httpapi/patch.go:280-322 // Право на запись — до захвата (план 1.1, раздел 3.4): NGP отвечает на отказ прав тем же
+OK internal/httpapi/patch.go:509-518 func (p *patchRun) readFresh(ctx context.Context, idx *index.Index, targets []string) (map[string]unitver.Record, map[string]index.FreshCamera, bool, error) {
+OK internal/index/fresh.go:118-127 cameras, notFound, unreachable, err := src.BatchGetCameras(ctx, accessPoints)
+OK internal/httpapi/units_write.go:467-479 func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/units_write.go:1080-1125 func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/units_write.go:1240-1271 func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/opstep/deletion.go:121-135 rootType := ngpTypeForDelete(entry.Kind)
+OK internal/httpapi/units_write.go:542-549 finished, err := s.runDirect(*existing, idx, nil, session)
+OK internal/httpapi/units_test.go:15-45 func TestGetUnitETagEqualsVersion(t *testing.T) {
+OK internal/httpapi/system_index_test.go:75-92 func TestSystemIndexVisibilityOnEveryHandler(t *testing.T) {
+OK internal/httpapi/patch_test.go:318-323 func TestPatchPreconditionAndValidation(t *testing.T) {
+OK internal/httpapi/patch_test.go:414-427 func TestPatchForbiddenBeforeWrite(t *testing.T) {
+OK internal/httpapi/delete_options_test.go:21-43 func TestDeleteUnitRejectsUnsupportedOptions(t *testing.T) {
+OK internal/httpapi/folder_move_test.go:19-48 func TestMoveFolderPreconditionRequired(t *testing.T) {
+OK internal/httpapi/units_write_test.go:347-359 func TestRunUnitAndKindProbe(t *testing.T) {
+OK internal/httpapi/units.go:21-47 func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler {
+OK internal/index/list.go:93-111 page := ListPage{Items: make([]ListItem, 0, limit)}
+OK internal/httpapi/tree.go:23-34 err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+OK internal/index/tree.go:29-61 func (i *Index) Children(layout, parentID, cursor string, limit int) (TreePage, error) {
+OK internal/index/tree.go:66-80 func (i *Index) Paths(layout string, ids []string) []Path {
+OK internal/index/tree.go:116-147 func (i *Index) treeRows(layout, parentID string) ([]treeRow, bool) {
+OK internal/index/tree.go:274-365 func (i *Index) treeChains(layout string, entry Entry) [][]Entry {
+OK internal/httpapi/system_index_test.go:94-153 for _, target := range []string{
+OK internal/index/list.go:68-78 func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
+OK internal/httpapi/system_index_test.go:94-110 for _, target := range []string{
+OK internal/index/visible_test.go:26-42 scoped := idx.For(func(uid string) bool { return uid != x.UID })
+OK internal/index/list.go:68-78 func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
+OK internal/index/list.go:113-137 if !hasListFilter(f) {
+OK internal/httpapi/units.go:79-86 body := map[string]any{"items": items}
+OK internal/httpapi/units_test.go:48-75 func TestListUnitsTotalOnlyWithoutFilter(t *testing.T) {
+OK internal/index/visible_test.go:26-39 scoped := idx.For(func(uid string) bool { return uid != x.UID })
+OK internal/httpapi/unitrender.go:123-158 func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, stand standRequest) map[string]any {
+OK internal/httpapi/tree.go:90-101 func treeEntryHasChildren(idx *index.Index, layout string, entry index.Entry) (bool, error) {
+OK internal/index/tree.go:100-124 // HasVisibleChild — есть ли у объекта uid видимый ребёнок в раскладке layout. Ищет до первого
+OK internal/index/tree.go:161-167 var rows []treeRow
+OK internal/httpapi/tree_test.go:90-118 func TestTreeChildrenHasChildren(t *testing.T) {
+OK internal/index/visible_test.go:53-76 for parent := range idx.byUID.all() {
+OK internal/httpapi/units_write.go:503-549 if err := requireCapability(s, entry.Kind, "delete"); err != nil {
+OK internal/httpapi/units_write.go:702-720 // heldFolder — папка поддерева, в которую невыполненный шаг работающей операции кладёт объект (К5).
+OK internal/httpapi/units_write.go:811-835 func itemProblem(item oprec.Item) error {
+OK internal/opstep/deletion.go:65-99 entry, err := s.idx.Get(item.TargetID)
+OK internal/httpapi/operations_test.go:688-712 func TestDeleteFolderHeldByPendingFoldersStep(t *testing.T) {
+OK C77/api/openapi.json:13436 "IN_USE": "Удалить или сменить нельзя: этим пользуются (409). params.usedBy — [{kind, id, name}], кто держит: объект со ссылкой x-ref onDelete: refuse, правило, которое зовёт шаг или задачу (kind: rule), задача, к которой привязан сценарий. В POST /objects/delete — код строки в failed, без params. С 0.85.0"
+OK internal/live/live.go:860-867 }
+OK internal/sse/hub.go:123-139 for _, change := range changes {
+OK internal/sse/hub.go:184-232 func (h *Hub) sendUserLocked(user string, msg Message, near []string, all bool) {
+OK internal/sse/hub.go:467-474 for i := start; i < h.historyLen; i++ {
+OK internal/sse/visible_test.go:41-79 hub.Publish("", []index.Change{
+OK internal/index/versions.go:107-129 // Без основного хранилища — archiveId: null, как в схеме поля и наборе пина (К4).
+OK internal/index/versions.go:145-169 extra := make([]any, 0, len(ordered))
+OK internal/index/snapshot.go:252-270 // ExtraArchivesProperty превращает компактные строки в объекты контракта на границе HTTP.
+OK internal/httpapi/unitrender.go:12-38 func renderUnit(entry index.Entry) map[string]any {
+OK internal/index/load_test.go:159-203 func TestCameraCardProperties(t *testing.T) {
+OK internal/index/list_test.go:328-355 func TestMemberFiltersAndRef(t *testing.T) {
+OK internal/httpapi/units_write.go:1064-1077 // проверяется до If-Match и до записи в NGP, которое пускает к группам по FEATURE_ACCESS_DEVICES_SETUP
+OK internal/httpapi/units_write.go:1102-1126 if err := requireCapability(s, entry.Kind, "move"); err != nil {
+OK internal/httpapi/units_write.go:1262-1285 descriptor, ok := s.actionDescriptor(entry.Kind, action)
+OK internal/ngp/errors.go:47-54 case codes.Unauthenticated:
+OK internal/opstep/move.go:90-110 status := ""
+OK internal/opstep/deletion.go:347-375 exists, err := s.deleteExists(ctx, conn, item, intent)
+OK internal/httpapi/patch.go:93-105 func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *UnitWriter, hub ChangePublisher, operations *OperationService) http.Handler {
+OK internal/httpapi/units_write.go:467-477 func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/units_write.go:1080-1098 func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/devlogin.go:58-67 func newStandRequest(state standreset.State) standRequest {
+OK internal/httpapi/units.go:60-86 })
+OK internal/httpapi/units_test.go:251-288 // stand.hiddenIds не попадают ни в один перечень /units, кроме ids=; total считается без фильтра
+OK C/tests/api-pages.js:181-197 test("Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается", async () => {
+OK C/api/BACKEND.md:500 - **`hiddenIds` шире старого макета:** скрытое от роли учитывается на всех перечнях `/units`, а `total` считается без фильтра; на `ids=` скрытое не отбирается. В старом макете скрывались только устройства.
+OK tests/fakengp/fixture.go:845-850 // UNVERIFIED: stand.hiddenIds — служебное поле набора, аналога в NGP нет.
+OK tests/fakengp/domain.go:64-74 for i := range s.store.Cameras {
+OK tests/fakengp/domain.go:168-188 accessPoint := locator.GetAccessPoint()
+OK tests/fakengp/config.go:221-235 found := idx.byVideoAP[accessPoint]
+OK internal/index/load.go:203-217 cameras, err := src.ListCameras(ctx, 1000)
+OK internal/index/build.go:425-447 for _, stream := range camera.Streams {
+OK internal/index/build.go:500-522 for _, detector := range snapshot.Detectors {
+OK internal/index/load_test.go:78-101 func TestLoadSkipsHiddenCameras(t *testing.T) {
+OK internal/httpapi/indexsource_test.go:51-70 func TestIndexRebuiltAfterResetOnOtherInstance(t *testing.T) {
+OK internal/httpapi/indexsource_test.go:86-96 if got := items(doReq(handlerB, http.MethodGet, target, "")); len(got) != 1 {
+OK internal/config/config.go:217-231 if d := cfg.DevLogin; d.Enabled {
+OK cmd/configurator/main.go:213-217 // План «Большой домен», 3.5: один индекс на поколение стенда строит системный аккаунт,
+OK cmd/configurator/main.go:258-269 liveIndex := live.New(live.Options{
+OK internal/httpapi/indexsource.go:25-46 // Visibility даёт фильтр видимости пользователя для общего индекса (план «Большой домен», 3.5).
+OK internal/httpapi/indexsource.go:113-150 // Index возвращает общий индекс поколения стенда, суженный фильтром видимости сеанса.
+OK internal/index/visible.go:13-20 func (i *Index) For(visible Visible) *Index {
+OK internal/index/visible.go:35-38 // sees — видна ли запись через фильтр индекса.
+OK internal/httpapi/access.go:27-56 return map[string]http.Handler{
+OK internal/httpapi/access.go:123-133 func accessIndex(ctx context.Context, source IndexSource, system Sessions, session ngp.Session) (*index.Index, error) {
+OK internal/access/service.go:74-106 // Snapshot — снимок getAccess: версия, роли без objectAccess и пустой перечень каталогов.
+OK internal/access/model.go:89-130 func (s *Service) readModel(ctx context.Context, idx *index.Index) (*securityModel, error) {
+OK internal/access/model.go:141-158 func (s *Service) readRoleRights(ctx context.Context, roles []ngp.Role, requests map[string]ngp.ObjectIDs, m *securityModel) error {
+OK internal/ngp/security.go:90-113 func (c *Conn) GlobalPermissions(ctx context.Context, roleIDs []string) (map[string]GlobalPermissions, error) {
+OK internal/ngp/security.go:138-150 func (c *Conn) ObjectPermissions(ctx context.Context, node, roleID string, ids ObjectIDs) (ObjectsPermissions, []string, error) {
+OK docs/dev-notes/ngp-ответы-3.2.md:28-48 ## 1. Н-135. Карта записи
+OK docs/dev-notes/ngp-ответы-стенд-права-удаление.md:55-74 ## 2. Н-П2. Чтение и запись права к несуществующей точке
+OK docs/dev-notes/контракт-3.2-права.md:193-204 ## 3. Чтение и прочие операции
+OK NBL/SecurityService.cpp:4008-4031 void ListUserGlobalPermissionsHandler(
+OK internal/ngp/permissions.go:17-43 // UserGlobalPermissions читает глобальные права активных ролей текущего сеанса.
+OK internal/ngp/permissions.go:49-88 // SetupRights читает права настройки устройств и архивов сеанса одним ListUserGlobalPermissions —
+OK internal/ngp/cameras.go:167-181 func convertCamera(item *domainpb.Camera) Camera {
+OK internal/index/load.go:358-394 // snapshotCamera переводит камеру ListCameras или BatchGetCameras в камеру снимка.
+OK internal/index/fresh.go:118-132 cameras, notFound, unreachable, err := src.BatchGetCameras(ctx, accessPoints)
+OK internal/httpapi/patch.go:280-322 // Право на запись — до захвата (план 1.1, раздел 3.4): NGP отвечает на отказ прав тем же
+OK internal/httpapi/indexsource.go:135-142 if s.visibility == nil {
+OK internal/httpapi/misswait.go:86-100 // AwaitIndex — indexAwaiter: ожидание по кэшу (index.Cache.Await), без построения.
+OK internal/httpapi/server.go:99-119 func NewVisibleHub(stream sse.Options, sessions Sessions, visibility Visibility) *sse.Hub {
+OK internal/sse/hub.go:346-369 user, err := h.options.UserOf(r)
+OK internal/access/apply_events.go:12-38 func (s *Service) Poll(ctx context.Context) error {
+OK internal/access/apply.go:344-347 func publishApplyVersion(publisher ApplyPublisher, version string) {
+OK docs/dev-notes/ngp-ответы-бд-2.md:81-129 ## 2. Н-41. Видимость и отпечаток прав
+OK internal/httpapi/system_index_test.go:36-63 // hideFrom — Visibility «скрыть uid от пользователя»: доказывает, что хук стоит на каждом чтении.
+OK NBL/AuthMetadataProcessor.cpp:118-129 if (isAuthExempt(path))
+OK NBL/AuthMetadataProcessor.cpp:132-202 grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std::string& domainName)
+OK NBL/DomainService.cpp:167-181 void ListCamerasHandler(
+OK NBL/NodeService.cpp:893-931 const auto& session = m_permissions->GetReader(ctx.client_metadata());
+OK NBL/NodeService.cpp:2132-2152 void fillCamera(const NComponents::Camera& in,
+OK NBL/DomainService.cpp:301-318 void BatchGetCamerasHandler(
+OK NBL/NodeService.cpp:1481-1521 {
+OK internal/ngp/cameras.go:250-285 // в notFound, камера выпавшего узла — в unreachable; это не ошибка RPC.
+OK NBL/ConfigurationService.cpp:581-619 PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+OK NBL/ConfigurationService.cpp:1751-1806 void ListUnitsHandler(const bl::config::ListUnitsRequest& req,
+OK NBL/ConfigurationService.cpp:1913-1946 PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+OK NBL/ConfigurationService.cpp:1968-2008 void ListUnitsByAccessPointsHandler(const bl::config::ListUnitsByAccessPointsRequest& req, bl::config::ListUnitsResponse& resp, NGrpcHelpers::RpcContext const& ctx)
+OK NBL/IpintConfigurator.cpp:155-178 bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const
+OK NBL/IpintConfigurator.cpp:302-324 bl::config::UnitDescriptor* deviceUnit = resp.add_units();
+OK NBL/IpintListUnit.cpp:601-618 videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+OK NBL/IpintConfiguratorHelper.cpp:2116-2130 void makeUnitOpaque(::axxonsoft::bl::config::UnitDescriptor& unit, bool const traverseSubunits)
+OK NBL/IpintConfiguratorHelper.cpp:3320-3337 PTopologyProvider const& provider,
+OK NBL/IpintConfiguratorHelper.cpp:3493-3522 bool canModifyDevice(Settings const& settings,
+OK NBL/NodesConfigurator.cpp:150-195 // Node children
+OK NBL/IpintConfigurator.cpp:2450-2496 bl::config::UnitDescriptor* AddStrippedDeviceUnit(const RequestedUnit& reqUnit,
+OK NBL/DetectorConfigurator.cpp:699-744 virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+OK NBL/DetectorConfigurator.cpp:746-782 virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+OK NBL/DetectorConfigurator.cpp:813-847 bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+OK NBL/DetectorConfigurator.cpp:1063-1080 addDetectorOperations(detectorUnit, trCtx);
+OK NBL/DetectorConfigurator.cpp:2892-2927 void ListAppDataDetectors(DECLARE_LOGGER_ARG,
+OK NBL/DetectorConfigurator.cpp:3091-3117 bl::config::UnitDescriptor* AddStrippedDetectorUnit(DECLARE_LOGGER_ARG,
+OK NBL/IpintConfiguratorHelper.cpp:3339-3348 bool canAccessCameraComponent(
+OK NBL/IpintConfiguratorHelper.cpp:3525-3537 bool canModifyDetectors(PSessionReader const& session, PPermissionChecker const& checker)
+OK NBL/DomainNotificationService.cpp:364-391 class DomainNotifierImpl final :
+OK NBL/NotifierImpl.h:192-221 void runPullEventsWriter(
+OK NBL/EventPermissions.h:17-42 boost::optional<::axxonsoft::bl::security::EventPermissions> doBuildPermissions(::axxonsoft::bl::events::DetectorEvent const& t);
+OK NBL/EventSender.cpp:329-375 FEventsFilter Get() const override
+OK NBL/PermissionsChecker.cpp:1755-1762 bool CheckOnlyGlobalAccessGranted(const bl::security::EventPermissions& requiredPermissions,
+OK docs/dev-notes/ngp-ответы-0.3.md:146-160 ## 4. Н-30. Токен и подписка
+OK P/security/ObjectsPermissions.proto:32-42 enum ECameraAccess
+OK ../ngp.axxon/CIS/SecurityManagerCommon/src/JWT.cpp:466-489 if (j.isMember(CLAIM_RLS))
+OK ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:132-136 RolesRange GetActiveRoles() const override
+OK NBL/PermissionsChecker.cpp:72-110 }
+OK NBL/PermissionsChecker.cpp:190-216 bl::security::GroupPermissions calcGroupPermissions(
+OK NBL/PermissionsChecker.cpp:628-724 PermisionCheckerResult<TEnum> result {false, false, static_cast<TEnum>(0)};
+OK NBL/PermissionsChecker.cpp:1500-1539 template<typename TEnum>
+OK NBL/PermissionsChecker.cpp:554-573 void Init(PConfigSnapshot cs)
+OK P/security/ObjectsPermissions.proto:7-29 message ObjectsPermissions
+OK P/security/GroupsPermissions.proto:8-27 message GroupPermissions
+OK P/security/GlobalPermissions.proto:10-39 message GlobalPermissions
+OK P/security/GlobalPermissions.proto:53-61 enum EFeatureAccess
+OK NBL/IpintConfiguratorHelper.cpp:3339-3348 bool canAccessCameraComponent(
+OK NBL/IpintConfiguratorHelper.cpp:3509-3537 bool canModifyCameraComponent(std::string const& componentAP,
+OK NBL/DetectorConfigurator.cpp:2434-2461 else if (parentId.UnitPath.empty()
+OK NBL/IpintListUnit.cpp:609-618 BOOST_SCOPE_EXIT_ALL(&)
+OK NBL/IpintListUnit.cpp:732-757 // Embedded detectors
+OK P/security/ObjectsPermissions.proto:18-19 // maps objects id's to archive permissions
+OK P/security/ObjectsPermissions.proto:66-71 enum EArchiveAccess
+OK NBL/PermissionsChecker.cpp:833-862 virtual PermisionCheckerResult<bl::security::EArchiveAccess> HasArchiveAccess(const std::string& accessPoint, bl::security::EArchiveAccess level,
+OK NBL/NodeService.cpp:65-95 bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session,
+OK NBL/NodeService.cpp:1038-1054 const auto& topology = m_provider->Get();
+OK NBL/NodeService.cpp:1540-1556 for (const auto& item : req.items())
+OK NBL/IpintListUnit.cpp:1828-1849 const std::string accessPoint = composeMultimediaStorageAP(NCorbaHelpers::CObjectName::FromString(reqUnit.id), s.displayId);
+OK NBL/ArchiveConfigurator.cpp:849-883 virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+OK NBL/ArchiveConfigurator.cpp:916-951 auto const& archiveAP = composeStorageAP(serviceName);
+OK NBL/ArchiveConfigurator.cpp:954-980 storageUnit->set_display_name(current.DisplayName());
+OK internal/index/load.go:150-168 storageNodes := make(map[string]string)
+OK internal/index/build.go:235-264 for _, volume := range snapshot.Volumes {
+OK internal/index/build.go:425-447 for _, stream := range camera.Streams {
+OK internal/index/build.go:500-524 for _, detector := range snapshot.Detectors {
+OK internal/opstep/detector.go:113-126 // pairedCreated доводит пару пересечения линии (трекер и поддетектор spec.SubDetector) и отдаёт итог шага
+OK internal/opstep/detector.go:136-154 // ensureSubDetector заводит под трекером поддетектор spec.SubDetector, если его там нет. Стенд П-С-137:
+OK internal/opstep/detector.go:182-195 func hasSubDetector(ctx context.Context, conn *ngp.Conn, tracker, detector string) (bool, error) {
+OK internal/kinds/data/kinds.json:3717-3752 "kind": "stream",
+OK NBL/IpintConfiguratorHelper.cpp:3339-3348 bool canAccessCameraComponent(
+OK tests/fakengp/domain.go:64-74 for i := range s.store.Cameras {
+OK tests/fakengp/domain.go:168-188 accessPoint := locator.GetAccessPoint()
+OK NBL/NodeService.cpp:901-911 for (const auto& iterator : allItems | boost::adaptors::filtered(NComponents::StrictLocal {}))
+OK NBL/NodeService.cpp:1488-1503 DeviceMap_t devices;
+OK internal/index/list.go:68-78 func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
+OK internal/index/list.go:93-125 page := ListPage{Items: make([]ListItem, 0, limit)}
+OK internal/index/list.go:134-163 func hasListFilter(f Filter) bool {
+OK internal/index/parts.go:49-74 part := m.parts[partOf(key)]
+OK internal/index/links.go:147-157 // detectorsOf — детекторы камеры по имени.
+OK internal/index/tree.go:29-58 func (i *Index) Children(layout, parentID, cursor string, limit int) (TreePage, error) {
+OK internal/index/tree.go:100-199 // HasVisibleChild — есть ли у объекта uid видимый ребёнок в раскладке layout. Ищет до первого
+OK internal/index/tree.go:203-249 func (i *Index) domainRows(layout string, domain Entry) []treeRow {
+OK internal/httpapi/unitrender.go:141-158 // unitHasChildren — Unit.hasChildren: видимый ребёнок хоть в одной объявленной раскладке
+OK internal/httpapi/tree.go:90-101 func treeEntryHasChildren(idx *index.Index, layout string, entry index.Entry) (bool, error) {
+OK internal/index/summary.go:24-65 // Summary — итог связи камер домена за один круг наблюдения.
+OK internal/index/visible.go:10-20 // For возвращает индекс, чтения которого видят только записи, разрешённые visible.
+OK internal/httpapi/unitrender.go:123-137 func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, stand standRequest) map[string]any {
+OK tests/perf/scale/main.go:43-62 func main() {
+OK tests/perf/scale/dataset.go:47-84 func generateDataset(cameras, nodes int) ([]byte, index.Snapshot) {
+OK tests/perf/scale/dataset.go:99-123 doc.Units = append(doc.Units, fixtureUnit{UID: cameraUID, Kind: "camera", DomainID: snapshot.Domain.UID, Name: fmt.Sprintf("Камера %06d", n+1), Folders: []string{folders[n%len(folders)]}, Properties: props, Status: fixtureStatus{Link: link}})
+OK docs/dev-notes/ngp-ответы-большой-домен.md:117-137 ## 4. Н-39.4. Сообщение потока `ListCameras` и размер полной камеры
+OK docs/dev-notes/ngp-ответы-большой-домен.md:148-165 ## 5. Сводная таблица RPC
+OK internal/ngp/cameras.go:88-132 func (c *Conn) listCameras(ctx context.Context, pageSize int32, groups []string) ([]Camera, error) {
+OK R/2026-12-15-142012Z-owner-hidden-units-request.md:24-25 | `total` | только видимые. Посчитать дорого — поля `total` нет: оно необязательное |
+OK internal/index/list.go:113-124 if !hasListFilter(f) {
+OK internal/index/tree.go:100-124 // HasVisibleChild — есть ли у объекта uid видимый ребёнок в раскладке layout. Ищет до первого
+OK internal/access/ngpmap.go:80-100
+OK internal/httpapi/access.go:35-37 "getAccess": accessHTTP(service, sessions, system, source, true, func(ctx context.Context, session ngp.Session, idx *index.Index, r *http.Request) (any, error) {
+OK internal/access/model.go:270-300 out.Global.UR = reverseLevel(permissions.UserRightsSetupAccess, urLevels)
+OK internal/httpapi/reference.go:18-52 func getReference(service *access.Service, syncRules func(context.Context) error) http.Handler {
+OK internal/caps/reference.go:11-12 //go:embed reference.json
+OK internal/caps/reference.json:181-317 "levels": {
+OK internal/access/ngpmap.go:81-107 var (
+OK internal/kinds/data/kinds.json:915-931 "access": {
+OK internal/kinds/data/kinds.json:3738-3752 "access": {
+OK internal/kinds/data/kinds.json:4485-4496 "access": {
+OK internal/kinds/data/kinds.json:5195-5206 "access": {
+OK C/api/fixtures/demo.json:5584-5620 "access": {
+OK C/api/fixtures/demo.json:83223-83373 "levels": {
+OK C/api/openapi.json:20763-20795 "AccessClass": {
+OK internal/access/ngpmap.go:86-89 cameraLevels   = map[string]ngp.CameraAccess{
+OK P/security/ObjectsPermissions.proto:32-42 enum ECameraAccess
+OK NBL/PermissionsChecker.cpp:672-724 virtual std::pair<bool, bl::security::ECameraAccess> HasCameraAccess(
+OK internal/access/ngpmap.go:90 micLevels     = map[string]ngp.MicrophoneAccess{"FORBID": ngp.MicrophoneForbid, "MON": ngp.MicrophoneMonitoring, "FULL": ngp.MicrophoneFull}
+OK P/security/ObjectsPermissions.proto:44-50 enum EMicrophoneAccess
+OK internal/access/model.go:306-318 func addDerivedKindLevels(levels map[string]string) {
+OK P/security/ObjectsPermissions.proto:7-29 message ObjectsPermissions
+OK internal/access/model.go:306-318 func addDerivedKindLevels(levels map[string]string) {
+OK P/security/ObjectsPermissions.proto:7-29 message ObjectsPermissions
+OK internal/access/model.go:306-318 func addDerivedKindLevels(levels map[string]string) {
+OK internal/index/build.go:527-550 for _, source := range snapshot.TextSources {
+OK internal/kinds/data/kinds.json:5187-5206 "parents": [
+OK internal/access/ngpmap.go:92 acfaLevels    = map[string]ngp.AcfaAccess{"FORBID": ngp.AcfaForbid, "VIEW": ngp.AcfaView, "MANAGE": ngp.AcfaManage, "CONF": ngp.AcfaConfigure}
+OK P/security/ObjectsPermissions.proto:74-90 enum EAcfaAccess
+OK internal/access/ngpmap.go:91 archiveLevels = map[string]ngp.ArchiveAccess{"FORBID": ngp.ArchiveForbid, "FULL": ngp.ArchiveFull}
+OK P/security/ObjectsPermissions.proto:66-71 enum EArchiveAccess
+OK NBL/NodeService.cpp:65-95 bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session,
+OK internal/access/ngpmap.go:93 vwLevels      = map[string]ngp.VideowallAccess{"FORBID": ngp.VideowallForbid, "FULL": ngp.VideowallFull}
+OK P/security/ObjectsPermissions.proto:92-97 enum EVideowallAccess
+OK C/api/openapi.json:11106-11112 "additionalProperties": {
+OK internal/access/ngpmap.go:94 pluginLevels  = map[string]ngp.PluginAccess{"FORBID": ngp.PluginForbid, "READ": ngp.PluginRead, "WRITE": ngp.PluginWrite}
+OK P/security/ObjectsPermissions.proto:99-113 // Possible access to Plugin.
+OK internal/access/ngpmap.go:95 macroLevels   = map[string]ngp.MacrosAccess{"FORBID": ngp.MacrosForbid, "FULL": ngp.MacrosFull}
+OK P/security/ObjectsPermissions.proto:115-120 enum EMacrosAccess
+OK C/api/openapi.json:11106-11112 "additionalProperties": {
+OK internal/access/ngpmap.go:82-83 mapLevels      = map[string]ngp.MapAccess{"FORBID": ngp.MapForbid, "VIEW": ngp.MapView, "SCALE": ngp.MapScale, "FULL": ngp.MapFull}
+OK internal/access/model.go:270-272 out.Global.UR = reverseLevel(permissions.UserRightsSetupAccess, urLevels)
+OK P/security/GlobalPermissions.proto:43-51 enum EMapAccess
+OK P/security/GlobalPermissions.proto:96-103 enum EAlertAccess
+OK internal/access/ngpmap.go:84-85 bookmarkLevels = map[string]ngp.BookmarkAccess{"NO": ngp.BookmarkNo, "CREATE": ngp.BookmarkCreate, "PROTECT": ngp.BookmarkProtect, "EDIT": ngp.BookmarkEdit}
+OK internal/access/model.go:270-273 out.Global.UR = reverseLevel(permissions.UserRightsSetupAccess, urLevels)
+OK P/security/GlobalPermissions.proto:112-129 enum EBookmarkAccess
+OK NBL/BookmarkService.cpp:2417-2448 private:
+OK C/api/fixtures/demo.json:5584-5620 "access": {
+OK P/security/ObjectsPermissions.proto:52-64 enum ETelemetryPriority
+OK NBL/PermissionsChecker.cpp:1394-1401 virtual PermisionCheckerResult<bl::security::ETelemetryPriority> HasPTZAccess(const std::string& accessPoint,
+OK C/api/openapi.json:20763-20784 "AccessClass": {
+OK C/api/fixtures/demo.json:5093-5119 "kind": "volume",
+OK C/api/fixtures/demo.json:16553-16585 "kind": "det",
+OK C/api/fixtures/demo.json:29926-29955 "kind": "subdet",
+OK C/api/fixtures/demo.json:33772-33786 "access": {
+OK internal/access/ngpmap.go:98-107 // level переводит уровень справочника; пустое значение — «не задано» (UNSPECIFIED).
+OK NBL/PermissionsChecker.cpp:645-724 auto objectAccessGetter = [&](const std::string& ap)
+OK NBL/PermissionsChecker.cpp:1515-1539 boost::optional<std::string const&> maybeAccessPoint = accessPoint;
+OK cmd/configurator/main.go:213-217 // План «Большой домен», 3.5: один индекс на поколение стенда строит системный аккаунт,
+OK cmd/configurator/main.go:264-269 deps.IndexSource = httpapi.NewSystemIndexSource(cache, serverInfo, versions, liveIndex,
+OK internal/httpapi/indexsource.go:25-46 // Visibility даёт фильтр видимости пользователя для общего индекса (план «Большой домен», 3.5).
+OK internal/index/build.go:235-263 for _, volume := range snapshot.Volumes {
+OK internal/index/build.go:425-447 for _, stream := range camera.Streams {
+OK internal/index/build.go:450-479 camerasByDevice := make(map[string][]Camera, len(snapshot.Devices))
+OK internal/index/build.go:500-524 for _, detector := range snapshot.Detectors {
+OK NBL/NodeService.cpp:65-95 bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionReader const& session,
+OK internal/httpapi/units.go:97-117 err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+OK internal/httpapi/units.go:163-182 // refreshUnitIndex перечитывает домен потоковыми RPC, когда индекс не знает uid: созданный объект
+OK internal/httpapi/indexsource.go:153-157 // Update подставляет итог записи пользователя в общий индекс (план 1.1, раздел 3.1): писатель не ждёт
+OK internal/httpapi/patch.go:190-199 func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
+OK internal/httpapi/patch.go:865-899 func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher ChangePublisher, session ngp.Session,
+OK internal/httpapi/misswait.go:75-100 // absent — uids, которых нет в индексе (без фильтра видимости); пустые строки пропускаются.
+OK internal/httpapi/units_write.go:467-479 func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/units_write.go:509-528 children, err := childrenByParent(idx)
+OK internal/httpapi/units_write.go:762-775 func childrenByParent(idx *index.Index) (map[string][]string, error) {
+OK internal/httpapi/units_write.go:1080-1126 func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/units_write.go:1240-1269 func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (any, int, error) {
+OK internal/httpapi/operation_stepper.go:295-325 func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, op oprec.Op) error {
+OK internal/opstep/deletion.go:121-146 rootType := ngpTypeForDelete(entry.Kind)
+OK internal/ngp/errors.go:47-54 case codes.Unauthenticated:
+OK internal/index/list.go:68-137 func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
+OK internal/index/list.go:276-316 func (i *Index) matchListEntry(entry Entry, f Filter) (string, bool) {
+OK internal/index/list.go:369-375 func withoutDetector(detectors []*Entry, code string) bool {
+OK internal/index/tree.go:29-80 func (i *Index) Children(layout, parentID, cursor string, limit int) (TreePage, error) {
+OK internal/index/tree.go:100-147 // HasVisibleChild — есть ли у объекта uid видимый ребёнок в раскладке layout. Ищет до первого
+OK internal/index/tree.go:203-249 func (i *Index) domainRows(layout string, domain Entry) []treeRow {
+OK internal/index/tree.go:274-365 func (i *Index) treeChains(layout string, entry Entry) [][]Entry {
+OK internal/httpapi/tree.go:90-101 func treeEntryHasChildren(idx *index.Index, layout string, entry index.Entry) (bool, error) {
+OK internal/httpapi/unitrender.go:123-158 func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, stand standRequest) map[string]any {
+OK NBL/BroadcastSearch.h:124-154 void onResponse(const std::string& node, PResponsePacket res, grpc::Status const& status)
+OK internal/index/list.go:166-184 func (i *Index) memberCandidates(f Filter) []listCandidate {
+OK internal/index/links.go:224-239 // B5: ссылки 0.1 — сервер размещения и хранилища камеры.
+OK internal/httpapi/units_write.go:503-549 if err := requireCapability(s, entry.Kind, "delete"); err != nil {
+OK internal/httpapi/units_write.go:811-835 func itemProblem(item oprec.Item) error {
+OK internal/httpapi/patch.go:216-227 lookup := indexLookup{idx: idx, missing: new([]string)}
+OK internal/opstep/deletion.go:65-99 entry, err := s.idx.Get(item.TargetID)
+OK C77/api/openapi.json:13436 "IN_USE": "Удалить или сменить нельзя: этим пользуются (409). params.usedBy — [{kind, id, name}], кто держит: объект со ссылкой x-ref onDelete: refuse, правило, которое зовёт шаг или задачу (kind: rule), задача, к которой привязан сценарий. В POST /objects/delete — код строки в failed, без params. С 0.85.0"
+OK internal/httpapi/server.go:99-119 func NewVisibleHub(stream sse.Options, sessions Sessions, visibility Visibility) *sse.Hub {
+OK internal/sse/hub.go:123-139 for _, change := range changes {
+OK internal/sse/hub.go:184-232 func (h *Hub) sendUserLocked(user string, msg Message, near []string, all bool) {
+OK internal/sse/hub.go:338-369 func (h *Hub) Handler() http.Handler {
+OK internal/sse/hub.go:444-474 func (h *Hub) replayLocked(client *streamClient, lastID string) {
+OK internal/access/apply_events.go:12-38 func (s *Service) Poll(ctx context.Context) error {
+OK internal/httpapi/unitrender.go:12-38 func renderUnit(entry index.Entry) map[string]any {
+OK internal/httpapi/patch.go:216-227 lookup := indexLookup{idx: idx, missing: new([]string)}
+OK internal/httpapi/patch.go:1122-1144 // indexLookup — ссылки x-ref правки по индексу. missing != nil — сюда пишутся uid, которых нет в индексе.
+OK internal/caps/reference.json:181-317 "levels": {
+OK internal/access/ngpmap.go:81-107 var (
+OK C/api/openapi.json:20763-20795 "AccessClass": {
+
+Проверки вида, объёма и отсутствия реализации
+Уровни справочника: 15 списков, 11 классов умолчаний, 13 с FORBID
+FORBID: cam, mic, spk, sens, relay, pos, acfa, arch, vw, plug, macro, map, alert
+Масштаб: 250000 камер, 2500 узлов, 250 папок, 782751 записей
+Камер на узел: 100, камер на папку: 1000
+OK справочник и пин различаются по cam, tel, ur
+OK камера и поток cam, архив arch, источник событий pos
+OK у det, subdet, volume в demo нет access
+OK subdet отсутствует в каталоге бакенда
+OK количества справочника
+OK размер умолчания синтетического индекса
+OK IN_USE / usedBy отсутствуют в Go-коде и тестах
+OK в коде индекса нет отдельной проекции subdet
+OK в proto конфигурации, домена, прав и правил нет отдельного RPC обратных зависимостей
+OK в заметке есть все ответы Н-240…Н-245
+OK в таблице Н-240 восемь строк запроса
+
+Опор: 81, ссылок: 323, проверок: 11, расхождений: 0
