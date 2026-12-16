@@ -121,7 +121,7 @@ def render(defined: list, live: dict, node: str, ca: str, sv: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--supervisor", default=os.environ.get("STAND_SUPERVISOR", DEFAULT_SV))
-    ap.add_argument("--node", help="узел для бакенда; по умолчанию — первый живой по имени")
+    ap.add_argument("--node", default=os.environ.get("STAND_NODE"), help="узел для бакенда; по умолчанию — Node2, иначе первый живой")
     ap.add_argument("--ca", default=DEFAULT_CA)
     ap.add_argument("--stdout", action="store_true")
     args = ap.parse_args(argv)
@@ -139,7 +139,7 @@ def main(argv=None) -> int:
     if not defined:
         print("У супервизора нет узлов NGP (GET /v1/tasks/ngp пуст).", file=sys.stderr)
         return 1
-    node = args.node or next((n for n in defined if live.get(n, {}).get("passing")), None)
+    node = args.node or ("Node2" if live.get("Node2", {}).get("passing") else next((n for n in defined if live.get(n, {}).get("passing")), None))
     if node is None:
         print("Ни один узел не passing: запустите узлы (раздел 4.2 документа команд).", file=sys.stderr)
         return 1
