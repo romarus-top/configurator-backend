@@ -8,8 +8,7 @@
     входа нет, по 401 консоль показывает уведомление (../consolem/webui/src/core/place/place.ts:11);
   * ставит страницам заголовок CSP с connect-src 'self' (../consolem/webui/INSTALL.md:73-81);
   * проксирует /backend/* на бакенд, срезая префикс /backend (поток SSE идёт без буферизации).
---old — старая консоль до дня переключения: файлы дерева ../consolem, в index.html вставляется
-<meta name="consolem-api" content="backend">. consolem не меняется. Один Origin со страницей: CORS не нужен.
+Один Origin со страницей: CORS не нужен.
 """
 import argparse
 import http.client
@@ -22,7 +21,6 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-META = '<meta name="consolem-api" content="backend">'
 # Настройка места для показа: API — /backend от страницы, входа нет (стенд).
 PLACE = {"api": "backend", "login": None}
 # CSP консоли (../consolem/webui/INSTALL.md:20, :73-81): код — только со своего адреса, API — только свой Origin.
@@ -37,8 +35,8 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
-def make_handler(root: Path, backend: tuple[str, int], old: bool = False):
-    """root — папка сборки React (или дерево consolem при old=True)."""
+def make_handler(root: Path, backend: tuple[str, int]):
+    """root — папка сборки React."""
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -49,7 +47,7 @@ def make_handler(root: Path, backend: tuple[str, int], old: bool = False):
             path = urllib.parse.urlsplit(self.path).path
             if path == "/backend" or path.startswith("/backend/"):
                 self.proxy()
-            elif not old and path == "/config.json" and self.command in ("GET", "HEAD"):
+            elif path == "/config.json" and self.command in ("GET", "HEAD"):
                 self.reply("application/json; charset=utf-8", (json.dumps(PLACE) + "\n").encode("utf-8"))
             elif self.command in ("GET", "HEAD"):
                 self.static(path)
@@ -67,10 +65,6 @@ def make_handler(root: Path, backend: tuple[str, int], old: bool = False):
                 self.send_error(404)
                 return
             data = file.read_bytes()
-            if old and file.name == "index.html" and file.parent == root:
-                text = data.decode("utf-8")
-                text = text.replace("<head>", "<head>\n" + META, 1)
-                data = text.encode("utf-8")
             ctype = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
             if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
                 ctype += "; charset=utf-8"
@@ -81,7 +75,7 @@ def make_handler(root: Path, backend: tuple[str, int], old: bool = False):
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
-            if not old and ctype.startswith("text/html"):
+            if ctype.startswith("text/html"):
                 self.send_header("Content-Security-Policy", CSP)
             self.end_headers()
             if self.command != "HEAD":
@@ -151,23 +145,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--backend", default="127.0.0.1:18080", help="адрес бакенда (по умолчанию чередователь стенда)")
-    ap.add_argument("--old", action="store_true",
-                    help="старая консоль: файлы дерева --consolem и метка consolem-api (до дня переключения)")
-    ap.add_argument("--consolem", default=str(REPO.parent / "consolem"), help="дерево consolem для --old")
     ap.add_argument("--build", help="папка сборки React (по умолчанию .run/webui/<пин из api/PIN>)")
     a = ap.parse_args()
-    if a.old:
-        root = Path(a.consolem).resolve()
-        if not (root / "index.html").is_file():
-            sys.exit("нет %s/index.html: укажите --consolem" % root)
-    else:
-        root = Path(a.build).resolve() if a.build else default_build()
-        if not (root / "index.html").is_file():
-            sys.exit("нет сборки консоли %s: соберите её командой make webui-build" % root)
+    root = Path(a.build).resolve() if a.build else default_build()
+    if not (root / "index.html").is_file():
+        sys.exit("нет сборки консоли %s: соберите её командой make webui-build" % root)
     host, _, port = a.backend.rpartition(":")
-    srv = Server(("127.0.0.1", a.port), make_handler(root, (host, int(port)), old=a.old))
-    print("WebUI%s: http://127.0.0.1:%d  (%s; API → %s)" % (" (старая)" if a.old else "", a.port, root, a.backend),
-          flush=True)
+    srv = Server(("127.0.0.1", a.port), make_handler(root, (host, int(port))))
+    print("WebUI: http://127.0.0.1:%d  (%s; API → %s)" % (a.port, root, a.backend), flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

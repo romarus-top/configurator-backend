@@ -90,7 +90,7 @@ done
 # WEBUI=0 — только стенд (так запускают accept.sh и scenarios.sh).
 WEBUI=${WEBUI:-1}
 WEBUI_PORT=${WEBUI_PORT:-8000}
-# WEBUI_ARGS — доп. аргументы сервера WebUI, например --old (старая консоль до дня переключения).
+# WEBUI_ARGS — доп. аргументы сервера WebUI (scripts/webui-proxy.py --help).
 WEBUI_ARGS=${WEBUI_ARGS:-}
 if [[ "$WEBUI" == 1 ]] && port_is_open "$WEBUI_PORT"; then
   echo "Порт $WEBUI_PORT занят: остановите процесс на нём или задайте WEBUI_PORT." >&2
@@ -98,8 +98,8 @@ if [[ "$WEBUI" == 1 ]] && port_is_open "$WEBUI_PORT"; then
 fi
 # React-консоль — сборка пина в .run/webui/<пин> (scripts/webui-build.sh). Нет её — стоп до запуска стенда.
 webui_pin=$(sed -n 's/^commit=//p' api/PIN)
-if [[ "$WEBUI" == 1 && " $WEBUI_ARGS " != *" --old "* && ! -f ".run/webui/$webui_pin/index.html" ]]; then
-  echo "Нет сборки консоли .run/webui/$webui_pin: выполните make webui-build (или WEBUI=0, WEBUI_ARGS=--old)." >&2
+if [[ "$WEBUI" == 1 && ! -f ".run/webui/$webui_pin/index.html" ]]; then
+  echo "Нет сборки консоли .run/webui/$webui_pin: выполните make webui-build (или WEBUI=0)." >&2
   exit 2
 fi
 

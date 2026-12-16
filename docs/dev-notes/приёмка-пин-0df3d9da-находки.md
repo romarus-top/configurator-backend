@@ -144,6 +144,13 @@ $ python3 docs/dev-notes/работа/accept_eval_all.py tests/acceptance/report
 * Повторный `make accept` прототипа 4 после правки сценария (`reports/4-20261216T155015Z.txt`, `4-volume2-bulk-20261216T155018Z.txt`, `4-volume2-storage-20261216T155020Z.txt`): «Прототип 4 принят», сценарии зелёные, обе строки К2 — PASS. `accept_eval_all.py` по отчёту — 0 из 15.
 * `check_manifest.py` — 161 из 161; `unittest` — 100, OK; `check_config.py` — 0 ошибок.
 
+## 5г. Р3: Т8 — консоль React без `--old` (2026-12-16)
+
+* **Удалено.** Режим `--old` у прокси показа `scripts/webui-proxy.py` (метка `consolem-api`, дерево `../consolem`) и у дымовой проверки `tests/smoke/webui_smoke.py`; файлы `tests/smoke/webui_smoke_old.py`, `tests/smoke/test_webui_smoke_old.py`; тест метки в `tests/acceptance/test_webui_proxy.py`; упоминания в `Makefile`, `scripts/run2.sh`, `CLAUDE.md`, `tests/demo/README.md`. Раздача сборки React, `/config.json`, CSP и `/backend` остались. `git grep -n -- '--old'` вне `docs/`, `notes/`, `api/requests/`, `prompts/` пуст.
+* **Шаг К-9 дымовой проверки.** С consolem `09149fb4` поля карточки открыты сразу: правка без «Изменить» попадает в план, у блока появляется «В плане» (`../consolem/webui/e2e/react/camera.spec.ts:6-21`). Прежний шаг искал «Изменить» и «Добавить в план» и падал. Шаг переписан под новый порядок.
+* **Проверка.** `make webui-build` на дереве `0df3d9da` — 142 файла, хеши совпали. `make smoke` на стенде с поддельным NGP — `SMOKE pass` (карточки, К-9, LIVE, MOVE, TIMELINE, EXPORT, ADD). Тесты прокладки — 7, OK; тесты разбора дымовой проверки — OK.
+* **РВ-6, вкладка архива.** У камеры вкладка «Архив» видна, но в ней только раздел «Хранилища и запись»: шкалы, дней с записью и забора нет. Консоль прячет группу «Архив камеры», объявленную не целиком, — как и ждали по варианту (а).
+
 ## 6. Источники и ревизии
 
 | Репозиторий | Ветка | Коммит |

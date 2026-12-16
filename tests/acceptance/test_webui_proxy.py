@@ -58,10 +58,10 @@ class Backend(BaseHTTPRequestHandler):
 
 
 class WebUIProxyTest(unittest.TestCase):
-    def start(self, root, old=False):
+    def start(self, root):
         module = load_proxy()
         backend = HTTPServer(("127.0.0.1", 0), Backend)
-        proxy = module.Server(("127.0.0.1", 0), module.make_handler(root, ("127.0.0.1", backend.server_port), old=old))
+        proxy = module.Server(("127.0.0.1", 0), module.make_handler(root, ("127.0.0.1", backend.server_port)))
         for server in (backend, proxy):
             threading.Thread(target=server.serve_forever, daemon=True).start()
 
@@ -154,15 +154,6 @@ class WebUIProxyTest(unittest.TestCase):
         self.assertEqual(second.status, 200)
         second.read()
         conn.close()
-
-    def test_old_mode_meta(self):
-        root = self.build_dir()
-        _, port = self.start(root, old=True)
-        response, body = self.get(port, "/")
-        self.assertIn(b'<meta name="consolem-api" content="backend">', body)
-        self.assertIsNone(response.getheader("Content-Security-Policy"))
-        response, _ = self.get(port, "/config.json")
-        self.assertEqual(response.status, 404)
 
     def test_missing_build_message(self):
         with tempfile.TemporaryDirectory() as tmp:

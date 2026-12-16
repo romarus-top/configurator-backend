@@ -2,8 +2,7 @@
 
 Консоль — сборка .run/webui/<пин из api/PIN> (make webui-build). Смоук сам поднимает прокси показа
 scripts/webui-proxy.py на свободном порту (config.json, /backend → --stand) и открывает его в Chrome без окна;
---webui URL — открыть уже запущенный прокси (make run2, порт 8000). --old — старая консоль дерева ../consolem
-(webui_smoke_old.py) до дня переключения. Ссылки ../consolem/webui/src — на 94a5291a.
+--webui URL — открыть уже запущенный прокси (make run2, порт 8000). Ссылки ../consolem/webui/src — на 94a5291a.
 """
 import argparse
 import importlib.util
@@ -767,8 +766,9 @@ def tree_has(name):
 
 
 def check_k9(cdp, session_id, camera_uid):
-    """К-9 (план 1.2, D2): «Изменить» в разделе «Идентификация объекта» → новое имя → «Добавить в план» →
-    «Показать план» → «Применить». План уходит POST /operations (../consolem/e2e: camera.spec.ts:5-22).
+    """К-9 (план 1.2, D2): новое имя в разделе «Идентификация объекта» → «В плане» → «Показать план» → «Применить».
+    С consolem 09149fb4 поля карточки открыты сразу: правка без «Изменить» попадает в план, у блока — «В плане»
+    (../consolem/webui/e2e/react/camera.spec.ts:6-21). План уходит POST /operations.
     Ждём 200/202 и новое имя в дереве; любой другой ответ — провал."""
     problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
     if problems:
@@ -779,17 +779,15 @@ def check_k9(cdp, session_id, camera_uid):
     edit = wait_js(cdp, session_id, """
         const sec = document.querySelector('#main section[aria-label="Идентификация объекта"]');
         if (!sec) return null;
-        let el = byLabel(sec, 'Имя');
-        if (!el) { btn(sec, 'Изменить')?.click(); return null; }
-        const from = el.value;
-        fill(el, from + """ + json.dumps(suffix, ensure_ascii=False) + """);
-        const add = btn(sec, 'Добавить в план');
-        if (!add) return null;
-        add.click();
-        return {from, to: from + """ + json.dumps(suffix, ensure_ascii=False) + """};
+        const el = byLabel(sec, 'Имя');
+        if (!el) return null;
+        const to = """ + json.dumps(suffix, ensure_ascii=False) + """;
+        if (!el.value.endsWith(to)) { window.__k9from = el.value; fill(el, el.value + to); }
+        if (!/В плане/.test(sec.innerText)) return null;
+        return {from: window.__k9from, to: window.__k9from + to};
     """)
     if not edit:
-        return ["К-9: «Изменить» не открыло поле «Имя» или нет «Добавить в план» за 10 с."]
+        return ["К-9: нет поля «Имя» или правка не попала в план («В плане») за 10 с."]
     if not wait_js(cdp, session_id, "const b = btn(null, /^Показать план/); b?.click(); return !!b;"):
         return ["К-9: нет кнопки «Показать план» за 10 с."]
     started = time.monotonic()
@@ -808,7 +806,7 @@ def check_k9(cdp, session_id, camera_uid):
     deadline = time.monotonic() + LIVE_DEADLINE
     while time.monotonic() < deadline:
         if evaluate(cdp, session_id, tree_has(edit["to"])) is True:
-            print(f"K9 pass: «Изменить» → план → POST /operations → {status}; "
+            print(f"K9 pass: имя → план → POST /operations → {status}; "
                   f"новое имя в дереве через {time.monotonic() - started:.2f} с")
             return []
         time.sleep(0.1)
@@ -1213,45 +1211,34 @@ def default_build():
     raise RuntimeError("нет строки commit= в api/PIN")
 
 
-def start_proxy(root, stand, old=False):
-    """Прокси показа (scripts/webui-proxy.py) в этом процессе на свободном порту: сборка, config.json, /backend → stand.
-    old=True — дерево consolem и метка consolem-api, как make webui ARGS=--old."""
+def start_proxy(root, stand):
+    """Прокси показа (scripts/webui-proxy.py) в этом процессе на свободном порту: сборка, config.json, /backend → stand."""
     spec = importlib.util.spec_from_file_location("webui_proxy", REPO / "scripts" / "webui-proxy.py")
     proxy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(proxy)
     target = urllib.parse.urlsplit(stand)
-    server = proxy.Server(("127.0.0.1", 0), proxy.make_handler(root, (target.hostname, target.port or 80), old=old))
+    server = proxy.Server(("127.0.0.1", 0), proxy.make_handler(root, (target.hostname, target.port or 80)))
     server.RequestHandlerClass.log_message = lambda *args: None
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_port}/"
 
 
-def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
+def run_smoke(stand, control, build=None, webui=None):
     started = time.monotonic()
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         print("Не найден google-chrome или chromium.")
         return 2
     proxy = None
-    if old:
-        import webui_smoke_old as ui
-        # С consolem d3130a2b старая консоль — index.html и модули js/: из file:// Chrome их не грузит,
-        # поэтому и она идёт через прокси (режим --old).
-        if not page.is_file():
-            print(f"Нет страницы старой консоли {page}.")
-            return 2
-        proxy, url = start_proxy(page.resolve().parent, stand, old=True)
+    if webui:
+        url = webui
     else:
-        ui = None
-        if webui:
-            url = webui
-        else:
-            build = Path(build) if build else default_build()
-            if not (build / "index.html").is_file():
-                print(f"Нет сборки консоли {build}: соберите её командой make webui-build.")
-                return 2
-            proxy, url = start_proxy(build, stand)
-    ready_expression = ui.READY_EXPRESSION if ui else READY_EXPRESSION
+        build = Path(build) if build else default_build()
+        if not (build / "index.html").is_file():
+            print(f"Нет сборки консоли {build}: соберите её командой make webui-build.")
+            return 2
+        proxy, url = start_proxy(build, stand)
+    ready_expression = READY_EXPRESSION
     process = None
     cdp = None
     problems = []
@@ -1260,7 +1247,7 @@ def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
         try:
             list_units = lambda query: load_units(stand, query)
             cards = select_cards(list_units)
-            targets = None if ui else select_targets(list_units, cards)
+            targets = select_targets(list_units, cards)
             process, cdp = launch_chrome(chrome, f"{tmp}/profile")
             target = cdp.call("Target.createTarget", {"url": url})
             attached = cdp.call("Target.attachToTarget", {"targetId": target["targetId"], "flatten": True})
@@ -1278,7 +1265,7 @@ def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
                     break
                 time.sleep(min(0.25, remaining))
             cdp.drain()
-            step_list = [] if problems else (ui.steps(cdp, session_id, cards, control) if ui else steps(cdp, session_id, cards, control, targets))
+            step_list = [] if problems else steps(cdp, session_id, cards, control, targets)
             for step in step_list:
                 problems.extend(step())
                 cdp.drain()
@@ -1299,7 +1286,7 @@ def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
         for info in allowed:
             print(info)
     elapsed = time.monotonic() - started
-    what = "старая консоль" if old else "React-консоль"
+    what = "React-консоль"
     if problems:
         for problem in problems:
             print(problem)
@@ -1315,10 +1302,8 @@ def main():
     parser.add_argument("--control", default="http://127.0.0.1:21110", help="управление поддельного NGP (make run2)")
     parser.add_argument("--build", help="сборка React-консоли (по умолчанию .run/webui/<пин из api/PIN>)")
     parser.add_argument("--webui", help="адрес уже запущенного прокси показа вместо своего, например http://127.0.0.1:8000/")
-    parser.add_argument("--old", action="store_true", help="старая консоль дерева ../consolem (до дня переключения)")
-    parser.add_argument("--page", type=Path, default=REPO.parent / "consolem" / "index.html", help="страница для --old")
     args = parser.parse_args()
-    return run_smoke(args.stand, args.control, old=args.old, page=args.page, build=args.build, webui=args.webui)
+    return run_smoke(args.stand, args.control, build=args.build, webui=args.webui)
 
 
 if __name__ == "__main__":
