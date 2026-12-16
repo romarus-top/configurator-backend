@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -30,6 +31,7 @@ const (
 type notifier struct {
 	eventspb.UnimplementedDomainNotifierServer
 
+	server    *Server
 	heartbeat time.Duration
 	queueSize int
 	linger    time.Duration
@@ -38,9 +40,10 @@ type notifier struct {
 	// delay — задержка пакетов событий (Options.EventDelay, POST /control/events/delay).
 	delay atomic.Int64
 
-	mu     sync.Mutex
-	subs   map[string]*eventSubscription
-	cached map[string]cachedEvent
+	mu        sync.Mutex
+	subs      map[string]*eventSubscription
+	cached    map[string]cachedEvent
+	dropTypes map[eventspb.EEventType]bool
 	// lingering — id, занятые после конца потока со стороны клиента, и срок их освобождения (Е1-2).
 	lingering map[string]time.Time
 	// pausedUntil — конец разрыва событий (POST /control/events/break).
@@ -82,6 +85,7 @@ func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL, dela
 		renewTTL:  cachedTTL,
 		subs:      map[string]*eventSubscription{},
 		cached:    map[string]cachedEvent{},
+		dropTypes: map[eventspb.EEventType]bool{},
 		lingering: map[string]time.Time{},
 	}
 	n.delay.Store(int64(max(delay, 0)))
@@ -181,6 +185,24 @@ func (n *notifier) ids() []string {
 	return out
 }
 
+func (n *notifier) dropNext(kind eventspb.EEventType) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.dropTypes[kind] = true
+}
+
+func (n *notifier) clearDroppedTypes() {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	clear(n.dropTypes)
+}
+
+func (n *notifier) consumeDropLocked(kind eventspb.EEventType) bool {
+	drop := n.dropTypes[kind]
+	delete(n.dropTypes, kind)
+	return drop
+}
+
 func (n *notifier) Publish(ev *eventspb.Event) {
 	if ev == nil {
 		return
@@ -188,6 +210,9 @@ func (n *notifier) Publish(ev *eventspb.Event) {
 	packet := &eventspb.Events{Items: []*eventspb.Event{cloneEvent(ev)}}
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.consumeDropLocked(ev.GetEventType()) {
+		return
+	}
 	// NGP: ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:259-272, :315-358 —
 	// обычные события получают только активные подписчики.
 	for _, sub := range n.subs {
@@ -205,6 +230,9 @@ func (n *notifier) PublishCached(tag string, ev *eventspb.Event) {
 	// заменяет прежнее по тегу и одновременно уходит как обычное событие.
 	c := cachedEvent{tag: tag, id: fmt.Sprintf("cached-%d", n.nextID.Add(1)), ev: cloneEvent(ev)}
 	n.cached[tag] = c
+	if n.consumeDropLocked(ev.GetEventType()) {
+		return
+	}
 	for _, sub := range n.subs {
 		n.enqueueLocked(sub, c.packet())
 	}
@@ -295,9 +323,12 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 		done:    make(chan struct{}),
 	}
 
+	// Снимок охраны и подключение подписчика согласованы со сменой охраны (Server.publishCameraArm).
+	n.server.mu.Lock()
 	n.mu.Lock()
 	if time.Now().Before(n.pausedUntil) {
 		n.mu.Unlock()
+		n.server.mu.Unlock()
 		return status.Error(codes.Unavailable, "поддельный NGP: разрыв событий")
 	}
 	if until, ok := n.lingering[id]; ok && !time.Now().Before(until) {
@@ -306,6 +337,7 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 	_, lingering := n.lingering[id]
 	if _, exists := n.subs[id]; exists || lingering {
 		n.mu.Unlock()
+		n.server.mu.Unlock()
 		// NGP: ../ngp.axxon/BL/NativeBL/NotifierImpl.h:211-218 — активный id нельзя открыть дважды.
 		return status.Errorf(codes.AlreadyExists, "подписка %q уже существует", id)
 	}
@@ -316,12 +348,19 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 		go n.renewLoop()
 	}
 	n.mu.Unlock()
+	snapshot := n.server.armSnapshotLocked(req.GetFilters())
+	n.server.mu.Unlock()
 
 	defer func() {
 		// NGP: ../ngp.axxon/BL/NativeBL/NotifierImpl.h:223-233 — после завершения
 		// потока канал и фильтры всегда удаляются.
 		n.remove(id, sub)
 	}()
+	for batch := range slices.Chunk(snapshot, 100) {
+		if err := stream.Send(&eventspb.Events{Items: batch}); err != nil {
+			return err
+		}
+	}
 	ticker := time.NewTicker(n.heartbeat)
 	defer ticker.Stop()
 	// held — голова очереди, которая ждёт своего срока (В1). Пока она ждёт, очередь не читается:

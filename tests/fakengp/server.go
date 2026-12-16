@@ -265,7 +265,10 @@ type Server struct {
 	// textSamples — источники, у которых в журнале пока только пример чека; под mu.
 	textSamples map[string]bool
 	// security — модель SecurityService и объектные ACL по узлам; под mu.
-	security *securityState
+	security        *securityState
+	armStates       map[string]cameraArmState
+	apStreamByLogin map[string]int
+	apStreamByToken map[[32]byte]int
 	// macros — общий пакет AXXONSMARTIP/NvrLogic.0; macroRevision нужен только событию; под mu.
 	macros            map[string]*logicpb.MacroConfig
 	macroSeed         map[string]*logicpb.MacroConfig
@@ -339,6 +342,9 @@ func New(opts Options) *Server {
 	for _, macro := range opts.Macros {
 		server.macroSeed[macro.GetGuid()] = cloneMacro(macro)
 	}
+	server.notifier.server = server
+	server.apStreamByLogin = make(map[string]int)
+	server.apStreamByToken = make(map[[32]byte]int)
 	server.resetMacrosLocked()
 	server.resetSecurityLocked(nil)
 	return server
@@ -359,6 +365,20 @@ func (s *Server) copyCallsLocked() map[string]int {
 	return calls
 }
 
+// APStreamCallsByLogin возвращает вызовы ListUnitsByAccessPointsStream для логина.
+func (s *Server) APStreamCallsByLogin(login string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.apStreamByLogin[login]
+}
+
+// APStreamCallsByToken возвращает вызовы ListUnitsByAccessPointsStream с указанным токеном.
+func (s *Server) APStreamCallsByToken(token string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.apStreamByToken[sha256.Sum256([]byte(token))]
+}
+
 // Removals возвращает копию журнала удалений ChangeConfig.
 func (s *Server) Removals() []Removal {
 	s.mu.Lock()
@@ -371,6 +391,8 @@ func (s *Server) ResetCalls() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	clear(s.calls)
+	clear(s.apStreamByLogin)
+	clear(s.apStreamByToken)
 	s.callOrigins = nil
 }
 
@@ -382,6 +404,7 @@ func (s *Server) Load(st *Store) error {
 	}
 	s.mu.Lock()
 	s.store = st
+	s.armStates = make(map[string]cameraArmState)
 	s.journal = journalState{records: append([]journalRecord(nil), st.journal...), auditDelay: defaultJournalAuditDelay}
 	s.resetSecurityLocked(st)
 	s.seedPosSamplesLocked()
@@ -540,6 +563,16 @@ func (s *Server) recordCall(ctx context.Context, method string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.calls[method]++
+	if method == configpb.ConfigurationService_ListUnitsByAccessPointsStream_FullMethodName {
+		md, _ := metadata.FromIncomingContext(ctx)
+		if values := md.Get(authTokenName); len(values) == 1 {
+			if caller, ok := s.tokenLocked(values[0]); ok {
+				login := s.security.Users[caller.userID].GetLogin()
+				s.apStreamByLogin[login]++
+				s.apStreamByToken[sha256.Sum256([]byte(values[0]))]++
+			}
+		}
+	}
 	if origin != "" {
 		s.callOrigins = append(s.callOrigins, callOrigin{Method: method, Address: origin})
 	}

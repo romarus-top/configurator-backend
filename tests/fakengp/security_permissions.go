@@ -23,24 +23,26 @@ func (ss securityServer) SetGlobalPermissions(ctx context.Context, req *security
 		return nil, err
 	}
 	ss.s.mu.Lock()
-	changed := false
-	for id, update := range req.GetPermissions() {
-		role := ss.s.security.Roles[id]
-		if role == nil {
-			continue
+	ss.s.applyACLLocked(func() {
+		changed := false
+		for id, update := range req.GetPermissions() {
+			role := ss.s.security.Roles[id]
+			if role == nil {
+				continue
+			}
+			next := mergeGlobalPermissions(role.Global, update)
+			changed = changed || !proto.Equal(next, role.Global)
+			role.Global = next
 		}
-		next := mergeGlobalPermissions(role.Global, update)
-		changed = changed || !proto.Equal(next, role.Global)
-		role.Global = next
-	}
-	// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2411-2423 — при равном ACL коммита нет;
-	// коммит пакета прав снимает застревание (ПС-1, ngp-ответы-3.2.md, 17.5).
-	// Стенд, ПС-1 (2026-12-07, .run/ps32/reset-loop.log): ChangeConfig сразу после такого коммита ещё
-	// попадает в окно перечитывания и получает INTERNAL один раз.
-	if changed && ss.s.security.Stuck {
-		ss.s.security.Stuck = false
-		ss.s.security.RaceNext = true
-	}
+		// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2411-2423 — при равном ACL коммита нет;
+		// коммит пакета прав снимает застревание (ПС-1, ngp-ответы-3.2.md, 17.5).
+		// Стенд, ПС-1 (2026-12-07, .run/ps32/reset-loop.log): ChangeConfig сразу после такого коммита ещё
+		// попадает в окно перечитывания и получает INTERNAL один раз.
+		if changed && ss.s.security.Stuck {
+			ss.s.security.Stuck = false
+			ss.s.security.RaceNext = true
+		}
+	})
 	ss.s.publishSecurityEventLocked(securityPacket)
 	ss.s.mu.Unlock()
 	ss.s.scheduleReplicaSync()
@@ -138,7 +140,9 @@ func (ss securityServer) SetGroupsPermissions(ctx context.Context, req *security
 				resp.NotFoundGroups = append(resp.NotFoundGroups, id)
 				continue
 			}
-			role.Folders[id] = cloneProto(access)
+			ss.s.applyACLLocked(func() {
+				role.Folders[id] = cloneProto(access)
+			})
 			changed[id] = true
 		}
 	}
@@ -180,7 +184,7 @@ func (ss securityServer) SetObjectPermissions(ctx context.Context, req *security
 	}
 	ss.s.mu.Lock()
 	failed := map[string]bool{}
-	changed := map[string]bool{}
+	changed := map[string]string{}
 	for roleID, update := range objectRequestRoles(req) {
 		role := ss.s.security.Roles[roleID]
 		if role == nil {
@@ -193,12 +197,14 @@ func (ss securityServer) SetObjectPermissions(ctx context.Context, req *security
 				failed[id] = true
 				continue
 			}
-			mergeObjectPermission(role, id, node, update)
-			changed[id] = true
+			ss.s.applyACLLocked(func() {
+				mergeObjectPermission(role, id, node, update)
+			})
+			changed[ss.s.objectACLPacketLocked(id)] = node
 		}
 	}
-	for id := range changed {
-		ss.s.publishObjectACLChangeLocked(id)
+	for name, node := range changed {
+		ss.s.publishObjectACLChangeLocked(name, node)
 	}
 	for id := range failed {
 		resp.Failed = append(resp.Failed, id)
@@ -328,20 +334,25 @@ func mergeObjectPermission(role *Role, id, node string, update *securitypb.Objec
 	}
 }
 
-func (s *Server) publishObjectACLChangeLocked(id string) {
-	if s.store == nil {
-		return
+// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4450-4479,
+// ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1728-1747 — ACL фиксируется в пакете устройства,
+// событие типа 44 называет пакет, даже если право изменилось только на одном канале.
+func (s *Server) objectACLPacketLocked(id string) string {
+	idx := s.configIndex(s.store)
+	if camera := idx.byVideoAP[id]; camera != nil {
+		return camera.DeviceUID
 	}
-	name := id
-	node := s.objectNodeLocked(id)
-	for _, camera := range s.store.Cameras {
-		if camera.VideoAP == id || videoChannelUID(camera) == id {
-			name = camera.DeviceUID
-			break
-		}
+	if camera := idx.byChannel[id]; camera != nil {
+		return camera.DeviceUID
 	}
-	etag := s.store.nextETag(name)
-	s.PublishEvent(newConfigChangedEvent(name, node, eventspb.ConfigChangedEvent_CHANGED, etag))
+	return id
+}
+
+func (s *Server) publishObjectACLChangeLocked(name, node string) {
+	if s.store != nil {
+		etag := s.store.nextETag(name)
+		s.PublishEvent(newConfigChangedEvent(name, node, eventspb.ConfigChangedEvent_CHANGED, etag))
+	}
 }
 
 func (ss securityServer) SetMacrosPermissions(ctx context.Context, req *securitypb.SetMacrosPermissionsRequest) (*securitypb.SetMacrosPermissionsResponse, error) {

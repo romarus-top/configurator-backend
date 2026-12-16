@@ -173,7 +173,17 @@ func TestStreamAddRemoveStoresEventETag(t *testing.T) {
 	expectConfigPair(t, stream, fakeDeviceUID, before, afterAdd)
 
 	channel := readChangeUnits(t, n.env, n.token, channelUID)[channelUID]
-	last := channel.GetUnits()[len(channel.GetUnits())-1].GetUid()
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:759-762 — за потоками
+	// могут следовать связанные компоненты. Выбираем последний поток.
+	var last string
+	for _, unit := range channel.GetUnits() {
+		if unit.GetType() == "Streaming" {
+			last = unit.GetUid()
+		}
+	}
+	if last == "" {
+		t.Fatal("в канале нет потока")
+	}
 	if removed := removeFakeUnit(t, n.env, n.token, last, "Streaming"); len(removed.GetFailed()) != 0 {
 		t.Fatalf("удаление потока %s = %v", last, removed)
 	}

@@ -70,20 +70,8 @@ func (s *Server) AuthenticateEx2(_ context.Context, req *authpb.AuthenticateRequ
 		return denied(code), nil
 	}
 
-	ttl := s.opts.TokenTTL
-	exp := now.Add(ttl)
-	val := newTokenValue(s.tokenKey, s.currentNodeLocked(), u.ID, exp)
-	s.tokens[val] = token{userID: u.ID, roleIDs: s.security.roleIDs(u.ID), expires: exp}
-	s.mu.Unlock()
-
-	// NGP: ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:938-944
-	return &authpb.AuthenticateResponseEx{
-		TokenName:  authTokenName,
-		TokenValue: val,
-		ExpiresAt:  exp.Format(expiresAtLayout),
-		ExpiresIn:  int64(ttl / time.Second),
-		UserId:     u.ID,
-	}, nil
+	defer s.mu.Unlock()
+	return s.issueSessionLocked(u.ID, now), nil
 }
 
 // RenewSession2 выдаёт новый токен владельца живого токена из метаданных.
@@ -125,22 +113,28 @@ func (s *Server) RenewSession2(ctx context.Context, _ *authpb.RenewSessionReques
 		return denied(authpb.AuthenticateResponseEx_AUTHENTICATE_CODE_USER_LOCKED), nil
 	}
 
+	defer s.mu.Unlock()
+	// NGP: ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:855-889 — новый токен получает текущие назначения.
+	return s.issueSessionLocked(u.ID, now), nil
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:938-955 — роли из нового токена, unrestricted по их правам.
+func (s *Server) issueSessionLocked(userID string, now time.Time) *authpb.AuthenticateResponseEx {
 	ttl := s.opts.TokenTTL
 	exp := now.Add(ttl)
-	val := newTokenValue(s.tokenKey, s.currentNodeLocked(), u.ID, exp)
+	val := newTokenValue(s.tokenKey, s.currentNodeLocked(), userID, exp)
+	roles := s.security.roleIDs(userID)
 	// UNVERIFIED: П1-9 — старый токен не отзывается и действует до собственного срока.
-	s.tokens[val] = token{userID: u.ID, roleIDs: s.security.roleIDs(u.ID), expires: exp}
-	s.mu.Unlock()
-
-	// NGP: ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:52-53,
-	// ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:938-945
+	s.tokens[val] = token{userID: userID, roleIDs: roles, expires: exp}
 	return &authpb.AuthenticateResponseEx{
-		TokenName:  authTokenName,
-		TokenValue: val,
-		ExpiresAt:  exp.Format(expiresAtLayout),
-		ExpiresIn:  int64(ttl / time.Second),
-		UserId:     u.ID,
-	}, nil
+		TokenName:      authTokenName,
+		TokenValue:     val,
+		ExpiresAt:      exp.Format(expiresAtLayout),
+		ExpiresIn:      int64(ttl / time.Second),
+		UserId:         userID,
+		RolesIds:       roles,
+		IsUnrestricted: s.security.unrestricted(roles),
+	}
 }
 
 func denied(code authpb.AuthenticateResponseEx_EAuthenticateCode) *authpb.AuthenticateResponseEx {

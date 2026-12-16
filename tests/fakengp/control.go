@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"strconv"
 	"strings"
@@ -29,6 +30,11 @@ type controlBody struct {
 	NoDeviceSetup      bool            `json:"noDeviceSetup"`
 	NoArchiveSetup     bool            `json:"noArchiveSetup"`
 	NoCameraFullAccess bool            `json:"noCameraFullAccess"`
+}
+
+type apStreamFault struct {
+	UnreachablePortion int `json:"unreachablePortion"`
+	BreakAfterPortion  int `json:"breakAfterPortion"`
 }
 
 type controlState struct {
@@ -59,6 +65,8 @@ type controlState struct {
 	licenseAcquired map[string][]License
 	failNext        map[string]int
 	failAfter       map[string]bool
+	apStream        apStreamFault
+	aclDelay        time.Duration
 	formatDuration  time.Duration
 	volumeRemount   time.Duration
 	bookmarkDelay   time.Duration
@@ -172,9 +180,10 @@ func (s *Server) ControlHandler() http.Handler {
 		if r.URL.Query().Get("details") == "1" {
 			s.mu.Lock()
 			calls = struct {
-				Counts  map[string]int `json:"counts"`
-				Origins []callOrigin   `json:"origins"`
-			}{s.copyCallsLocked(), append([]callOrigin{}, s.callOrigins...)}
+				Counts          map[string]int `json:"counts"`
+				Origins         []callOrigin   `json:"origins"`
+				APStreamByLogin map[string]int `json:"apStreamByLogin"`
+			}{s.copyCallsLocked(), append([]callOrigin{}, s.callOrigins...), maps.Clone(s.apStreamByLogin)}
 			s.mu.Unlock()
 		} else {
 			calls = s.Calls()
@@ -188,6 +197,7 @@ func (s *Server) ControlHandler() http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 	})
 	s.registerJournalControls(mux)
+	s.registerVisibilityControls(mux)
 	// UNVERIFIED: управление временем и внешним читателем поиска — интерфейс подделки, не NGP.
 	mux.HandleFunc("POST /control/discovery", s.controlDiscovery)
 	mux.HandleFunc("POST /control/license", s.controlLicense)
@@ -300,6 +310,8 @@ func (s *Server) ControlHandler() http.Handler {
 		state.licenseAcquired = nil
 		clear(state.failNext)
 		clear(state.failAfter)
+		state.apStream = apStreamFault{}
+		state.aclDelay = 0
 		state.formatDuration = 0
 		state.volumeRemount = time.Second
 		state.bookmarkDelay = time.Second
@@ -312,6 +324,7 @@ func (s *Server) ControlHandler() http.Handler {
 		state.unavailable = nil
 		state.generation++
 		state.mu.Unlock()
+		s.notifier.clearDroppedTypes()
 		s.resetDiscovery()
 		s.resetLogLevels()
 		w.Header().Set("Content-Type", "application/json")
@@ -414,6 +427,7 @@ func (s *Server) ControlHandler() http.Handler {
 			Online      any    `json:"online"`
 			AccessPoint string `json:"accessPoint"`
 			Armed       any    `json:"armed"`
+			Login       string `json:"login"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
@@ -429,7 +443,7 @@ func (s *Server) ControlHandler() http.Handler {
 				http.Error(w, "camera.arm: нужны accessPoint и логическое armed", http.StatusUnprocessableEntity)
 				return
 			}
-			s.publishCameraArm(body.AccessPoint, armed)
+			s.publishCameraArm(body.AccessPoint, armed, body.Login)
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte("{}"))
 			return

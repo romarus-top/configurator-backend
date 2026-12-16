@@ -7,7 +7,6 @@ import (
 	"slices"
 	"strings"
 
-	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
@@ -229,15 +228,4 @@ func (s *Server) controlInternalChangeTimezones(w http.ResponseWriter, r *http.R
 		result = status.Convert(err)
 	}
 	writeReplicaRPC(w, result.Proto())
-}
-
-// publishCameraArm публикует смену охраны камеры, как ArmStateAction NGP; событие идёт и в макросы.
-// UNVERIFIED: ручка стенда для T-14; на стенде охрану ставит проба (tests/stand/probe/p34.go, arm).
-func (s *Server) publishCameraArm(accessPoint string, armed bool) {
-	state := eventspb.CameraArmStateEvent_CS_Disarm
-	if armed {
-		state = eventspb.CameraArmStateEvent_CS_Arm
-	}
-	s.PublishEvent(packEvent(eventspb.EEventType_ET_CameraArmStateEvent,
-		&eventspb.CameraArmStateEvent{Camera: &eventspb.ComponentRef{AccessPoint: accessPoint}, State: state}, accessPoint))
 }

@@ -42,6 +42,7 @@ type passwordRecord struct {
 }
 
 type securityState struct {
+	pendingACL       []pendingACL
 	Roles            map[string]*Role
 	RoleOrder        []string
 	Users            map[string]*securitypb.User

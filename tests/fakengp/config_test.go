@@ -270,14 +270,22 @@ func TestListUnitsVideoChannelStreams(t *testing.T) {
 		t.Fatalf("канал: uid=%q type=%q access_point=%q stripped=%v",
 			channel.GetUid(), channel.GetType(), channel.GetAccessPoint(), channel.GetStripped())
 	}
-	if len(channel.GetUnits()) != 2 {
-		t.Fatalf("потоков = %d, want 2", len(channel.GetUnits()))
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:759-762 — рядом с потоками
+	// в видеоканале приходят связанные объекты, в том числе микрофон.
+	var streams []*configpb.UnitDescriptor
+	for _, child := range channel.GetUnits() {
+		if child.GetType() == "Streaming" {
+			streams = append(streams, child)
+		}
+	}
+	if len(streams) != 2 {
+		t.Fatalf("потоков = %d, want 2", len(streams))
 	}
 
 	cameras, _, _, _ := readCameraPage(t, domainpb.NewDomainServiceClient(e.conn), withToken(tok), &domainpb.ListCamerasRequest{
 		View: domainpb.EViewMode_VIEW_MODE_FULL,
 	})
-	for i, stream := range channel.GetUnits() {
+	for i, stream := range streams {
 		if stream.GetType() != "Streaming" || stream.GetUid() != fmt.Sprintf("%s/Streaming.%d", channelUID, i) {
 			t.Errorf("поток %d: type=%q uid=%q", i, stream.GetType(), stream.GetUid())
 		}
@@ -286,7 +294,7 @@ func TestListUnitsVideoChannelStreams(t *testing.T) {
 				i, stream.GetAccessPoint(), cameras[0].GetVideoStreams()[i].GetStreamAcessPoint())
 		}
 	}
-	mainStream := channel.GetUnits()[0]
+	mainStream := streams[0]
 	for _, tc := range []struct {
 		id    string
 		value string

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"unsafe"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
@@ -22,7 +24,7 @@ const rootUID = "root"
 
 // ListUnits с пустым списком возвращает корень root.
 func (s *Server) ListUnits(ctx context.Context, req *configpb.ListUnitsRequest) (*configpb.ListUnitsResponse, error) {
-	roles := s.callerRoles(ctx)
+	caller := s.configCaller(ctx)
 	uids := req.GetUnitUids()
 	if len(uids) == 0 {
 		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:557-558
@@ -50,7 +52,7 @@ func (s *Server) ListUnits(ctx context.Context, req *configpb.ListUnitsRequest) 
 			resp.UnreachableObjects = append(resp.UnreachableObjects, uid)
 			continue
 		}
-		if u := s.lookup(st, idx, uid, req.GetDisplayMode(), roles); u != nil {
+		if u := s.lookup(st, idx, uid, req.GetDisplayMode(), caller); u != nil {
 			resp.Units = append(resp.Units, u)
 			continue
 		}
@@ -148,12 +150,13 @@ func splitListUnitsBySize(resp *configpb.ListUnitsResponse) []*configpb.ListUnit
 
 // ListUnitsByAccessPoints отдаёт видеоканалы по точкам доступа камер.
 func (s *Server) ListUnitsByAccessPoints(ctx context.Context, req *configpb.ListUnitsByAccessPointsRequest) (*configpb.ListUnitsResponse, error) {
-	roles := s.callerRoles(ctx)
+	caller := s.configCaller(ctx)
 	// ChangeConfig меняет карты хранилища на месте под s.mu: обход держит блокировку до конца.
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := s.store
 	idx := s.configIndex(st)
+	roles := caller.roleIDs
 	noDeviceSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
 	noArchiveSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP)
 	resp := &configpb.ListUnitsResponse{}
@@ -219,7 +222,7 @@ func (s *Server) ListUnitsByAccessPoints(ctx context.Context, req *configpb.List
 			continue
 		}
 		found := idx.byVideoAP[accessPoint]
-		if found != nil && (found.NodeUID == "" || st.Hidden[accessPoint]) {
+		if found != nil && found.NodeUID == "" {
 			found = nil
 		}
 		if found == nil {
@@ -238,21 +241,51 @@ func (s *Server) ListUnitsByAccessPoints(ctx context.Context, req *configpb.List
 			resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 			continue
 		}
-		resp.Units = append(resp.Units, videoChannelUnit(*found, s.cameraAccessRoles(roles, *found) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, req.GetDisplayMode()))
+		resp.Units = append(resp.Units, s.configVideoChannel(st, *found, false, req.GetDisplayMode(), caller))
 	}
 	return resp, nil
 }
 
-// ListUnitsByAccessPointsStream отдаёт видеоканалы порциями по точкам доступа.
-// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1776-1805 — потоковая форма и порции верхних объектов.
+// ListUnitsByAccessPointsStream отдаёт ответы на порции входных AP, включая отказы.
+// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1974-2009 — порция входных AP, затем разбиение по размеру.
 func (s *Server) ListUnitsByAccessPointsStream(req *configpb.ListUnitsByAccessPointsStreamRequest, stream configpb.ConfigurationService_ListUnitsByAccessPointsStreamServer) error {
-	resp, err := s.ListUnitsByAccessPoints(stream.Context(), &configpb.ListUnitsByAccessPointsRequest{
-		AccessPoints: req.GetAccessPoints(), DisplayMode: req.GetDisplayMode(),
-	})
-	if err != nil {
-		return err
+	aps := req.GetAccessPoints()
+	size := int(req.GetPortionSize())
+	if size <= 0 {
+		size = 100
 	}
-	return sendListUnits(stream, resp, int(req.GetPortionSize()))
+	s.control.mu.Lock()
+	fault := s.control.apStream
+	s.control.mu.Unlock()
+	for start, portion := 0, 1; start < len(aps); start, portion = start+size, portion+1 {
+		end := min(start+size, len(aps))
+		batch := aps[start:end]
+		var resp *configpb.ListUnitsResponse
+		if portion == fault.UnreachablePortion {
+			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1933-1938 — отказ узла отмечает AP как unreachable.
+			resp = &configpb.ListUnitsResponse{UnreachableObjects: batch}
+		} else {
+			var err error
+			resp, err = s.ListUnitsByAccessPoints(stream.Context(), &configpb.ListUnitsByAccessPointsRequest{
+				AccessPoints: batch, DisplayMode: req.GetDisplayMode(),
+			})
+			if err != nil {
+				return err
+			}
+		}
+		chunks := splitListUnitsBySize(resp)
+		for i, chunk := range chunks {
+			chunk.MoreData = end < len(aps) || i < len(chunks)-1 || portion == fault.BreakAfterPortion
+			if err := stream.Send(chunk); err != nil {
+				return err
+			}
+		}
+		if portion == fault.BreakAfterPortion {
+			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1955-1963 — сбой чтения может завершить RPC ошибкой.
+			return status.Error(codes.Unavailable, "поддельный NGP: обрыв потока AP")
+		}
+	}
+	return nil
 }
 
 func withProperties(mode int32) bool {
@@ -618,7 +651,8 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 	return root
 }
 
-func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32, roles []string) *configpb.UnitDescriptor {
+func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32, caller token) *configpb.UnitDescriptor {
+	roles := caller.roleIDs
 	noDeviceSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
 	noArchiveSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP)
 	if st == nil {
@@ -644,7 +678,10 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 			return nodeFromStore(st, idx, unit, mode)
 		}
 	}
-	if noDeviceSetup && idx.deviceUID(uid) {
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172, :466-493 — вложенный поток проходит тот же барьер.
+	streamChannel, streamSuffix, isStream := strings.Cut(uid, "/Streaming.")
+	isStream = isStream && streamSuffix != "" && idx.byChannel[streamChannel] != nil
+	if noDeviceSetup && (idx.deviceUID(uid) || isStream) {
 		// Ч3-1: без права DeviceIpintConfigurator не принимает uid всего пути DeviceIpint (устройство,
 		// канал, микрофон), и uid уходит в not_found_objects. Среди детей узла устройство остаётся:
 		// NodeConfigurator право не проверяет (nodeFromStore).
@@ -664,42 +701,55 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		return nil
 	}
 	if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
-		access := s.cameraAccessRoles(roles, *camera)
-		unit := cameraUnit(*camera, access < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, withProperties(mode), st.Hidden[camera.VideoAP])
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3316-3338 — для устройства
+		// учитываются все его каналы, для каждого дочернего канала право вычисляется отдельно.
+		access := securitypb.ECameraAccess_CAMERA_ACCESS_FORBID
+		for _, channel := range idx.channelsByDevice[uid] {
+			access = max(access, s.configCameraAccess(st, *channel, caller))
+		}
+		unit := cameraUnit(*camera, false, withProperties(mode), false)
 		if withProperties(mode) && !unit.Stripped && len(unit.Properties) > 0 {
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:338-351 — параметры драйвера устройства.
 			unit.Properties = append(unit.Properties, driverProperties(cameraDriverParams(*camera, drvDevice), camera.DriverValues, drvDevice+"/", withRanges(mode))...)
 		}
-		if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
+		if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 && idx.embeddedByDevice[uid] == nil && hasEmbeddedStorageModel(*camera) {
+			unit.Factory = append(unit.Factory, embeddedStorageFactory())
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:311-320 — форма устройства
+		// применяется только к самому дескриптору. У дочерних каналов своя проверка.
+		applyCameraAccess(unit, access)
+		if withSubunits(mode) {
 			if storage := idx.embeddedByDevice[uid]; storage != nil {
 				// Стенд: docs/dev-notes/работа/stand_edge.out.txt:24-26 — EmbeddedStorage идёт перед VideoChannel.
 				unit.Units = append(unit.Units, embeddedStorageUnit(*storage, *camera, withProperties(mode), s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_FULL, false))
 			}
 			for _, channel := range idx.channelsByDevice[uid] {
-				if channel.NodeUID != "" && !st.Hidden[channel.VideoAP] {
+				if channel.NodeUID != "" {
 					// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
-					unit.Units = append(unit.Units, videoChannelUnit(*channel, true, mode))
+					unit.Units = append(unit.Units, s.configVideoChannel(st, *channel, true, mode, caller))
 				}
 			}
-		}
-		if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 && idx.embeddedByDevice[uid] == nil && hasEmbeddedStorageModel(*camera) {
-			unit.Factory = append(unit.Factory, embeddedStorageFactory())
 		}
 		return unit
 	}
 	if camera := idx.byChannel[uid]; camera != nil && camera.NodeUID != "" {
-		access := s.cameraAccessRoles(roles, *camera)
-		unit := videoChannelUnit(*camera, access < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, mode)
-		if access >= securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
-			addDetectorUnits(st, unit, *camera, mode)
+		return s.configVideoChannel(st, *camera, false, mode, caller)
+	}
+	if isStream {
+		camera := idx.byChannel[streamChannel]
+		for _, stream := range camera.Streams {
+			if camera.NodeUID != "" && strconv.Itoa(stream.Number-1) == streamSuffix {
+				unit := streamingUnit(*camera, stream, mode)
+				applyCameraAccess(unit, s.configCameraAccess(st, *camera, caller))
+				return unit
+			}
 		}
-		return unit
 	}
 	if camera := idx.byMicrophone[uid]; camera != nil && camera.NodeUID != "" {
-		if s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
-			return &configpb.UnitDescriptor{Uid: uid, AccessPoint: camera.VideoAP, Type: "Microphone", Stripped: true}
-		}
-		return microphoneUnit(*camera)
+		unit := microphoneUnit(*camera)
+		s.applyMicrophoneAccess(unit, *camera, roles)
+		applyCameraAccess(unit, s.configCameraAccess(st, *camera, caller))
+		return unit
 	}
 	if storage := idx.byStorage[uid]; storage != nil {
 		return storageFromStore(idx, *storage, mode)
@@ -899,6 +949,8 @@ func decoratedCameraDisplayID(camera Camera) string {
 func microphoneUnit(camera Camera) *configpb.UnitDescriptor {
 	return &configpb.UnitDescriptor{
 		Uid:         microphoneUID(camera),
+		AccessPoint: microphoneAP(camera),
+		Status:      configpb.EUnitStatus_UNIT_STATUS_ACTIVE,
 		Type:        "Microphone",
 		DisplayId:   "0",
 		DisplayName: camera.MicrophoneName,
@@ -950,50 +1002,7 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 		return unit
 	}
 	for _, stream := range camera.Streams {
-		index := stream.Number - 1
-		displayID, _ := stream.Props["streamId"].(string)
-		status := configpb.EUnitStatus_UNIT_STATUS_ACTIVE
-		if !stream.Enabled {
-			status = configpb.EUnitStatus_UNIT_STATUS_INACTIVE
-		}
-		child := &configpb.UnitDescriptor{
-			Uid:         fmt.Sprintf("%s/Streaming.%d", unit.Uid, index),
-			AccessPoint: streamAccessPoint(camera, stream),
-			Type:        "Streaming",
-			DisplayId:   displayID,
-			DisplayName: stream.Name,
-			Status:      status,
-		}
-		if withProperties(mode) {
-			// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-65, :87-105, :236-242 — fps, resolution, videoCodec;
-			// :201-206 — stream_index строкой и streaming_id целым (стенд: docs/dev-notes/работа/stand_streambind.out.txt:7, :9).
-			// stream_index подделки — DisplayId потока набора, как stream_index привязки (ArchiveConfigurator.cpp:650-660).
-			child.Properties = []*configpb.PropertyDescriptor{
-				stringProperty("stream_index", displayID),
-				intProperty("streaming_id", int32(index)),
-				intProperty("fps", stream.FPS),
-				stringProperty("resolution", stream.Res),
-				stringProperty("videoCodec", stream.Codec),
-			}
-			if params := cameraDriverParams(camera, drvStream); params != nil {
-				// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:227-239 — параметры драйвера потока; путь
-				// к ролику (folder) подделка хранит в свойстве потока набора.
-				values := map[string]any{}
-				prefix := fmt.Sprintf("Streaming.%d/", index)
-				for key, value := range camera.DriverValues {
-					if rest, ok := strings.CutPrefix(key, prefix); ok {
-						values[rest] = value
-					}
-				}
-				if folder, ok := stream.Props["folder"].(string); ok {
-					values["folder"] = folder
-				}
-				child.Properties = append(child.Properties, driverProperties(params, values, "", withRanges(mode))...)
-			} else if folder, ok := stream.Props["folder"].(string); ok {
-				child.Properties = append(child.Properties, stringProperty("folder", folder))
-			}
-		}
-		unit.Units = append(unit.Units, child)
+		unit.Units = append(unit.Units, streamingUnit(camera, stream, mode))
 	}
 	if withRanges(mode) {
 		// Микрофон, динамик, PTZ и входы-выходы стенд отдаёт детьми видеоканала при любой маске с детьми
@@ -1016,6 +1025,53 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 		})
 	}
 	return unit
+}
+
+func streamingUnit(camera Camera, stream Stream, mode int32) *configpb.UnitDescriptor {
+	index := stream.Number - 1
+	displayID, _ := stream.Props["streamId"].(string)
+	status := configpb.EUnitStatus_UNIT_STATUS_ACTIVE
+	if !stream.Enabled {
+		status = configpb.EUnitStatus_UNIT_STATUS_INACTIVE
+	}
+	child := &configpb.UnitDescriptor{
+		Uid:         fmt.Sprintf("%s/Streaming.%d", videoChannelUID(camera), index),
+		AccessPoint: streamAccessPoint(camera, stream),
+		Type:        "Streaming",
+		DisplayId:   displayID,
+		DisplayName: stream.Name,
+		Status:      status,
+	}
+	if withProperties(mode) {
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-65, :87-105, :236-242 — fps, resolution, videoCodec;
+		// :201-206 — stream_index строкой и streaming_id целым (стенд: docs/dev-notes/работа/stand_streambind.out.txt:7, :9).
+		// stream_index подделки — DisplayId потока набора, как stream_index привязки (ArchiveConfigurator.cpp:650-660).
+		child.Properties = []*configpb.PropertyDescriptor{
+			stringProperty("stream_index", displayID),
+			intProperty("streaming_id", int32(index)),
+			intProperty("fps", stream.FPS),
+			stringProperty("resolution", stream.Res),
+			stringProperty("videoCodec", stream.Codec),
+		}
+		if params := cameraDriverParams(camera, drvStream); params != nil {
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:227-239 — параметры драйвера потока; путь
+			// к ролику (folder) подделка хранит в свойстве потока набора.
+			values := map[string]any{}
+			prefix := fmt.Sprintf("Streaming.%d/", index)
+			for key, value := range camera.DriverValues {
+				if rest, ok := strings.CutPrefix(key, prefix); ok {
+					values[rest] = value
+				}
+			}
+			if folder, ok := stream.Props["folder"].(string); ok {
+				values["folder"] = folder
+			}
+			child.Properties = append(child.Properties, driverProperties(params, values, "", withRanges(mode))...)
+		} else if folder, ok := stream.Props["folder"].(string); ok {
+			child.Properties = append(child.Properties, stringProperty("folder", folder))
+		}
+	}
+	return child
 }
 
 // storageUnit — укороченное или полное хранилище MultimediaStorage.

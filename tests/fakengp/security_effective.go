@@ -60,7 +60,7 @@ func (s *Server) cameraAccessRoles(roleIDs []string, camera Camera) securitypb.E
 			access = object.GetCameraAccess()[camera.VideoAP]
 		}
 		if access == securitypb.ECameraAccess_CAMERA_ACCESS_UNSPECIFIED {
-			access = s.folderCameraAccessLocked(role, camera.GroupIDs)
+			access = folderAccess(s.store, role, camera.GroupIDs, (*securitypb.GroupPermissions).GetCameraAccess)
 		}
 		if access == securitypb.ECameraAccess_CAMERA_ACCESS_UNSPECIFIED {
 			access = role.Global.GetDefaultCameraAccess()
@@ -75,23 +75,24 @@ func (s *Server) cameraAccessRoles(roleIDs []string, camera Camera) securitypb.E
 	return result
 }
 
-func (s *Server) folderCameraAccessLocked(role *Role, groupIDs []string) securitypb.ECameraAccess {
-	parents := map[string]string{}
-	if s.store != nil {
-		for _, folder := range s.store.Folders {
-			parents[folder.UID] = folder.Parent
-		}
+func folderAccess[Access ~int32](store *Store, role *Role, groupIDs []string, get func(*securitypb.GroupPermissions) Access) Access {
+	if store == nil || len(groupIDs) == 0 {
+		return 0
 	}
-	result := securitypb.ECameraAccess_CAMERA_ACCESS_UNSPECIFIED
+	parents := map[string]string{}
+	for _, folder := range store.Folders {
+		parents[folder.UID] = folder.Parent
+	}
+	var result Access
 	for _, groupID := range groupIDs {
 		seen := map[string]bool{}
 		for id := groupID; id != "" && !seen[id]; id = parents[id] {
 			seen[id] = true
-			access := role.Folders[id].GetCameraAccess()
+			access := get(role.Folders[id])
 			if access > result {
 				result = access
 			}
-			if access != securitypb.ECameraAccess_CAMERA_ACCESS_UNSPECIFIED {
+			if access != 0 {
 				break
 			}
 		}

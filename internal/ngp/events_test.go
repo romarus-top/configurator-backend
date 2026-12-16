@@ -85,7 +85,9 @@ func next(t *testing.T, ch <-chan ngp.Event) (ngp.Event, bool) {
 			if !ok {
 				return ngp.Event{}, false
 			}
-			if ev.Kind == ngp.KindHeartbeat {
+			// Снимок охраны (тип 21) приходит при каждом открытии подписки (ADR-022, пункт 4):
+			// эти тесты его не проверяют.
+			if ev.Kind == ngp.KindHeartbeat || ev.Kind == ngp.KindArm {
 				continue
 			}
 			return ev, true
@@ -293,7 +295,12 @@ func TestSubscribeReopensWhenHeartbeatMissing(t *testing.T) {
 	env.fake.PublishEvent(&eventspb.Event{EventType: eventspb.EEventType_ET_GroupMembershipChangedEvent,
 		Body: mustAny(t, &eventspb.GroupMembershipChangedEvent{GroupId: "g"})})
 	waitResync(t, ch)
-	if got, _ := next(t, ch); got.Source != ngp.SourceMembership {
+	// Снимок охраны (тип 21) подтверждает каждое переоткрытие за время тишины, поэтому resync бывает не один.
+	got, _ := next(t, ch)
+	for got.Kind == ngp.KindResync {
+		got, _ = next(t, ch)
+	}
+	if got.Source != ngp.SourceMembership {
 		t.Fatalf("событие = %+v", got)
 	}
 }
@@ -311,6 +318,9 @@ loop:
 	for {
 		select {
 		case ev := <-ch:
+			if ev.Kind == ngp.KindArm {
+				continue
+			}
 			if ev.Kind == ngp.KindHeartbeat {
 				beats++
 				continue
@@ -371,7 +381,7 @@ func TestSubscribeReopenAfterOwnBreakPassesAlreadyExists(t *testing.T) {
 	for {
 		select {
 		case ev := <-ch:
-			if ev.Kind == ngp.KindResync || ev.Kind == ngp.KindHeartbeat {
+			if ev.Kind == ngp.KindResync || ev.Kind == ngp.KindHeartbeat || ev.Kind == ngp.KindArm {
 				continue
 			}
 			if ev.Source != ngp.SourceMembership {

@@ -130,9 +130,16 @@ func TestCameraOwnACLOverridesFolder(t *testing.T) {
 		t.Fatalf("собственная ACL не переопределила папку: %v", got)
 	}
 	resp := streamFakeUnits(t, e, token, camera.DeviceUID+"/VideoChannel."+strconv.Itoa(camera.ChannelNumber))
-	if len(resp.GetUnits()) != 1 || !resp.GetUnits()[0].GetStripped() || len(resp.GetUnits()[0].GetProperties()) != 0 {
-		t.Fatalf("ListUnitsStream не укоротил запрещённую камеру: %v", resp)
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:601-621 — прямое чтение сохраняет
+	// stripped=false. Для запрещённого канала makeUnitOpaque очищает поля рекурсивно.
+	if len(resp.GetUnits()) != 1 {
+		t.Fatalf("ListUnitsStream не вернул запрещённую камеру: %v", resp)
 	}
+	unit := resp.GetUnits()[0]
+	if unit.GetStripped() || len(unit.GetUnits()) == 0 {
+		t.Fatalf("ListUnitsStream изменил stripped или удалил детей: %v", unit)
+	}
+	assertOpaqueDescriptor(t, unit)
 }
 
 func TestFolderParentChain(t *testing.T) {
