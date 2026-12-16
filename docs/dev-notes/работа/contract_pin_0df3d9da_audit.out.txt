@@ -1,0 +1,302 @@
+Пины: dcdb7b64 → 0df3d9da; релиз схемы 22f1e102
+dcdb7b64 0.85.0: путей 122, операций 161, схем 238
+22f1e102 0.90.0: путей 122, операций 161, схем 238
+0df3d9da 0.90.0: путей 122, операций 161, схем 238
+Файлов tests/: 3, новые тесты: 6, изменённые: 1
+Строк расписания входа: 3. Строк с journalAudit: 3
+Прототипов: 6, групп: 9
+2.1: 47 операций, 6 features; simulate_caps.p21-caps.dcdb7b64.out.txt
+  полные (2): выгрузка, поворот камеры
+  отсутствуют (6): ассистент, режимы, расписания, особые дни, поиск в сети, права
+  неполные (1): архив камеры (нет getUnitPlayback)
+3.1: 51 операций, 6 features; simulate_caps.p31-caps.dcdb7b64.out.txt
+  полные (3): выгрузка, поиск в сети, поворот камеры
+  отсутствуют (5): ассистент, режимы, расписания, особые дни, права
+  неполные (1): архив камеры (нет getUnitPlayback)
+3.2: 61 операций, 6 features; simulate_caps.p32-caps.dcdb7b64.out.txt
+  только в базе: listAccessGroups
+  полные (4): выгрузка, поиск в сети, поворот камеры, права
+  отсутствуют (4): ассистент, режимы, расписания, особые дни
+  неполные (1): архив камеры (нет getUnitPlayback)
+3.3: 69 операций, 6 features; simulate_caps.p33-plan.dcdb7b64.out.txt
+  только в базе: listAccessGroups
+  полные (4): выгрузка, поиск в сети, поворот камеры, права
+  отсутствуют (4): ассистент, режимы, расписания, особые дни
+  неполные (1): архив камеры (нет getUnitPlayback)
+3.4: 78 операций, 6 features; simulate_caps.p34-plan.dcdb7b64.out.txt
+  только в базе: listAccessGroups
+  полные (6): режимы, расписания, выгрузка, поиск в сети, поворот камеры, права
+  отсутствуют (2): ассистент, особые дни
+  неполные (1): архив камеры (нет getUnitPlayback)
+4: 81 операций, 6 features; simulate_caps.p4-plan.dcdb7b64.out.txt
+  только в базе: listAccessGroups
+  полные (6): режимы, расписания, выгрузка, поиск в сети, поворот камеры, права
+  отсутствуют (2): ассистент, особые дни
+  неполные (1): архив камеры (нет getUnitPlayback)
+Статусы прогноза и отсутствующие условия:
+C/tests/api-access.js:416 [новый] Расписание входа роли: ставится и снимается; запрос без scheduleId его не меняет; чужой id и встроенная роль — отказ
+  mechanism; needs: feature:accessRoleSchedule, listSchedules
+  2.1: SKIP — feature:accessRoleSchedule, listSchedules
+  3.1: SKIP — feature:accessRoleSchedule, listSchedules
+  3.2: SKIP — feature:accessRoleSchedule, listSchedules
+  3.3: SKIP — feature:accessRoleSchedule, listSchedules
+  3.4: SKIP — feature:accessRoleSchedule
+  4: SKIP — feature:accessRoleSchedule
+C/tests/api-access.js:446 [новый] Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше
+  mechanism; needs: feature:accessRoleSchedule, listSchedules
+  2.1: SKIP — feature:accessRoleSchedule, listSchedules
+  3.1: SKIP — feature:accessRoleSchedule, listSchedules
+  3.2: SKIP — feature:accessRoleSchedule, listSchedules
+  3.3: SKIP — feature:accessRoleSchedule, listSchedules
+  3.4: SKIP — feature:accessRoleSchedule
+  4: SKIP — feature:accessRoleSchedule
+C/tests/api-access.js:462 [новый] Расписание входа роли: удалённое расписание — «Никогда», а не «в любое время»; версия прав растёт
+  mechanism; needs: feature:accessRoleSchedule, listSchedules, deleteSchedule
+  2.1: SKIP — feature:accessRoleSchedule, listSchedules, deleteSchedule
+  3.1: SKIP — feature:accessRoleSchedule, listSchedules, deleteSchedule
+  3.2: SKIP — feature:accessRoleSchedule, listSchedules, deleteSchedule
+  3.3: SKIP — feature:accessRoleSchedule, listSchedules, deleteSchedule
+  3.4: SKIP — feature:accessRoleSchedule
+  4: SKIP — feature:accessRoleSchedule
+C/tests/api-access.js:768 [новый] Политика по access.policyFields: поле вне списка не меняется — 422 NOT_SUPPORTED, прежнее значение принимается
+  mechanism; needs: getAccessPolicy, patchAccessPolicy
+  2.1: SKIP — getAccessPolicy, patchAccessPolicy
+  3.1: SKIP — getAccessPolicy, patchAccessPolicy
+  3.2: FAIL — подмена не доходит до проверки записи
+  3.3: FAIL — подмена не доходит до проверки записи
+  3.4: FAIL — подмена не доходит до проверки записи
+  4: FAIL — подмена не доходит до проверки записи
+C/tests/api-read.js:188 [изменён] Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть
+  mechanism; needs: getReference
+  2.1: PASS — добавлен разрешённый ключ
+  3.1: PASS — добавлен разрешённый ключ
+  3.2: PASS — добавлен разрешённый ключ
+  3.3: PASS — добавлен разрешённый ключ
+  3.4: PASS — добавлен разрешённый ключ
+  4: PASS — добавлен разрешённый ключ
+C/tests/api-read.js:265 [новый] Группы возможностей: объявлены целиком или никак
+  mechanism; needs: getReference
+  2.1: FAIL — архив камеры (нет getUnitPlayback)
+  3.1: FAIL — архив камеры (нет getUnitPlayback)
+  3.2: FAIL — архив камеры (нет getUnitPlayback)
+  3.3: FAIL — архив камеры (нет getUnitPlayback)
+  3.4: FAIL — архив камеры (нет getUnitPlayback)
+  4: FAIL — архив камеры (нет getUnitPlayback)
+C/tests/api-rules.js:37 [новый] Свойства правила по reference.ruleFields: необъявленное — 422 NOT_SUPPORTED, в списке правил — строкой; объявленное принимается
+  mechanism; needs: kind:camera, createRule, updateRules
+  2.1: SKIP — createRule, updateRules
+  3.1: SKIP — createRule, updateRules
+  3.2: SKIP — createRule, updateRules
+  3.3: FAIL — подмена не доходит до проверки записи
+  3.4: FAIL — подмена не доходит до проверки записи
+  4: FAIL — подмена не доходит до проверки записи
+Итог прогнозов: FAIL 13, PASS 6, SKIP 23
+ruleFields: 6 полей
+  исполняется (1): operatorMenu
+  хранится (1): labels
+  отказ кроме умолчания (4): logOnly, mute, validForSec, runAsRoleId
+policyFields: 13 полей
+  исполняется (6): pwdMinLength, pwdComplexity, pwdage, lockAfterFails, lockMinutes, clientIpAllow
+  частичное поведение или хранение (4): pwdHistory, singleLogon, rememberMe, twoFactor
+  отказ кроме умолчания (3): loginMinLength, loginMinDigits, loginNotRoleName
+B/docs/plans/пин-0df3d9da.md:128-137 **И1. Исследование дельты.**
+B/docs/plans/пин-0df3d9da.md:150-164 **Т4. Манифест.** Шапка, `baseline`, ссылки скриптом, строки раздела 4.1. Новые строки, ставшие PASS, — в `required` прототипа 4.
+C/tests/api-access.js:1-9 /* Тесты API: права — применение черновика пакетом, проверки, защита от самоблокировки, синхронизация каталога. */
+C/tests/api-read.js:1-10 /* Тесты API: чтение всех разделов, ошибки адресов, служебные операции стенда. */
+C/tests/api-rules.js:1-6 /* Тесты API: правила автоматизации (история версий, запуски, пробный запуск, повтор), расписания, особые дни,
+C/tests/harness.js:240-271 // needs — что тесту нужно от системы: operationId, "type:<вид устройства>", "feature:<возможность>",
+C/tests/harness.js:292-310 const usableKind = (code) => !!KINDS && KINDS.items.some((k) => k.kind === code && ((k.capabilities || []).includes("create") || ((RAW && RAW.units) || []).some((u) => u.kind === c
+C/tests/harness.js:419-437 const why =
+C/tests/harness.js:474-490 // Операции из needs пропущенных тестов: тест не шёл, потому что системе нечего показать (нет вида, профиля или возможности), — покрытие их не требует
+C/tests/api-read.js:188 test("Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть", async () => {
+C/tests/api-read.js:185-195 const REFERENCE_KEYS = ["ruleActions", "ruleConditions", "ruleChecks", "ruleControls", "ruleFeatures", "ruleStoredOnly", "ruleFields", "ruleStarts", "ruleTargets",
+B/internal/caps/reference.go:83-111 if err := PutRuleCatalog(m); err != nil {
+C/tests/api-read.js:265 test("Группы возможностей: объявлены целиком или никак", async () => {
+C/tests/api-read.js:252-278 // Те же группы — GROUPS в webui/src/core/kinds/declared.ts и таблица в api/BACKEND.md: меняя одно, поменять и другие
+B/internal/caps/caps.go:22-33 "getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive",
+C/tests/api-access.js:416 test("Расписание входа роли: ставится и снимается; запрос без scheduleId его не меняет; чужой id и встроенная роль — отказ", async () => {
+C/tests/api-access.js:416-444 test("Расписание входа роли: ставится и снимается; запрос без scheduleId его не меняет; чужой id и встроенная роль — отказ", async () => {
+C/tests/api-access.js:446 test("Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше", async () => {
+C/tests/api-access.js:446-460 test("Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше", async () => {
+B/internal/access/apply_validate.go:73-92 case "role":
+C/tests/api-access.js:462 test("Расписание входа роли: удалённое расписание — «Никогда», а не «в любое время»; версия прав растёт", async () => {
+C/tests/api-access.js:462-487 test("Расписание входа роли: удалённое расписание — «Никогда», а не «в любое время»; версия прав растёт", async () => {
+C/tests/harness.js:138-142 const env = {
+B/cmd/configurator/main.go:125-140 deps.Schedules.RuleExists = deps.Rules.Exists
+C/tests/api-access.js:768 test("Политика по access.policyFields: поле вне списка не меняется — 422 NOT_SUPPORTED, прежнее значение принимается", async () => {
+C/tests/api-access.js:768-776 test("Политика по access.policyFields: поле вне списка не меняется — 422 NOT_SUPPORTED, прежнее значение принимается", async () => {
+B/internal/access/policy.go:285-298 setInt(&pp.MinimumPasswordLength, patch.PwdMinLength)
+C/tests/api-rules.js:37 test("Свойства правила по reference.ruleFields: необъявленное — 422 NOT_SUPPORTED, в списке правил — строкой; объявленное принимается", async () => {
+C/tests/api-rules.js:37-54 test("Свойства правила по reference.ruleFields: необъявленное — 422 NOT_SUPPORTED, в списке правил — строкой; объявленное принимается", async () => {
+B/internal/rules/update.go:111-142 content := cloneContent(record.Content)
+C/api/BACKEND.md:531-546 **Группы возможностей (с 0.88.0).** Ассистент, режимы, расписания, особые дни и остальные строки таблицы необязательны. Каждую группу объявляют целиком или не объявляют совсем: без
+C/tests/harness.js:357-365 // ruleFeature:<имя> — логику правила объявила система (GET /reference → ruleFeatures): диапазон в match (matchRange, с 0.58.0)
+C/webui/src/core/kinds/declared.ts:9-53 const EXPORT = ["createExport", "listExports", "getExport", "getExportReference"];
+B/tests/acceptance/manifest.yaml:695 baseline: docs/dev-notes/работа/simulate_caps.p21-caps.dcdb7b64.out.txt
+B/tests/acceptance/manifest.yaml:887 baseline: docs/dev-notes/работа/simulate_caps.p31-caps.dcdb7b64.out.txt
+B/tests/acceptance/manifest.yaml:1088 baseline: docs/dev-notes/работа/simulate_caps.p32-caps.dcdb7b64.out.txt
+B/tests/acceptance/manifest.yaml:1293 baseline: docs/dev-notes/работа/simulate_caps.p33-plan.dcdb7b64.out.txt
+B/tests/acceptance/manifest.yaml:1567 baseline: docs/dev-notes/работа/simulate_caps.p34-plan.dcdb7b64.out.txt
+B/tests/acceptance/manifest.yaml:1854 baseline: docs/dev-notes/работа/simulate_caps.p4-plan.dcdb7b64.out.txt
+B/internal/caps/caps.go:13-37 var Declared = []string{
+B/tests/acceptance/manifest.yaml:1870 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperat
+C/api/BACKEND.md:548 - **Свойства правила и политики (с 0.90.0).** Правила объявлены, но исполняется не всё: перечислите исполняемое в `reference.ruleFields` (`logOnly`, `mute`, `operatorMenu`, `validF
+C/api/openapi.json:12296-12309 "type": "string",
+B/internal/caps/reference.go:89-111 // ruleKeys — ключи Reference, которые задаёт справочник правил среза (план 3.3, раздел 2.3, X23).
+B/internal/rulecomp/data/rule_catalog.json:26 "ruleStoredOnly": ["ratePerMinute", "repeat"],
+B/internal/rulecomp/compile.go:18-32 macro := &logic.MacroConfig{
+N/BL/NativeBL/LogicService.cpp:3247-3270 {
+B/internal/rules/read.go:199-205 func (s *Service) publicRule(id string, record Record, idx *index.Index, mode *schedule.ObjectMode) Rule {
+B/internal/rules/read.go:327-342 }
+B/internal/rules/write.go:70-82 }
+B/internal/rulecomp/compile.go:14-66 c := compiler{idx: idx, tolerant: !enabled}
+B/internal/rules/read.go:374-376 if value, _ := out["logOnly"].(bool); value {
+B/internal/rules/update.go:122-129 case "logOnly":
+B/internal/rules/run.go:118-133 if err := s.launch(ctx, id); err != nil {
+B/internal/rulecomp/check.go:35-37 if value, _ := content["logOnly"].(bool); value {
+C/api/server.js:1989-2001 // Необязательные свойства правила (с 0.90.0): чего нет в reference.ruleFields, у того только значение «нет». Нет списка — есть всё
+B/internal/rules/read.go:199-213 func (s *Service) publicRule(id string, record Record, idx *index.Index, mode *schedule.ObjectMode) Rule {
+B/internal/rules/read.go:327-338 }
+B/internal/rules/read.go:377-378 if value, exists := out["mute"]; exists && value != nil && value != false {
+B/internal/rules/update.go:130-136 case "mute":
+C/tests/api-rules.js:39-54 for (const [field, over] of [["logOnly", { logOnly: true }], ["validForSec", { validForSec: 60 }], ["runAsRoleId", { runAsRoleId: FX.access.roles[0].id }], ["labels", { labels: ["x
+B/internal/rules/read.go:362-372 if value, exists := out["validForSec"]; exists {
+B/internal/rulecomp/check.go:32-34 if value, ok := integerField(content, "validForSec"); ok && value != 30 {
+B/internal/rules/read.go:380-382 if role := out["runAsRoleId"]; role != nil && role != "" {
+B/internal/rulecomp/check.go:41-43 if role := content["runAsRoleId"]; role != nil && role != "" {
+B/internal/rules/run.go:80-101 func (s *Service) Run(ctx context.Context, session ngp.Session, id string, req RunRequest, idx *index.Index) (RuleFire, error) {
+B/internal/ngp/macros.go:77-87 // LaunchMacro передаёт ручной запуск; пустой ответ NGP не превращается в итог действий.
+C/api/openapi.json:9435-9503 "operationId": "getAccessPolicy",
+C/api/openapi.json:12127-12133 "policyFields": {
+C/api/openapi.json:23292-23407 "AccessPolicy": {
+C/api/server.js:6073-6082 // Поля, которых система не исполняет (с 0.90.0, reference.access.policyFields), не меняются. Нет списка — исполняет все
+B/internal/httpapi/access.go:47-50 "getAccessPolicy": accessHTTP(service, sessions, system, source, true, func(ctx context.Context, _ ngp.Session, idx *index.Index, _ *http.Request) (any, error) {
+B/internal/httpapi/access.go:101-117 // (план 3.2, раздел 3.6).
+B/internal/access/write.go:151-214 // PatchPolicy — patchAccessPolicy: 403 без права настройки пользователей, 422 по телу, 412 по версии,
+B/internal/access/policy.go:79-99 // complexities — pwdComplexity контракта ↔ complexity_requirements NGP
+B/internal/access/policy.go:285-292 setInt(&pp.MinimumPasswordLength, patch.PwdMinLength)
+B/internal/access/apply_validate.go:365-385 func validatePasswords(next *applyDraft, model *securityModel) error {
+B/docs/dev-notes/ngp-ответы-3.2.md:510-514 | `version` | **Нет источника** | `GetPoliciesResponse` содержит политики, фильтры и режимы целостности, но не ревизию (`P/security/SecurityService.proto:374-384`). `If-Match` и ве
+B/internal/access/policy.go:98-101 out.PwdHistory = pp.PasswordHistoryCount
+B/internal/access/policy.go:285-289 setInt(&pp.MinimumPasswordLength, patch.PwdMinLength)
+B/docs/dev-notes/ngp-ответы-3.2.md:514 | `pwdage` | `maximum_password_age_days` | Сутки; 0 — без срока (`P/security/Policies.proto:12-16`). При проверке NGP переводит сутки в секунды (`IS/SecurityManager.cpp:924-944`).
+C/tests/api-access.js:821-841 test("Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переписывает сл
+B/internal/caps/caps.go:13-34 var Declared = []string{
+B/internal/access/policy.go:100-110 out.LockAfterFails = pp.MaximumFailedLogonAttempts
+B/internal/access/policy.go:285-312 setInt(&pp.MinimumPasswordLength, patch.PwdMinLength)
+B/docs/dev-notes/ngp-ответы-3.2.md:515-519 | `lockAfterFails` | `maximum_failed_logon_attempts` | Число подряд неверных входов; 0 отключает блокировку (`SM/SecurityManagerImpl.cpp:1630-1646`). Контрактный диапазон 0…999 NGP
+B/docs/dev-notes/ngp-ответы-3.2.md:527-531 #### Чтение и снятие блокировки
+C/api/BACKEND.md:363 - **Блокировка пользователя** (с 0.46.0, пункт D23). `AccessUser.lockedUntil` ставит бэкенд после `lockAfterFails` неверных паролей: момент конца блокировки, без срока (`lockMinute
+B/internal/access/policy.go:98 out.PwdHistory = pp.PasswordHistoryCount
+B/internal/access/policy.go:286 setInt(&pp.PasswordHistoryCount, patch.PwdHistory)
+B/tests/acceptance/manifest.yaml:2056 - {test: "Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", until: owner, reason: "В-137: историю
+C/tests/api-access.js:843-863 test("Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", async () => {
+B/internal/access/policy.go:87-105 // PolicyFromNGP проецирует GetPolicies в поля контракта. singleLogon — forbid_multiple_user_sessions
+B/internal/access/policy.go:293-295 if patch.SingleLogon != nil {
+B/docs/dev-notes/ngp-ответы-3.2.md:517 | `singleLogon` | `forbid_multiple_user_sessions` | **Поведение отличается:** NGP отклоняет новый вход при уже существующей сессии, а контракт требует закрыть прежний сеанс (`SM/Se
+C/api/openapi.json:23360-23364 "singleLogon": {
+B/internal/access/policy.go:100-105 out.LockAfterFails = pp.MaximumFailedLogonAttempts
+B/internal/access/policy.go:296-299 if patch.RememberMe != nil {
+B/internal/httpapi/devlogin.go:297-345 func (d *devLogin) session(ctx context.Context) (ngp.Session, error) {
+B/docs/dev-notes/ngp-ответы-3.2.md:518 | `rememberMe` | `allow_remember_me_feature` | Булево wrapper-поле; при записи отсутствующее значение копируется из старой политики (`NBL/SecurityService.cpp:1320-1345`). |
+C/api/openapi.json:23365-23369 "rememberMe": {
+B/internal/access/policy.go:44-64 // TwoFactor — off или admins; «нет поля — off» (../consolem/api/BACKEND.md:355), поэтому off
+B/internal/access/policy.go:190-204 func PatchPolicy(cur ngp.Policies, extra PolicyExtra, body []byte) (PolicyChange, error) {
+B/internal/access/write.go:179-195 if !change.NGPChanged && !change.ExtraChanged {
+C/api/openapi.json:23397-23405 "twoFactor": {
+B/internal/access/policy.go:89-111 func PolicyFromNGP(p ngp.Policies) Policy {
+B/internal/access/policy.go:218-228 for _, check := range []error{
+B/internal/access/policy.go:261-269 // Поля без источника — после проверок схемы: значение вне схемы — 422 VALIDATION_FAILED.
+C/api/openapi.json:23378-23396 "loginMinLength": {
+C/tests/api-access.js:811-819 test("Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", async () => {
+C/tests/api-access.js:903-914
+C/api/BACKEND.md:286-290 - *Один режим или ни одного.* Действует первый по порядку `items` режим, чьё расписание сейчас действует; если такого нет, — режим `otherwise` (устарело; в эталонном наборе `null`)
+C/api/BACKEND.md:545-546 - **Режимы — это поведение, а не список.** Объявляйте их, только если система действительно не запускает правила, которые выключает действующий режим (`ObjectMode.off`), и отдаёт у
+C/api/openapi.json:15818-15838 },
+C/tests/api-automation.js:1307-1337 test("Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает", async () => {
+B/tests/acceptance/manifest.yaml:25 listRuleFires: {status: owner-pending, reason: "решение 4.2.5"}
+B/internal/schedules/current.go:30-50 func (s *Service) GetModeCurrent(ctx context.Context) (ModeCurrent, error) {
+B/cmd/configurator/main.go:142-151 deps.Rules.ActiveMode = func(ctx context.Context, now time.Time) (*schedule.ObjectMode, error) {
+B/internal/rules/read.go:187-196 func (s *Service) activeMode(ctx context.Context) *schedule.ObjectMode {
+B/internal/rules/read.go:213-267 if status := s.ruleStatus(id, record, idx, mode); status != nil {
+B/internal/rulecomp/compile.go:15-54 start := text(content, "start")
+B/internal/schedule/gate.go:10-38 func (in Inputs) Gate(ruleID string, from, to time.Time) []Interval {
+B/internal/schedule/gate.go:46-57 func (in Inputs) allowed(ruleID string, rule Rule, t time.Time) bool {
+B/internal/schedexec/desired.go:33-61
+B/internal/schedexec/executor.go:345-379 // 7. Вызов ChangeTimeZones (с батчингом под предел Consul и проверкой срока deadline - S).
+N/BL/LogicServer/MacrosManager.cpp:99-128 void CMacroTrigger::LaunchMacro(PMacroEventAdapter evt)
+B/internal/rules/run.go:92-121 records, macros, err := s.snapshot(ctx, idx)
+B/internal/rules/run.go:205-227
+N/BL/NativeBL/LogicService.cpp:1441-1456 void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+N/BL/LogicServer/LogicServer.cpp:141-146 void CNvrLogicServer::LaunchMacroEx(const Notification::Guid& macro, const ORM::RemoteInitiator& initiator, const char* clientId)
+N/BL/LogicServer/MacrosManager.cpp:659-677 PMacroEventAdapter evt;
+N/BL/LogicServer/MacrosManager.cpp:99-120 void CMacroTrigger::LaunchMacro(PMacroEventAdapter evt)
+C/api/BACKEND.md:290 - *Правило и режим.* Правило, которое выключает действующий режим (`off.all` или `off.ruleIds`), сервер не запускает по событию и расписанию: в проверке запуска стоит `modeOff {mod
+B/docs/dev-notes/проверки-на-стенде.md:329-330 | П-С-138 | П-3 для В-157: связка затвора и старта по расписанию — макрос режима `time_zone{затвор}` с условием `TimeZoneMacroCondition` BEGINNING зоны старта; граница старта при з
+B/cmd/configurator/main.go:224-228 schedExec = schedexec.New(instance, conn, conn, httpapi.SystemDo(system), schedOptions(cfg))
+B/internal/schedules/current.go:42-50 func (s *Service) SetModeCurrent(ctx context.Context, login string, modeID *string, until *time.Time) (ModeCurrent, error) {
+B/internal/schedules/service.go:64-72 func (s *Service) wait(ctx context.Context, writtenAt time.Time) {
+B/internal/schedexec/executor.go:123-148 // WaitApplied будит локального исполнителя и ждёт, пока appliedAt ведущего догонит writtenAt
+B/internal/schedexec/executor.go:355-378 if rem := limit.Sub(callNow); rem < callBudget {
+C/tests/harness.js:118-142 const resetBody = (opts) => ({
+B/internal/standreset/kv.go:138-145 func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, actAs string) error {
+B/internal/standreset/kv.go:427-452 case name == "reference":
+B/internal/standreset/kv.go:498-502 // standRuleCatalogPatch — ключи reference из fixturePatch, которые применяет rulecomp.Restrict.
+B/internal/httpapi/testsupport.go:339-350 if err := t.Resetter.Reset(r.Context(), *req.Fixture, req.FixturePatch, actAs); err != nil {
+B/cmd/configurator/main.go:74-82 // Состояние стенда З-2: у поддельного NGP — его управление (TestResetURL), у реального NGP —
+B/tests/fakengp/control.go:230-241 return
+B/tests/fakengp/fixture.go:255-263 Access struct {
+B/tests/fakengp/fixture.go:365-396 // LoadFixtureLayers применяет JSON Merge Patch последовательно: каждый следующий слой идёт поверх прежнего.
+B/internal/rulecomp/catalog.go:19-34 type Reference struct {
+B/internal/httpapi/reference.go:27-49 return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+B/internal/httpapi/reference.go:56-78 func withPasswordPolicy(r *http.Request, service *access.Service, parts map[string]json.RawMessage) ([]byte, error) {
+B/internal/access/write.go:151-181 // PatchPolicy — patchAccessPolicy: 403 без права настройки пользователей, 422 по телу, 412 по версии,
+C/api/openapi.json:3996-4023 "/access/apply": {
+C/api/openapi.json:11103-11110 "scheduleId": {
+C/api/openapi.json:12514 "accessRoleSchedule": "Расписание входа из расписаний системы: Role.scheduleId. Объявляют вместе с listSchedules. Без неё непустое значение — 422 NOT_SUPPORTED",
+C/api/BACKEND.md:134 - **расписание** — режим объекта с ним включается только вручную, условие «Время» правила, окно обслуживания и вход роли (`Role.scheduleId`, с 0.89.0) переходят на встроенное «Нико
+C/tests/api-access.js:416-487 test("Расписание входа роли: ставится и снимается; запрос без scheduleId его не меняет; чужой id и встроенная роль — отказ", async () => {
+B/internal/httpapi/access.go:28-34 "applyAccess": accessHTTP(service, sessions, system, source, true, func(ctx context.Context, session ngp.Session, idx *index.Index, r *http.Request) (any, error) {
+B/internal/access/apply_types.go:12-25 ID    string          `json:"id"`
+B/internal/access/ngpmap.go:14-38 // ContractRole — роль контракта (схема Role, поля, которые переводятся в NGP).
+B/internal/access/apply_validate.go:319-324 if !ref.Capabilities["accessUserRights"] && role.Global.UR != wantUR {
+B/internal/access/model.go:20-43 // Role — строка роли в ответе getAccess.
+B/internal/caps/caps.go:31-37 "listSchedules", "createSchedule", "getSchedule", "putSchedule", "deleteSchedule",
+C/api/BACKEND.md:196-202 - **Страницы назад (0.9.0).** В ответе `GET /journal` — `prevCursor` (страница перед этой; у первой страницы его нет, у начала — первая страница целиком) и `offset` (записей отбора
+C/api/openapi.json:12538 "journalAudit": "Аудит в журнале (с 0.9.0): у каждой записи actor (логин или «система»); каждое изменение через API с ответом 2xx — запись level audit, kind api.<operationId>, с fi
+C/tests/api-journal.js:53-62 test("Журнал: автор у каждой записи — логин или «система», не пустой (0.14.0)", async () => {
+C/webui/src/sections/journal/Filters.tsx:29-42 const search = feature("journalSearch");
+C/api/requests/2026-12-16-120547Z-owner-optional-parts-request.md:50-56 ## Что сломается у тех, кто уже работает по контракту
+B/internal/caps/caps.go:33-37 "listJournal", "listJournalKinds", "exportJournal",
+B/internal/caps/reference.go:74-86 c, err := json.Marshal(struct {
+B/internal/journal/project.go:57-75 body := ev.GetBody()
+B/internal/journal/reader.go:48-55 type Page struct {
+B/internal/httpapi/journal_export.go:117-130 }
+B/internal/httpapi/journal_export.go:225-232 ip = entry.Fields.IP
+C/tests/api-journal.js:155-219 test("Журнал: страницы назад — prevCursor и offset (0.9.0)", async () => {
+C/api/BACKEND.md:197 - **Выгрузка CSV (0.9.0, `exportJournal`).** `GET /journal/export` — все записи отбора потоком, без предела и курсора; столбцы и формат — в описании операции в `openapi.json`. Врем
+C/tests/api-journal.js:221-247 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+B/docs/dev-notes/приёмка-4-находки.md:27 | Т2-6 | `jexport` видна в `GET /journal` через 0,85–1,5 с после запроса CSV, а не сразу | Свойство NGP | `../consolem/tests/api-journal.js:192` ждёт запись первой сразу. Строка се
+B/docs/plans/пин-dcdb7b64.md:191 * **РВ-2. CSV на стенде — решено 2026-12-16: ослабить тест.** Если `jexport` видна не сразу, просим владельца контракта ослабить проверку в `C/tests/api-journal.js:221-247`: искать
+B/internal/caps/caps.go:36-37 // Features — необязательные возможности выгрузки из среза 2.1 (В-95…В-96).
+B/tests/acceptance/manifest.yaml:3 pins: {consolem: "dcdb7b6", ngp: 034b26a545}
+B/docs/plans/пин-0df3d9da.md:56-65 ### 4.1. Переходы строк (прогноз до И1)
+C/tests/api-rules.js:54 }, { needs: ["kind:camera", "createRule", "updateRules"] });
+C/tests/api-access.js:444-487 }, { needs: ["feature:accessRoleSchedule", "listSchedules"] });
+C/tests/api-access.js:776 }, { needs: ["getAccessPolicy", "patchAccessPolicy"] });
+C/api/openapi.json:12304-12309 "ruleFields": {
+B/docs/dev-notes/ngp-ответы-3.2.md:511-519 | `pwdMinLength` | `PasswordPolicy.minimum_password_length`; `modified_pwd_policy` | Символы; контракт 8…20 (`C/api/openapi.json:20932-20937`). NGP сравнивает длину строки с этим ч
+B/internal/rulecomp/compile.go:29-54 if auto {
+B/internal/rules/read.go:239-244 if mode != nil && modeDisablesRule(mode, id) {
+B/docs/dev-notes/приёмка-пин-dcdb7b64-находки.md:37-41
+C/api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md:10-27 ## Что мы сделали
+C/tests/api-agents.js:369-443 /* ----- runWork обычного правила: правило создаёт корневую работу по шагу и не ждёт её ----- */
+C/tests/api-journal.js:242-247 // Запись есть, когда ответ выгрузки дочитан; на живом журнале она не обязательно первая (пп. 3, 4)
+B/internal/rulecomp/data/rule_catalog.json:2-29 "reference": {
+B/docs/dev-notes/контракт-пин-dcdb7b64.md:205-211 **Тезисы ответа ngp на 090146Z.** У нас в опубликованном срезе 3.3/4 обычные правила, без `work` и без `runWork` в справочнике. Снятые параметры, вложенные сценарии, бюджеты и проф
+C/api/requests/2026-12-16-104551Z-owner-capability-groups-request.md:13-31 | Группа | Объявляют вместе | По желанию, только с группой |
+B/docs/plans/пин-0df3d9da.md:155-158 **Т6. Ответы владельцу.**
+C/api/requests/2026-12-16-120547Z-owner-optional-parts-request.md:13-56 ### 1. Группы «целиком или никак»
+C/api/BACKEND.md:547-548 - **Обязательный минимум.** `getMe`, `getReference`, `stream`, `listKinds` — без них консоль не открывается. `getTreeChildren`, `getTreePaths`, `listUnits`, `getUnit` — без них нет
+B/docs/plans/пин-0df3d9da.md:184-190 ## 10. Решения владельца
+Самопроверка: опор 40, уникальных ссылок 200, расхождений 0

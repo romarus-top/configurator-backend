@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const wantOpenAPISHA = "2cfa4fe00cb5dbe11dd2b4addc98e5ef78d4f35e911c47280659bf2392889bff"
+const wantOpenAPISHA = "5a9ed72beee610265fa3be9705814a892692b5ba13e388a3b4220faf23e4ca04"
 
 func sum(t *testing.T, path string) string {
 	t.Helper()
@@ -53,7 +53,7 @@ func TestOpenAPISnapshotMatchesPin(t *testing.T) {
 	if err := json.Unmarshal(OpenAPI, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if doc.Info.Version != "0.85.0" {
+	if doc.Info.Version != "0.90.0" {
 		t.Fatalf("info.version = %q", doc.Info.Version)
 	}
 	methods := map[string]bool{"get": true, "put": true, "post": true, "delete": true, "patch": true, "head": true, "options": true}
