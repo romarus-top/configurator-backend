@@ -59,6 +59,7 @@ type Index struct {
 
 	// БД-6: фильтр видимости копии For и её сводка; у индекса кэша оба nil (visible.go).
 	visible        Visible
+	readOnly       func(uid string) bool
 	visibleSummary *summaryCache
 }
 

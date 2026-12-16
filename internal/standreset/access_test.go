@@ -273,3 +273,44 @@ func TestFixtureLogins(t *testing.T) {
 		t.Fatalf("olga=%q root=%q admin=%q", logins["olga"], logins["root"], logins["admin"])
 	}
 }
+
+// Ф-В1 (решение владельца 2026-12-17, вариант «а»): учётка desired.json с role: own сохраняет свои роли NGP.
+// Сброс не удаляет эти роли и не пишет им права: глобальные права и объектный ACL ролей видимости остаются.
+func TestResetKeepsOwnRoles(t *testing.T) {
+	fx := oneDomainAccess(t)
+	cur := standCurrent()
+	cur.Roles = append(cur.Roles, CurrentRole{UID: "vis-index", Name: "visIndex"}, CurrentRole{UID: "vis-narrow", Name: "visNarrow"})
+	cur.Users = append(cur.Users,
+		CurrentUser{UID: "stand-visindex", Login: "visindex", RoleIDs: []string{"vis-index"}},
+		CurrentUser{UID: "stand-visnarrow", Login: "visnarrow", RoleIDs: []string{"vis-narrow"}})
+	stand := append(slices.Clone(standAccessUsers), StandUser{Login: "visindex", Role: "own"}, StandUser{Login: "visnarrow", Role: "own"})
+	// Системный аккаунт — visindex (Ф-4): защищён и через Protected, отказа «теряет все роли» нет.
+	plan, err := PlanAccess(fx, stand, []string{"visindex"}, cur)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(plan.RemoveRoles, []string{"stand-operator"}) {
+		t.Errorf("RemoveRoles = %v, ожидали только роль стенда вне набора и вне учёток own", plan.RemoveRoles)
+	}
+	if slices.Contains(plan.RemoveUsers, "stand-visindex") || slices.Contains(plan.RemoveUsers, "stand-visnarrow") {
+		t.Errorf("RemoveUsers = %v: сброс удаляет учётку own", plan.RemoveUsers)
+	}
+	for _, role := range plan.Roles {
+		if role.UID == "vis-index" || role.UID == "vis-narrow" {
+			t.Errorf("роль %s учётки own записывается сбросом", role.UID)
+		}
+	}
+	for _, want := range []ProtectedUser{
+		{UID: "stand-visindex", Login: "visindex", RoleUIDs: []string{"vis-index"}},
+		{UID: "stand-visnarrow", Login: "visnarrow", RoleUIDs: []string{"vis-narrow"}},
+	} {
+		if !slices.ContainsFunc(plan.Protected, func(p ProtectedUser) bool { return reflect.DeepEqual(p, want) }) {
+			t.Errorf("Protected = %+v, нет %+v", plan.Protected, want)
+		}
+	}
+	// Учётка own без ролей — ошибка: сохранять нечего, а вход без роли бесполезен.
+	cur.Users[len(cur.Users)-1].RoleIDs = nil
+	if _, err := PlanAccess(fx, stand, nil, cur); err == nil || !strings.Contains(err.Error(), "visnarrow") {
+		t.Fatalf("ошибка = %v, ожидали отказ: у учётки own visnarrow нет ролей", err)
+	}
+}

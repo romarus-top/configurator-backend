@@ -122,6 +122,11 @@ func renderUnit(entry index.Entry) map[string]any {
 
 func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, stand standRequest) map[string]any {
 	out := renderUnit(entry)
+	if idx.ReadOnly(entry.UID) {
+		// Форма NGP «неизменяемый» (Н-77): объект виден, но правка запрещена — консоль
+		// показывает поля только для чтения (план ФВ-1, раздел 3.2, решение 2; В-45а).
+		out["writable"] = []string{}
+	}
 	out["hasChildren"] = unitHasChildren(idx, entry)
 	if entry.Kind != "domain" || stand.summaryOff {
 		return out

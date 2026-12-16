@@ -1,0 +1,422 @@
+Строки с буквальным actAs:
+  api-access.js: 8
+  api-archive.js: 1
+  api-automation.js: 6
+  api-cluster.js: 1
+  api-hardware.js: 12
+  api-pages.js: 1
+  api-read.js: 3
+  api-rules.js: 4
+  api-units.js: 2
+Всего actAs: 38
+Места вызова POST /test/act-as, включая тело помощника: 5 (C/tests/api-access.js:693, C/tests/api-archive.js:843, C/tests/api-hardware.js:654, C/tests/api-read.js:127, C/tests/api-read.js:131)
+Вызовы помощников в теле тестов: 51, из них только root в отдельном тесте: 2
+Набор: обычный пользователь и управляющий → commissioning
+Набор: другой администратор → admin
+Набор: читатель архива → ivan
+Набор: без DEVICES_SETUP для операций → ivan
+Набор: получатель ключа → commissioning
+Набор: читатель ключа → installer2
+Набор: роль для синтетических учёток → Пусконаладчик
+Роли root: подделка=Администратор; выбор consolem=Администратор
+Роли admin: подделка=Администратор; выбор consolem=Администратор
+Роли commissioning: подделка=Пусконаладчик; выбор consolem=Пусконаладчик
+Роли installer2: подделка=Пусконаладчик; выбор consolem=Пусконаладчик, Подрядчик
+Роли ivan: подделка=∅; выбор consolem=Оператор
+Роли olga: подделка=Охрана; выбор consolem=Охрана, Оператор
+Роли elena: подделка=Только просмотр; выбор consolem=Только просмотр
+Роли auditor: подделка=Аудитор; выбор consolem=Аудитор
+Набор: первый член Входная группа → Главный вход (30000013-0000-4000-8000-000000000000)
+Набор: Помещения, stand.hiddenIds=30000038-0000-4000-8000-000000000000, 30000043-0000-4000-8000-000000000000; ids= из теста: 30000013-0000-4000-8000-000000000000, 30000016-0000-4000-8000-000000000000, 30000017-0000-4000-8000-000000000000
+C/tests/api-access.js:223 → Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано [вызовы 224]. YAML: 1105 (3.2/required), 1287 (3.2/stand_known_fail), 1540 (3.3/stand_known_fail), 1826 (3.4/stand_known_fail), 2111 (4/stand_known_fail). Храповик: [154]. Образец: [(612, 'FAIL')]
+C/tests/api-access.js:247 → Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора» [вызовы 248]. YAML: 1106 (3.2/required), 1288 (3.2/stand_known_fail), 1541 (3.3/stand_known_fail), 1827 (3.4/stand_known_fail), 2112 (4/stand_known_fail). Храповик: [155]. Образец: [(613, 'FAIL')]
+C/tests/api-access.js:283 → Почта: администратор и управляющий видят всех, остальные — только свою [вызовы 287,291]. YAML: 1107 (3.2/required), 1290 (3.2/stand_known_fail), 1543 (3.3/stand_known_fail), 1829 (3.4/stand_known_fail), 2114 (4/stand_known_fail). Храповик: [95]. Образец: [(615, 'PASS')]
+C/tests/api-access.js:295 → Без функции «Настройка прав пользователей» применить нельзя — 403 [вызовы 298]. YAML: 1108 (3.2/required). Храповик: [9]. Образец: [(616, 'FAIL')]
+C/tests/api-access.js:309 → Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403 [вызовы 312]. YAML: 565 (1.3/known_fail), 671 (1.3б/known_fail), 806 (2.1/known_fail), 1001 (3.1/known_fail), 1109 (3.2/required). Храповик: [79]. Образец: [(617, 'PASS')]
+C/tests/api-access.js:333 → Перенос папки ведёт только «Администратор» — 403, папка на месте [вызовы 336]. YAML: 1553 (3.3/stand_known_fail), 1839 (3.4/stand_known_fail), 2124 (4/stand_known_fail). Храповик: [81]. Образец: [(618, 'PASS')]
+C/tests/api-access.js:551 → Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403 [вызовы 555,560,562,564,566,570]. YAML: —. Храповик: —. Образец: [(628, 'SKIP')]
+C/tests/api-access.js:575 → PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу [вызовы 579,584,589]. YAML: 836 (2.1/known_fail), 1031 (3.1/known_fail), 1225 (3.2/known_fail), 1478 (3.3/known_fail), 1764 (3.4/known_fail), 2045 (4/known_fail). Храповик: —. Образец: [(629, 'SKIP')]
+C/tests/api-access.js:593 → Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200 [вызовы 608,609]. YAML: —. Храповик: —. Образец: [(630, 'SKIP')]
+C/tests/api-access.js:612 → Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWEST — 200 [вызовы 618,622]. YAML: —. Храповик: —. Образец: [(631, 'SKIP')]
+C/tests/api-access.js:682 → Ключи доступа: выпускает администратор или управляющий; ключ администратору — только администратор; без права себе не выпускает — 403; видит и отзывает только свои, чужой — 403 [вызовы 683,693]. YAML: —. Храповик: —. Образец: [(634, 'SKIP')]
+C/tests/api-access.js:915 → Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403 [вызовы 948]. YAML: 1564 (3.3/stand_known_fail), 1850 (3.4/stand_known_fail), 2135 (4/stand_known_fail). Храповик: [10]. Образец: [(645, 'PASS')]
+C/tests/api-access.js:953 → Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает [вызовы 966]. YAML: 1112 (3.2/required), 1289 (3.2/stand_known_fail), 1542 (3.3/stand_known_fail), 1828 (3.4/stand_known_fail), 2113 (4/stand_known_fail). Храповик: [11]. Образец: [(646, 'PASS')]
+C/tests/api-archive.js:437 → Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403 [вызовы 444]. YAML: —. Храповик: —. Образец: [(199, 'SKIP')]
+C/tests/api-archive.js:450 → Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 [вызовы 456]. YAML: —. Храповик: —. Образец: [(200, 'SKIP')]
+C/tests/api-archive.js:834 → Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY [вызовы 843]. YAML: —. Храповик: —. Образец: [(218, 'SKIP')]
+C/tests/api-automation.js:436 → Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано [вызовы 438]. YAML: 1346 (3.3/required), 1546 (3.3/stand_known_fail), 1623 (3.4/required), 1832 (3.4/stand_known_fail), 2117 (4/stand_known_fail). Храповик: [98]. Образец: [(536, 'PASS')]
+C/tests/api-automation.js:452 → Права: своё право годится, умолчание роли и точечное исключение [вызовы 456]. YAML: —. Храповик: [102]. Образец: [(537, 'PASS')]
+C/tests/api-automation.js:496 → Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right [вызовы 499,509]. YAML: 1562 (3.3/stand_known_fail), 1848 (3.4/stand_known_fail), 2133 (4/stand_known_fail). Храповик: [96]. Образец: [(539, 'PASS')]
+C/tests/api-automation.js:512 → Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened [вызовы 513]. YAML: —. Храповик: —. Образец: [(540, 'SKIP')]
+C/tests/api-automation.js:528 → Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409 [вызовы 529]. YAML: —. Храповик: —. Образец: [(541, 'SKIP')]
+C/tests/api-automation.js:553 → Вопрос: ответ «нет» — ветка «нет», «да» пропущена [вызовы 554]. YAML: —. Храповик: —. Образец: [(542, 'SKIP')]
+C/tests/api-automation.js:562 → Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404 [вызовы 563,571]. YAML: —. Храповик: —. Образец: [(543, 'SKIP')]
+C/tests/api-automation.js:581 → Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует [вызовы 582]. YAML: —. Храповик: —. Образец: [(544, 'SKIP')]
+C/tests/api-automation.js:602 → Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку [вызовы 603]. YAML: —. Храповик: —. Образец: [(545, 'SKIP')]
+C/tests/api-automation.js:614 → Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает [вызовы 615]. YAML: —. Храповик: —. Образец: [(546, 'SKIP')]
+C/tests/api-automation.js:630 → Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня [вызовы 631]. YAML: —. Храповик: —. Образец: [(547, 'SKIP')]
+C/tests/api-automation.js:641 → Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404 [вызовы 643,648]. YAML: —. Храповик: —. Образец: [(548, 'SKIP')]
+C/tests/api-automation.js:657 → Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе [вызовы 658]. YAML: —. Храповик: —. Образец: [(549, 'SKIP')]
+C/tests/api-automation.js:677 → Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше [вызовы 678]. YAML: —. Храповик: —. Образец: [(550, 'SKIP')]
+C/tests/api-automation.js:686 → Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset [вызовы 689]. YAML: —. Храповик: —. Образец: [(551, 'SKIP')]
+C/tests/api-automation.js:746 → Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip [вызовы 747,751,758]. YAML: —. Храповик: —. Образец: [(553, 'SKIP')]
+C/tests/api-automation.js:1184 → Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска [вызовы 1185]. YAML: —. Храповик: —. Образец: [(569, 'SKIP')]
+C/tests/api-cluster.js:124 → Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera [вызовы 138]. YAML: 559 (1.3/known_fail), 665 (1.3б/known_fail), 800 (2.1/known_fail), 996 (3.1/known_fail), 1191 (3.2/known_fail), 1444 (3.3/known_fail), 1730 (3.4/known_fail), 2011 (4/known_fail). Храповик: —. Образец: [(454, 'PASS')]
+C/tests/api-hardware.js:486 → Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается [вызовы 491,493]. YAML: —. Храповик: [57]. Образец: [(70, 'PASS')]
+C/tests/api-hardware.js:657 → Своя стопка отмены: правка B не мешает A отменить свою; чужую revert и redo — 409 notOwn; список — все операции, с автором [вызовы 666,676,682,689]. YAML: —. Храповик: [124]. Образец: [(79, 'PASS')]
+C/tests/api-hardware.js:694 → Чужая операция: cancel и retry-failed — с правом на её объекты; без права — 403 PERMISSION_DENIED [вызовы 699,701,704,708,710]. YAML: —. Храповик: [166]. Образец: [(80, 'PASS')]
+C/tests/api-pages.js:636 → Документ V/07.5: без admin домена — 403, без связи с доменом — 409 [вызовы 639]. YAML: —. Храповик: —. Образец: [(448, 'SKIP')]
+C/tests/api-read.js:122 → Стенд: act-as — запросы идут от другого пользователя (GET /me), данные не сброшены; неизвестный логин — 404 NOT_FOUND [вызовы 127,131]. YAML: —. Храповик: [137]. Образец: [(16, 'PASS')]
+C/tests/api-read.js:377 → Стенд: actAs — прогон от имени другого администратора [вызовы 379,381]. YAML: 185 (0.0/known_fail), 199 (0.1a/required), 234 (0.1b/required), 269 (0.2/required), 316 (0.3/required), 362 (1.1/required). Храповик: [138]. Образец: [(34, 'PASS')]
+C/tests/api-rules.js:361 → Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422 [вызовы 365]. YAML: —. Храповик: —. Образец: [(508, 'SKIP')]
+C/tests/api-rules.js:380 → Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом [вызовы 390,392]. YAML: —. Храповик: —. Образец: [(509, 'SKIP')]
+C/tests/api-rules.js:398 → Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight [вызовы 408]. YAML: —. Храповик: —. Образец: [(510, 'SKIP')]
+C/tests/api-units.js:126 → Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabilities; 404 и 403 [вызовы 146]. YAML: —. Храповик: —. Образец: [(676, 'SKIP')]
+C/tests/api-units.js:163 → Своя страница подсистемы 0.33.0: mode iframe — адрес по праву view, readOnly, относительный адрес страницы стенда; mode tab — по-прежнему edit [вызовы 173,179]. YAML: —. Храповик: —. Образец: [(677, 'SKIP')]
+C/tests/api-pages.js:181 → Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается [вызовы 183]. YAML: 206 (0.1a/required), 241 (0.1b/required), 276 (0.2/required), 323 (0.3/required), 369 (1.1/required). Храповик: [51]. Образец: [(428, 'PASS')]
+Тесты со сменой учётки: 45; отдельная строка hiddenIds: 1
+Из всей таблицы есть в YAML: 14; из тестов со сменой учётки: 13
+Из всей таблицы required: 9; из тестов со сменой учётки: 8
+Из всей таблицы храповик: 17; из тестов со сменой учётки: 16
+Действие «ничего»: 46
+Действие «known_fail 142012Z»: 0
+Действие «правка набора»: 0
+C/api/BACKEND.md:310 → - **Заглушка.** `partsCount`, порядок разделов, курсор и `stand.hiddenIds`, `stand.unread`, `stand.summaryOff`, `stand.sparsePages` (страница не дописывается: ровно `scanPartsMax` разделов, пустые страницы с курсором подряд) — приёмы стенда, не норма. `fixture=large` считает записи из чисел при загрузке: 250 000 камер, 500 серверов; `fixture=xl` — тот же `large` с другими числами: 1 000 000 камер, 2 000 серверов, 1 200 папок в четырёх доменах (Москва, Санкт-Петербург, Казань, Новосибирск), каждый — как `large` (`stand.large.domains`, `domainNames`; README, «Набор профиля one-domain»).
+C/api/BACKEND.md:511 → - **`hiddenIds` шире старого макета:** скрытое от роли учитывается на всех перечнях `/units`, а `total` считается без фильтра; на `ids=` скрытое не отбирается. В старом макете скрывались только устройства.
+C/api/BACKEND.md:605-609 → | `POST /test/reset` | Загружает набор `fixture` заново: `demo` — [`fixtures/demo.json`](fixtures/demo.json), `one-domain` — [`fixtures/one-domain.json`](fixtures/one-domain.json), `agents` — [`fixtures/agents.json`](fixtures/agents.json) (система без видео, только механизм; образец для бэкенда без VMS). Стенд умеет те наборы, что подходят его системе: не умеет — `404 NOT_FOUND`. Все даты и моменты сдвигаются на «сейчас − `capturedAt`», даты — на целые сутки. Сдвиг — один раз, при загрузке, а не на каждый запрос: при идущих часах два одинаковых чтения отдают одно и то же. По умолчанию останавливает часы; `freezeClock: false` — часы идут. Стенд, который часы остановить не может, принимает только `freezeClock: false`. `fixturePatch` — изменения набора на один прогон, JSON Merge Patch (RFC 7396): объекты сливаются, `null` удаляет поле, массивы заменяются целиком. `actAs` — логин, от имени которого идёт прогон. Шлёт в поток `test.reset` |
+C/api/server.js:166 → deviceIds: field((u) => store.byFolder(u.uid).filter((d) => DEVICE_TYPES.has(d.kind)).map((d) => d.uid), (u, v) => setMembers(u, v || [])),
+C/api/server.js:447-458 → function legacyFixture(fixture) {
+C/api/server.js:89-92 → const DEVICE_TYPES = new Set(["camera", "ipsrv", "channel", "mic", "spk", "sensor", "relay", "storage", "det", "eventsrc", "acfa", "acfa_sensor", "acfa_lock",
+C/tests/api-access.js:209-217 → // Управляющий: роль с USERS_RIGHTS_SETUP, человек не администратор
+C/tests/api-access.js:209-224 → // Управляющий: роль с USERS_RIGHTS_SETUP, человек не администратор
+C/tests/api-access.js:223 → test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано", async () => {
+C/tests/api-access.js:223-245 → test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано", async () => {
+C/tests/api-access.js:247 → test("Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»", async () => {
+C/tests/api-access.js:247-257 → test("Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»", async () => {
+C/tests/api-access.js:283 → test("Почта: администратор и управляющий видят всех, остальные — только свою", async () => {
+C/tests/api-access.js:283-293 → test("Почта: администратор и управляющий видят всех, остальные — только свою", async () => {
+C/tests/api-access.js:295 → test("Без функции «Настройка прав пользователей» применить нельзя — 403", async () => {
+C/tests/api-access.js:295-307 → test("Без функции «Настройка прав пользователей» применить нельзя — 403", async () => {
+C/tests/api-access.js:309 → test("Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", async () => {
+C/tests/api-access.js:309-331 → test("Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", async () => {
+C/tests/api-access.js:333 → test("Перенос папки ведёт только «Администратор» — 403, папка на месте", async () => {
+C/tests/api-access.js:333-345 → test("Перенос папки ведёт только «Администратор» — 403, папка на месте", async () => {
+C/tests/api-access.js:524-530 → // Роль и человек с одной этой ролью: правки роли — поверх «Аудитора» без прав
+C/tests/api-access.js:526-530 → const asRole = (over, patch) => {
+C/tests/api-access.js:551 → test("Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403", async () => {
+C/tests/api-access.js:551-573 → test("Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403", async () => {
+C/tests/api-access.js:575 → test("PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", async () => {
+C/tests/api-access.js:575-591 → test("PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", async () => {
+C/tests/api-access.js:593 → test("Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200", async () => {
+C/tests/api-access.js:593-610 → test("Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200", async () => {
+C/tests/api-access.js:612 → test("Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWEST — 200", async () => {
+C/tests/api-access.js:612-624 → test("Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWEST — 200", async () => {
+C/tests/api-access.js:682 → test("Ключи доступа: выпускает администратор или управляющий; ключ администратору — только администратор; без права себе не выпускает — 403; видит и отзывает только свои, чужой — 403", async () => {
+C/tests/api-access.js:682-700 → test("Ключи доступа: выпускает администратор или управляющий; ключ администратору — только администратор; без права себе не выпускает — 403; видит и отзывает только свои, чужой — 403", async () => {
+C/tests/api-access.js:915 → test("Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", async () => {
+C/tests/api-access.js:915-926 → test("Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", async () => {
+C/tests/api-access.js:915-951 → test("Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", async () => {
+C/tests/api-access.js:942-948 → // Управляющий: роль с USERS_RIGHTS_SETUP, человек не администратор
+C/tests/api-access.js:942-950 → // Управляющий: роль с USERS_RIGHTS_SETUP, человек не администратор
+C/tests/api-access.js:953 → test("Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает", async () => {
+C/tests/api-access.js:953-981 → test("Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает", async () => {
+C/tests/api-access.js:958-966 → const roles = JSON.parse(JSON.stringify(A.roles));
+C/tests/api-archive.js:431-435 → // Отказы скана и обхода — отдельно: система может объявить скан без обхода (профиль one-domain), запрос ngp 132524Z, п. 4
+C/tests/api-archive.js:431-448 → // Отказы скана и обхода — отдельно: система может объявить скан без обхода (профиль one-domain), запрос ngp 132524Z, п. 4
+C/tests/api-archive.js:437 → test("Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403", async () => {
+C/tests/api-archive.js:437-448 → test("Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403", async () => {
+C/tests/api-archive.js:450 → test("Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+C/tests/api-archive.js:450-461 → test("Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+C/tests/api-archive.js:834 → test("Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY", async () => {
+C/tests/api-archive.js:834-851 → test("Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY", async () => {
+C/tests/api-automation.js:1184 → test("Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска", async () => {
+C/tests/api-automation.js:1184-1193 → test("Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска", async () => {
+C/tests/api-automation.js:436 → test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+C/tests/api-automation.js:436-450 → test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+C/tests/api-automation.js:452 → test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+C/tests/api-automation.js:452-459 → test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+C/tests/api-automation.js:487-509 → // Ручной запуск (с 0.79.0) требует права macro FULL на правило: роли «Охрана» (по набору FORBID) тесты хода дают его
+C/tests/api-automation.js:489-515 → const runnable = (roles) => roles.map((r) => (r.id === guardRole ? Object.assign({}, r, { kindAccess: Object.assign({}, r.kindAccess, { macro: "FULL" }) }) : r));
+C/tests/api-automation.js:496 → test("Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right", async () => {
+C/tests/api-automation.js:496-510 → test("Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right", async () => {
+C/tests/api-automation.js:512 → test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+C/tests/api-automation.js:512-526 → test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+C/tests/api-automation.js:528 → test("Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409", async () => {
+C/tests/api-automation.js:528-551 → test("Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409", async () => {
+C/tests/api-automation.js:553 → test("Вопрос: ответ «нет» — ветка «нет», «да» пропущена", async () => {
+C/tests/api-automation.js:553-560 → test("Вопрос: ответ «нет» — ветка «нет», «да» пропущена", async () => {
+C/tests/api-automation.js:562 → test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", async () => {
+C/tests/api-automation.js:562-579 → test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", async () => {
+C/tests/api-automation.js:581 → test("Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует", async () => {
+C/tests/api-automation.js:581-600 → test("Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует", async () => {
+C/tests/api-automation.js:602 → test("Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку", async () => {
+C/tests/api-automation.js:602-612 → test("Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку", async () => {
+C/tests/api-automation.js:614 → test("Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает", async () => {
+C/tests/api-automation.js:614-628 → test("Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает", async () => {
+C/tests/api-automation.js:630 → test("Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня", async () => {
+C/tests/api-automation.js:630-639 → test("Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня", async () => {
+C/tests/api-automation.js:641 → test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404", async () => {
+C/tests/api-automation.js:641-648 → test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404", async () => {
+C/tests/api-automation.js:641-655 → test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404", async () => {
+C/tests/api-automation.js:657 → test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", async () => {
+C/tests/api-automation.js:657-675 → test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", async () => {
+C/tests/api-automation.js:677 → test("Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше", async () => {
+C/tests/api-automation.js:677-684 → test("Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше", async () => {
+C/tests/api-automation.js:686 → test("Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset", async () => {
+C/tests/api-automation.js:686-705 → test("Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset", async () => {
+C/tests/api-automation.js:707-738 → test("Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует", async () => {
+C/tests/api-automation.js:746 → test("Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip", async () => {
+C/tests/api-automation.js:746-768 → test("Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip", async () => {
+C/tests/api-cluster.js:124 → test("Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", async () => {
+C/tests/api-cluster.js:124-152 → test("Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", async () => {
+C/tests/api-domains.js:493-509 → test("Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним", async () => {
+C/tests/api-hardware.js:486 → test("Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается", async () => {
+C/tests/api-hardware.js:486-498 → test("Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается", async () => {
+C/tests/api-hardware.js:643-654 → // С 0.51.0 (запрос ngp 105437Z, operation-undo-scope): стопка отмены и повтора — своя у каждого пользователя, список — все операции
+C/tests/api-hardware.js:644-692 → // с автором (Operation.actor). Второй пользователь — POST /test/act-as: данные стенда при смене не сбрасываются
+C/tests/api-hardware.js:645-654 → const roleById = (id) => FX.access.roles.find((r) => r.id === id) || null;
+C/tests/api-hardware.js:657 → test("Своя стопка отмены: правка B не мешает A отменить свою; чужую revert и redo — 409 notOwn; список — все операции, с автором", async () => {
+C/tests/api-hardware.js:657-692 → test("Своя стопка отмены: правка B не мешает A отменить свою; чужую revert и redo — 409 notOwn; список — все операции, с автором", async () => {
+C/tests/api-hardware.js:694 → test("Чужая операция: cancel и retry-failed — с правом на её объекты; без права — 403 PERMISSION_DENIED", async () => {
+C/tests/api-hardware.js:694-714 → test("Чужая операция: cancel и retry-failed — с правом на её объекты; без права — 403 PERMISSION_DENIED", async () => {
+C/tests/api-pages.js:181 → test("Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается", async () => {
+C/tests/api-pages.js:181-197 → test("Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается", async () => {
+C/tests/api-pages.js:636 → test("Документ V/07.5: без admin домена — 403, без связи с доменом — 409", async () => {
+C/tests/api-pages.js:636-645 → test("Документ V/07.5: без admin домена — 403, без связи с доменом — 409", async () => {
+C/tests/api-read.js:122 → test("Стенд: act-as — запросы идут от другого пользователя (GET /me), данные не сброшены; неизвестный логин — 404 NOT_FOUND", async () => {
+C/tests/api-read.js:122-133 → test("Стенд: act-as — запросы идут от другого пользователя (GET /me), данные не сброшены; неизвестный логин — 404 NOT_FOUND", async () => {
+C/tests/api-read.js:377 → test("Стенд: actAs — прогон от имени другого администратора", async () => {
+C/tests/api-read.js:377-383 → test("Стенд: actAs — прогон от имени другого администратора", async () => {
+C/tests/api-rules.js:335-376 → const ctrl = FX.units.find((u) => u.kind === "security_controller/CONTROLLER" && u.status.link === "online");
+C/tests/api-rules.js:361 → test("Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422", async () => {
+C/tests/api-rules.js:361-365 → test("Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422", async () => {
+C/tests/api-rules.js:380 → test("Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом", async () => {
+C/tests/api-rules.js:380-396 → test("Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом", async () => {
+C/tests/api-rules.js:398 → test("Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight", async () => {
+C/tests/api-rules.js:398-416 → test("Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight", async () => {
+C/tests/api-units.js:126 → test("Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabilities; 404 и 403", async () => {
+C/tests/api-units.js:126-151 → test("Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabilities; 404 и 403", async () => {
+C/tests/api-units.js:153-160 → // Человек с одной ролью поверх «Аудитора»: класс security_controller на уровне level (null — класса в роли нет), как asRole в api-access.js
+C/tests/api-units.js:153-179 → // Человек с одной ролью поверх «Аудитора»: класс security_controller на уровне level (null — класса в роли нет), как asRole в api-access.js
+C/tests/api-units.js:153-183 → // Человек с одной ролью поверх «Аудитора»: класс security_controller на уровне level (null — класса в роли нет), как asRole в api-access.js
+C/tests/api-units.js:163 → test("Своя страница подсистемы 0.33.0: mode iframe — адрес по праву view, readOnly, относительный адрес страницы стенда; mode tab — по-прежнему edit", async () => {
+C/tests/harness.js:118-137 → const resetBody = (opts) => ({
+api/PIN:1-2 → commit=0df3d9d
+docs/dev-notes/ngp-ответы-бд-5.md:25-66 → ### 1.1. Таблица «RPC × уровень доступа»
+docs/dev-notes/ngp-ответы-бд-5.md:36-66 → | RPC | `FORBID` | `ONLY_ARCHIVE` | `MONITORING` | `MONITORING_ON_PROTECTION` | `FULL` |
+docs/dev-notes/компромиссы.md:538-548 → ## К-36. Приёмы стенда `timezone` и `stand.hiddenIds` — в выдаче бакенда, а не в NGP (этап С)
+docs/dev-notes/компромиссы.md:544-548 → **Решение.** Сброс стенда пишет оба значения в запись состояния стенда `configurator/test/stand` до следующего сброса (`internal/standreset/kv.go`, поля `Timezone`, `HiddenIDs`). `GET /me` берёт пояс из этой записи и `SetTimeZone` не вызывает (`internal/httpapi/me.go`; тест `TestMeTimezoneFromStandState`). `GET /units` без `ids=` не показывает объекты `hiddenIds`, а `total` не меняет (`internal/httpapi/units.go`; тест `TestListUnitsStandHiddenIDs`). Запись состояния стенда бакенд читает только под ключом служебных операций (`WithStandState`, `internal/httpapi/devlogin.go`), поэтому рабочий бакенд ничего не подменяет и не прячет.
+docs/dev-notes/работа/accept_eval_0df3d9da_t4.out.txt:1-17 → === 4-20261216T134004Z
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:199 → SKIP  [API видео] Скан архива: archiveJobs false — 422 deviceId; снятие без права на камеру — 403 — система не умеет: createArchiveScan
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:200 → SKIP  [API видео] Обход архива: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — система не умеет: createArchiveWatch
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:218 → SKIP  [API видео] Проходки: снятие — автор или администратор камеры, идущий скан — 409 BUSY — система не умеет: createArchiveScan, deleteArchivePass
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:448 → SKIP  [vms.scenarios/1] Документ V/07.5: без admin домена — 403, без связи с доменом — 409 — система не умеет: getScenarios, putScenarios, getScenariosStatus
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:454 → PASS  [vms.server/1] Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:508 → SKIP  [механизм] Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422 — система не умеет: kind:security_controller/SENSOR, kind:security_controller/CONTROLLER
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:509 → SKIP  [механизм] Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом — система не умеет: kind:eventsrc
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:510 → SKIP  [механизм] Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight — система не умеет: kind:relay
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:540 → SKIP  [механизм] Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened — система не умеет: listRulePrompts, answerRulePrompt
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:541 → SKIP  [механизм] Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409 — система не умеет: listRulePrompts, answerRulePrompt
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:542 → SKIP  [механизм] Вопрос: ответ «нет» — ветка «нет», «да» пропущена — система не умеет: listRulePrompts, answerRulePrompt
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:543 → SKIP  [механизм] Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404 — система не умеет: listRulePrompts, answerRulePrompt
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:544 → SKIP  [механизм] Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:545 → SKIP  [механизм] Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку — система не умеет: listRulePrompts, answerRulePrompt
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:546 → SKIP  [механизм] Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы, testRule
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:547 → SKIP  [механизм] Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:548 → SKIP  [механизм] Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404 — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:549 → SKIP  [механизм] Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:550 → SKIP  [механизм] Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:551 → SKIP  [механизм] Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset — система не умеет: listRulePrompts, answerRulePrompt, type:sensor
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:553 → SKIP  [механизм] Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip — система не умеет: listRulePrompts, answerRulePrompt
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:569 → SKIP  [механизм] Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы, ruleCheck:online
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:628 → SKIP  [механизм] Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403 — система не умеет: kind:security_controller/CONTROLLER
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:629 → SKIP  [API видео] PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу — система не умеет: class:tel
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:630 → SKIP  [API видео] Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200 — система не умеет: startUnitLive, startUnitTalk, implements:vms.talk/1, class:spk
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:631 → SKIP  [vms.ptz/1] Команда ptz.test (vms.ptz/1 1.7): право tel не ниже LOWEST — без него 403 PERMISSION_DENIED, params.right; с LOWEST — 200 — система не умеет: class:tel
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:634 → SKIP  [API видео] Ключи доступа: выпускает администратор или управляющий; ключ администратору — только администратор; без права себе не выпускает — 403; видит и отзывает только свои, чужой — 403 — система не умеет: listAccessKeys, createAccessKey, revokeAccessKey
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:676 → SKIP  [механизм] Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabilities; 404 и 403 — система не умеет: openUnitSetupUi, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt:677 → SKIP  [механизм] Своя страница подсистемы 0.33.0: mode iframe — адрес по праву view, readOnly, относительный адрес страницы стенда; mode tab — по-прежнему edit — система не умеет: openUnitSetupUi, kind:security_controller/CONTROLLER, kind:security_controller/KEYPAD
+docs/plans/ФВ-1-фильтр-видимости.md:191 → | ФВ-3 | Подделка: `roles_ids` и `is_unrestricted` в ответах входа и продления; расхождения 5.2 № 1, 3, 4 (Н-77); отказ узла и обрыв AP-потока по ручке; события 44 на `SetObjectPermissions`, 80 на групповые, глобальные права и `ChangeConfig`; тип 21 со снимком при подписке | Codex `implementer`, high | ФВ-2 (контракт) |
+docs/plans/ФВ-1-фильтр-видимости.md:195-196 → | ФВ-7 | Связка `main.go` без флага, ADR-036, поправка ADR-022, компромиссы К-63…К-65, сценарии `visibility_two_sets` и `visibility_revoke`, замер 250 000 | Claude | ФВ-3, ФВ-6 |
+docs/plans/ФВ-1-фильтр-видимости.md:211-215 → #### ФВ-0. Разметка строк `actAs` (аналитик контракта)
+docs/plans/ФВ-1-фильтр-видимости.md:24 → * **Второй риск — регрессия манифеста через `actAs`.** Тесты consolem 38 раз действуют от других учёток. С настоящим фильтром узкая учётка может перестать видеть объект, на котором тест ждёт `403` или `200`. Аналитик контракта размечает эти строки в Р0, до кода.
+docs/plans/ФВ-1-фильтр-видимости.md:257 → * **К-65 (новый). Запись в скрытый объект — `403` от NGP, а не `404`.** Снимается в части 2 по ответу на 142012Z.
+docs/plans/ФВ-1-фильтр-видимости.md:49-51 → ### 2.2. `capabilities`
+docs/plans/ФВ-1-фильтр-видимости.md:53-62 → ### 2.3. Что входит и что нет
+docs/plans/ФВ-1-фильтр-видимости.md:72-80 → * **Набор** (`roleSet`) — ключ `strings.Join(sort(roleIDs), ",")`. Состояние: `reading`, `ready`, `stale` (готов, но перечитывается). Данные: глобальные права набора (неограниченный доступ, `DEVICES_SETUP`, `ARCHIVES_SETUP`), карта `AP → {hidden, readOnly, full}`, ревизия чтения.
+docs/plans/ФВ-1-фильтр-видимости.md:74-79 → * **Предикат** `Visible(uid)` и признак `ReadOnly(uid)` строятся по общему индексу. Камера видна, если её AP в наборе не `hidden`. Поток, детектор и поддетектор видны вместе с камерой: бакенд поднимается по `parentId` до камеры. Устройство видно, если виден хотя бы один его канал. Узел и домен видны всегда. Хранилище и том видны при `ARCHIVES_SETUP`. Папка видна всегда. Предикат читает текущее состояние набора при каждом вызове, а не снимок на момент открытия. Поэтому открытый поток SSE после сброса сразу фильтрует по новым данным.
+docs/plans/ФВ-1-фильтр-видимости.md:97 → Новых строк `required` нет: фильтр не объявляет операций. Цель части — **весь манифест 0.13.4 остаётся зелёным** (`python3 tests/acceptance/check_manifest.py`, храповик `passed-4.txt`) на двух экземплярах с настоящим фильтром вместо `CONFIGURATOR_VISIBILITY_ALL=1`.
+docs/plans/ФВ-1-фильтр-видимости.md:97-103 → Новых строк `required` нет: фильтр не объявляет операций. Цель части — **весь манифест 0.13.4 остаётся зелёным** (`python3 tests/acceptance/check_manifest.py`, храповик `passed-4.txt`) на двух экземплярах с настоящим фильтром вместо `CONFIGURATOR_VISIBILITY_ALL=1`.
+internal/httpapi/access.go:120-134 → // accessIndex — индекс всего домена для модели прав: объекты роли и хэш прав в версии access не должны
+internal/httpapi/devlogin.go:225-248 → func (d *devLogin) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
+internal/httpapi/devlogin.go:250-275 → func (d *devLogin) forLogin(login string) *devLogin {
+internal/httpapi/devlogin.go:58-68 → func newStandRequest(state standreset.State) standRequest {
+internal/httpapi/indexsource.go:113-142 → // Index возвращает общий индекс поколения стенда, суженный фильтром видимости сеанса.
+internal/httpapi/indexsource.go:25-37 → // Visibility даёт фильтр видимости пользователя для общего индекса (план «Большой домен», 3.5).
+internal/httpapi/operations.go:461-468 → func (s *OperationService) cancel(r *http.Request, session ngp.Session) (any, int, error) {
+internal/httpapi/operations.go:523-530 → func (s *OperationService) retryFailed(r *http.Request, session ngp.Session) (any, int, error) {
+internal/httpapi/operations.go:63-77 → // foreignDenied — 403 PERMISSION_DENIED на cancel и retry-failed чужой операции без права на её
+internal/httpapi/rules.go:22-39 → func rulesHandlers(service *rules.Service, sessions, system Sessions, source IndexSource) map[string]http.Handler {
+internal/httpapi/testsupport.go:296-339 → var req struct {
+internal/httpapi/units.go:65-84 → stand := standState(r.Context())
+internal/httpapi/units_write.go:1063-1076 → // folderAdmin — папки ведёт только «Администратор» (роль с unr, api-access.js:300, :323): право
+internal/httpapi/warmup.go:233-255 → func (t TestSupport) actAs(w http.ResponseWriter, r *http.Request) {
+internal/index/list.go:249-265 → func kindRank(kind string) int {
+internal/index/list.go:68-77 → func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
+internal/index/load.go:204-211 → cameras, err := src.ListCameras(ctx, 1000)
+internal/rules/author.go:56-110 → // Камеры, которые нужно прочитать: сами камеры, камеры детекторов, камеры областей.
+internal/rules/author.go:75-110 → sort.Strings(aps)
+tests/acceptance/manifest.yaml:1-4 → # ссылки consolem — 0df3d9d
+tests/acceptance/manifest.yaml:1001 → - {test: "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", until: owner, reason: "вход — заглушка З-1, роли не различаются; права — 3.2"}
+tests/acceptance/manifest.yaml:1031 → - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+tests/acceptance/manifest.yaml:1105 → - "Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано"  # api-access.js:214
+tests/acceptance/manifest.yaml:1106 → - "Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»"  # api-access.js:238
+tests/acceptance/manifest.yaml:1107 → - "Почта: администратор и управляющий видят всех, остальные — только свою"  # api-access.js:274
+tests/acceptance/manifest.yaml:1108 → - "Без функции «Настройка прав пользователей» применить нельзя — 403"  # api-access.js:286
+tests/acceptance/manifest.yaml:1109 → - "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403"  # api-access.js:300
+tests/acceptance/manifest.yaml:1112 → - "Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает"  # api-access.js:867
+tests/acceptance/manifest.yaml:1191 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:1225 → - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+tests/acceptance/manifest.yaml:1287 → - {test: "Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1288 → - {test: "Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1289 → - {test: "Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles и access.users с lockedUntil (../consolem/tests/api-access.js:867-881) — эти патчи сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1290 → - {test: "Почта: администратор и управляющий видят всех, остальные — только свою", overrides_required: true, reason: "проверки читателя проходят; последний шаг — managerEnv (../consolem/tests/api-access.js:281, :200-212): в учётках стенда нет управляющего, патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П6 (ПС-4)"}
+tests/acceptance/manifest.yaml:1346 → - "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано"  # api-automation.js:394
+tests/acceptance/manifest.yaml:1444 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:1478 → - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+tests/acceptance/manifest.yaml:1540 → - {test: "Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1541 → - {test: "Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1542 → - {test: "Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles и access.users с lockedUntil (../consolem/tests/api-access.js:867-881) — эти патчи сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1543 → - {test: "Почта: администратор и управляющий видят всех, остальные — только свою", overrides_required: true, reason: "проверки читателя проходят; последний шаг — managerEnv (../consolem/tests/api-access.js:281, :200-212): в учётках стенда нет управляющего, патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П6 (ПС-4)"}
+tests/acceptance/manifest.yaml:1546 → - {test: "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", overrides_required: true, reason: "тест входит по actAs под olga — учёткой набора (../consolem/tests/api-automation.js:379, :395); сброс заводит учётки набора в NGP без пароля (В-140, internal/standreset/access.go:18), вход под olga — внутренняя ошибка NGP, сброс — 503 (ПС-4)", decision: "приёмка 3.3, ПС (2026-12-08), как ПС-4 приёмки 3.2"}
+tests/acceptance/manifest.yaml:1553 → - {test: "Перенос папки ведёт только «Администратор» — 403, папка на месте", overrides_required: true, reason: "набор стенда мал: нет вложенной папки (../consolem/tests/api-access.js:328-330)", decision: "владелец 2026-12-10, доводка 0.11.1, П1-5 (С-Н1)"}
+tests/acceptance/manifest.yaml:1562 → - {test: "Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right", overrides_required: true, reason: "сброс с fixturePatch стенд отклоняет — 422, как Р-П0-2 / ПС-4", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+tests/acceptance/manifest.yaml:1564 → - {test: "Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch (422, ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+tests/acceptance/manifest.yaml:1623 → - "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано"  # api-automation.js:394
+tests/acceptance/manifest.yaml:1730 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:1764 → - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+tests/acceptance/manifest.yaml:1826 → - {test: "Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1827 → - {test: "Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1828 → - {test: "Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles и access.users с lockedUntil (../consolem/tests/api-access.js:867-881) — эти патчи сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:1829 → - {test: "Почта: администратор и управляющий видят всех, остальные — только свою", overrides_required: true, reason: "проверки читателя проходят; последний шаг — managerEnv (../consolem/tests/api-access.js:281, :200-212): в учётках стенда нет управляющего, патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П6 (ПС-4)"}
+tests/acceptance/manifest.yaml:1832 → - {test: "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", overrides_required: true, reason: "тест входит по actAs под olga — учёткой набора (../consolem/tests/api-automation.js:379, :395); сброс заводит учётки набора в NGP без пароля (В-140, internal/standreset/access.go:18), вход под olga — внутренняя ошибка NGP, сброс — 503 (ПС-4)", decision: "приёмка 3.3, ПС (2026-12-08), как ПС-4 приёмки 3.2"}
+tests/acceptance/manifest.yaml:1839 → - {test: "Перенос папки ведёт только «Администратор» — 403, папка на месте", overrides_required: true, reason: "набор стенда мал: нет вложенной папки (../consolem/tests/api-access.js:328-330)", decision: "владелец 2026-12-10, доводка 0.11.1, П1-5 (С-Н1)"}
+tests/acceptance/manifest.yaml:1848 → - {test: "Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right", overrides_required: true, reason: "сброс с fixturePatch стенд отклоняет — 422, как Р-П0-2 / ПС-4", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+tests/acceptance/manifest.yaml:185 → - {test: "Стенд: actAs — прогон от имени другого администратора", until: "0.1", reason: "эталонный прогон проходит этот тест, а бакенд 0.0 отвечает 422 (actAs не поддержан); решение координатора, план «Отличия»"}
+tests/acceptance/manifest.yaml:1850 → - {test: "Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch (422, ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+tests/acceptance/manifest.yaml:199 → - "Стенд: actAs — прогон от имени другого администратора"
+tests/acceptance/manifest.yaml:2011 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:2045 → - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "SKIP: не объявлен class:tel — вне этапа (В-91; docs/dev-notes/приёмка-4-находки.md, раздел 5.3)"}
+tests/acceptance/manifest.yaml:206 → - "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается"
+tests/acceptance/manifest.yaml:2111 → - {test: "Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:2112 → - {test: "Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»", overrides_required: true, reason: "в учётках стенда (tests/stand/desired.json) нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles (../consolem/tests/api-access.js:200-212) — патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:2113 → - {test: "Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch.access.roles и access.users с lockedUntil (../consolem/tests/api-access.js:867-881) — эти патчи сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П5 (ПС-4)"}
+tests/acceptance/manifest.yaml:2114 → - {test: "Почта: администратор и управляющий видят всех, остальные — только свою", overrides_required: true, reason: "проверки читателя проходят; последний шаг — managerEnv (../consolem/tests/api-access.js:281, :200-212): в учётках стенда нет управляющего, патч ролей сброс стенда не применяет (ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-07, приёмка 3.2, П6 (ПС-4)"}
+tests/acceptance/manifest.yaml:2117 → - {test: "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", overrides_required: true, reason: "тест входит по actAs под olga — учёткой набора (../consolem/tests/api-automation.js:379, :395); сброс заводит учётки набора в NGP без пароля (В-140, internal/standreset/access.go:18), вход под olga — внутренняя ошибка NGP, сброс — 503 (ПС-4)", decision: "приёмка 3.3, ПС (2026-12-08), как ПС-4 приёмки 3.2"}
+tests/acceptance/manifest.yaml:2124 → - {test: "Перенос папки ведёт только «Администратор» — 403, папка на месте", overrides_required: true, reason: "набор стенда мал: нет вложенной папки (../consolem/tests/api-access.js:328-330)", decision: "владелец 2026-12-10, доводка 0.11.1, П1-5 (С-Н1)"}
+tests/acceptance/manifest.yaml:2133 → - {test: "Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right", overrides_required: true, reason: "сброс с fixturePatch стенд отклоняет — 422, как Р-П0-2 / ПС-4", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+tests/acceptance/manifest.yaml:2135 → - {test: "Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403", overrides_required: true, reason: "в учётках стенда нет управляющего, а тест сбрасывает стенд с fixturePatch (422, ПС-4); строку доказывает поддельный NGP", decision: "владелец 2026-12-11, смена пина 0.11.3, ПЗ"}
+tests/acceptance/manifest.yaml:234 → - "Стенд: actAs — прогон от имени другого администратора"
+tests/acceptance/manifest.yaml:241 → - "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается"
+tests/acceptance/manifest.yaml:269 → - "Стенд: actAs — прогон от имени другого администратора"
+tests/acceptance/manifest.yaml:276 → - "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается"
+tests/acceptance/manifest.yaml:3-4 → pins: {consolem: "0df3d9d", ngp: 034b26a545}
+tests/acceptance/manifest.yaml:316 → - "Стенд: actAs — прогон от имени другого администратора"
+tests/acceptance/manifest.yaml:323 → - "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается"
+tests/acceptance/manifest.yaml:362 → - "Стенд: actAs — прогон от имени другого администратора"
+tests/acceptance/manifest.yaml:369 → - "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается"
+tests/acceptance/manifest.yaml:559 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:565 → - {test: "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", until: owner, reason: "вход — заглушка З-1, роли не различаются; права — 3.2"}
+tests/acceptance/manifest.yaml:665 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:671 → - {test: "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", until: owner, reason: "вход — заглушка З-1, роли не различаются; права — 3.2"}
+tests/acceptance/manifest.yaml:800 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/manifest.yaml:806 → - {test: "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", until: owner, reason: "вход — заглушка З-1, роли не различаются; права — 3.2"}
+tests/acceptance/manifest.yaml:836 → - {test: "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", until: owner, reason: "требует listJournal, расписаний, class:tel или clock — вне этапа (В-91)"}
+tests/acceptance/manifest.yaml:996 → - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera", until: owner, reason: "fingerprint и сервер-камера не делаем (В-61)"}
+tests/acceptance/passed-4.txt:10 → Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403
+tests/acceptance/passed-4.txt:102 → Права: своё право годится, умолчание роли и точечное исключение
+tests/acceptance/passed-4.txt:11 → Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает
+tests/acceptance/passed-4.txt:124 → Своя стопка отмены: правка B не мешает A отменить свою; чужую revert и redo — 409 notOwn; список — все операции, с автором
+tests/acceptance/passed-4.txt:137 → Стенд: act-as — запросы идут от другого пользователя (GET /me), данные не сброшены; неизвестный логин — 404 NOT_FOUND
+tests/acceptance/passed-4.txt:138 → Стенд: actAs — прогон от имени другого администратора
+tests/acceptance/passed-4.txt:154 → Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+tests/acceptance/passed-4.txt:155 → Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»
+tests/acceptance/passed-4.txt:166 → Чужая операция: cancel и retry-failed — с правом на её объекты; без права — 403 PERMISSION_DENIED
+tests/acceptance/passed-4.txt:51 → Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+tests/acceptance/passed-4.txt:57 → Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+tests/acceptance/passed-4.txt:79 → Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+tests/acceptance/passed-4.txt:81 → Перенос папки ведёт только «Администратор» — 403, папка на месте
+tests/acceptance/passed-4.txt:9 → Без функции «Настройка прав пользователей» применить нельзя — 403
+tests/acceptance/passed-4.txt:95 → Почта: администратор и управляющий видят всех, остальные — только свою
+tests/acceptance/passed-4.txt:96 → Права (0.79.0): ручной запуск — право macro FULL на правило: умолчание роли или исключение macro:<id>; нет — 403 PERMISSION_DENIED, params.right
+tests/acceptance/passed-4.txt:98 → Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано
+tests/acceptance/run.py:127-169 → def evaluate(manifest, prototype, report, baseline, passed_before, summary, target="fake"):
+tests/acceptance/run.py:30 → PAGE = "tests/api.html?fixture=one-domain&clock=real"
+tests/acceptance/run.py:58-74 → def status_of(report, name):
+tests/fakengp/access_seed.go:41-66 → // checkFixtureRoles отклоняет роль access.roles без objectAccess: так выглядит роль ответа
+tests/fakengp/auth.go:34-48 → locked := !u.Enabled
+tests/fakengp/auth.go:73-76 → ttl := s.opts.TokenTTL
+tests/fakengp/config.go:215-235 → if noDeviceSetup {
+tests/fakengp/config.go:237-242 → if s.unreachableUID(st, idx, found.DeviceUID) {
+tests/fakengp/config.go:915-947 → func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDescriptor {
+tests/fakengp/control.go:108-136 → // POST /control/act-as {"login"} — testActAs (Т13): меняет логин сессии стенда без сброса данных;
+tests/fakengp/control.go:236-252 → st, err := LoadFixtureLayers(data.OneDomain, s.opts.FixtureExtra, b.FixturePatch)
+tests/fakengp/control.go:290-292 → state.mu.Lock()
+tests/fakengp/data/one-domain.json:17700 → "name": "Домен 1",
+tests/fakengp/data/one-domain.json:18162 → "name": "Сервер — Резервный шлюз",
+tests/fakengp/data/one-domain.json:19170-19194 → "name": "Офис на Тверской",
+tests/fakengp/data/one-domain.json:19178-19184 → "domainId": "10000001-0000-4000-8000-000000000000",
+tests/fakengp/data/one-domain.json:19197 → "name": "Помещения",
+tests/fakengp/data/one-domain.json:20127 → "name": "Главный вход",
+tests/fakengp/data/one-domain.json:20498 → "name": "Детектор движения",
+tests/fakengp/data/one-domain.json:20536 → "name": "Проход через порог",
+tests/fakengp/data/one-domain.json:20778 → "name": "Парковка",
+tests/fakengp/data/one-domain.json:21077 → "name": "Переговорная",
+tests/fakengp/data/one-domain.json:21196 → "name": "Склад офиса",
+tests/fakengp/data/one-domain.json:21751 → "name": "Компрессорная",
+tests/fakengp/data/one-domain.json:27781 → "name": "Охрана входа ночью",
+tests/fakengp/data/one-domain.json:27866 → "name": "Тревога на периметре",
+tests/fakengp/data/one-domain.json:29530-29590 → "name": "Администратор",
+tests/fakengp/data/one-domain.json:29594-29634 → "name": "Пусконаладчик",
+tests/fakengp/data/one-domain.json:29706-29775 → "name": "Охрана",
+tests/fakengp/data/one-domain.json:29714-29724 → "global": {
+tests/fakengp/data/one-domain.json:29714-29775 → "global": {
+tests/fakengp/data/one-domain.json:29755-29758 → "objectAccess": {
+tests/fakengp/data/one-domain.json:29755-29775 → "objectAccess": {
+tests/fakengp/data/one-domain.json:29836-29878 → "name": "Только просмотр",
+tests/fakengp/data/one-domain.json:29844-29878 → "global": {
+tests/fakengp/data/one-domain.json:29882-29925 → "name": "Аудитор",
+tests/fakengp/data/one-domain.json:29890-29893 → "global": {
+tests/fakengp/data/one-domain.json:29999-30006 → "login": "root",
+tests/fakengp/data/one-domain.json:29999-30024 → "login": "root",
+tests/fakengp/data/one-domain.json:30017-30024 → "login": "admin",
+tests/fakengp/data/one-domain.json:30069-30076 → "login": "commissioning",
+tests/fakengp/data/one-domain.json:30069-30096 → "login": "commissioning",
+tests/fakengp/data/one-domain.json:30087-30096 → "login": "installer2",
+tests/fakengp/data/one-domain.json:30087-30115 → "login": "installer2",
+tests/fakengp/data/one-domain.json:30107-30114 → "login": "ivan",
+tests/fakengp/data/one-domain.json:30107-30131 → "login": "ivan",
+tests/fakengp/data/one-domain.json:30123-30131 → "login": "olga",
+tests/fakengp/data/one-domain.json:30373-30380 → "login": "elena",
+tests/fakengp/data/one-domain.json:30425 → "login": "auditor",
+tests/fakengp/data/one-domain.json:36637-36642 → "name": "CORP\\VMS-Operators",
+tests/fakengp/data/one-domain.json:36863-36873 → "name": "Подрядчики",
+tests/fakengp/data/one-domain.json:38863 → "archiveWatches": [],
+tests/fakengp/data/one-domain.json:38864-38869 → "archiveScans": [
+tests/fakengp/data/one-domain.json:38898 → "stand": {
+tests/fakengp/domain.go:64-72 → for i := range s.store.Cameras {
+tests/fakengp/fixture.go:281-300 → Access struct {
+tests/fakengp/fixture.go:373-397 → func loadFixtureAt(now time.Time, fixture []byte, patches ...[]byte) (*Store, error) {
+tests/fakengp/fixture.go:448-458 → for _, u := range f.Access.Users {
+tests/fakengp/fixture.go:496-505 → if err := st.buildTree(f.Stand.HiddenIDs); err != nil {
+tests/fakengp/fixture.go:700-704 → ptz, _ := u.Props["ptz"].(bool)
+tests/fakengp/fixture.go:847-851 → // UNVERIFIED: stand.hiddenIds — служебное поле набора, аналога в NGP нет.
+tests/fakengp/security_effective.go:45-99 → // NGP: ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1508-1537 — собственная ACL,
+tests/fakengp/security_effective.go:47-75 → func (s *Server) cameraAccessRoles(roleIDs []string, camera Camera) securitypb.ECameraAccess {
+tests/fakengp/security_effective.go:9-43 → func (s *Server) hasFeatureRoles(roleIDs []string, feature securitypb.EFeatureAccess) bool {
+tests/fakengp/security_model.go:108-114 → for _, user := range st.Users {
+tests/fakengp/security_model.go:562-579 → func globalFixtureAccess(unrestricted bool, features []string, ur, maps, alert, bookmark string, depth uint64) *securitypb.GlobalPermissions {
+tests/fakengp/security_model.go:752-758 → func (st *Store) loadAccessRoles(fixtures []fixtureRole) {
+tests/fakengp/security_model.go:752-800 → func (st *Store) loadAccessRoles(fixtures []fixtureRole) {
+tests/fakengp/server.go:377-386 → // Load заменяет данные набором атомарно. Выданные токены не сбрасываются.
+Опор: 35, уникальных ссылок: 338, расхождений: 0

@@ -93,11 +93,11 @@ func (s *cachedIndexSource) AwaitIndex(ctx context.Context, session ngp.Session,
 	if s.visibility == nil {
 		return idx, nil
 	}
-	visible, err := s.visibility.For(ctx, session)
+	scope, err := s.visibility.For(ctx, session)
 	if err != nil {
 		return nil, err
 	}
-	return idx.For(visible), nil
+	return idx.ForScope(scope), nil
 }
 
 // missRecorder — индекс для unitcreate.Check, который запоминает uid, не найденные проверкой.

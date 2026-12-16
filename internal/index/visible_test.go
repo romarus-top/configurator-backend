@@ -153,3 +153,49 @@ func listed(page ListPage, uid string) bool {
 func childListed(page TreePage, uid string) bool {
 	return slices.ContainsFunc(page.Items, func(entry Entry) bool { return entry.UID == uid })
 }
+
+// ФВ-4: Scope несёт признак «только чтение»; Shared снимает его вместе с фильтром.
+func TestForScopeReadOnly(t *testing.T) {
+	idx := buildTestIndex(t, testSnapshot())
+	var ro, hidden string
+	for entry := range idx.kindAll("camera") {
+		ro = entry.UID
+		break
+	}
+	for entry := range idx.kindAll("server") {
+		hidden = entry.UID
+		break
+	}
+	if ro == "" || hidden == "" {
+		t.Fatal("в тестовом снимке нет камеры или сервера")
+	}
+	if idx.ForScope(Scope{}) != idx {
+		t.Error("ForScope(Scope{}) должен вернуть сам индекс")
+	}
+	if idx.ReadOnly(ro) {
+		t.Error("общий индекс: ReadOnly без фильтра должен быть false")
+	}
+	scoped := idx.ForScope(Scope{
+		Visible:  func(uid string) bool { return uid != hidden },
+		ReadOnly: func(uid string) bool { return uid == ro },
+	})
+	if !scoped.ReadOnly(ro) || scoped.ReadOnly(hidden) {
+		t.Errorf("ReadOnly: %v для R, %v для скрытой", scoped.ReadOnly(ro), scoped.ReadOnly(hidden))
+	}
+	if _, err := scoped.Get(hidden); err == nil {
+		t.Error("скрытая камера видна через ForScope")
+	}
+	if _, err := scoped.Get(ro); err != nil {
+		t.Errorf("камера только для чтения не видна: %v", err)
+	}
+	onlyRO := idx.ForScope(Scope{ReadOnly: func(uid string) bool { return uid == ro }})
+	if onlyRO == idx || !onlyRO.ReadOnly(ro) {
+		t.Error("ForScope только с ReadOnly должен вернуть копию с признаком")
+	}
+	if shared := scoped.Shared(); shared.ReadOnly(ro) {
+		t.Error("Shared() перенёс признак только для чтения")
+	}
+	if idx.For(func(string) bool { return true }).ReadOnly(ro) {
+		t.Error("For(v) не задаёт только чтение")
+	}
+}

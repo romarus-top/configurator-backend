@@ -25,6 +25,11 @@ import (
 // operatorRoleName — роль набора для учёток desired.json с role: operator (В-139).
 const operatorRoleName = "Оператор"
 
+// roleOwn — роль desired.json «свои роли NGP»: сброс сохраняет назначения учётки, сами роли, их права
+// и объектный ACL (учётки видимости ФВ-1, Ф-В1; решение владельца 2026-12-17, вариант «а»).
+// Учётку и роли заводит проба go run ./tests/stand/probe -fv1 -fv1-phases setup: сброс их не создаёт (В-138).
+const roleOwn = "own"
+
 // StandUser — учётка стенда из tests/stand/desired.json, раздел users.
 type StandUser struct {
 	Login string `json:"login"`
@@ -228,6 +233,19 @@ func PlanAccess(fx FixtureAccess, stand []StandUser, protected []string, cur Cur
 	for _, uid := range plan.RoleUIDs {
 		wanted[uid] = true
 	}
+	// Роли учёток role: own сброс не удаляет (Ф-В1): так у ролей видимости остаются права и объектный ACL.
+	for _, s := range stand {
+		if s.Role != roleOwn {
+			continue
+		}
+		for _, u := range cur.Users {
+			if strings.EqualFold(u.Login, s.Login) {
+				for _, id := range u.RoleIDs {
+					wanted[id] = true
+				}
+			}
+		}
+	}
 	existingRoles := map[string]bool{}
 	for _, role := range cur.Roles {
 		existingRoles[role.UID] = true
@@ -262,6 +280,14 @@ func PlanAccess(fx FixtureAccess, stand []StandUser, protected []string, cur Cur
 		u, ok := findUser(s.Login)
 		if !ok {
 			return AccessPlan{}, fmt.Errorf("учётки %s из desired.json нет на стенде: сброс её не создаёт (В-138)", s.Login)
+		}
+		if s.Role == roleOwn {
+			if len(u.RoleIDs) == 0 {
+				return AccessPlan{}, fmt.Errorf("учётка %s (role: own) без ролей на стенде: сохранять нечего (Ф-В1)", s.Login)
+			}
+			plan.Protected = append(plan.Protected, ProtectedUser{UID: u.UID, Login: u.Login, RoleUIDs: slices.Clone(u.RoleIDs)})
+			plan.passwords[u.UID] = access.PasswordFlags{HasPassword: true, PasswordByAdmin: true}
+			continue
 		}
 		var role string
 		switch s.Role {

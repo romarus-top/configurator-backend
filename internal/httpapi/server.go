@@ -106,16 +106,17 @@ func NewVisibleHub(stream sse.Options, sessions Sessions, visibility Visibility)
 
 func streamVisible(sessions Sessions, visibility Visibility) func(*http.Request) (func(string) bool, error) {
 	return func(r *http.Request) (func(string) bool, error) {
-		var visible index.Visible
+		var scope index.Scope
 		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
 			var err error
-			visible, err = visibility.For(ctx, session)
+			scope, err = visibility.For(ctx, session)
 			return err
 		})
 		if err != nil {
 			return nil, ngp.ToProblem(err)
 		}
-		return visible, nil
+		// Поток несёт только uid изменённых объектов, без writable: ReadOnly ему не нужен.
+		return scope.Visible, nil
 	}
 }
 

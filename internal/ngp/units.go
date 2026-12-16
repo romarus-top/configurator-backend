@@ -26,8 +26,19 @@ type SimplePolygon struct {
 	Points []Point
 }
 
+// UnitForm — форма дескриптора объекта по правам.
+type UnitForm uint8
+
+const (
+	FormUnknown UnitForm = iota
+	FormOpaque
+	FormReadOnly
+	FormFull
+)
+
 // Unit — объект NGP без типов protobuf и секретных свойств.
 type Unit struct {
+	Form        UnitForm
 	UID         string
 	Type        string
 	DisplayName string
@@ -58,7 +69,7 @@ const (
 // Порция и повторы следуют клиенту AxxonNext: 1000 → 100 → 10, только для недочитанных uid.
 func (c *Conn) ListUnitsStream(ctx context.Context, uids []string, mask int32) ([]Unit, []string, []string, error) {
 	client := configpb.NewConfigurationServiceClient(c.cc)
-	return listUnitsWithRetry(ctx, uids, false, func(callCtx context.Context, remaining []string, portion int32) (listUnitsReceiver, error) {
+	return listUnitsWithRetry(ctx, uids, listUnitsByUID, func(callCtx context.Context, remaining []string, portion int32) (listUnitsReceiver, error) {
 		return client.ListUnitsStream(callCtx, &configpb.ListUnitsStreamRequest{
 			UnitUids: remaining, PortionSize: portion, DisplayMode: mask,
 		})
@@ -71,13 +82,21 @@ type listUnitsReceiver interface {
 
 type listUnitsStreamOpener func(context.Context, []string, int32) (listUnitsReceiver, error)
 
-func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint bool, open listUnitsStreamOpener) ([]Unit, []string, []string, error) {
+type listUnitsMode uint8
+
+const (
+	listUnitsByUID listUnitsMode = iota
+	listUnitsByAP
+	listUnitsByAPComplete
+)
+
+func listUnitsWithRetry(ctx context.Context, identifiers []string, mode listUnitsMode, open listUnitsStreamOpener) ([]Unit, []string, []string, error) {
 	requested := uniqueStrings(identifiers)
 	remaining := requested
 	// Р1-1, В-В5: NGP кладёт в not_found_objects не точку, а канонический uid её объекта; обратный словарь
 	// сводит его к точке запроса, иначе точка остаётся в remaining на все круги.
 	var canonical map[string]string
-	if byAccessPoint {
+	if mode != listUnitsByUID {
 		canonical = make(map[string]string, len(requested))
 		for _, ap := range requested {
 			if uid := AccessPointCanonicalUID(ap); uid != "" {
@@ -91,6 +110,7 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 	var units []Unit
 	var notFound, unreachable []string
 	var lastErr error
+	var receivedResponse bool
 	iteration := 0
 	for iteration = 1; iteration <= maxListUnitsIterations; iteration++ {
 		portion := int32(initialListUnitsPortion)
@@ -114,18 +134,24 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 			return nil, nil, nil, ToProblem(lastErr)
 		}
 		units = append(units, read...)
-		for _, unit := range read {
-			key := unit.UID
-			if byAccessPoint {
-				key = unit.AccessPoint
+		if mode == listUnitsByAPComplete {
+			// Сохраняем полезную часть ответа, даже если поток оборвался.
+			receivedResponse = receivedResponse || lastErr == nil || len(read)+len(attemptNotFound)+len(attemptUnreachable) > 0
+			markLoadedAccessPoints(loaded, read)
+		} else {
+			for _, unit := range read {
+				key := unit.UID
+				if mode == listUnitsByAP {
+					key = unit.AccessPoint
+				}
+				loaded[key] = true
 			}
-			loaded[key] = true
-		}
-		if len(read) == len(remaining) {
-			// ListUnits не добавляет посторонних верхних объектов; равенство чисел закрывает
-			// и ответ с каноническим uid вместо альтернативного uid из запроса.
-			for _, uid := range remaining {
-				loaded[uid] = true
+			if len(read) == len(remaining) {
+				// ListUnits не добавляет посторонних верхних объектов; равенство чисел закрывает
+				// и ответ с каноническим uid вместо альтернативного uid из запроса.
+				for _, uid := range remaining {
+					loaded[uid] = true
+				}
 			}
 		}
 		for _, uid := range attemptNotFound {
@@ -140,7 +166,9 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 		for _, uid := range attemptUnreachable {
 			unreachableSet[uid] = true
 		}
-		unreachable = appendUniqueStrings(unreachable, attemptUnreachable)
+		if mode != listUnitsByAPComplete {
+			unreachable = appendUniqueStrings(unreachable, attemptUnreachable)
+		}
 		if len(requested) == 0 {
 			if lastErr == nil {
 				logListUnitsSuccess(iteration, len(units))
@@ -173,6 +201,11 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 		slog.Error("потоковое чтение корня NGP не завершено", "iterations", maxListUnitsIterations, "error", lastErr)
 		return nil, nil, nil, listUnitsError(fmt.Sprintf("NGP не завершил потоковое чтение после %d итераций", maxListUnitsIterations), lastErr)
 	}
+	if mode == listUnitsByAPComplete && receivedResponse {
+		slog.Warn("точки доступа NGP не прочитаны после уменьшения порции",
+			"iterations", maxListUnitsIterations, "remaining", len(remaining), "error", lastErr)
+		return units, notFound, remaining, nil
+	}
 	if allIn(remaining, unreachableSet) {
 		slog.Warn("недоступные объекты NGP не прочитаны после уменьшения порции",
 			"iterations", maxListUnitsIterations, "remaining", len(remaining))
@@ -187,6 +220,15 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 	message := fmt.Sprintf("NGP не вернул %d объектов после %d итераций; первые uid: %s",
 		len(remaining), maxListUnitsIterations, strings.Join(shown, ", "))
 	return units, notFound, unreachable, listUnitsError(message, lastErr)
+}
+
+func markLoadedAccessPoints(loaded map[string]bool, units []Unit) {
+	for _, unit := range units {
+		if unit.AccessPoint != "" {
+			loaded[unit.AccessPoint] = true
+		}
+		markLoadedAccessPoints(loaded, unit.Children)
+	}
 }
 
 // allIn сообщает, что список непуст и каждый его элемент есть в set.
@@ -295,12 +337,35 @@ func collectListUnits(stream listUnitsReceiver, messageTimeout time.Duration) ([
 // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:422-424
 // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-206 — без права FEATURE_ACCESS_DEVICES_SETUP точки в not_found_objects.
 func (c *Conn) ListUnitsByAccessPointsStream(ctx context.Context, accessPoints []string, mask int32) ([]Unit, []string, []string, error) {
+	return c.listUnitsByAccessPoints(ctx, accessPoints, mask, listUnitsByAP)
+}
+
+func (c *Conn) listUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32, mode listUnitsMode) ([]Unit, []string, []string, error) {
 	client := configpb.NewConfigurationServiceClient(c.cc)
-	return listUnitsWithRetry(ctx, accessPoints, true, func(callCtx context.Context, remaining []string, portion int32) (listUnitsReceiver, error) {
+	return listUnitsWithRetry(ctx, accessPoints, mode, func(callCtx context.Context, remaining []string, portion int32) (listUnitsReceiver, error) {
 		return client.ListUnitsByAccessPointsStream(callCtx, &configpb.ListUnitsByAccessPointsStreamRequest{
 			AccessPoints: remaining, PortionSize: portion, DisplayMode: mask,
 		})
 	})
+}
+
+// APResult — результат чтения по точкам доступа.
+type APResult struct {
+	Units                []Unit
+	NotFound, Unresolved []string
+}
+
+// ListUnitsByAccessPointsComplete перечисляет в Unresolved точки, для которых NGP
+// не вернул ни юнит, ни запись not_found.
+func (c *Conn) ListUnitsByAccessPointsComplete(ctx context.Context, aps []string, mask int32) (APResult, error) {
+	if len(aps) == 0 {
+		return APResult{}, nil
+	}
+	units, notFound, unresolved, err := c.listUnitsByAccessPoints(ctx, aps, mask, listUnitsByAPComplete)
+	if err != nil {
+		return APResult{}, err
+	}
+	return APResult{Units: units, NotFound: notFound, Unresolved: unresolved}, nil
 }
 
 func convertListUnits(resp *configpb.ListUnitsResponse, err error) ([]Unit, []string, []string, error) {
@@ -317,8 +382,33 @@ func convertListUnits(resp *configpb.ListUnitsResponse, err error) ([]Unit, []st
 		nil
 }
 
+func unitForm(descriptor *configpb.UnitDescriptor) UnitForm {
+	if descriptor == nil {
+		return FormUnknown
+	}
+	properties := descriptor.GetProperties()
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2116 — makeUnitOpaque очищает эти поля.
+	if len(properties) == 0 && len(descriptor.GetTraits()) == 0 && descriptor.GetDisplayName() == "" &&
+		descriptor.GetStatus() == configpb.EUnitStatus_UNIT_STATUS_UNSPECIFIED {
+		return FormOpaque
+	}
+	// Без свойств нельзя отличить полный дескриптор от неизменяемого.
+	if len(properties) == 0 {
+		return FormUnknown
+	}
+	for _, property := range properties {
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:609 — при полном доступе форма не ограничивается.
+		if property != nil && !property.GetReadonly() {
+			return FormFull
+		}
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2102 — makeUnitImmutable ставит readonly у всех свойств.
+	return FormReadOnly
+}
+
 func convertUnit(descriptor *configpb.UnitDescriptor) Unit {
 	unit := Unit{
+		Form:        unitForm(descriptor),
 		UID:         descriptor.GetUid(),
 		Type:        descriptor.GetType(),
 		DisplayName: descriptor.GetDisplayName(),

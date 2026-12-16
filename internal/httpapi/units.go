@@ -156,7 +156,7 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 			return
 		}
 		w.Header().Set("ETag", `"`+entry.Version+`"`)
-		writeHandlerJSON(w, withDriverValues(renderUnitWithSummary(entry, idx, time.Now(), standState(r.Context())), driver))
+		writeHandlerJSON(w, withDriverValues(renderUnitWithSummary(entry, idx, time.Now(), standState(r.Context())), driver, idx.ReadOnly(entry.UID)))
 	})
 }
 

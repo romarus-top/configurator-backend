@@ -100,7 +100,8 @@ func cameraDriverValues(ctx context.Context, src driverSource, idx *index.Index,
 
 // withDriverValues дополняет отрисованный объект значениями drv.* и их именами в writable:
 // без имени в writable консоль показывает поле только для чтения (../consolem/webui/src/form/SchemaFields.tsx:108).
-func withDriverValues(out map[string]any, fields []drvparams.Field) map[string]any {
+// readOnly — объект только для чтения пользователю (index.ReadOnly): значения есть, имён в writable нет.
+func withDriverValues(out map[string]any, fields []drvparams.Field, readOnly bool) map[string]any {
 	if len(fields) == 0 {
 		return out
 	}
@@ -109,7 +110,7 @@ func withDriverValues(out map[string]any, fields []drvparams.Field) map[string]a
 			properties[name] = value
 		}
 	}
-	if writable, ok := out["writable"].([]string); ok {
+	if writable, ok := out["writable"].([]string); ok && !readOnly {
 		writable = slices.Clone(writable)
 		writable = append(writable, drvparams.Writable(fields)...)
 		out["writable"] = writable

@@ -36,7 +36,9 @@
   "users": [
     {"login": "root", "role": "admin", "purpose": "разработческий вход З-1 и системный аккаунт К-32 (Ф-4)"},
     {"login": "root2", "role": "admin", "purpose": "второй администратор для actAs"},
-    {"login": "u1", "role": "operator", "purpose": "узкая роль, проверка С-7"}
+    {"login": "u1", "role": "operator", "purpose": "узкая роль, проверка С-7"},
+    {"login": "visindex", "role": "own", "purpose": "учётка индекса видимости, роль visIndex с UNRESTRICTED_ACCESS_YES (ФВ-1, Ф-4); сброс сохраняет её роль; заводит go run ./tests/stand/probe -fv1 -fv1-phases setup"},
+    {"login": "visnarrow", "role": "own", "purpose": "узкая учётка видимости, роль visNarrow: DEVICES_SETUP, камеры FULL, камера 2 FORBID, камера 3 ONLY_ARCHIVE (ФВ-1, П-С-179); сброс сохраняет роль и ACL"}
   ],
   "pending": [
     "три свободных несистемных диска — на стенде их нет (stand_prep_disks.out.txt)"

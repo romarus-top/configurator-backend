@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net"
+	"slices"
 	"strings"
 	"testing"
 
@@ -283,6 +284,65 @@ func TestListUnitsByAccessPointsStreamUsesRetryPortions(t *testing.T) {
 	}
 	if !equalInt32s(server.pointPortions, []int32{1000, 100}) || !equalStringBatches(server.pointRequests, [][]string{{"ap1"}, {"ap1"}}) {
 		t.Errorf("повторы: portions=%v requests=%v", server.pointPortions, server.pointRequests)
+	}
+}
+
+func TestListUnitsByAccessPointsComplete(t *testing.T) {
+	const missingAP = "hosts/node/DeviceIpint.1/SourceEndpoint.video:0:0"
+	const missingUID = "hosts/node/DeviceIpint.1/VideoChannel.0"
+	parent := streamUnit("parent")
+	parent.Units = []*configpb.UnitDescriptor{streamUnit("child")}
+	nested := streamScript{responses: []*configpb.ListUnitsResponse{{
+		Units: []*configpb.UnitDescriptor{parent}, NotFoundObjects: []string{missingUID},
+	}}}
+	unreachable := streamScript{responses: []*configpb.ListUnitsResponse{{UnreachableObjects: []string{"wait"}}}}
+	ready := streamScript{responses: []*configpb.ListUnitsResponse{{Units: []*configpb.UnitDescriptor{streamUnit("wait")}}}}
+	empty := streamScript{responses: []*configpb.ListUnitsResponse{{}}}
+	other := streamScript{responses: []*configpb.ListUnitsResponse{{Units: []*configpb.UnitDescriptor{streamUnit("other")}}}}
+	partial := streamScript{responses: []*configpb.ListUnitsResponse{{
+		Units: []*configpb.UnitDescriptor{streamUnit("wait")}, MoreData: true,
+	}}, err: status.Error(codes.Unavailable, "прерванный поток")}
+	failed := streamScript{err: status.Error(codes.Unavailable, "отказ RPC")}
+
+	for _, tc := range []struct {
+		name                        string
+		scripts                     []streamScript
+		requests                    [][]string
+		units, notFound, unresolved []string
+		wantError                   bool
+	}{
+		{name: "всё пришло", scripts: []streamScript{nested}, requests: [][]string{{"parent", "child", missingAP}},
+			units: []string{"parent"}, notFound: []string{missingAP}},
+		{name: "недоступна во всех попытках", scripts: []streamScript{unreachable, unreachable, unreachable},
+			requests: [][]string{{"wait"}, {"wait"}, {"wait"}}, unresolved: []string{"wait"}},
+		{name: "ответила после повтора", scripts: []streamScript{unreachable, ready},
+			requests: [][]string{{"wait"}, {"wait"}}, units: []string{"wait"}},
+		{name: "отсутствует во всех полях", scripts: []streamScript{other, empty, empty},
+			requests: [][]string{{"wait"}, {"wait"}, {"wait"}}, units: []string{"other"}, unresolved: []string{"wait"}},
+		{name: "частичный ответ и отказы повторов", scripts: []streamScript{partial, failed, failed},
+			requests: [][]string{{"wait", "missing"}, {"missing"}, {"missing"}}, units: []string{"wait"}, unresolved: []string{"missing"}},
+		{name: "отказ RPC целиком", scripts: []streamScript{failed, failed, failed},
+			requests: [][]string{{"wait"}, {"wait"}, {"wait"}}, wantError: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := &scriptedConfigServer{pointScripts: tc.scripts}
+			conn := startScriptedConfig(t, server)
+			got, err := conn.ListUnitsByAccessPointsComplete(t.Context(), tc.requests[0], 5)
+			if (err != nil) != tc.wantError {
+				t.Fatalf("ошибка = %v, ожидали ошибку: %v", err, tc.wantError)
+			}
+			var units []string
+			for _, unit := range got.Units {
+				units = append(units, unit.AccessPoint)
+			}
+			if !slices.Equal(units, tc.units) || !slices.Equal(got.NotFound, tc.notFound) || !slices.Equal(got.Unresolved, tc.unresolved) {
+				t.Errorf("Units = %v, NotFound = %v, Unresolved = %v; ожидали %v, %v, %v",
+					units, got.NotFound, got.Unresolved, tc.units, tc.notFound, tc.unresolved)
+			}
+			if !equalStringBatches(server.pointRequests, tc.requests) {
+				t.Errorf("запросы = %v, ожидали %v", server.pointRequests, tc.requests)
+			}
+		})
 	}
 }
 

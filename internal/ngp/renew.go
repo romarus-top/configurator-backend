@@ -43,6 +43,7 @@ func (c *Conn) Renew(ctx context.Context, s Session, now time.Time) (Session, er
 	return Session{
 		Token:     resp.GetTokenValue(),
 		UserID:    resp.GetUserId(),
+		RoleIDs:   resp.GetRolesIds(),
 		Login:     s.Login,
 		ExpiresAt: parseExpiresAt(resp.GetExpiresAt(), resp.GetExpiresIn(), now),
 	}, nil

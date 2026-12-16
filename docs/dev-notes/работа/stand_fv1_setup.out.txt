@@ -1,0 +1,27 @@
+узел Node2, адрес 192.168.1.51:11923
+== -fv1 2026-12-17T02:44:31+05:00; фазы setup,roles; узел подключения Node1
+
+=== setup
+[   0.11s] visindex: ChangeConfig роль+1 пользователь+1 назначение+1 пароль+1: OK
+[   0.16s] visindex: SetGlobalPermissions UNRESTRICTED_ACCESS_YES: OK
+[   0.23s] visindex: вход true AUTHENTICATE_CODE_OK
+[   0.27s] visnarrow: ChangeConfig роль+1 пользователь+1 назначение+1 пароль+1: Internal "Operation failed"
+
+=== roles
+[   0.30s] root: AuthenticateEx2 roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0] ([Администратор]) is_unrestricted=true
+[   0.30s] root: RenewSession2 OK roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0] is_unrestricted=true
+[   0.31s] visindex: AuthenticateEx2 roles_ids=[2cae06cb-3ba4-43f8-9685-ba233325bc51] ([visIndex]) is_unrestricted=true
+[   0.31s] visindex: RenewSession2 OK roles_ids=[2cae06cb-3ba4-43f8-9685-ba233325bc51] is_unrestricted=true
+нет пароля visnarrow в deploy/stand.env: сначала фаза setup
+exit status 1
+узел Node2, адрес 192.168.1.51:11923
+== -fv1 2026-12-17T02:45:06+05:00; фазы setup; узел подключения Node1
+
+=== setup
+[   0.05s] visindex: ChangeConfig роль+0 пользователь+0 назначение+0 пароль+0: OK
+[   0.06s] visindex: SetGlobalPermissions UNRESTRICTED_ACCESS_YES: OK
+[   0.08s] visindex: вход true AUTHENTICATE_CODE_OK
+[   0.16s] visnarrow: ChangeConfig роль+1 пользователь+1 назначение+1 пароль+1: OK
+[   0.19s] visnarrow: SetGlobalPermissions UNRESTRICTED_ACCESS_NO: OK
+[   0.22s] visnarrow: SetObjectPermissions: OK; failed=[]
+[   0.27s] visnarrow: вход true AUTHENTICATE_CODE_OK

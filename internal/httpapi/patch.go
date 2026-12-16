@@ -141,7 +141,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 			return
 		}
 		w.Header().Set("ETag", `"`+out.entry.Version+`"`)
-		writeHandlerJSON(w, withDriverValues(renderUnitWithSummary(out.entry, out.idx, time.Now(), standState(r.Context())), driver))
+		writeHandlerJSON(w, withDriverValues(renderUnitWithSummary(out.entry, out.idx, time.Now(), standState(r.Context())), driver, out.idx.ReadOnly(out.entry.UID)))
 	})
 }
 

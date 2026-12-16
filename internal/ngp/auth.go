@@ -18,6 +18,8 @@ type Session struct {
 	Login  string
 	// ExpiresAt — срок токена; нулевое время — срок неизвестен.
 	ExpiresAt time.Time
+	// RoleIDs — роли из ответа NGP в исходном порядке.
+	RoleIDs []string
 }
 
 // Authenticate входит в NGP через AuthenticateEx2. Ошибка всегда *problem.Problem.
@@ -37,6 +39,7 @@ func (c *Conn) Authenticate(ctx context.Context, login, password string) (Sessio
 	return Session{
 		Token:     resp.GetTokenValue(),
 		UserID:    resp.GetUserId(),
+		RoleIDs:   resp.GetRolesIds(),
 		Login:     login,
 		ExpiresAt: parseExpiresAt(resp.GetExpiresAt(), resp.GetExpiresIn(), time.Now()),
 	}, nil

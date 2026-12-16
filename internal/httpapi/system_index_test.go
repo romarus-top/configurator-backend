@@ -36,11 +36,11 @@ func withTestUser(ctx context.Context, user string) context.Context {
 // hideFrom — Visibility «скрыть uid от пользователя»: доказывает, что хук стоит на каждом чтении.
 type hideFrom struct{ user, uid string }
 
-func (h hideFrom) For(_ context.Context, s ngp.Session) (index.Visible, error) {
+func (h hideFrom) For(_ context.Context, s ngp.Session) (index.Scope, error) {
 	if s.UserID != h.user {
-		return nil, nil
+		return index.Scope{}, nil
 	}
-	return func(uid string) bool { return uid != h.uid }, nil
+	return index.Scope{Visible: func(uid string) bool { return uid != h.uid }}, nil
 }
 
 func newSystemIndexServer(t *testing.T, vis Visibility) (http.Handler, IndexSource, Sessions, *index.Cache) {
@@ -267,5 +267,56 @@ func TestSystemIndexBuiltBySystemSession(t *testing.T) {
 	}
 	if len(live.sessions) != 2 {
 		t.Errorf("Ensure вызван %d раз, ожидали 2", len(live.sessions))
+	}
+}
+
+// readOnlyFor — Visibility «uid только для чтения у пользователя» (ФВ-4).
+type readOnlyFor struct{ user, uid string }
+
+func (r readOnlyFor) For(_ context.Context, s ngp.Session) (index.Scope, error) {
+	if s.UserID != r.user {
+		return index.Scope{}, nil
+	}
+	return index.Scope{ReadOnly: func(uid string) bool { return uid == r.uid }}, nil
+}
+
+// ФВ-4: камера только для чтения — Unit.writable пуст в GET /units/{uid} и в списке, у остальных — по виду.
+func TestSystemIndexReadOnlyWritableEmpty(t *testing.T) {
+	const cameraUID = "30000013-0000-4000-8000-000000000000"
+	h, _, _, _ := newSystemIndexServer(t, readOnlyFor{user: "bob", uid: cameraUID})
+	writable := func(user, target string) []string {
+		t.Helper()
+		rec := userReq(h, user, target)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s %s: %d %s", user, target, rec.Code, rec.Body)
+		}
+		var one struct {
+			Writable *[]string `json:"writable"`
+			Items    []struct {
+				UID      string    `json:"uid"`
+				Writable *[]string `json:"writable"`
+			} `json:"items"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &one); err != nil {
+			t.Fatal(err)
+		}
+		if one.Writable != nil {
+			return *one.Writable
+		}
+		for _, item := range one.Items {
+			if item.UID == cameraUID && item.Writable != nil {
+				return *item.Writable
+			}
+		}
+		t.Fatalf("%s %s: нет writable камеры: %s", user, target, rec.Body)
+		return nil
+	}
+	for _, target := range []string{"/units/" + cameraUID, "/units?ids=" + cameraUID} {
+		if got := writable("alice", target); len(got) == 0 {
+			t.Errorf("Алиса %s: writable пуст", target)
+		}
+		if got := writable("bob", target); len(got) != 0 {
+			t.Errorf("Боб %s: writable = %v, ожидали []", target, got)
+		}
 	}
 }

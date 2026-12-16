@@ -7,27 +7,51 @@ package index
 // чтения: List, Get, Children, Paths, HasVisibleChild и DomainSummary.
 type Visible func(uid string) bool
 
-// For возвращает индекс, чтения которого видят только записи, разрешённые visible.
-// Копия делит все корзины с исходным индексом; при visible == nil возвращается сам индекс.
-// Сводку домена копия считает без общего кэша: итог зависит от фильтра.
+// Scope — что пользователь видит и что может править в общем индексе (план ФВ-1, раздел 6.2).
+type Scope struct {
+	// Visible — фильтр видимости; nil — видно всё.
+	Visible Visible
+	// ReadOnly — запись видна, но правка запрещена (форма NGP «неизменяемый», Н-77): Unit.writable пуст.
+	// nil — правка по виду.
+	ReadOnly func(uid string) bool
+}
+
+// For возвращает индекс, чтения которого видят только записи, разрешённые visible: ForScope(Scope{Visible: visible}).
 func (i *Index) For(visible Visible) *Index {
-	if visible == nil || i == nil {
+	return i.ForScope(Scope{Visible: visible})
+}
+
+// ForScope возвращает индекс, суженный областью s.
+// Копия делит все корзины с исходным индексом; при пустой области возвращается сам индекс.
+// Сводку домена копия с фильтром считает без общего кэша: итог зависит от фильтра.
+func (i *Index) ForScope(s Scope) *Index {
+	if i == nil || (s.Visible == nil && s.ReadOnly == nil) {
 		return i
 	}
 	scoped := *i
-	scoped.visible = visible
-	scoped.visibleSummary = newSummaryCache()
+	scoped.visible = s.Visible
+	scoped.readOnly = s.ReadOnly
+	scoped.visibleSummary = nil
+	if s.Visible != nil {
+		scoped.visibleSummary = newSummaryCache()
+	}
 	return &scoped
+}
+
+// ReadOnly — запись uid видна пользователю только для чтения.
+func (i *Index) ReadOnly(uid string) bool {
+	return i != nil && i.readOnly != nil && i.readOnly(uid)
 }
 
 // Shared возвращает индекс без фильтра видимости. Кэш хранит только такие индексы:
 // правка, построенная из копии For, не должна сузить общий индекс.
 func (i *Index) Shared() *Index {
-	if i == nil || i.visible == nil {
+	if i == nil || (i.visible == nil && i.readOnly == nil) {
 		return i
 	}
 	shared := *i
 	shared.visible = nil
+	shared.readOnly = nil
 	shared.visibleSummary = nil
 	return &shared
 }

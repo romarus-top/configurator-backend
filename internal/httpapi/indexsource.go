@@ -26,15 +26,16 @@ type cachedIndexSource struct {
 // Индекс строит системный аккаунт, поэтому NGP больше не отсекает недоступное токеном пользователя:
 // это делает фильтр на каждом чтении индекса и в потоке SSE.
 type Visibility interface {
-	// For возвращает фильтр сеанса; nil — пользователь видит всё.
-	For(ctx context.Context, session ngp.Session) (index.Visible, error)
+	// For возвращает область сеанса: фильтр и признак «только чтение»; пустая область — видно и правится всё.
+	// Ошибка — *problem.Problem (например, 503 с Retry-After, пока набор ролей не прочитан).
+	For(ctx context.Context, session ngp.Session) (index.Scope, error)
 }
 
 // AllVisible — заглушка К-32 «все видят всё» (docs/dev-notes/компромиссы.md): включается флагом
 // CONFIGURATOR_VISIBILITY_ALL=1 до фильтра по правам NGP (вопрос В-44).
 type AllVisible struct{}
 
-func (AllVisible) For(context.Context, ngp.Session) (index.Visible, error) { return nil, nil }
+func (AllVisible) For(context.Context, ngp.Session) (index.Scope, error) { return index.Scope{}, nil }
 
 // SystemIndexOptions — системный аккаунт и видимость общего индекса.
 type SystemIndexOptions struct {
@@ -135,11 +136,11 @@ func (s *cachedIndexSource) Index(ctx context.Context, session ngp.Session) (*in
 	if s.visibility == nil {
 		return idx, nil
 	}
-	visible, err := s.visibility.For(ctx, session)
+	scope, err := s.visibility.For(ctx, session)
 	if err != nil {
 		return nil, err
 	}
-	return idx.For(visible), nil
+	return idx.ForScope(scope), nil
 }
 
 // asSystem вызывает fn с сеансом системного аккаунта, а без него — с сеансом запроса.

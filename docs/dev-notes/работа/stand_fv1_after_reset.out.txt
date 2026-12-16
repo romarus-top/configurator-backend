@@ -1,0 +1,15 @@
+узел Node2, адрес 192.168.1.51:11923
+== -fv1 2026-12-17T02:57:20+05:00; фазы roles,timing; узел подключения Node1
+
+=== roles
+[   0.01s] root: AuthenticateEx2 roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0] ([Администратор]) is_unrestricted=true
+[   0.02s] root: RenewSession2 OK roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0] is_unrestricted=true
+[   0.03s] visindex: AuthenticateEx2 roles_ids=[2cae06cb-3ba4-43f8-9685-ba233325bc51] ([visIndex]) is_unrestricted=true
+[   0.04s] visindex: RenewSession2 OK roles_ids=[2cae06cb-3ba4-43f8-9685-ba233325bc51] is_unrestricted=true
+[   0.04s] visnarrow: AuthenticateEx2 roles_ids=[7e9e6f87-8430-4021-bec1-27fcdd23b038] ([visNarrow]) is_unrestricted=false
+[   0.04s] visnarrow: RenewSession2 OK roles_ids=[7e9e6f87-8430-4021-bec1-27fcdd23b038] is_unrestricted=false
+
+=== timing
+[   0.07s] visnarrow: 6 AP маска 5: OK за 7ms; сообщений 1; units 6 (непрозрачных 1, неизменяемых 1, полных 4); not_found 0; unreachable 0
+[   0.08s] visnarrow: 6 AP маска 5: OK за 9ms; сообщений 1; units 6 (непрозрачных 1, неизменяемых 1, полных 4); not_found 0; unreachable 0
+[   0.09s] visnarrow: 6 AP маска 5: OK за 8ms; сообщений 1; units 6 (непрозрачных 1, неизменяемых 1, полных 4); not_found 0; unreachable 0

@@ -29,6 +29,8 @@ const (
 	KindTopology EventKind = "topology"
 	// KindState — сменилось состояние связи (типы 18, 22); поле Link.
 	KindState EventKind = "state"
+	// KindArm — сменилось состояние охраны камеры (тип 21).
+	KindArm EventKind = "arm"
 	// KindHeartbeat — пустой пакет-пульс NGP: подписка жива.
 	KindHeartbeat EventKind = "heartbeat"
 	// KindResync — подписка (пере)открыта: события за разрыв потеряны, нужна полная сверка.
@@ -47,6 +49,7 @@ const (
 	SourceArchive    = "archive"    // ET_ArchiveChangedEvent (52)
 	SourceMembership = "membership" // ET_GroupMembershipChangedEvent (19)
 	SourceHost       = "host"       // ET_HostStatusChangedEvent (18)
+	SourceArm        = "arm"        // ET_CameraArmStateEvent (21)
 	SourceActivated  = "activated"  // ET_ObjectActivatedEvent (22)
 )
 
@@ -57,16 +60,25 @@ const (
 	ActionRemoved = "removed"
 )
 
+// Состояния охраны в поле Action у KindArm.
+const (
+	Disarm     = "Disarm"
+	Arm        = "Arm"
+	ArmPrivate = "ArmPrivate"
+)
+
 // Event — событие NGP в виде, удобном живому индексу. Событие — сигнал перечитать данные,
 // а не реплика (docs/dev-notes/ngp-ответы-0.3.md, раздел 1).
 type Event struct {
 	Kind   EventKind
 	Source string
-	// Name — имя пакета (config, shared), точка доступа (camera, component, archive, activated),
+	// Name — имя пакета (config, shared), точка доступа (camera, component, archive, activated, arm),
 	// group_id (membership) или имя узла (host).
 	Name   string
 	Action string
-	Etag   string
+	// Login — инициатор частной охраны у KindArm.
+	Login string
+	Etag  string
 	// Type — тип пакета у ConfigChangedEvent (поле type, ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2075-2076).
 	Type string
 	// Node — узел-источник, если NGP его называет.
@@ -94,6 +106,7 @@ var subscriptionTypes = []eventspb.EEventType{
 	eventspb.EEventType_ET_GroupMembershipChangedEvent,
 	eventspb.EEventType_ET_HostStatusChangedEvent,
 	eventspb.EEventType_ET_ObjectActivatedEvent,
+	eventspb.EEventType_ET_CameraArmStateEvent,
 }
 
 // Значения по умолчанию SubscribeOptions (план 0.3, раздел 3.2).
@@ -456,6 +469,22 @@ func convertEvent(item *eventspb.Event) (Event, bool) {
 		ev.Link = "offline"
 		if m.GetIsActivated() {
 			ev.Link = "online"
+		}
+	case eventspb.EEventType_ET_CameraArmStateEvent:
+		m := &eventspb.CameraArmStateEvent{}
+		if !unpack(item, m) {
+			return Event{}, false
+		}
+		ev.Kind, ev.Source, ev.Name, ev.Node = KindArm, SourceArm, m.GetCamera().GetAccessPoint(), m.GetNodeInfo().GetName()
+		switch m.GetState() {
+		case eventspb.CameraArmStateEvent_CS_Disarm:
+			ev.Action = Disarm
+		case eventspb.CameraArmStateEvent_CS_Arm:
+			ev.Action = Arm
+		case eventspb.CameraArmStateEvent_CS_ArmPrivate:
+			ev.Action, ev.Login = ArmPrivate, m.GetInitiator()
+		default:
+			return Event{}, false
 		}
 	default:
 		return Event{}, false
