@@ -54,3 +54,41 @@ func TestApplyRejectsUnmappedFeature(t *testing.T) {
 		t.Fatalf("неотображённая функция записана: calls=%v commits=%d", applyCalls(f), f.commits)
 	}
 }
+
+// Т10 смены пина 0.90.0 (РВ-7): Role.scheduleId без accessRoleSchedule — 422 NOT_SUPPORTED, field
+// scheduleId (../consolem/api/openapi.json:3996-4023, ../consolem/tests/api-access.js:446-461);
+// null и отсутствие поля проходят. Прежде json.Unmarshal терял поле, и правка давала 200.
+func TestApplyRejectsRoleScheduleID(t *testing.T) {
+	for name, changes := range map[string]func(t *testing.T) []access.Change{
+		"правка": func(t *testing.T) []access.Change {
+			return []access.Change{changedRole(t, roleID, func(doc map[string]any) { doc["scheduleId"] = "9fff0009-0000-4000-8000-000000000009" })}
+		},
+		"delete+set": func(t *testing.T) []access.Change {
+			set := changedRole(t, roleID, func(doc map[string]any) { doc["scheduleId"] = "9fff0009-0000-4000-8000-000000000009" })
+			return []access.Change{{Kind: "role", ID: roleID, Op: "delete"}, set}
+		},
+		"создание": func(t *testing.T) []access.Change {
+			doc := roleDocument("80000077-0000-4000-8000-000000000077", "С расписанием")
+			doc["scheduleId"] = "9fff0009-0000-4000-8000-000000000009"
+			return []access.Change{setChange("role", "80000077-0000-4000-8000-000000000077", doc)}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f, s, version, idx := applyFixture(t)
+			_, err := s.Apply(context.Background(), applySession(), applyBody(version, changes(t)...), idx)
+			p := problemOf(t, err)
+			if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeNotSupported || p.Field != "scheduleId" {
+				t.Fatalf("scheduleId без accessRoleSchedule: %+v", p)
+			}
+			if len(applyCalls(f)) != 0 || f.commits != 0 {
+				t.Fatalf("роль с scheduleId записана: calls=%v commits=%d", applyCalls(f), f.commits)
+			}
+		})
+	}
+	f, s, version, idx := applyFixture(t)
+	req := applyBody(version, changedRole(t, roleID, func(doc map[string]any) { doc["scheduleId"] = nil; doc["comment"] = "без расписания" }))
+	if _, err := s.Apply(context.Background(), applySession(), req, idx); err != nil {
+		t.Fatalf("scheduleId: null: %v", err)
+	}
+	_ = f
+}

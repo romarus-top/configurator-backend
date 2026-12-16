@@ -322,6 +322,9 @@ func validateCapabilities(next *applyDraft, model *securityModel, ref accessRefe
 		if role.LoginSchedule != 0 || !ref.schedule(role.LoginSchedule) || (role.LoginSchedule != 0 && !ref.Capabilities["accessLoginSchedule"]) {
 			return applyError(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Расписание входа не поддерживается", "loginSchedule", id)
 		}
+		if role.ScheduleID != nil && !ref.Capabilities["accessRoleSchedule"] {
+			return applyError(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Расписание входа роли не объявлено", "scheduleId", id)
+		}
 		if role.Supervision.RoleID != nil || role.Supervision.Login || role.Supervision.Export {
 			if !ref.Capabilities["accessSupervision"] {
 				return applyError(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Надзор не объявлен", "supervision", id)

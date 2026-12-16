@@ -392,8 +392,10 @@ func accessUser(t *testing.T, base string) map[string]any {
 	return nil
 }
 
-// Пароль после снимка: длину и сложность бакенд проверяет до записи (422 PASSWORD_POLICY без записи);
-// тихий отказ NGP по истории паролей — 200 applied:true, правка роли видна (В-132 пересмотр, В-137).
+// Пароль после снимка: длину и сложность бакенд проверяет до записи (422 PASSWORD_POLICY без записи).
+// С пина 0.90.0 pwdHistory нет в reference.access.policyFields (Т7): PATCH pwdHistory: 3 — 422 NOT_SUPPORTED,
+// история паролей остаётся 0, и повтор пароля проходит. Тихий отказ NGP по истории (В-132 пересмотр, В-137)
+// через API больше не включить: прежняя половина сценария снята вместе с полем.
 func TestAccessPasswordAfterSnapshot(t *testing.T) {
 	s := standFromEnv(t)
 	s.reset(t)
@@ -404,7 +406,12 @@ func TestAccessPasswordAfterSnapshot(t *testing.T) {
 	if err := json.Unmarshal(mustDo(t, http.MethodGet, s.a+"/access/policy", nil, http.StatusOK), &policy); err != nil {
 		t.Fatal(err)
 	}
-	code, raw := doWithHeaders(t, http.MethodPatch, s.a+"/access/policy", map[string]any{"pwdMinLength": 8, "pwdHistory": 3}, map[string]string{"If-Match": `"` + policy.Version + `"`})
+	ifMatch := map[string]string{"If-Match": `"` + policy.Version + `"`}
+	code, raw := doWithHeaders(t, http.MethodPatch, s.a+"/access/policy", map[string]any{"pwdHistory": 3}, ifMatch)
+	if problem, _ := problemBody(t, raw); code != http.StatusUnprocessableEntity || problem != "NOT_SUPPORTED" {
+		t.Fatalf("pwdHistory вне policyFields: %d %s", code, raw)
+	}
+	code, raw = doWithHeaders(t, http.MethodPatch, s.a+"/access/policy", map[string]any{"pwdMinLength": 8}, ifMatch)
 	if code != http.StatusOK {
 		t.Fatalf("PATCH /access/policy: %d %s", code, raw)
 	}
@@ -422,7 +429,7 @@ func TestAccessPasswordAfterSnapshot(t *testing.T) {
 	if v1.Version != v0.Version || v1.role(t, roleAuditor)["comment"] == "A13: не должно лечь" {
 		t.Fatalf("отказ 422 записал пакет: версия %s (была %s)", v1.Version, v0.Version)
 	}
-	// Дважды один пароль: второй раз подделка отказывает по истории тихо, как NGP (П-С-93).
+	// Дважды один пароль: при pwdHistory 0 оба пакета применяются.
 	for i, comment := range []string{"A13: пароль 1", "A13: пароль 2"} {
 		view, _ := getAccess(t, s.a)
 		user["password"] = "Repeat2026x"

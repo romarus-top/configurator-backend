@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/ngp"
@@ -16,7 +17,9 @@ type accessReference struct {
 	Restrictions   []string            `json:"restrictions"`
 	Plugins        []string            `json:"plugins"`
 	LoginSchedules []int               `json:"loginSchedules"`
-	Capabilities   map[string]bool     `json:"-"`
+	// PolicyFields — reference.access.policyFields набора; nil — список бакенда caps.PolicyFields.
+	PolicyFields *[]string       `json:"policyFields"`
+	Capabilities map[string]bool `json:"-"`
 }
 
 type referenceRecord struct {
@@ -65,6 +68,21 @@ func (s *Service) accessReference(system context.Context) (accessReference, erro
 	}
 	record.Access.Capabilities = featureSet(record.Feature)
 	return record.Access, nil
+}
+
+// policyFields — объявленные поля политики: список набора, но только из исполняемых бакендом
+// (caps.PolicyFields): fixturePatch сужает список, исполнения он не добавляет.
+func (r accessReference) policyFields() []string {
+	if r.PolicyFields == nil {
+		return slices.Clone(caps.PolicyFields)
+	}
+	out := []string{}
+	for _, field := range caps.PolicyFields {
+		if slices.Contains(*r.PolicyFields, field) {
+			out = append(out, field)
+		}
+	}
+	return out
 }
 
 func (r accessReference) level(class, value string) bool {

@@ -124,6 +124,26 @@ $ python3 docs/dev-notes/работа/accept_eval_all.py tests/acceptance/report
   * Новых строк, ставших PASS, нет: `required` прототипа 4 не меняли.
 * **Проверка.** `check_manifest.py` — «операций 161, учтено 161». `python3 -m unittest discover -s tests/acceptance -p 'test_*.py'` — 100 тестов, OK. `accept_eval_all.py` по отчётам `4-20261216T134004Z`, `3.3-20261216T135344Z`, `3.1-20261216T140707Z` — «прототипов с ошибками: 0 из 15» по каждому (вывод — `работа/accept_eval_0df3d9da_t4.out.txt`).
 
+## 5в. Р3: Т7 и Т10 (2026-12-16)
+
+**Т7, кластер К2.** Бакенд объявляет `reference.ruleFields: [operatorMenu]` и `reference.access.policyFields` из шести полей: `pwdMinLength`, `pwdComplexity`, `pwdage`, `lockAfterFails`, `lockMinutes`, `clientIpAllow`.
+
+* **`ruleFields`.** Список входит в справочник правил `rulecomp` (`internal/rulecomp/data/rule_catalog.json`), поэтому сброс с `fixturePatch.reference.ruleFields` сужает его через `Restrict`. Свойств без исполнения патч не добавляет. Запись правила с непустыми `labels` или с `operatorMenu: true` вне списка получает `422 NOT_SUPPORTED` с `field` (`internal/rules/read.go`, `internal/rulecomp/check.go`). Прежние отказы `logOnly`, `mute`, `validForSec`, `runAsRoleId` остались.
+* **`policyFields`.** Список хранит запись `access/reference`. Без поля в записи действует список бакенда `caps.PolicyFields`, а патч только сужает его. Сброс стенда принимает `reference.access`, если меняется только `policyFields`, а остальные ключи совпадают с набором (`standPolicyFields` в `internal/standreset/kv.go`). Поддельный NGP кладёт поле в запись из набора (`tests/fakengp/fixture.go`). `PATCH /access/policy` отклоняет новое значение поля вне списка (`CheckPolicyFields`, `internal/access/policy.go`). Проверка идёт после проверки версии, потому что тест 412 шлёт необъявленный `singleLogon` (`../consolem/tests/api-access.js:795`). `GET /reference` отдаёт список текущего набора.
+* **Что не сделано.** Поля вне списка `GET /access/policy` отдаёт со значением из NGP, а не с нейтральным. Контракт просит значение, которое «ничего не требует» (`../consolem/api/openapi.json:12127-12133`). На наборе это одно и то же (0, `false`, `[]`), на стенде с другой политикой — нет. Открытый вопрос для ПЗ.
+* **Прежние тесты.** Строки `twoFactor` (`../consolem/tests/api-access.js:811-819`) и требований к логину (`:903-914`) теперь FAIL: они пишут `twoFactor: admins` и `pwdHistory: 3`, а их `needs` не учитывают `policyFields`. Обе строки внесены в `known_fail` прототипов 3.2…4 до ответа владельца контракта на 120547Z, п. 5. Из храповиков `passed-3.3.txt`, `passed-3.4.txt`, `passed-4.txt` их пришлось убрать: принятые раньше строки обязаны давать PASS, и `known_fail` это требование не снимает (`tests/acceptance/run.py:137-155`).
+* **Сценарий.** `TestAccessPasswordAfterSnapshot` ставил `pwdHistory: 3`, чтобы проверить тихий отказ NGP по истории (В-137). Теперь он проверяет `422 NOT_SUPPORTED` на `pwdHistory` и повтор пароля при нулевой истории. Путь В-137 через API больше не включить.
+* **Манифест.** `known_fail` строк `ruleFields` и `policyFields` сняты в 3.2…4, обе строки внесены в `required` прототипа 4.
+
+**Т10, кластер К3.** `ContractRole` получил поле `ScheduleID` (`internal/access/ngpmap.go`). `validateCapabilities` отклоняет непустое значение без `accessRoleSchedule`: `422 NOT_SUPPORTED`, `field: scheduleId` (`internal/access/apply_validate.go`). Значение `null` и отсутствие поля проходят. Тест `TestApplyRejectsRoleScheduleID` проверяет правку, пакет delete+set и создание роли, а также что ничего не записано.
+
+**Проверка.**
+
+* `go vet ./...`, `go test -race ./...` — чисто (прогон до Т10; пакеты с правками Т10 повторены с `-race`).
+* `make accept` прототипа 4, первый прогон (`reports/4-20261216T153157Z.txt`): строки `api-rules.js:37` и `api-access.js:768` — PASS. Единственная ошибка — сценарий `TestAccessPasswordAfterSnapshot`, поправлен выше. `accept_eval_all.py` по этому отчёту — 0 из 15.
+* Повторный `make accept` прототипа 4 после правки сценария (`reports/4-20261216T155015Z.txt`, `4-volume2-bulk-20261216T155018Z.txt`, `4-volume2-storage-20261216T155020Z.txt`): «Прототип 4 принят», сценарии зелёные, обе строки К2 — PASS. `accept_eval_all.py` по отчёту — 0 из 15.
+* `check_manifest.py` — 161 из 161; `unittest` — 100, OK; `check_config.py` — 0 ошибок.
+
 ## 6. Источники и ревизии
 
 | Репозиторий | Ветка | Коммит |

@@ -35,6 +35,10 @@ type ContractRole struct {
 	KindAccess   map[string]string            `json:"kindAccess"`
 	FolderAccess map[string]map[string]string `json:"folderAccess"`
 	ObjectAccess map[string]map[string]string `json:"objectAccess"`
+	// ScheduleID — Role.scheduleId контракта: расписание входа роли. Бакенд его не исполняет и
+	// accessRoleSchedule не объявляет: непустое значение отклоняет validateCapabilities (Т10, РВ-7).
+	// Поле нужно, чтобы json.Unmarshal его не терял; nil — null или поля нет.
+	ScheduleID *string `json:"scheduleId,omitempty"`
 }
 
 // ContractUser — пользователь контракта (схема User, поля, которые переводятся в NGP).

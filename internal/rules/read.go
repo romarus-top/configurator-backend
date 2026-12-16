@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -379,6 +380,13 @@ func normalizeContent(content rulecomp.Content) (rulecomp.Content, error) {
 	}
 	if role := out["runAsRoleId"]; role != nil && role != "" {
 		return nil, unsupportedField("runAsRoleId")
+	}
+	// reference.ruleFields (контракт 0.90.0): вне списка — только значение «нет».
+	if labels, _ := out["labels"].([]any); len(labels) > 0 && !slices.Contains(rulecomp.Catalog().Reference.RuleFields, "labels") {
+		return nil, unsupportedField("labels")
+	}
+	if menu, _ := out["operatorMenu"].(bool); menu && !slices.Contains(rulecomp.Catalog().Reference.RuleFields, "operatorMenu") {
+		return nil, unsupportedField("operatorMenu")
 	}
 	if window, _ := wholeNumber(out["windowSec"]); window > 0 {
 		return nil, unsupportedField("windowSec")

@@ -123,6 +123,47 @@ func notSupportedField(field string) *problem.Problem {
 	return p
 }
 
+// CheckPolicyFields — правило reference.access.policyFields (контракт 0.90.0,
+// ../consolem/api/openapi.json:12127-12133): поле вне declared принимается только с текущим значением,
+// другое — 422 NOT_SUPPORTED, field — имя поля. Тело уже проверено PatchPolicy.
+func CheckPolicyFields(cur Policy, body []byte, declared []string) error {
+	var patch map[string]json.RawMessage
+	if err := json.Unmarshal(body, &patch); err != nil {
+		return invalidField("", "тело не подходит под AccessPolicyPatch: "+err.Error())
+	}
+	raw, err := json.Marshal(cur)
+	if err != nil {
+		return err
+	}
+	var current map[string]any
+	if err := json.Unmarshal(raw, &current); err != nil {
+		return err
+	}
+	if _, ok := current["twoFactor"]; !ok {
+		current["twoFactor"] = "off" // «нет поля — off» (../consolem/api/BACKEND.md:355)
+	}
+	names := make([]string, 0, len(patch))
+	for name := range patch {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
+		if slices.Contains(declared, name) {
+			continue
+		}
+		var value any
+		if err := json.Unmarshal(patch[name], &value); err != nil {
+			return invalidField(name, "тип поля не подходит под AccessPolicyPatch")
+		}
+		if !reflect.DeepEqual(value, current[name]) {
+			p := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "поле "+name+" система не исполняет: его нет в reference.access.policyFields")
+			p.Field = name
+			return p
+		}
+	}
+	return nil
+}
+
 // policyPatch — AccessPolicyPatch: указатель nil — поле не прислано.
 type policyPatch struct {
 	PwdMinLength     *int64     `json:"pwdMinLength"`

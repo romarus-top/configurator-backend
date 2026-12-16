@@ -41,6 +41,13 @@ func Check(content Content, enabled bool, idx Index) []Issue {
 	if role := content["runAsRoleId"]; role != nil && role != "" {
 		addIssue(&issues, notSupported("runAsRoleId", "rule.featureNotDeclared", map[string]any{"feature": "runAsRoleId"}))
 	}
+	for _, field := range []string{"labels", "operatorMenu"} {
+		labels, _ := content[field].([]any)
+		menu, _ := content[field].(bool)
+		if (len(labels) > 0 || menu) && !contains(Catalog().Reference.RuleFields, field) {
+			addIssue(&issues, notSupported(field, "rule.featureNotDeclared", map[string]any{"feature": field}))
+		}
+	}
 	start := text(content, "start")
 	if !contains(Catalog().Reference.RuleStarts, start) {
 		addIssue(&issues, notSupported("start", "rule.startNotDeclared", map[string]any{"start": start}))

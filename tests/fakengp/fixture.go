@@ -259,6 +259,8 @@ type fixtureFile struct {
 			Plugins        []string               `json:"plugins"`
 			LoginSchedules []int                  `json:"loginSchedules"`
 			PasswordPolicy *FixturePasswordPolicy `json:"passwordPolicy"`
+			// PolicyFields — reference.access.policyFields набора (контракт 0.90.0); nil — поля нет.
+			PolicyFields *[]string `json:"policyFields,omitempty"`
 		} `json:"access"`
 	} `json:"reference"`
 	Units []struct {

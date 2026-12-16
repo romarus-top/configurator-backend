@@ -80,15 +80,31 @@ func Reference() ([]byte, error) {
 		return nil, err
 	}
 	m["capabilities"] = c
+	var accessSection map[string]json.RawMessage
+	if err := json.Unmarshal(m["access"], &accessSection); err != nil {
+		return nil, fmt.Errorf("разбор access reference.json: %w", err)
+	}
+	if accessSection["policyFields"], err = json.Marshal(PolicyFields); err != nil {
+		return nil, err
+	}
+	if m["access"], err = json.Marshal(accessSection); err != nil {
+		return nil, err
+	}
 	if err := PutRuleCatalog(m); err != nil {
 		return nil, err
 	}
 	return json.Marshal(m)
 }
 
+// PolicyFields — reference.access.policyFields (контракт 0.90.0, ../consolem/api/openapi.json:12127-12133):
+// поля политики, которые исполняет NGP (И1 смены пина, «Списки Т7»). pwdHistory сюда не входит: при
+// отказе NGP бакенд не даёт 422 PASSWORD_POLICY с reason history; singleLogon — NGP отклоняет новый вход,
+// а не закрывает прежний; rememberMe и twoFactor не исполняются; требования к логину не поддержаны.
+var PolicyFields = []string{"pwdMinLength", "pwdComplexity", "pwdage", "lockAfterFails", "lockMinutes", "clientIpAllow"}
+
 // ruleKeys — ключи Reference, которые задаёт справочник правил среза (план 3.3, раздел 2.3, X23).
 var ruleKeys = []string{"ruleStarts", "ruleActions", "ruleConditions", "ruleControls", "ruleChecks",
-	"ruleTargets", "ruleFeatures", "ruleStoredOnly", "templateVars"}
+	"ruleTargets", "ruleFeatures", "ruleStoredOnly", "ruleFields", "templateVars"}
 
 // PutRuleCatalog заменяет справочник правил набора справочником rulecomp: тот же справочник
 // проверяет правило (rulecomp.Check), поэтому объявленное и принимаемое не расходятся. Справочник

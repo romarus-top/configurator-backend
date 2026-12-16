@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"configurator-backend/internal/access"
+	"configurator-backend/internal/caps"
 	"configurator-backend/internal/ngp"
 )
 
@@ -413,12 +414,45 @@ func TestKVResetReferenceFeaturesAndEmptyAccessPatch(t *testing.T) {
 		t.Fatal("следующий сброс без патча оставил признаки патча")
 	}
 	for _, bad := range []string{
-		`{"access":{"groups":[{"id":"g"}]}}`, `{"access":{"roles":[]}}`, `{"access":{"streamGrants":[]}}`, `{"reference":{"access":{}}}`,
+		`{"access":{"groups":[{"id":"g"}]}}`, `{"access":{"roles":[]}}`, `{"access":{"streamGrants":[]}}`, `{"reference":{"access":{"levels":{}}}}`,
+		`{"reference":{"access":{"policyFields":["pwdHistory"]}}}`, `{"reference":{"access":{"policyFields":"x"}}}`,
 		`{"reference":{"capabilities":{"features":"x"}}}`, `{"reference":{"capabilities":{"other":[]}}}`,
 	} {
 		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(bad), ""); !errors.Is(err, ErrBadPatch) {
 			t.Fatalf("%s: %v", bad, err)
 		}
+	}
+}
+
+// Т7 смены пина 0.90.0: fixturePatch.reference.access — копия набора с policyFields
+// (../consolem/tests/api-access.js:769) — ставит policyFields в запись access/reference на этот сброс.
+func TestKVResetPolicyFields(t *testing.T) {
+	ref, err := caps.Reference()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Access map[string]json.RawMessage `json:"access"`
+	}
+	if err := json.Unmarshal(ref, &doc); err != nil {
+		t.Fatal(err)
+	}
+	delete(doc.Access, "policyFields")
+	doc.Access["policyFields"] = json.RawMessage(`["pwdMinLength"]`)
+	section, _ := json.Marshal(doc.Access)
+	m := newMemKV()
+	k := newKV(m)
+	if err := k.Reset(t.Context(), "one-domain", json.RawMessage(`{"reference":{"access":`+string(section)+`}}`), ""); err != nil {
+		t.Fatal(err)
+	}
+	var value struct {
+		Access struct {
+			PolicyFields []string            `json:"policyFields"`
+			Levels       map[string][]string `json:"levels"`
+		} `json:"access"`
+	}
+	if err := json.Unmarshal(m.records[access.ReferenceKey].Value, &value); err != nil || !slices.Equal(value.Access.PolicyFields, []string{"pwdMinLength"}) || len(value.Access.Levels) == 0 {
+		t.Fatalf("запись access/reference = %s (%v)", m.records[access.ReferenceKey].Value, err)
 	}
 }
 

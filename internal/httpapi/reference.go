@@ -68,6 +68,13 @@ func withPasswordPolicy(r *http.Request, service *access.Service, parts map[stri
 	if section["passwordPolicy"], err = json.Marshal(ref); err != nil {
 		return nil, err
 	}
+	fields, err := service.PolicyFields(r.Context())
+	if err != nil {
+		return nil, err
+	}
+	if section["policyFields"], err = json.Marshal(fields); err != nil {
+		return nil, err
+	}
 	next := make(map[string]json.RawMessage, len(parts))
 	for k, v := range parts {
 		next[k] = v

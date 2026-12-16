@@ -25,7 +25,10 @@ type Reference struct {
 	RuleTargets    TargetCatalog      `json:"ruleTargets"`
 	RuleFeatures   []string           `json:"ruleFeatures"`
 	RuleStoredOnly []string           `json:"ruleStoredOnly"`
-	TemplateVars   []TemplateVariable `json:"templateVars"`
+	// RuleFields — необязательные свойства правила, которые бакенд исполняет (контракт 0.90.0,
+	// ../consolem/api/openapi.json:12304-12309): только operatorMenu (И1 смены пина, «Списки Т7»).
+	RuleFields   []string           `json:"ruleFields"`
+	TemplateVars []TemplateVariable `json:"templateVars"`
 }
 
 type SystemAction struct {
@@ -205,6 +208,12 @@ func Restrict(base CatalogData, fixture, patch json.RawMessage) (*CatalogData, e
 	}
 	if names, ok := gone("ruleFeatures", ""); ok {
 		out.Reference.RuleFeatures = filter(base.Reference.RuleFeatures, func(v string) bool { return !names[v] })
+	}
+	if raw, ok := ref["ruleFields"]; ok {
+		// Список в patch — что объявлено; свойства без исполнения patch не добавляет.
+		keep := set(stringsOfRaw(raw))
+		out.Reference.RuleFields = filter(base.Reference.RuleFields, func(v string) bool { return keep[v] })
+		changed = true
 	}
 	if names, ok := gone("templateVars", "name"); ok {
 		out.Reference.TemplateVars = filter(base.Reference.TemplateVars, func(v TemplateVariable) bool { return !names[v.Name] })

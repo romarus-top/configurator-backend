@@ -344,10 +344,10 @@ func TestPolicyIfMatch428412(t *testing.T) {
 	}
 }
 
-// TestPolicyTwoFactorStoredByBackend: в NGP нет источника twoFactor (Р-2, вариант А) — бакенд хранит
-// значение сам. По умолчанию поля нет (off); PATCH admins меняет только его и версию; значение видно
-// в GET; PATCH off возвращает «нет поля»; повтор того же значения версию не меняет.
-func TestPolicyTwoFactorStoredByBackend(t *testing.T) {
+// TestPolicyTwoFactorNotDeclared: twoFactor бакенд не исполняет (Р-2, вариант А) и с 0.90.0 не объявляет
+// в reference.access.policyFields (Т7 смены пина): по умолчанию поля нет (off); admins — 422 NOT_SUPPORTED;
+// off — прежнее значение, версия не меняется; значение вне перечня — 422 VALIDATION_FAILED.
+func TestPolicyTwoFactorNotDeclared(t *testing.T) {
 	e := newAccessWriteEnv(t)
 	read := func(rec *httptest.ResponseRecorder) map[string]any {
 		t.Helper()
@@ -362,22 +362,14 @@ func TestPolicyTwoFactorStoredByBackend(t *testing.T) {
 		t.Fatalf("по умолчанию twoFactor есть: %v", before)
 	}
 	v1 := before["version"].(string)
-	after := read(e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"admins"}`, map[string]string{"If-Match": `"` + v1 + `"`}))
-	if after["twoFactor"] != "admins" || after["version"] == v1 || after["pwdMinLength"] != before["pwdMinLength"] || after["pwdage"] != before["pwdage"] {
-		t.Fatalf("после PATCH admins: %v (до %v)", after, before)
-	}
-	v2 := after["version"].(string)
-	if got := read(e.call(http.MethodGet, "/access/policy", "", nil)); got["twoFactor"] != "admins" || got["version"] != v2 {
-		t.Fatalf("GET после PATCH: %v", got)
-	}
-	if got := read(e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"admins"}`, map[string]string{"If-Match": `"` + v2 + `"`})); got["version"] != v2 {
-		t.Fatalf("повтор admins сменил версию: %v", got)
-	}
-	if rec := e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"all"}`, map[string]string{"If-Match": `"` + v2 + `"`}); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "VALIDATION_FAILED") {
+	ifMatch := map[string]string{"If-Match": `"` + v1 + `"`}
+	rec := e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"admins"}`, ifMatch)
+	wantPolicyNotSupported(t, rec, rec.Body.String(), "twoFactor")
+	if rec := e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"all"}`, ifMatch); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "VALIDATION_FAILED") {
 		t.Fatalf("значение вне списка: %d %s", rec.Code, rec.Body)
 	}
-	off := read(e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"off"}`, map[string]string{"If-Match": `"` + v2 + `"`}))
-	if _, ok := off["twoFactor"]; ok || off["version"] == v2 {
+	off := read(e.call(http.MethodPatch, "/access/policy", `{"twoFactor":"off"}`, ifMatch))
+	if _, ok := off["twoFactor"]; ok || off["version"] != v1 {
 		t.Fatalf("после PATCH off: %v", off)
 	}
 }

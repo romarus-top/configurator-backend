@@ -148,6 +148,17 @@ func (s *Service) PasswordPolicy(ctx context.Context) (PasswordPolicyRef, error)
 	return ref, err
 }
 
+// PolicyFields — reference.access.policyFields текущего набора (GET /reference).
+func (s *Service) PolicyFields(ctx context.Context) ([]string, error) {
+	var fields []string
+	err := s.do(ctx, func(system context.Context) error {
+		ref, err := s.accessReference(system)
+		fields = ref.policyFields()
+		return err
+	})
+	return fields, err
+}
+
 // PatchPolicy — patchAccessPolicy: 403 без права настройки пользователей, 422 по телу, 412 по версии,
 // затем ChangeConfig с политикой целиком, запись истории и новая версия. Правка без изменений ничего
 // не пишет и версию не меняет.
@@ -175,6 +186,14 @@ func (s *Service) PatchPolicy(ctx context.Context, session ngp.Session, ifMatch 
 		}
 		if record.Pending != nil && s.Now().Before(record.Pending.Deadline) {
 			return problem.New(http.StatusConflict, problem.CodeBusy, "Идёт применение прав: повторите позже")
+		}
+		// Поля вне policyFields — после версии: тест 412 шлёт необъявленное поле (C/tests/api-access.js:795).
+		ref, err := s.accessReference(system)
+		if err != nil {
+			return err
+		}
+		if err := CheckPolicyFields(PolicyOf(st.policies, st.extra), body, ref.policyFields()); err != nil {
+			return err
 		}
 		if !change.NGPChanged && !change.ExtraChanged {
 			view = st.view()

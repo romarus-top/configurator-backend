@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -184,6 +185,13 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 		}
 		if applied.features != nil {
 			patched, err := withReferenceFeatures(seed, *applied.features)
+			if err != nil {
+				return err
+			}
+			seed = patched
+		}
+		if applied.policyFields != nil {
+			patched, err := withPolicyFields(seed, *applied.policyFields)
 			if err != nil {
 				return err
 			}
@@ -382,7 +390,10 @@ type standPatch struct {
 	exportGrant *ExportGrantState
 	// features — reference.capabilities.features на этот сброс: заменяет признаки
 	// записи access/reference, которую читает проверка applyAccess (ПС-5, api-access.js:391).
-	features         *[]string
+	features *[]string
+	// policyFields — reference.access.policyFields на этот сброс (контракт 0.90.0): в запись
+	// access/reference, которую читает patchAccessPolicy; nil — поля в патче нет.
+	policyFields     *[]string
 	schedulesPatched bool
 }
 
@@ -434,6 +445,14 @@ func parseStandPatch(patch json.RawMessage, rulesFixture []byte) (standPatch, er
 					if !ruleCatalogValue(inner, value) {
 						return applied, ErrBadPatch
 					}
+					continue
+				}
+				if inner == "access" {
+					fields, err := standPolicyFields(value, rulesFixture)
+					if err != nil {
+						return applied, err
+					}
+					applied.policyFields = fields
 					continue
 				}
 				if inner != "capabilities" {
@@ -499,6 +518,7 @@ func parseStandPatch(patch json.RawMessage, rulesFixture []byte) (standPatch, er
 var standRuleCatalogPatch = map[string]bool{
 	"ruleStarts": true, "ruleActions": true, "ruleConditions": true, "ruleControls": true,
 	"ruleChecks": true, "ruleFeatures": true, "ruleStoredOnly": true, "templateVars": true, "ruleTargets": true,
+	"ruleFields": true,
 }
 
 // ruleCatalogValue проверяет форму ключа справочника правил: список, а у ruleTargets —
@@ -630,4 +650,89 @@ func withReferenceFeatures(seed []ngp.KVRecord, features []string) ([]ngp.KVReco
 		return nil, err
 	}
 	return append(seed, ngp.KVRecord{Key: access.ReferenceKey, Value: value}), nil
+}
+
+// standPolicyFields разбирает fixturePatch.reference.access стенда. Стенд меняет в нём только
+// policyFields — и только в пределах caps.PolicyFields: исполнения патч не добавляет. Остальные ключи
+// тест присылает копией набора (../consolem/tests/api-access.js:769), их значение должно совпасть
+// с reference.access набора, иначе патч отклоняется, а не делает вид, что применён.
+func standPolicyFields(raw json.RawMessage, fixture []byte) (*[]string, error) {
+	var patch map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &patch); err != nil || patch == nil {
+		return nil, ErrBadPatch
+	}
+	var base map[string]json.RawMessage
+	var doc struct {
+		Reference struct {
+			Access map[string]json.RawMessage `json:"access"`
+		} `json:"reference"`
+	}
+	if len(fixture) > 0 && json.Unmarshal(fixture, &doc) == nil && doc.Reference.Access != nil {
+		base = doc.Reference.Access
+	} else {
+		ref, err := caps.Reference()
+		if err != nil {
+			return nil, err
+		}
+		var embedded struct {
+			Access map[string]json.RawMessage `json:"access"`
+		}
+		if err := json.Unmarshal(ref, &embedded); err != nil {
+			return nil, err
+		}
+		base = embedded.Access
+	}
+	var fields *[]string
+	for key, value := range patch {
+		if key == "policyFields" {
+			var list []string
+			if json.Unmarshal(value, &list) != nil || list == nil {
+				return nil, ErrBadPatch
+			}
+			for _, field := range list {
+				if !slices.Contains(caps.PolicyFields, field) {
+					return nil, ErrBadPatch
+				}
+			}
+			fields = &list
+			continue
+		}
+		if !sameJSON(value, base[key]) {
+			return nil, ErrBadPatch
+		}
+	}
+	return fields, nil
+}
+
+// withPolicyFields ставит access.policyFields в запись access/reference сброса; без записи берёт
+// справочник access встроенного reference, как withReferenceFeatures.
+func withPolicyFields(seed []ngp.KVRecord, fields []string) ([]ngp.KVRecord, error) {
+	i := slices.IndexFunc(seed, func(r ngp.KVRecord) bool { return r.Key == access.ReferenceKey })
+	if i < 0 {
+		var err error
+		if seed, err = withReferenceFeatures(seed, caps.Features); err != nil {
+			return nil, err
+		}
+		i = len(seed) - 1
+	}
+	var value map[string]json.RawMessage
+	if err := json.Unmarshal(seed[i].Value, &value); err != nil {
+		return nil, fmt.Errorf("запись %s сброса: %w", access.ReferenceKey, err)
+	}
+	var section map[string]json.RawMessage
+	if err := json.Unmarshal(value["access"], &section); err != nil || section == nil {
+		return nil, fmt.Errorf("access записи %s сброса: %v", access.ReferenceKey, err)
+	}
+	list, err := json.Marshal(fields)
+	if err != nil {
+		return nil, err
+	}
+	section["policyFields"] = list
+	if value["access"], err = json.Marshal(section); err != nil {
+		return nil, err
+	}
+	if seed[i].Value, err = json.Marshal(value); err != nil {
+		return nil, err
+	}
+	return seed, nil
 }
