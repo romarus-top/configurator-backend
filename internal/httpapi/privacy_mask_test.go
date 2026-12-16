@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"math"
 	"net/http"
 	"reflect"
 	"strconv"
@@ -244,5 +245,39 @@ func TestPatchPrivacyMasksRemoveTailNullAndEmpty(t *testing.T) {
 	}
 	if _, exists := responseProperties(t, rec.Body.Bytes())["privacyMasks"]; exists {
 		t.Fatal("пустой список оставил privacyMasks в ответе")
+	}
+}
+
+// З4-3: NGP хранит маску с NaN и ±Inf, записанную другим клиентом (docs/dev-notes/стенд-проверки-находки.md, З4-3).
+// encoding/json такое число не кодирует, поэтому бакенд отбрасывает нечисловые точки, а прочее отдаёт как есть.
+func TestGetPrivacyMasksDropsNonFinitePoints(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	// Маски пишем до первого чтения: индекс строится уже с ними.
+	cameras, _, _, err := e.conn.BatchGetCameras(e.ctx, []string{patchCamera})
+	if err != nil || len(cameras) != 1 {
+		t.Fatalf("BatchGetCameras = %v, %v", cameras, err)
+	}
+	channel := cameras[0].DeviceID + "/VideoChannel.0"
+	bad := ngp.SimplePolygon{Points: []ngp.Point{
+		{X: 0.1, Y: 0.1}, {X: math.NaN(), Y: 0.2}, {X: 0.3, Y: math.Inf(1)}, {X: math.Inf(-1), Y: 0.4},
+		{X: 0.5, Y: 0.5}, {X: -10, Y: 10}, {X: 0.1, Y: 0.6},
+	}}
+	good := ngp.SimplePolygon{Points: []ngp.Point{{X: 0.1, Y: 0.1}, {X: 0.3, Y: 0.1}, {X: 0.3, Y: 0.3}}}
+	var added []ngp.UnitAdd
+	for _, polygon := range []ngp.SimplePolygon{bad, good} {
+		added = append(added, ngp.UnitAdd{ParentUID: channel, ParentType: "VideoChannel", Type: "PrivacyMask",
+			Props: map[string]any{"privacy_mask": polygon, "privacy_mask_type": int32(0)}})
+	}
+	if _, err := e.conn.ChangeConfig(e.ctx, added, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := e.get(t, patchCamera)
+	got := body["properties"].(map[string]any)["privacyMasks"].([]any)
+	if len(got) != 2 {
+		t.Fatalf("privacyMasks = %v, ожидали две маски", got)
+	}
+	want := []any{[]any{0.1, 0.1}, []any{0.5, 0.5}, []any{-10.0, 10.0}, []any{0.1, 0.6}}
+	if points := got[0].(map[string]any)["points"]; !reflect.DeepEqual(points, want) {
+		t.Fatalf("points = %v, ожидали %v", points, want)
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"sort"
 	"strings"
 	"sync"
@@ -464,7 +465,13 @@ func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot
 				}
 				mask := PrivacyMask{UID: child.UID}
 				mask.Type, _ = child.Properties["privacy_mask_type"].(int32)
+				// З4-3: NGP не проверяет координаты и хранит NaN и ±Inf от другого клиента. encoding/json
+				// такое число не кодирует, и построение индекса падает целиком: нечисловую точку отбрасываем.
+				// Прочее, в том числе вне пределов 0–1 и сверх 64 точек, отдаём как есть.
 				for _, point := range polygon.Points {
+					if !finite(point.X) || !finite(point.Y) {
+						continue
+					}
 					mask.Points = append(mask.Points, [2]float64{point.X, point.Y})
 				}
 				snapshot.Cameras[cameraIndex].PrivacyMasks = append(snapshot.Cameras[cameraIndex].PrivacyMasks, mask)
@@ -567,3 +574,5 @@ func loadTextSources(snapshot *Snapshot, missingNodes map[string]bool) {
 		snapshot.TextSources = append(snapshot.TextSources, device.TextSources...)
 	}
 }
+
+func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

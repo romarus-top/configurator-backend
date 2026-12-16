@@ -1,0 +1,831 @@
+Файлы api: 56
+  M	api/BACKEND.md
+  M	api/FRONTEND.md
+  M	api/README.md
+  M	api/TESTS.md
+  M	api/fixture.js
+  M	api/fixtures/agents.json
+  M	api/openapi.js
+  M	api/openapi.json
+  M	api/plugins/security_controller/setup/index.html
+  M	api/plugins/security_controller/setup/page.js
+  M	api/profiles.js
+  A	api/profiles/core.step.json
+  A	api/profiles/core.step.md
+  A	api/profiles/core.task.json
+  A	api/profiles/core.task.md
+  A	api/profiles/core.work.json
+  A	api/profiles/core.work.md
+  M	api/requests/2026-12-10-080151Z-owner-react-console-switch-request.md
+  M	api/requests/2026-12-10-080151Z-owner-react-console-switch-response.md
+  M	api/requests/2026-12-13-165526Z-w2c-detector-archive-eval-response.md
+  M	api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-request.md
+  M	api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-response.md
+  M	api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md
+  A	api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-response.md
+  M	api/requests/2026-12-14-201400Z-w2c-work-steps-tasks-llm-accounts-request.md
+  A	api/requests/2026-12-14-201400Z-w2c-work-steps-tasks-llm-accounts-response.md
+  M	api/requests/2026-12-15-080023Z-ngp-edge-history-needs-request.md
+  A	api/requests/2026-12-15-080023Z-ngp-edge-history-needs-response.md
+  A	api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-request.md
+  A	api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-response.md
+  A	api/requests/2026-12-15-115244Z-w2c-infer-models-accounts-work-kinds-request.md
+  A	api/requests/2026-12-15-115244Z-w2c-infer-models-accounts-work-kinds-response.md
+  A	api/requests/2026-12-15-142012Z-owner-hidden-units-request.md
+  A	api/requests/2026-12-15-142012Z-owner-hidden-units-response.md
+  A	api/requests/2026-12-15-142813Z-mockup-webui-known-profiles-done-request.md
+  A	api/requests/2026-12-15-142813Z-mockup-webui-known-profiles-done-response.md
+  A	api/requests/2026-12-15-151330Z-owner-react-review-questions-request.md
+  A	api/requests/2026-12-15-151330Z-owner-react-review-questions-response.md
+  A	api/requests/2026-12-15-155535Z-w2c-cli-session-window-request.md
+  A	api/requests/2026-12-15-165242Z-ngp-live-talk-contract-request.md
+  A	api/requests/2026-12-15-165242Z-ngp-live-talk-contract-response.md
+  A	api/requests/2026-12-15-170246Z-mockup-archive-passes-order-request.md
+  A	api/requests/2026-12-15-170246Z-mockup-archive-passes-order-response.md
+  A	api/requests/2026-12-15-170604Z-owner-scenarios-tasks-review-request.md
+  A	api/requests/2026-12-15-170604Z-owner-scenarios-tasks-review-response.md
+  A	api/requests/2026-12-15-175500Z-owner-work-screens-086-request.md
+  A	api/requests/2026-12-15-175500Z-owner-work-screens-086-response.md
+  A	api/requests/2026-12-15-184003Z-owner-scenario-history-name-request.md
+  A	api/requests/2026-12-15-184003Z-owner-scenario-history-name-response.md
+  A	api/requests/2026-12-15-202043Z-owner-react-main-address-request.md
+  A	api/requests/2026-12-15-202043Z-owner-react-main-address-response.md
+  A	api/requests/2026-12-15-212500Z-w2c-react-scenarios-and-uuid-request.md
+  A	api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md
+  M	api/requests/README.md
+  M	api/rule-engine.js
+  M	api/server.js
+Файлы api/requests: 37
+  M	api/requests/2026-12-10-080151Z-owner-react-console-switch-request.md
+  M	api/requests/2026-12-10-080151Z-owner-react-console-switch-response.md
+  M	api/requests/2026-12-13-165526Z-w2c-detector-archive-eval-response.md
+  M	api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-request.md
+  M	api/requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-response.md
+  M	api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-request.md
+  A	api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-response.md
+  M	api/requests/2026-12-14-201400Z-w2c-work-steps-tasks-llm-accounts-request.md
+  A	api/requests/2026-12-14-201400Z-w2c-work-steps-tasks-llm-accounts-response.md
+  M	api/requests/2026-12-15-080023Z-ngp-edge-history-needs-request.md
+  A	api/requests/2026-12-15-080023Z-ngp-edge-history-needs-response.md
+  A	api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-request.md
+  A	api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-response.md
+  A	api/requests/2026-12-15-115244Z-w2c-infer-models-accounts-work-kinds-request.md
+  A	api/requests/2026-12-15-115244Z-w2c-infer-models-accounts-work-kinds-response.md
+  A	api/requests/2026-12-15-142012Z-owner-hidden-units-request.md
+  A	api/requests/2026-12-15-142012Z-owner-hidden-units-response.md
+  A	api/requests/2026-12-15-142813Z-mockup-webui-known-profiles-done-request.md
+  A	api/requests/2026-12-15-142813Z-mockup-webui-known-profiles-done-response.md
+  A	api/requests/2026-12-15-151330Z-owner-react-review-questions-request.md
+  A	api/requests/2026-12-15-151330Z-owner-react-review-questions-response.md
+  A	api/requests/2026-12-15-155535Z-w2c-cli-session-window-request.md
+  A	api/requests/2026-12-15-165242Z-ngp-live-talk-contract-request.md
+  A	api/requests/2026-12-15-165242Z-ngp-live-talk-contract-response.md
+  A	api/requests/2026-12-15-170246Z-mockup-archive-passes-order-request.md
+  A	api/requests/2026-12-15-170246Z-mockup-archive-passes-order-response.md
+  A	api/requests/2026-12-15-170604Z-owner-scenarios-tasks-review-request.md
+  A	api/requests/2026-12-15-170604Z-owner-scenarios-tasks-review-response.md
+  A	api/requests/2026-12-15-175500Z-owner-work-screens-086-request.md
+  A	api/requests/2026-12-15-175500Z-owner-work-screens-086-response.md
+  A	api/requests/2026-12-15-184003Z-owner-scenario-history-name-request.md
+  A	api/requests/2026-12-15-184003Z-owner-scenario-history-name-response.md
+  A	api/requests/2026-12-15-202043Z-owner-react-main-address-request.md
+  A	api/requests/2026-12-15-202043Z-owner-react-main-address-response.md
+  A	api/requests/2026-12-15-212500Z-w2c-react-scenarios-and-uuid-request.md
+  A	api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md
+  M	api/requests/README.md
+Файлы api/profiles: 6
+  A	api/profiles/core.step.json
+  A	api/profiles/core.step.md
+  A	api/profiles/core.task.json
+  A	api/profiles/core.task.md
+  A	api/profiles/core.work.json
+  A	api/profiles/core.work.md
+Файлы api/fixtures: 1
+  M	api/fixtures/agents.json
+Файлы tools: 18
+  M	tools/build_api.py
+  M	tools/build_webui.py
+  M	tools/check_api.py
+  M	tools/check_build_webui.py
+  M	tools/check_changed.py
+  M	tools/check_live.mjs
+  M	tools/check_loopback.py
+  M	tools/check_mechanism.py
+  M	tools/check_perf.mjs
+  M	tools/check_stand.py
+  M	tools/check_webui.py
+  M	tools/headless.py
+  M	tools/layers.py
+  M	tools/mechanism.py
+  M	tools/profile_files.py
+  M	tools/serve_api.mjs
+  M	tools/serve_local.py
+  M	tools/shot.mjs
+Файлы tests/api-*.js: 10
+  M	tests/api-access.js
+  M	tests/api-agents.js
+  M	tests/api-archive.js
+  M	tests/api-devices.js
+  M	tests/api-edge.js
+  M	tests/api-journal.js
+  M	tests/api-pages.js
+  M	tests/api-read.js
+  M	tests/api-units.js
+  M	tests/api-view.js
+Файлы tests/harness.js: 0
+Файлы tests/api.html: 0
+Запрос/ответ совпадает=True: api/requests/2026-12-15-080023Z-ngp-edge-history-needs-request.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-080023Z-ngp-edge-history-needs-response.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-request.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-response.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-142012Z-owner-hidden-units-request.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-142012Z-owner-hidden-units-response.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-165242Z-ngp-live-talk-contract-request.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-165242Z-ngp-live-talk-contract-response.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-202043Z-owner-react-main-address-request.md
+Запрос/ответ совпадает=True: api/requests/2026-12-15-202043Z-owner-react-main-address-response.md
+Версия 5f6ebe4c: 0.84.0; openapi.js совпадает=True
+Версия e6978df6: 0.87.0; openapi.js совпадает=True
+Версия dcdb7b64: 0.85.0; openapi.js совпадает=True
+OpenAPI добавлено/удалено строк: 247	32	api/openapi.json
+Пути 5f6ebe4c → e6978df6: 122 → 122; +0 −0 ~3
+  ~ /rules/{ruleId}, /rules/{ruleId}/fires, /units/{uid}
+Пути e6978df6 → dcdb7b64: 122 → 122; +0 −0 ~3
+  ~ /units/{uid}, /units/{uid}/live, /units/{uid}/talk
+Пути 5f6ebe4c → dcdb7b64: 122 → 122; +0 −0 ~5
+  ~ /rules/{ruleId}, /rules/{ruleId}/fires, /units/{uid}, /units/{uid}/live, /units/{uid}/talk
+Операции 5f6ebe4c → e6978df6: 161 → 161; +0 −0 ~3
+  ~ deleteUnit, listRuleFires, putRule
+Операции e6978df6 → dcdb7b64: 161 → 161; +0 −0 ~4
+  ~ deleteUnit, moveUnitLive, startUnitLive, startUnitTalk
+Операции 5f6ebe4c → dcdb7b64: 161 → 161; +0 −0 ~6
+  ~ deleteUnit, listRuleFires, moveUnitLive, putRule, startUnitLive, startUnitTalk
+  deleteUnit: DELETE /units/{uid}
+    поля: 54 → 54; +0 −0
+  listRuleFires: GET /rules/{ruleId}/fires
+    поля: 54 → 66; +12 −0
+  + /parameters/3/description, /parameters/3/in, /parameters/3/name, /parameters/3/required, /parameters/3/schema, /parameters/3/schema/type, /parameters/4/description, /parameters/4/in, /parameters/4/name, /parameters/4/required, /parameters/4/schema, /parameters/4/schema/type
+  moveUnitLive: PUT /units/{uid}/live
+    поля: 33 → 33; +0 −0
+  putRule: PUT /rules/{ruleId}
+    поля: 48 → 50; +2 −0
+  + /responses/409, /responses/409/$ref
+  startUnitLive: POST /units/{uid}/live
+    поля: 37 → 37; +0 −0
+  startUnitTalk: POST /units/{uid}/talk
+    поля: 33 → 33; +0 −0
+Схемы 5f6ebe4c → e6978df6: 235 → 238; +3 −0 ~12
+  + RuleLoop, RuleLoopJump, RuleRunWork
+  ~ Feature, JsonSchema, ProblemCode, Reference, Rule, RuleContent, RuleCreate, RuleFire, RuleStep, RuleTestRequest, RuleWrite, TestEventRequest
+Схемы e6978df6 → dcdb7b64: 238 → 238; +0 −0 ~9
+  ~ Feature, JsonSchema, LiveResult, ProblemCode, Reference, RuleCreate, RuleFire, RuleRunWork, TestEventRequest
+Схемы 5f6ebe4c → dcdb7b64: 235 → 238; +3 −0 ~12
+  + RuleLoop, RuleLoopJump, RuleRunWork
+  ~ JsonSchema, LiveResult, ProblemCode, Reference, Rule, RuleContent, RuleCreate, RuleFire, RuleStep, RuleTestRequest, RuleWrite, TestEventRequest
+  JsonSchema: поля: 4 → 4; +0 −0
+  LiveResult: поля: 21 → 21; +0 −0
+  ProblemCode: поля: 111 → 113; +2 −0
+  + /enum=IN_USE, /x-enum-descriptions/IN_USE
+  Reference: поля: 372 → 389; +17 −0
+  + /properties/limits/properties/ruleDepth, /properties/limits/properties/ruleDepth/default, /properties/limits/properties/ruleDepth/description, /properties/limits/properties/ruleDepth/maximum, /properties/limits/properties/ruleDepth/minimum, /properties/limits/properties/ruleDepth/type, /properties/ruleControls/items/properties/starts, /properties/ruleControls/items/properties/starts/description, /properties/ruleControls/items/properties/starts/items, /properties/ruleControls/items/properties/starts/items/enum, /properties/ruleControls/items/properties/starts/items/enum=event, /properties/ruleControls/items/properties/starts/items/enum=manual, /properties/ruleControls/items/properties/starts/items/enum=schedule, /properties/ruleControls/items/properties/starts/items/enum=work, /properties/ruleControls/items/properties/starts/items/type, /properties/ruleControls/items/properties/starts/type, /properties/ruleStarts/items/enum=work
+  Rule: поля: 192 → 193; +1 −0
+  + /properties/start/enum=work
+  RuleContent: поля: 151 → 152; +1 −0
+  + /properties/start/enum=work
+  RuleCreate: поля: 151 → 152; +1 −0
+  + /properties/start/enum=work
+  RuleFire: поля: 162 → 181; +19 −0
+  + /properties/by/enum=work, /properties/maxRounds, /properties/maxRounds/description, /properties/maxRounds/minimum, /properties/maxRounds/type, /properties/result/enum=cancelled, /properties/round, /properties/round/description, /properties/round/minimum, /properties/round/type, /properties/steps/items/properties/deviceId/description, /properties/steps/items/properties/reason/description, /properties/steps/items/properties/round, /properties/steps/items/properties/round/description, /properties/steps/items/properties/round/minimum, /properties/steps/items/properties/round/type, /properties/workId, /properties/workId/description, /properties/workId/type
+  RuleLoop: поля: 0 → 27; +27 −0
+  + /additionalProperties, /description, /properties, /properties/control, /properties/control/enum, /properties/control/enum=loop, /properties/control/type, /properties/maxRounds, /properties/maxRounds/description, /properties/maxRounds/maximum, /properties/maxRounds/minimum, /properties/maxRounds/type, /properties/onExhausted, /properties/onExhausted/description, /properties/onExhausted/items, /properties/onExhausted/items/$ref, /properties/onExhausted/type, /properties/steps, /properties/steps/description, /properties/steps/items, /properties/steps/items/$ref, /properties/steps/type, /required, /required=control, /required=maxRounds, /required=steps, /type
+  RuleLoopJump: поля: 0 → 11; +11 −0
+  + /additionalProperties, /description, /properties, /properties/control, /properties/control/enum, /properties/control/enum=break, /properties/control/enum=continue, /properties/control/type, /required, /required=control, /type
+  RuleRunWork: поля: 0 → 49; +49 −0
+  + /additionalProperties, /description, /properties, /properties/control, /properties/control/enum, /properties/control/enum=runWork, /properties/control/type, /properties/kind, /properties/kind/description, /properties/kind/type, /properties/on, /properties/on/additionalProperties, /properties/on/description, /properties/on/properties, /properties/on/properties/failed, /properties/on/properties/failed/description, /properties/on/properties/failed/items, /properties/on/properties/failed/items/$ref, /properties/on/properties/failed/type, /properties/on/properties/ok, /properties/on/properties/ok/description, /properties/on/properties/ok/items, /properties/on/properties/ok/items/$ref, /properties/on/properties/ok/type, /properties/on/properties/rejected, /properties/on/properties/rejected/description, /properties/on/properties/rejected/items, /properties/on/properties/rejected/items/$ref, /properties/on/properties/rejected/type, /properties/on/properties/stagnation, /properties/on/properties/stagnation/description, /properties/on/properties/stagnation/items, /properties/on/properties/stagnation/items/$ref, /properties/on/properties/stagnation/type, /properties/on/type, /properties/params, /properties/params/additionalProperties, /properties/params/description, /properties/params/type, /properties/timeoutSec, /properties/timeoutSec/description, /properties/timeoutSec/minimum, /properties/timeoutSec/type, /properties/timeoutSec/type=integer, /properties/timeoutSec/type=null, /required, /required=control, /required=kind, /type
+  RuleStep: поля: 10 → 13; +3 −0
+  + /anyOf/10/$ref, /anyOf/8/$ref, /anyOf/9/$ref
+  RuleTestRequest: поля: 57 → 57; +0 −0
+  RuleWrite: поля: 165 → 166; +1 −0
+  + /properties/start/enum=work
+  TestEventRequest: поля: 131 → 140; +9 −0
+  + /properties/outcome, /properties/outcome/description, /properties/outcome/enum, /properties/outcome/enum=failed, /properties/outcome/enum=ok, /properties/outcome/enum=rejected, /properties/outcome/enum=stagnation, /properties/outcome/type, /properties/type/enum=work.outcome
+Поля правил, возможностей, вида и ошибок 5f6ebe4c → e6978df6: 2340 → 2484; +144 −0
+  + Reference/properties/limits/properties/ruleDepth, Reference/properties/limits/properties/ruleDepth/default, Reference/properties/limits/properties/ruleDepth/description, Reference/properties/limits/properties/ruleDepth/maximum, Reference/properties/limits/properties/ruleDepth/minimum, Reference/properties/limits/properties/ruleDepth/type, Reference/properties/limits/properties/workNesting, Reference/properties/limits/properties/workNesting/description, Reference/properties/limits/properties/workNesting/maximum, Reference/properties/limits/properties/workNesting/minimum, Reference/properties/limits/properties/workNesting/type, Reference/properties/ruleControls/items/properties/starts, Reference/properties/ruleControls/items/properties/starts/description, Reference/properties/ruleControls/items/properties/starts/items, Reference/properties/ruleControls/items/properties/starts/items/enum, Reference/properties/ruleControls/items/properties/starts/items/enum=event, Reference/properties/ruleControls/items/properties/starts/items/enum=manual, Reference/properties/ruleControls/items/properties/starts/items/enum=schedule, Reference/properties/ruleControls/items/properties/starts/items/enum=work, Reference/properties/ruleControls/items/properties/starts/items/type, Reference/properties/ruleControls/items/properties/starts/type, Reference/properties/ruleStarts/items/enum=work, Rule/properties/start/enum=work, RuleContent/properties/start/enum=work, RuleCreate/properties/idempotencyKey, RuleCreate/properties/idempotencyKey/description, RuleCreate/properties/idempotencyKey/minLength, RuleCreate/properties/idempotencyKey/type, RuleCreate/properties/start/enum=work, RuleFire/properties/by/enum=work, RuleFire/properties/maxRounds, RuleFire/properties/maxRounds/description, RuleFire/properties/maxRounds/minimum, RuleFire/properties/maxRounds/type, RuleFire/properties/result/enum=cancelled, RuleFire/properties/round, RuleFire/properties/round/description, RuleFire/properties/round/minimum, RuleFire/properties/round/type, RuleFire/properties/steps/items/properties/deviceId/description, RuleFire/properties/steps/items/properties/reason/description, RuleFire/properties/steps/items/properties/round, RuleFire/properties/steps/items/properties/round/description, RuleFire/properties/steps/items/properties/round/minimum, RuleFire/properties/steps/items/properties/round/type, RuleFire/properties/workId, RuleFire/properties/workId/description, RuleFire/properties/workId/type, RuleLoop/additionalProperties, RuleLoop/description, RuleLoop/properties, RuleLoop/properties/control, RuleLoop/properties/control/enum, RuleLoop/properties/control/enum=loop, RuleLoop/properties/control/type, RuleLoop/properties/maxRounds, RuleLoop/properties/maxRounds/description, RuleLoop/properties/maxRounds/maximum, RuleLoop/properties/maxRounds/minimum, RuleLoop/properties/maxRounds/type, RuleLoop/properties/onExhausted, RuleLoop/properties/onExhausted/description, RuleLoop/properties/onExhausted/items, RuleLoop/properties/onExhausted/items/$ref, RuleLoop/properties/onExhausted/type, RuleLoop/properties/steps, RuleLoop/properties/steps/description, RuleLoop/properties/steps/items, RuleLoop/properties/steps/items/$ref, RuleLoop/properties/steps/type, RuleLoop/required, RuleLoop/required=control, RuleLoop/required=maxRounds, RuleLoop/required=steps, RuleLoop/type, RuleLoopJump/additionalProperties, RuleLoopJump/description, RuleLoopJump/properties, RuleLoopJump/properties/control, RuleLoopJump/properties/control/enum, RuleLoopJump/properties/control/enum=break, RuleLoopJump/properties/control/enum=continue, RuleLoopJump/properties/control/type, RuleLoopJump/required, RuleLoopJump/required=control, RuleLoopJump/type, RuleRunWork/additionalProperties, RuleRunWork/description, RuleRunWork/properties, RuleRunWork/properties/control, RuleRunWork/properties/control/enum, RuleRunWork/properties/control/enum=runWork, RuleRunWork/properties/control/type, RuleRunWork/properties/kind, RuleRunWork/properties/kind/description, RuleRunWork/properties/kind/type, RuleRunWork/properties/on, RuleRunWork/properties/on/additionalProperties, RuleRunWork/properties/on/description, RuleRunWork/properties/on/properties, RuleRunWork/properties/on/properties/failed, RuleRunWork/properties/on/properties/failed/description, RuleRunWork/properties/on/properties/failed/items, RuleRunWork/properties/on/properties/failed/items/$ref, RuleRunWork/properties/on/properties/failed/type, RuleRunWork/properties/on/properties/ok, RuleRunWork/properties/on/properties/ok/description, RuleRunWork/properties/on/properties/ok/items, RuleRunWork/properties/on/properties/ok/items/$ref, RuleRunWork/properties/on/properties/ok/type, RuleRunWork/properties/on/properties/rejected, RuleRunWork/properties/on/properties/rejected/description, RuleRunWork/properties/on/properties/rejected/items, RuleRunWork/properties/on/properties/rejected/items/$ref, RuleRunWork/properties/on/properties/rejected/type, RuleRunWork/properties/on/properties/stagnation, RuleRunWork/properties/on/properties/stagnation/description, RuleRunWork/properties/on/properties/stagnation/items, RuleRunWork/properties/on/properties/stagnation/items/$ref, RuleRunWork/properties/on/properties/stagnation/type, RuleRunWork/properties/on/type, RuleRunWork/properties/params, RuleRunWork/properties/params/additionalProperties, RuleRunWork/properties/params/description, RuleRunWork/properties/params/type, RuleRunWork/properties/paramsFrom, RuleRunWork/properties/paramsFrom/additionalProperties, RuleRunWork/properties/paramsFrom/additionalProperties/type, RuleRunWork/properties/paramsFrom/description, RuleRunWork/properties/paramsFrom/type, RuleRunWork/properties/timeoutSec, RuleRunWork/properties/timeoutSec/description, RuleRunWork/properties/timeoutSec/minimum, RuleRunWork/properties/timeoutSec/type, RuleRunWork/properties/timeoutSec/type=integer, RuleRunWork/properties/timeoutSec/type=null, RuleRunWork/required, RuleRunWork/required=control, RuleRunWork/required=kind, RuleRunWork/type, RuleStep/anyOf/10/$ref, RuleStep/anyOf/8/$ref, RuleStep/anyOf/9/$ref, RuleWrite/properties/start/enum=work
+Поля правил, возможностей, вида и ошибок e6978df6 → dcdb7b64: 2484 → 2470; +0 −14
+  − Reference/properties/limits/properties/workNesting, Reference/properties/limits/properties/workNesting/description, Reference/properties/limits/properties/workNesting/maximum, Reference/properties/limits/properties/workNesting/minimum, Reference/properties/limits/properties/workNesting/type, RuleCreate/properties/idempotencyKey, RuleCreate/properties/idempotencyKey/description, RuleCreate/properties/idempotencyKey/minLength, RuleCreate/properties/idempotencyKey/type, RuleRunWork/properties/paramsFrom, RuleRunWork/properties/paramsFrom/additionalProperties, RuleRunWork/properties/paramsFrom/additionalProperties/type, RuleRunWork/properties/paramsFrom/description, RuleRunWork/properties/paramsFrom/type
+Поля правил, возможностей, вида и ошибок 5f6ebe4c → dcdb7b64: 2340 → 2470; +130 −0
+  + Reference/properties/limits/properties/ruleDepth, Reference/properties/limits/properties/ruleDepth/default, Reference/properties/limits/properties/ruleDepth/description, Reference/properties/limits/properties/ruleDepth/maximum, Reference/properties/limits/properties/ruleDepth/minimum, Reference/properties/limits/properties/ruleDepth/type, Reference/properties/ruleControls/items/properties/starts, Reference/properties/ruleControls/items/properties/starts/description, Reference/properties/ruleControls/items/properties/starts/items, Reference/properties/ruleControls/items/properties/starts/items/enum, Reference/properties/ruleControls/items/properties/starts/items/enum=event, Reference/properties/ruleControls/items/properties/starts/items/enum=manual, Reference/properties/ruleControls/items/properties/starts/items/enum=schedule, Reference/properties/ruleControls/items/properties/starts/items/enum=work, Reference/properties/ruleControls/items/properties/starts/items/type, Reference/properties/ruleControls/items/properties/starts/type, Reference/properties/ruleStarts/items/enum=work, Rule/properties/start/enum=work, RuleContent/properties/start/enum=work, RuleCreate/properties/start/enum=work, RuleFire/properties/by/enum=work, RuleFire/properties/maxRounds, RuleFire/properties/maxRounds/description, RuleFire/properties/maxRounds/minimum, RuleFire/properties/maxRounds/type, RuleFire/properties/result/enum=cancelled, RuleFire/properties/round, RuleFire/properties/round/description, RuleFire/properties/round/minimum, RuleFire/properties/round/type, RuleFire/properties/steps/items/properties/deviceId/description, RuleFire/properties/steps/items/properties/reason/description, RuleFire/properties/steps/items/properties/round, RuleFire/properties/steps/items/properties/round/description, RuleFire/properties/steps/items/properties/round/minimum, RuleFire/properties/steps/items/properties/round/type, RuleFire/properties/workId, RuleFire/properties/workId/description, RuleFire/properties/workId/type, RuleLoop/additionalProperties, RuleLoop/description, RuleLoop/properties, RuleLoop/properties/control, RuleLoop/properties/control/enum, RuleLoop/properties/control/enum=loop, RuleLoop/properties/control/type, RuleLoop/properties/maxRounds, RuleLoop/properties/maxRounds/description, RuleLoop/properties/maxRounds/maximum, RuleLoop/properties/maxRounds/minimum, RuleLoop/properties/maxRounds/type, RuleLoop/properties/onExhausted, RuleLoop/properties/onExhausted/description, RuleLoop/properties/onExhausted/items, RuleLoop/properties/onExhausted/items/$ref, RuleLoop/properties/onExhausted/type, RuleLoop/properties/steps, RuleLoop/properties/steps/description, RuleLoop/properties/steps/items, RuleLoop/properties/steps/items/$ref, RuleLoop/properties/steps/type, RuleLoop/required, RuleLoop/required=control, RuleLoop/required=maxRounds, RuleLoop/required=steps, RuleLoop/type, RuleLoopJump/additionalProperties, RuleLoopJump/description, RuleLoopJump/properties, RuleLoopJump/properties/control, RuleLoopJump/properties/control/enum, RuleLoopJump/properties/control/enum=break, RuleLoopJump/properties/control/enum=continue, RuleLoopJump/properties/control/type, RuleLoopJump/required, RuleLoopJump/required=control, RuleLoopJump/type, RuleRunWork/additionalProperties, RuleRunWork/description, RuleRunWork/properties, RuleRunWork/properties/control, RuleRunWork/properties/control/enum, RuleRunWork/properties/control/enum=runWork, RuleRunWork/properties/control/type, RuleRunWork/properties/kind, RuleRunWork/properties/kind/description, RuleRunWork/properties/kind/type, RuleRunWork/properties/on, RuleRunWork/properties/on/additionalProperties, RuleRunWork/properties/on/description, RuleRunWork/properties/on/properties, RuleRunWork/properties/on/properties/failed, RuleRunWork/properties/on/properties/failed/description, RuleRunWork/properties/on/properties/failed/items, RuleRunWork/properties/on/properties/failed/items/$ref, RuleRunWork/properties/on/properties/failed/type, RuleRunWork/properties/on/properties/ok, RuleRunWork/properties/on/properties/ok/description, RuleRunWork/properties/on/properties/ok/items, RuleRunWork/properties/on/properties/ok/items/$ref, RuleRunWork/properties/on/properties/ok/type, RuleRunWork/properties/on/properties/rejected, RuleRunWork/properties/on/properties/rejected/description, RuleRunWork/properties/on/properties/rejected/items, RuleRunWork/properties/on/properties/rejected/items/$ref, RuleRunWork/properties/on/properties/rejected/type, RuleRunWork/properties/on/properties/stagnation, RuleRunWork/properties/on/properties/stagnation/description, RuleRunWork/properties/on/properties/stagnation/items, RuleRunWork/properties/on/properties/stagnation/items/$ref, RuleRunWork/properties/on/properties/stagnation/type, RuleRunWork/properties/on/type, RuleRunWork/properties/params, RuleRunWork/properties/params/additionalProperties, RuleRunWork/properties/params/description, RuleRunWork/properties/params/type, RuleRunWork/properties/timeoutSec, RuleRunWork/properties/timeoutSec/description, RuleRunWork/properties/timeoutSec/minimum, RuleRunWork/properties/timeoutSec/type, RuleRunWork/properties/timeoutSec/type=integer, RuleRunWork/properties/timeoutSec/type=null, RuleRunWork/required, RuleRunWork/required=control, RuleRunWork/required=kind, RuleRunWork/type, RuleStep/anyOf/10/$ref, RuleStep/anyOf/8/$ref, RuleStep/anyOf/9/$ref, RuleWrite/properties/start/enum=work
+Обязательные ключи схем: 1098 → 1104; +6 −0
+  + RuleLoop/required=control, RuleLoop/required=maxRounds, RuleLoop/required=steps, RuleLoopJump/required=control, RuleRunWork/required=control, RuleRunWork/required=kind
+Feature совпадает=True; Capabilities совпадает=True
+api/fixtures/agents.json: байты одинаковы=False, fixture.js совпадает=[True, True]
+kinds: 7 → 11; +4 −0 ~0
+  + agent.package, work.run, work.step, work.task
+  agent.package: поля: 0 → 70; +70 −0
+  + /access, /access/class, /access/label, /access/label/key, /access/label/lang, /access/label/text, /access/levels, /access/levels=edit, /access/levels=run, /access/levels=view, /actions, /actions/0/execution, /actions/0/id, /actions/0/label, /actions/0/label/key, /actions/0/label/lang, /actions/0/label/text, /actions/0/params, /actions/0/params/additionalProperties, /actions/0/params/properties, /actions/0/params/properties/fileId, /actions/0/params/properties/fileId/format, /actions/0/params/properties/fileId/type, /actions/0/params/properties/fileId/x-label, /actions/0/params/required, /actions/0/params/required=fileId, /actions/0/params/type, /actions/0/result, /actions/0/result/additionalProperties, /actions/0/result/properties, /actions/0/result/properties/uid, /actions/0/result/properties/uid/type, /actions/0/result/properties/uid/x-label, /actions/0/result/properties/version, /actions/0/result/properties/version/type, /actions/0/result/properties/version/x-label, /actions/0/result/type, /actions/0/right, /actions/0/right/level, /actions/0/scope, /actions/0/scope=kind, /capabilities, /capabilities=delete, /capabilities=restore, /createParents, /icon, /implements, /kind, /label, /label/key, /label/lang, /label/text, /labelPlural, /labelPlural/key, /labelPlural/lang, /labelPlural/text, /parents, /schema, /schema/additionalProperties, /schema/properties, /schema/properties/sha256, /schema/properties/sha256/readOnly, /schema/properties/sha256/type, /schema/properties/sha256/x-label, /schema/properties/version, /schema/properties/version/readOnly, /schema/properties/version/type, /schema/properties/version/x-label, /schema/required, /schema/type
+  work.run: поля: 0 → 80; +80 −0
+  + /access, /access/class, /access/label, /access/label/key, /access/label/lang, /access/label/text, /access/levels, /access/levels=edit, /access/levels=run, /access/levels=view, /actions, /actions/0/execution, /actions/0/id, /actions/0/label, /actions/0/label/key, /actions/0/label/lang, /actions/0/label/text, /actions/0/right, /actions/0/right/level, /capabilities, /capabilities=create, /children, /children=work.run, /createParents, /icon, /implements, /implements=core.work/1, /kind, /label, /label/key, /label/lang, /label/text, /labelPlural, /labelPlural/key, /labelPlural/lang, /labelPlural/text, /parents, /schema, /schema/additionalProperties, /schema/properties, /schema/properties/kind, /schema/properties/kind/type, /schema/properties/kind/x-immutable, /schema/properties/kind/x-label, /schema/properties/kind/x-ref, /schema/properties/kind/x-ref/implements, /schema/properties/kind/x-ref/implements=core.step/1, /schema/properties/kind/x-ref/implements=core.task/1, /schema/properties/kind/x-ref/onDelete, /schema/properties/params, /schema/properties/params/additionalProperties, /schema/properties/params/type, /schema/properties/params/x-immutable, /schema/properties/params/x-label, /schema/required, /schema/required=kind, /schema/type, /statusSchema, /statusSchema/properties, /statusSchema/properties/outcome, /statusSchema/properties/outcome/enum, /statusSchema/properties/outcome/type, /statusSchema/properties/outcome/type=null, /statusSchema/properties/outcome/type=string, /statusSchema/properties/outcome/x-label, /statusSchema/properties/reason, /statusSchema/properties/reason/additionalProperties, /statusSchema/properties/reason/type, /statusSchema/properties/reason/type=null, /statusSchema/properties/reason/type=object, /statusSchema/properties/reason/x-label, /statusSchema/properties/state, /statusSchema/properties/state/enum, /statusSchema/properties/state/enum=cancelled, /statusSchema/properties/state/enum=done, /statusSchema/properties/state/enum=queued, /statusSchema/properties/state/enum=running, /statusSchema/properties/state/type, /statusSchema/properties/state/x-label, /statusSchema/type
+  work.step: поля: 0 → 80; +80 −0
+  + /access, /access/class, /access/label, /access/label/key, /access/label/lang, /access/label/text, /access/levels, /access/levels=edit, /access/levels=run, /access/levels=view, /capabilities, /capabilities=create, /capabilities=delete, /capabilities=rename, /capabilities=restore, /createParents, /icon, /implements, /implements=core.step/1, /kind, /label, /label/key, /label/lang, /label/text, /labelPlural, /labelPlural/key, /labelPlural/lang, /labelPlural/text, /parents, /schema, /schema/additionalProperties, /schema/properties, /schema/properties/code, /schema/properties/code/minLength, /schema/properties/code/type, /schema/properties/code/x-immutable, /schema/properties/code/x-label, /schema/properties/code/x-search, /schema/properties/description, /schema/properties/outcomes, /schema/properties/outcomes/items, /schema/properties/outcomes/items/enum, /schema/properties/outcomes/items/enum=failed, /schema/properties/outcomes/items/enum=ok, /schema/properties/outcomes/items/enum=rejected, /schema/properties/outcomes/items/enum=stagnation, /schema/properties/outcomes/items/type, /schema/properties/outcomes/type, /schema/properties/outcomes/x-label, /schema/properties/packageId, /schema/properties/packageId/type, /schema/properties/packageId/type=null, /schema/properties/packageId/type=string, /schema/properties/packageId/x-label, /schema/properties/packageId/x-ref, /schema/properties/packageId/x-ref/kinds, /schema/properties/packageId/x-ref/kinds=agent.package, /schema/properties/packageId/x-ref/onDelete, /schema/properties/paramsSchema, /schema/properties/paramsSchema/additionalProperties, /schema/properties/paramsSchema/type, /schema/properties/paramsSchema/x-label, /schema/properties/timeoutSec, /schema/properties/timeoutSec/maximum, /schema/properties/timeoutSec/minimum, /schema/properties/timeoutSec/type, /schema/properties/timeoutSec/type=integer, /schema/properties/timeoutSec/type=null, /schema/properties/timeoutSec/x-label, /schema/required, /schema/required=code, /schema/type, /statusSchema, /statusSchema/properties, /statusSchema/properties/usedBy, /statusSchema/properties/usedBy/items, /statusSchema/properties/usedBy/items/type, /statusSchema/properties/usedBy/type, /statusSchema/properties/usedBy/x-label, /statusSchema/type
+  work.task: поля: 0 → 52; +52 −0
+  + /access, /access/class, /access/label, /access/label/key, /access/label/lang, /access/label/text, /access/levels, /access/levels=edit, /access/levels=run, /access/levels=view, /capabilities, /capabilities=create, /capabilities=delete, /capabilities=rename, /capabilities=restore, /createParents, /icon, /implements, /implements=core.task/1, /kind, /label, /label/key, /label/lang, /label/text, /labelPlural, /labelPlural/key, /labelPlural/lang, /labelPlural/text, /parents, /schema, /schema/additionalProperties, /schema/properties, /schema/properties/code, /schema/properties/code/minLength, /schema/properties/code/type, /schema/properties/code/x-immutable, /schema/properties/code/x-label, /schema/properties/code/x-search, /schema/properties/description, /schema/properties/paramsSchema, /schema/properties/paramsSchema/additionalProperties, /schema/properties/paramsSchema/type, /schema/properties/paramsSchema/x-label, /schema/properties/scenarioId, /schema/properties/scenarioId/format, /schema/properties/scenarioId/type, /schema/properties/scenarioId/type=null, /schema/properties/scenarioId/type=string, /schema/properties/scenarioId/x-label, /schema/required, /schema/required=code, /schema/type
+layouts: 3 → 3; +0 −0 ~1
+  ~ folders
+  folders: поля: 23 → 27; +7 −3
+  + /place/0/what/implements=core.work/1, /place/1/root, /place/2/what, /place/2/what/implements, /place/2/what/implements=core.folder/1, /place/4/by, /place/4/root
+  − /place/0/root, /place/0/what/implements=core.folder/1, /place/3/root
+profiles: 2 → 5; +3 −0 ~0
+  + core.step/1, core.task/1, core.work/1
+  core.step/1: поля: 0 → 14; +14 −0
+  + /id, /label, /label/key, /label/lang, /label/text, /properties, /properties=code, /properties=description, /properties=outcomes, /properties=paramsSchema, /properties=timeoutSec, /status, /status=usedBy, /version
+  core.task/1: поля: 0 → 11; +11 −0
+  + /id, /label, /label/key, /label/lang, /label/text, /properties, /properties=code, /properties=description, /properties=paramsSchema, /properties=scenarioId, /version
+  core.work/1: поля: 0 → 18; +18 −0
+  + /id, /label, /label/key, /label/lang, /label/text, /properties, /properties=kind, /properties=params, /status, /status=outcome, /status=reason, /status=state, /uses, /uses/0/id, /uses/0/version, /uses/1/id, /uses/1/version, /version
+reference: 10 → 10; +0 −0 ~3
+  ~ limits, ruleControls, ruleStarts
+  ~ limits/fileTypes: ["image/png", "image/jpeg", "application/pdf", "text/plain", "text/csv", "application/json", "application/zip"]
+  + limits/ruleDepth: 5
+  + ruleControls/break: {"control": "break", "branches": []}
+  + ruleControls/continue: {"control": "continue", "branches": []}
+  + ruleControls/loop: {"control": "loop", "branches": ["steps", "onExhausted"]}
+  + ruleControls/runWork: {"control": "runWork", "branches": ["ok", "rejected", "stagnation", "failed"], "starts": ["event", "manual", "work"]}
+  ~ ruleStarts: ["event", "manual", "work"]
+rules: 1 → 2; +1 −0 ~0
+  + 70000002-0000-4000-8000-000000000000
+  70000002-0000-4000-8000-000000000000: поля: 0 → 51; +51 −0
+  + /allowChain, /changedAt, /changedBy, /conditions, /createdAt, /createdBy, /enabled, /id, /logOnly, /logOnlySince, /mute, /name, /operatorMenu, /order, /owner, /purpose, /ratePerMinute, /repeat, /runAsRoleId, /runAt, /runMode, /serverId, /start, /steps, /steps/0/control, /steps/0/kind, /steps/1/control, /steps/1/maxRounds, /steps/1/onExhausted, /steps/1/onExhausted/0/control, /steps/1/onExhausted/0/kind, /steps/1/steps, /steps/1/steps/0/control, /steps/1/steps/0/kind, /steps/1/steps/0/on, /steps/1/steps/0/on/ok, /steps/1/steps/0/on/ok/0/control, /steps/1/steps/0/on/rejected, /steps/1/steps/0/on/rejected/0/control, /steps/1/steps/0/on/rejected/0/kind, /steps/1/steps/0/on/stagnation, /steps/1/steps/0/on/stagnation/0/control, /steps/1/steps/0/on/stagnation/0/kind, /steps/1/steps/0/on/stagnation/0/on, /steps/1/steps/0/on/stagnation/0/on/ok, /steps/1/steps/0/on/stagnation/0/on/ok/0/control, /steps/1/steps/0/params, /steps/1/steps/0/params/level, /triggers, /version, /windowSec
+units: 18 → 26; +8 −0 ~0
+  + package-codegen, work-run-1, work-run-1-write, work-step-judge, work-step-triage, work-step-write, work-task-codegen, work-task-research
+  package-codegen: поля: 0 → 9; +9 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/sha256, /properties/version, /uid, /version
+  work-run-1: поля: 0 → 19; +19 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/kind, /properties/params, /properties/params/subject, /status, /status/link, /status/observed, /status/observed/outcome, /status/observed/reason, /status/observed/reason/code, /status/observed/reason/params, /status/observed/reason/params/sec, /status/observed/state, /uid, /version
+  work-run-1-write: поля: 0 → 18; +18 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/kind, /properties/params, /status, /status/link, /status/observed, /status/observed/outcome, /status/observed/reason, /status/observed/reason/code, /status/observed/reason/params, /status/observed/reason/params/sec, /status/observed/state, /uid, /version
+  work-step-judge: поля: 0 → 27; +27 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/code, /properties/description, /properties/outcomes, /properties/outcomes=failed, /properties/outcomes=ok, /properties/outcomes=rejected, /properties/outcomes=stagnation, /properties/paramsSchema, /properties/paramsSchema/properties, /properties/paramsSchema/properties/level, /properties/paramsSchema/properties/level/maximum, /properties/paramsSchema/properties/level/minimum, /properties/paramsSchema/properties/level/title, /properties/paramsSchema/properties/level/type, /properties/paramsSchema/type, /status, /status/link, /status/observed, /status/observed/usedBy, /status/observed/usedBy=work-task-codegen, /uid, /version
+  work-step-triage: поля: 0 → 14; +14 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/code, /properties/description, /status, /status/link, /status/observed, /status/observed/usedBy, /status/observed/usedBy=work-task-codegen, /uid, /version
+  work-step-write: поля: 0 → 19; +19 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/code, /properties/description, /properties/outcomes, /properties/outcomes=failed, /properties/outcomes=ok, /properties/packageId, /properties/timeoutSec, /status, /status/link, /status/observed, /status/observed/usedBy, /status/observed/usedBy=work-task-codegen, /uid, /version
+  work-task-codegen: поля: 0 → 21; +21 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/code, /properties/description, /properties/paramsSchema, /properties/paramsSchema/properties, /properties/paramsSchema/properties/strict, /properties/paramsSchema/properties/strict/title, /properties/paramsSchema/properties/strict/type, /properties/paramsSchema/properties/subject, /properties/paramsSchema/properties/subject/title, /properties/paramsSchema/properties/subject/type, /properties/paramsSchema/required, /properties/paramsSchema/required=subject, /properties/paramsSchema/type, /properties/scenarioId, /uid, /version
+  work-task-research: поля: 0 → 10; +10 −0
+  + /domainId, /kind, /name, /parentId, /properties, /properties/code, /properties/description, /properties/scenarioId, /uid, /version
+api/fixtures/one-domain.json: байты одинаковы=True, fixture.js совпадает=[True, True]
+api/fixtures/demo.json: байты одинаковы=True, fixture.js совпадает=[True, True]
+api/fixtures/large.json: байты одинаковы=True, fixture.js совпадает=[True, True]
+SHA256 api/openapi.json@C0 f26e2be4be4138eae7453b311565fb9c2e197921215cc69f13fc57e0607e33e5
+SHA256 api/openapi.json@C 2cfa4fe00cb5dbe11dd2b4addc98e5ef78d4f35e911c47280659bf2392889bff
+SHA256 api/fixtures/one-domain.json@C 30cfba8cb78e626e379cde0ff39bd8dd88126c3d7f7999ed55d88cfe6d4a4a44
+SHA256 reference из one-domain@C 328e720856601f628f1b7e85b8dddf3a9bf19bef225f5d17fcb1fe77cedd4777
+SHA256 tests/fakengp/data/one-domain.json 30cfba8cb78e626e379cde0ff39bd8dd88126c3d7f7999ed55d88cfe6d4a4a44
+SHA256 internal/caps/reference.json 328e720856601f628f1b7e85b8dddf3a9bf19bef225f5d17fcb1fe77cedd4777
+Реестр API: 723 → 743; добавлен 20, снят 0, переименован 2, изменён 12
+добавлен	C/tests/api-access.js:520-537	video	Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200	["startUnitLive", "startUnitTalk", "implements:vms.live/1", "implements:vms.talk/1", "class:cam", "class:spk"]
+добавлен	C/tests/api-access.js:629-638	video	Ключи доступа: удалили ключ между страницами — строки не теряются и не повторяются	["listAccessKeys", "createAccessKey", "revokeAccessKey"]
+добавлен	C/tests/api-agents.js:220-246	mechanism	Сценарий задачи (0.85.0): корневая работа запускает сценарий, доработка идёт раундами, break кончает цикл	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent"]
+добавлен	C/tests/api-agents.js:248-260	mechanism	Сценарий задачи (0.85.0): раунды кончились — onExhausted; исход без ветки — ошибка сценария	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent"]
+добавлен	C/tests/api-agents.js:262-276	mechanism	Сценарий задачи (0.85.0): срок шага — failed с причиной, отмена шага и отмена корневой работы	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "runUnitAction", "testClock"]
+добавлен	C/tests/api-agents.js:278-290	mechanism	Сценарий задачи (0.85.0): правка сценария идущую работу не снимает, «Запустить» не работает	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "putRule", "runRule"]
+добавлен	C/tests/api-agents.js:292-310	mechanism	Сценарий задачи (0.85.0): проверка шагов — исходы, параметры, цикл, глубина	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "createRule", "getReference"]
+добавлен	C/tests/api-agents.js:312-327	mechanism	Сценарий задачи (0.85.0): задача — сценарий свой и только с work, параметры работы по paramsSchema, дочернюю руками не создать	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "patchUnit"]
+добавлен	C/tests/api-agents.js:329-348	mechanism	Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "patchUnit", "deleteUnit", "deleteObjects", "putRule", "kind:agent.package"]
+добавлен	C/tests/api-agents.js:350-359	mechanism	Сценарий задачи (0.85.0): шаг удалили, пока он выполняется, — исход дочерней работы принимают	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "putRule", "deleteUnit"]
+добавлен	C/tests/api-agents.js:361-367	mechanism	Пробный запуск сценария задачи (0.85.0): исходы — в branches, раунд — через @, работ не создаёт	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "testRule"]
+добавлен	C/tests/api-agents.js:377-394	mechanism	Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "putRule", "testClock", "setModeCurrent"]
+добавлен	C/tests/api-agents.js:396-416	mechanism	Задание в обычном правиле: исход и отмена работы, «Только журнал», проверка и неполные параметры работ не создают	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "createRule", "runRule", "testRule", "patchUnit"]
+добавлен	C/tests/api-agents.js:418-428	mechanism	Задание в обычном правиле: после вопроса оператору работа не создаётся второй раз	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "createRule", "runRule", "listRulePrompts", "answerRulePrompt"]
+добавлен	C/tests/api-agents.js:430-443	mechanism	Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты	["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent", "createRule", "deleteUnit"]
+добавлен	C/tests/api-agents.js:445-458	mechanism	Команда вида с файлом (0.85.0): format file — загруженный файл, битый архив и чужое содержимое версии — причина в params	["kind:agent.package", "runKindAction", "uploadFile", "getOperation", "testClock"]
+добавлен	C/tests/api-archive.js:811-832	video	Проходки: новые первыми; между страницами создали новую и удалили старую — строки не теряются и не повторяются	["createArchiveScan", "createArchivePass", "listArchivePasses", "deleteArchivePass"]
+добавлен	C/tests/api-view.js:46-49	video	Живое видео: сервер камеры без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE	["startUnitLive", "implements:vms.live/1"]
+добавлен	C/tests/api-view.js:51-54	video	Разговор: сервер динамика без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE	["startUnitTalk", "implements:vms.talk/1"]
+добавлен	C/tests/api-view.js:101-104	video	Шкала: недоступный том назван в unavailable	["getUnitTimeline", "implements:vms.timeline/1"]
+переименован	C/tests/api-units.js:1369-1378	mechanism	Набор без VMS: виды только с профилями механизма, дерево папок, команда агента	["listKinds", "getTreeChildren", "runUnitAction", "kind:agent.agent", "layout:folders"]
+переименован	C/tests/api-view.js:82-98	video	Шкала: спаны с spanId и записью, окно, пустое окно, не камера	["getUnitTimeline", "implements:vms.timeline/1"]
+изменён	C/tests/api-devices.js:467-480	video	Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind	["startUnitLive", "implements:vms.live/1"]
+изменён	C/tests/api-edge.js:56-91	profile:vms.edge/1	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря	["patchUnit", "implements:vms.edge/1", "kind:storage", "profile:vms.edge/1"]
+изменён	C/tests/api-edge.js:169-196	profile:vms.edge/1	Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done	["patchUnit", "implements:vms.edge/1", "clock", "kind:storage", "profile:vms.edge/1"]
+изменён	C/tests/api-edge.js:198-216	profile:vms.edge/1	Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает	["patchUnit", "implements:vms.edge/1", "clock", "kind:storage", "profile:vms.edge/1"]
+изменён	C/tests/api-edge.js:218-244	profile:vms.edge/1	Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed	["patchUnit", "implements:vms.edge/1", "clock", "kind:storage", "profile:vms.edge/1"]
+изменён	C/tests/api-edge.js:246-304	profile:vms.edge/1	Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)	["patchUnit", "implements:vms.edge/1", "clock", "kind:storage", "createRule", "profile:vms.edge/1"]
+изменён	C/tests/api-edge.js:340-357	video	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает	["patchUnit", "implements:vms.edge/1", "clock", "kind:camera", "fetchUnitArchive"]
+изменён	C/tests/api-edge.js:415-432	profile:vms.edge/1	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту	["patchUnit", "implements:vms.edge/1", "fetchUnitArchive", "kind:ipsrv", "profile:vms.edge/1"]
+изменён	C/tests/api-edge.js:434-460	profile:vms.edge/1	Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ	["patchUnit", "implements:vms.edge/1", "clock", "kind:storage", "profile:vms.edge/1"]
+изменён	C/tests/api-journal.js:221-247	mechanism	Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)	["listJournal", "exportJournal"]
+изменён	C/tests/api-pages.js:463-505	mechanism	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax	["kind:camera"]
+изменён	C/tests/api-read.js:318-332	profile:vms.discovery/1	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle	["getDiscovery", "profile:vms.discovery/1"]
+Имя: Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо → Шкала: спаны с spanId и записью, окно, пустое окно, не камера
+Имя: Набор без VMS: виды без профилей vms.* сверх области и папки, дерево папок, команда агента → Набор без VMS: виды только с профилями механизма, дерево папок, команда агента
+косвенно	C/tests/api-read.js:188-195	mechanism	Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть	['getReference']
+манифест	2.1	known_fail	tests/acceptance/manifest.yaml:824	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+манифест	2.1	known_fail	tests/acceptance/manifest.yaml:834	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+манифест	2.1	allowed_skip	tests/acceptance/manifest.yaml:731	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+манифест	2.1	allowed_skip	tests/acceptance/manifest.yaml:735	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+манифест	3.1	known_fail	tests/acceptance/manifest.yaml:1018	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+манифест	3.1	known_fail	tests/acceptance/manifest.yaml:1028	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+манифест	3.1	known_fail	tests/acceptance/manifest.yaml:1050	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+манифест	3.1	allowed_skip	tests/acceptance/manifest.yaml:925	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+манифест	3.1	allowed_skip	tests/acceptance/manifest.yaml:929	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+манифест	3.1	allowed_skip	tests/acceptance/manifest.yaml:935	Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+манифест	3.1	extra_runs.ownset.required	tests/acceptance/manifest.yaml:899	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+манифест	3.2	known_fail	tests/acceptance/manifest.yaml:1210	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+манифест	3.2	known_fail	tests/acceptance/manifest.yaml:1220	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+манифест	3.2	known_fail	tests/acceptance/manifest.yaml:1242	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+манифест	3.2	allowed_skip	tests/acceptance/manifest.yaml:1117	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+манифест	3.2	allowed_skip	tests/acceptance/manifest.yaml:1121	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+манифест	3.2	allowed_skip	tests/acceptance/manifest.yaml:1127	Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+манифест	3.3	required	tests/acceptance/manifest.yaml:1330	Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия
+манифест	3.3	required	tests/acceptance/manifest.yaml:1331	Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся
+манифест	3.3	known_fail	tests/acceptance/manifest.yaml:1461	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+манифест	3.3	known_fail	tests/acceptance/manifest.yaml:1471	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+манифест	3.3	known_fail	tests/acceptance/manifest.yaml:1493	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+манифест	3.3	allowed_skip	tests/acceptance/manifest.yaml:1350	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+манифест	3.3	allowed_skip	tests/acceptance/manifest.yaml:1354	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+манифест	3.3	allowed_skip	tests/acceptance/manifest.yaml:1360	Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+манифест	3.4	required	tests/acceptance/manifest.yaml:1605	Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия
+манифест	3.4	required	tests/acceptance/manifest.yaml:1606	Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся
+манифест	3.4	known_fail	tests/acceptance/manifest.yaml:1745	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+манифест	3.4	known_fail	tests/acceptance/manifest.yaml:1755	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+манифест	3.4	known_fail	tests/acceptance/manifest.yaml:1777	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+манифест	3.4	allowed_skip	tests/acceptance/manifest.yaml:1633	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+манифест	3.4	allowed_skip	tests/acceptance/manifest.yaml:1637	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+манифест	3.4	allowed_skip	tests/acceptance/manifest.yaml:1643	Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+манифест	4	required	tests/acceptance/manifest.yaml:1895	Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было
+манифест	4	known_fail	tests/acceptance/manifest.yaml:1916	Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+манифест	4	known_fail	tests/acceptance/manifest.yaml:2019	Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+манифест	4	known_fail	tests/acceptance/manifest.yaml:2029	Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+манифест	4	known_fail	tests/acceptance/manifest.yaml:2051	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+манифест	4	allowed_skip	tests/acceptance/manifest.yaml:1904	Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+манифест	4	allowed_skip	tests/acceptance/manifest.yaml:1908	Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+манифест	4	allowed_skip	tests/acceptance/manifest.yaml:1914	Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+манифест	operations	planned	tests/acceptance/manifest.yaml:21	listRules
+манифест	operations	planned	tests/acceptance/manifest.yaml:22	createRule
+манифест	operations	planned	tests/acceptance/manifest.yaml:23	getRule
+манифест	operations	planned	tests/acceptance/manifest.yaml:24	putRule
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:25	listRuleFires
+манифест	operations	excluded	tests/acceptance/manifest.yaml:46	listMaintenanceWindows
+манифест	operations	excluded	tests/acceptance/manifest.yaml:47	createMaintenanceWindow
+манифест	operations	excluded	tests/acceptance/manifest.yaml:48	getMaintenanceWindow
+манифест	operations	excluded	tests/acceptance/manifest.yaml:49	putMaintenanceWindow
+манифест	operations	excluded	tests/acceptance/manifest.yaml:50	deleteMaintenanceWindow
+манифест	operations	planned	tests/acceptance/manifest.yaml:60	listJournal
+манифест	operations	planned	tests/acceptance/manifest.yaml:62	exportJournal
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:65	uploadFile
+манифест	operations	excluded	tests/acceptance/manifest.yaml:68	testClock
+манифест	operations	test-support	tests/acceptance/manifest.yaml:69	testEvent
+манифест	operations	planned	tests/acceptance/manifest.yaml:70	deleteObjects
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:78	createArchiveScan
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:82	createArchivePass
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:85	deleteArchivePass
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:92	listArchivePasses
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:94	listRulePrompts
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:95	answerRulePrompt
+манифест	operations	planned	tests/acceptance/manifest.yaml:119	deleteUnit
+манифест	operations	planned	tests/acceptance/manifest.yaml:122	startUnitLive
+манифест	operations	planned	tests/acceptance/manifest.yaml:123	moveUnitLive
+манифест	operations	planned	tests/acceptance/manifest.yaml:124	startUnitTalk
+манифест	operations	planned	tests/acceptance/manifest.yaml:125	getUnitTimeline
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:157	listAccessKeys
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:158	createAccessKey
+манифест	operations	owner-pending	tests/acceptance/manifest.yaml:159	revokeAccessKey
+Строк манифеста: 71 {'known_fail': 18, 'allowed_skip': 17, 'extra_runs.ownset.required': 1, 'required': 5, 'planned': 12, 'owner-pending': 11, 'excluded': 6, 'test-support': 1}
+База 3.3
+simulate_caps.p33-plan.5f6ebe4c.out.txt: 728 строк, {'PASS': 296, 'FAIL': 16, 'SKIP': 416}
+simulate_caps.p33-plan.dcdb7b64.out.txt: 748 строк, {'PASS': 297, 'FAIL': 15, 'SKIP': 436}
+База: смена статуса 1, слоя 0, новых имён 22, исчезнувших 2
+  ('—', None) → ('SKIP', 'API видео'): Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200
+  ('—', None) → ('SKIP', 'API видео'): Живое видео: сервер камеры без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: исход и отмена работы, «Только журнал», проверка и неполные параметры работ не создают
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: после вопроса оператору работа не создаётся второй раз
+  ('—', None) → ('SKIP', 'API видео'): Ключи доступа: удалили ключ между страницами — строки не теряются и не повторяются
+  ('—', None) → ('SKIP', 'механизм'): Команда вида с файлом (0.85.0): format file — загруженный файл, битый архив и чужое содержимое версии — причина в params
+  ('SKIP', 'механизм') → ('—', None): Набор без VMS: виды без профилей vms.* сверх области и папки, дерево папок, команда агента
+  ('—', None) → ('SKIP', 'механизм'): Набор без VMS: виды только с профилями механизма, дерево папок, команда агента
+  ('FAIL', 'vms.discovery/1') → ('SKIP', 'vms.discovery/1'): Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  ('—', None) → ('SKIP', 'механизм'): Пробный запуск сценария задачи (0.85.0): исходы — в branches, раунд — через @, работ не создаёт
+  ('—', None) → ('SKIP', 'API видео'): Проходки: новые первыми; между страницами создали новую и удалили старую — строки не теряются и не повторяются
+  ('—', None) → ('SKIP', 'API видео'): Разговор: сервер динамика без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): задача — сценарий свой и только с work, параметры работы по paramsSchema, дочернюю руками не создать
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): корневая работа запускает сценарий, доработка идёт раундами, break кончает цикл
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): правка сценария идущую работу не снимает, «Запустить» не работает
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): проверка шагов — исходы, параметры, цикл, глубина
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): раунды кончились — onExhausted; исход без ветки — ошибка сценария
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): срок шага — failed с причиной, отмена шага и отмена корневой работы
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): шаг удалили, пока он выполняется, — исход дочерней работы принимают
+  ('—', None) → ('PASS', 'API видео'): Шкала: недоступный том назван в unavailable
+  ('—', None) → ('PASS', 'API видео'): Шкала: спаны с spanId и записью, окно, пустое окно, не камера
+  ('PASS', 'API видео') → ('—', None): Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  тест: SKIP → SKIP Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  тест: — → SKIP Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200
+  тест: SKIP → SKIP Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind
+  тест: — → SKIP Живое видео: сервер камеры без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  тест: SKIP → SKIP Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+  тест: SKIP → SKIP Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ
+  тест: — → SKIP Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты
+  тест: — → SKIP Задание в обычном правиле: исход и отмена работы, «Только журнал», проверка и неполные параметры работ не создают
+  тест: — → SKIP Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы
+  тест: — → SKIP Задание в обычном правиле: после вопроса оператору работа не создаётся второй раз
+  тест: — → SKIP Ключи доступа: удалили ключ между страницами — строки не теряются и не повторяются
+  тест: — → SKIP Команда вида с файлом (0.85.0): format file — загруженный файл, битый архив и чужое содержимое версии — причина в params
+  имя: SKIP → SKIP Набор без VMS: виды без профилей vms.* сверх области и папки, дерево папок, команда агента
+  тест: — → SKIP Набор без VMS: виды только с профилями механизма, дерево папок, команда агента
+  тест: FAIL → SKIP Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  тест: SKIP → SKIP Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed
+  тест: PASS → PASS Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+  тест: SKIP → SKIP Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  тест: — → SKIP Пробный запуск сценария задачи (0.85.0): исходы — в branches, раунд — через @, работ не создаёт
+  тест: — → SKIP Проходки: новые первыми; между страницами создали новую и удалили старую — строки не теряются и не повторяются
+  тест: SKIP → SKIP Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  тест: — → SKIP Разговор: сервер динамика без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  тест: SKIP → SKIP Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  тест: SKIP → SKIP Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done
+  тест: SKIP → SKIP Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает
+  тест: PASS → PASS Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть
+  тест: — → SKIP Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy
+  тест: — → SKIP Сценарий задачи (0.85.0): задача — сценарий свой и только с work, параметры работы по paramsSchema, дочернюю руками не создать
+  тест: — → SKIP Сценарий задачи (0.85.0): корневая работа запускает сценарий, доработка идёт раундами, break кончает цикл
+  тест: — → SKIP Сценарий задачи (0.85.0): правка сценария идущую работу не снимает, «Запустить» не работает
+  тест: — → SKIP Сценарий задачи (0.85.0): проверка шагов — исходы, параметры, цикл, глубина
+  тест: — → SKIP Сценарий задачи (0.85.0): раунды кончились — onExhausted; исход без ветки — ошибка сценария
+  тест: — → SKIP Сценарий задачи (0.85.0): срок шага — failed с причиной, отмена шага и отмена корневой работы
+  тест: — → SKIP Сценарий задачи (0.85.0): шаг удалили, пока он выполняется, — исход дочерней работы принимают
+  тест: — → PASS Шкала: недоступный том назван в unavailable
+  тест: — → PASS Шкала: спаны с spanId и записью, окно, пустое окно, не камера
+  имя: PASS → PASS Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+База 4
+simulate_caps.p4-plan.5f6ebe4c.out.txt: 728 строк, {'PASS': 316, 'FAIL': 17, 'SKIP': 395}
+simulate_caps.p4-plan.dcdb7b64.out.txt: 748 строк, {'PASS': 317, 'FAIL': 16, 'SKIP': 415}
+База: смена статуса 1, слоя 0, новых имён 22, исчезнувших 2
+  ('—', None) → ('SKIP', 'API видео'): Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200
+  ('—', None) → ('SKIP', 'API видео'): Живое видео: сервер камеры без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: исход и отмена работы, «Только журнал», проверка и неполные параметры работ не создают
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы
+  ('—', None) → ('SKIP', 'механизм'): Задание в обычном правиле: после вопроса оператору работа не создаётся второй раз
+  ('—', None) → ('SKIP', 'API видео'): Ключи доступа: удалили ключ между страницами — строки не теряются и не повторяются
+  ('—', None) → ('SKIP', 'механизм'): Команда вида с файлом (0.85.0): format file — загруженный файл, битый архив и чужое содержимое версии — причина в params
+  ('SKIP', 'механизм') → ('—', None): Набор без VMS: виды без профилей vms.* сверх области и папки, дерево папок, команда агента
+  ('—', None) → ('SKIP', 'механизм'): Набор без VMS: виды только с профилями механизма, дерево папок, команда агента
+  ('FAIL', 'vms.discovery/1') → ('SKIP', 'vms.discovery/1'): Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  ('—', None) → ('SKIP', 'механизм'): Пробный запуск сценария задачи (0.85.0): исходы — в branches, раунд — через @, работ не создаёт
+  ('—', None) → ('SKIP', 'API видео'): Проходки: новые первыми; между страницами создали новую и удалили старую — строки не теряются и не повторяются
+  ('—', None) → ('SKIP', 'API видео'): Разговор: сервер динамика без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): задача — сценарий свой и только с work, параметры работы по paramsSchema, дочернюю руками не создать
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): корневая работа запускает сценарий, доработка идёт раундами, break кончает цикл
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): правка сценария идущую работу не снимает, «Запустить» не работает
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): проверка шагов — исходы, параметры, цикл, глубина
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): раунды кончились — onExhausted; исход без ветки — ошибка сценария
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): срок шага — failed с причиной, отмена шага и отмена корневой работы
+  ('—', None) → ('SKIP', 'механизм'): Сценарий задачи (0.85.0): шаг удалили, пока он выполняется, — исход дочерней работы принимают
+  ('—', None) → ('PASS', 'API видео'): Шкала: недоступный том назван в unavailable
+  ('—', None) → ('PASS', 'API видео'): Шкала: спаны с spanId и записью, окно, пустое окно, не камера
+  ('PASS', 'API видео') → ('—', None): Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+  тест: SKIP → SKIP Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря
+  тест: — → SKIP Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200
+  тест: SKIP → SKIP Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind
+  тест: — → SKIP Живое видео: сервер камеры без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  тест: PASS → PASS Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+  тест: SKIP → SKIP Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ
+  тест: — → SKIP Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты
+  тест: — → SKIP Задание в обычном правиле: исход и отмена работы, «Только журнал», проверка и неполные параметры работ не создают
+  тест: — → SKIP Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы
+  тест: — → SKIP Задание в обычном правиле: после вопроса оператору работа не создаётся второй раз
+  тест: — → SKIP Ключи доступа: удалили ключ между страницами — строки не теряются и не повторяются
+  тест: — → SKIP Команда вида с файлом (0.85.0): format file — загруженный файл, битый архив и чужое содержимое версии — причина в params
+  имя: SKIP → SKIP Набор без VMS: виды без профилей vms.* сверх области и папки, дерево папок, команда агента
+  тест: — → SKIP Набор без VMS: виды только с профилями механизма, дерево папок, команда агента
+  тест: FAIL → SKIP Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  тест: SKIP → SKIP Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed
+  тест: PASS → PASS Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+  тест: SKIP → SKIP Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  тест: — → SKIP Пробный запуск сценария задачи (0.85.0): исходы — в branches, раунд — через @, работ не создаёт
+  тест: — → SKIP Проходки: новые первыми; между страницами создали новую и удалили старую — строки не теряются и не повторяются
+  тест: SKIP → SKIP Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту
+  тест: — → SKIP Разговор: сервер динамика без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE
+  тест: SKIP → SKIP Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает
+  тест: SKIP → SKIP Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done
+  тест: SKIP → SKIP Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает
+  тест: PASS → PASS Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть
+  тест: — → SKIP Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy
+  тест: — → SKIP Сценарий задачи (0.85.0): задача — сценарий свой и только с work, параметры работы по paramsSchema, дочернюю руками не создать
+  тест: — → SKIP Сценарий задачи (0.85.0): корневая работа запускает сценарий, доработка идёт раундами, break кончает цикл
+  тест: — → SKIP Сценарий задачи (0.85.0): правка сценария идущую работу не снимает, «Запустить» не работает
+  тест: — → SKIP Сценарий задачи (0.85.0): проверка шагов — исходы, параметры, цикл, глубина
+  тест: — → SKIP Сценарий задачи (0.85.0): раунды кончились — onExhausted; исход без ветки — ошибка сценария
+  тест: — → SKIP Сценарий задачи (0.85.0): срок шага — failed с причиной, отмена шага и отмена корневой работы
+  тест: — → SKIP Сценарий задачи (0.85.0): шаг удалили, пока он выполняется, — исход дочерней работы принимают
+  тест: — → PASS Шкала: недоступный том назван в unavailable
+  тест: — → PASS Шкала: спаны с spanId и записью, окно, пустое окно, не камера
+  имя: PASS → PASS Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+ссылка C/api/openapi.json:962-1038 "operationId": "putRule",
+ссылка C/api/openapi.json:13502-13532 "RuleWrite": {
+ссылка C/api/openapi.json:14333-14365 "RuleContent": {
+ссылка C/api/openapi.json:14562-14592 "RuleCreate": {
+ссылка internal/httpapi/rules.go:58-109 "listRules": call(func(ctx context.Context, session ngp.Session, idx *index.Index, _ *http.Request) (ruleHTTPResult, error) {
+ссылка internal/rulecomp/check.go:40-49 }
+ссылка tests/acceptance/manifest.yaml:1311 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, can
+ссылка C/api/openapi.json:1043 "operationId": "listRuleFires",
+ссылка C/api/openapi.json:1121-1136 "name": "workId",
+ссылка C/api/openapi.json:10577-10824 "RuleFire": {
+ссылка C/api/server.js:6117 (p, q) => (byId("rules", p.id) ? pageList(q, `fires:${p.id}`, db.ruleFires.filter((f) => f.ruleId === p.id && (q.workId === undefined || f.workId === q.workId) && (q.active !== "true" || f.result === "waiting")), (f) =>
+ссылка C/api/openapi.json:15070-15076 "branches": {
+ссылка tests/acceptance/manifest.yaml:25-31 listRuleFires: {status: owner-pending, reason: "решение 4.2.5"}
+ссылка C/api/openapi.json:7281-7287 "operationId": "deleteUnit",
+ссылка C/api/openapi.json:13418-13420 "NO_SPACE": "С 0.56.0: том на диске сервера больше свободного места диска (422), field: /properties/sizeBytes, params {freeBytes, disk}. Свободное место тома, который уже на диске, включает его нынешний объём. Когда серв
+ссылка C/api/server.js:2257-2262 // Правило, к которому привязана задача (start: work), нельзя удалить и нельзя сменить ему запуск: 409 IN_USE
+ссылка C/api/server.js:4666-4671 // С 0.85.0: на объект (или его потомка) ссылаются свойством с x-ref onDelete: refuse — удалить нельзя, кто держит — в usedBy
+ссылка C/api/server.js:4786-4798 if (desc.params) {
+ссылка C/api/server.js:5886-5905 if (errs.length) return failed.push({ id: x.id, code: ["BUSY", "LAST_VOLUME", "IN_USE"].includes(errs[0].code) ? errs[0].code : "NOT_SUPPORTED" });
+ссылка internal/httpapi/units_write.go:723-747 func failedDeleteItem(index, row int, uid, code string, params map[string]any) oprec.Item {
+ссылка internal/rules/reorder_delete.go:76 func (s *Service) Delete(ctx context.Context, session ngp.Session, id, version string) error {
+ссылка tests/acceptance/manifest.yaml:70 deleteObjects: {prototype: "1.3", status: planned}
+ссылка tests/acceptance/manifest.yaml:119 deleteUnit: {prototype: "1.3", status: planned}
+ссылка C/api/openapi.json:7523-7528 "operationId": "startUnitLive",
+ссылка C/api/openapi.json:7582-7587 "operationId": "moveUnitLive",
+ссылка C/api/openapi.json:7637-7642 "operationId": "startUnitTalk",
+ссылка C/api/openapi.json:16377-16404 "LiveResult": {
+ссылка C/api/openapi.json:21312-21323 "apiRights": {
+ссылка C/api/BACKEND.md:242-245 - **Живое видео** (`vms.live/1`). Закладка «Просмотр» в карточке камеры и показ для настройки — один клиент WHEP, порядок V/08.3 Н1.2. `POST /units/{uid}/live {width, height, network?, streamId?}` → `{whepUrl, token, exp
+ссылка C/api/profiles.js:2659-2662 // Сервер объекта без связи: видео и звук через него не пойдут, а что с самим устройством — неизвестно (запрос ngp 165242Z, п. 3)
+ссылка C/api/profiles.js:2721-2722 const silent = serverSilent(rec, ctx);
+ссылка tests/acceptance/manifest.yaml:122-124 startUnitLive: {prototype: "3.7", status: planned}
+ссылка C/api/openapi.json:14295-14331 "RuleStep": {
+ссылка C/api/openapi.json:23778-23901 "RuleRunWork": {
+ссылка C/api/openapi.json:20848-20856 "JsonSchema": {
+ссылка C/api/README.md:309-321 Сценарии задач: правило ведёт многошаговую работу — запускает дочерние работы, ждёт их исхода, ветвится и повторяет раунды. По запросам w2c [`2026-12-14-131854Z`](requests/2026-12-14-131854Z-w2c-work-scenarios-tasks-step
+ссылка internal/rulecomp/data/rule_catalog.json:2-30 "reference": {
+ссылка internal/rulecomp/catalog.go:19-49 type Reference struct {
+ссылка tests/acceptance/manifest.yaml:65 uploadFile: {status: owner-pending, reason: "пин 564ba43: операция добавлена в контракт после 0.12.0, прототип не назначен — решение владельца"}
+ссылка C/api/openapi.json:12180-12195 "ruleDepth": {
+ссылка C/api/openapi.json:12240-12261 },
+ссылка C/api/openapi.json:12290-12301 "type": "array",
+ссылка C/api/openapi.json:12805-12828 "TestEventRequest": {
+ссылка C/api/openapi.json:12968-12978 },
+ссылка C/api/server.js:7147-7157 // С 0.85.0: исполнитель сообщил исход работы по шагу (core.work/1): дочерней или корневой, которую запустило правило
+ссылка internal/caps/reference.go:90-110 var ruleKeys = []string{"ruleStarts", "ruleActions", "ruleConditions", "ruleControls", "ruleChecks",
+ссылка tests/acceptance/manifest.yaml:68-69 testClock: {status: excluded, reason: "стенд на настоящих часах, BACKEND.md:559"}
+ссылка tests/acceptance/manifest.yaml:1874 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, can
+ссылка C/api/BACKEND.md:188-197 - **Журнал.** `GET /journal` отбирает по `deviceId` (`uid` объекта), `from`, `to`, `source`, `limit`, время — `occurredAt`; в записи ещё `kind`, `fields`; в ответе `truncated`, `withheldCount`. Встроенный сервер права не
+ссылка C/api/BACKEND.md:253 - **Лента.** `GET /journal?deviceId=&from=&limit=30` с начала показа минус 30 с, дальше `journal.event` потока: опроса нет. `deviceId` журнала — `uid` камеры, в отбор входят и объекты про неё: дети и `eventsrc` с её `cam
+ссылка C/tests/api-journal.js:221-247 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+ссылка internal/httpapi/journal_export.go:117-152 }
+ссылка internal/httpapi/journal_export.go:218-231 func csvEntry(entry journal.Entry, zone *time.Location, lang string, labels map[string]string) []string {
+ссылка internal/ngp/journal_export.go:9-18 // InjectJournalExport пишет в аудит NGP запись AE_JOURNAL_EXPORT с токеном и
+ссылка C/api/openapi.json:4584 "operationId": "listArchivePasses",
+ссылка C/api/openapi.json:9671 "operationId": "listAccessKeys",
+ссылка C/api/requests/2026-12-15-170246Z-mockup-archive-passes-order-response.md:7-28 ## 1. Порядок списка
+ссылка tests/acceptance/manifest.yaml:78-92 createArchiveScan: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics"}
+ссылка tests/acceptance/manifest.yaml:157-159 listAccessKeys: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; К-57 (решение 2026-12-15): ключ проверяет RTSP-сервер NGP — правка на этапе 5
+ссылка C/api/openapi.json:12187-12195 },
+ссылка C/api/openapi.json:23840-23844 "additionalProperties": false,
+ссылка C/api/openapi.json:23877-23899 "additionalProperties": false,
+ссылка C/api/BACKEND.md:494-501 **Сценарии задач** (с 0.85.0) — необязательно: нужны системе, которая объявила `work` в `reference.ruleStarts`. Что реализовать:
+ссылка C/tests/api-agents.js:329-348 test("Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy", async () => {
+ссылка C/tests/api-agents.js:430-443 test("Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты", async () => {
+ссылка C87/api/openapi.json:12187 "workNesting": {
+ссылка C87/api/openapi.json:12487 "ruleCreateKey"
+ссылка C87/api/openapi.json:14579-14586 "RuleCreate": {
+ссылка C87/api/openapi.json:23818 "paramsFrom": {
+ссылка C/api/README.md:297-320 ## Снято: 0.86.0 и 0.87.0
+ссылка C/api/profiles/core.work.json:83-99 "meaning": "Причина кодом {code, params} (RuleMessage): work.timeout, work.cancelled, work.scenario (params.fireId). С 1.2 у корневой работы по шагу — work.timeout: вышел timeoutSec шага правила",
+ссылка C/tests/api-agents.js:430-443 test("Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты", async () => {
+ссылка C/tests/api-agents.js:430-443 test("Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты", async () => {
+ссылка C/tests/api-view.js:38-54 // Запрос ngp 165242Z, п. 3. Система, у которой видео и звук идут мимо сервера, адрес выдаёт и при молчащем: 200 — не ошибка
+ссылка C/tests/api-view.js:82-104 test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера", async () => {
+ссылка C/tests/api-units.js:1369-1378 test("Набор без VMS: виды только с профилями механизма, дерево папок, команда агента", async () => {
+ссылка C/api/BACKEND.md:197 - **Выгрузка CSV (0.9.0, `exportJournal`).** `GET /journal/export` — все записи отбора потоком, без предела и курсора; столбцы и формат — в описании операции в `openapi.json`. Время — ISO 8601 со смещением пояса `tz` (ум
+ссылка C/api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md:12-36 1. **0.86.0 и 0.87.0 сняты** по просьбе владельца контракта. Он передал её владельцу макета устно, поэтому запроса в этой папке нет. Номер версии снова 0.85.0. Снято:
+ссылка C/api/requests/2026-12-15-080023Z-ngp-edge-history-needs-response.md:8-12 ### 2. C1 без исходного итога поиска — сделано
+ссылка C/api/requests/2026-12-15-080023Z-ngp-edge-history-needs-response.md:20-45 Коммит обоих пунктов — `55593623`. Менялись только тесты и `api/TESTS.md`; контракт, профили и сервер прежние.
+ссылка api/requests/README.md:287 | 2026-12-15 | ngp | mockup, владелец контракта | [Тесты edge без истории пропусков (`gaps` необязателен с 0.82.0), явный SKIP у C1 без исходного `discovery`, проверка `timelineUnavailable` отдельной строкой](2026-12-15-
+ссылка docs/plans/передача.md:84 * **080023Z:** при следующей смене пина переименовать строку `known_fail` «Шкала…».
+ссылка C/api/requests/2026-12-15-105945Z-ngp-journal-feed-csv-time-response.md:7-45 ## 1. Лента сработок детектора
+ссылка api/requests/README.md:288 | 2026-12-15 | ngp | владелец контракта | [Лента сработок детектора без `journalSearch`, точность времени CSV, ожидание системного аудита после `jexport`](2026-12-15-105945Z-ngp-journal-feed-csv-time-request.md) | отвече
+ссылка docs/plans/передача.md:83 * **Ждём владельца контракта:** 105945Z (РВ-3, РВ-4, п. 4), правка ленты сработок (РВ-2). 192440Z ждёт mockup.
+ссылка C/api/requests/2026-12-15-165242Z-ngp-live-talk-contract-response.md:7-54 ## 1. Слой тестов динамика
+ссылка C/api/BACKEND.md:618 - Каждый профиль со своим слоем тестов, который бэкенд объявил (в `implements` видов), — своя строка `LAYER <id> …` без «не прошли». Строку слоя тесты печатают, только если в прогоне был хоть один тест этого слоя (`tests
+ссылка api/requests/README.md:295 | 2026-12-15 | ngp | mockup, владелец контракта | [Живое видео и разговор: слой тестов `vms.talk/1` (BACKEND.md против TESTS.md), новая серия оферов при смене `gateway` с прежним URL (React против старой консоли), право
+ссылка docs/plans/передача.md:82 * **Ждём ответ на 165242Z** (mockup, владелец контракта): слой `vms.talk/1`, повтор офера при смене `gateway`, право на выдачу двери. Если ADR уведёт от WHEP, пункты 2–3 запроса могут стать неактуальными: тогда дописать
+ссылка C/api/requests/2026-12-15-142012Z-owner-hidden-units-request.md:15-51 ## Что предлагаем
+ссылка C/api/requests/2026-12-15-142012Z-owner-hidden-units-response.md:24-54 ## ngp (Roman Kalinin), 2026-12-16, UTC
+ссылка C/tests/api-access.js:520-537 test("Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200", async () => {
+ссылка internal/httpapi/indexsource.go:33-37 // AllVisible — заглушка К-32 «все видят всё» (docs/dev-notes/компромиссы.md): включается флагом
+ссылка C/api/requests/2026-12-15-202043Z-owner-react-main-address-response.md:25-33 ## ngp (Roman Kalinin), 2026-12-16, UTC
+ссылка C/api/requests/README.md:237 | 2026-12-10 | владелец контракта | w2c, ngp | [Переходите на консоль на React: может немного отличаться от `index.html`, правим только в React; переключение — когда Maxim переведёт открытые прототипы](2026-12-10-080151Z
+ссылка C/api/requests/README.md:299 | 2026-12-15 | владелец контракта | w2c, ngp | [Консоль на React теперь на главном адресе: новые адреса, проверка на стенде w2c, где тормозит 0.87, путь к консоли у ngp](2026-12-15-202043Z-owner-react-main-address-reques
+ссылка C/api/requests/2026-12-14-192440Z-owner-rule-pipeline-profile-response.md:101-118 ### Что дальше
+ссылка C/api/requests/README.md:275-285 | 2026-12-13 | w2c | владелец контракта, mockup | [Детектор открытого словаря с VLM и быстрая оценка качества на архиве: `localOnly`/`maxEvents`/`stopReason` в `/archive-scans`, `scanId` и поля оверлея в `/journal`, стоп
+ссылка C/api/requests/README.md:296 | 2026-12-15 | mockup | владелец контракта | [`GET /archive-passes` отдаёт старые проходки первыми, а контракт обещает новые первыми; страницы теряют строки](2026-12-15-170246Z-mockup-archive-passes-order-request.md) | о
+ссылка tests/acceptance/manifest.yaml:78-95 createArchiveScan: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics"}
+ссылка C/api/requests/README.md:284-301 | 2026-12-14 | w2c | владелец контракта, mockup | [Однострочные сценарии задач (`runWork`, `on`, `loop`) и группы «Задачи» и «Шаги» в разделе «Автоматизация»](2026-12-14-131854Z-w2c-work-scenarios-tasks-steps-request.md)
+ссылка C/api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md:24-28
+ссылка C/api/requests/README.md:290-292 | 2026-12-15 | mockup | w2c | [Сборка консоли знает профили (`known-profiles.js`): скрывает поля, которых у сервера нет, и отмечает «новое в версии профиля» — проверить](2026-12-15-142813Z-mockup-webui-known-profiles-don
+ссылка C/tools/build_webui.py:64-89 def known_profiles():
+ссылка docs/plans/передача.md:30-37
+ссылка docs/plans/передача.md:28-41
+ссылка docs/plans/передача.md:81-84 * `api/requests/` (165242Z, README, ответ 165526Z), `.claude/settings.json` (владелец снял запрет `Edit(//**/consolem/**)`), этот файл.
+ссылка C/api/profiles/core.task.json:3-55 "version": "1.2",
+ссылка C/api/profiles.js:3749-3760 // Сценарий задачи: правило есть, запуск — work, другой задаче не принадлежит
+ссылка C/api/profiles/core.step.json:3-78 "version": "1.0",
+ссылка C/api/fixtures/agents.json:909-944 "lang": "ru"
+ссылка C/api/profiles/core.work.json:19-99 ],
+ссылка C/api/profiles.js:3775-3799 const work = {
+ссылка C/api/profiles.js:2659-2662 // Сервер объекта без связи: видео и звук через него не пойдут, а что с самим устройством — неизвестно (запрос ngp 165242Z, п. 3)
+ссылка C/api/profiles.js:3747-3817 /* ===== core.task/1, core.step/1, core.work/1 — сценарии задач (с 0.85.0) ===== */
+ссылка scripts/kinds-extract.py:17-30 # Ревизия consolem, с наборов которой (api/fixtures/one-domain.json и demo.json) берутся NEW_FIELDS,
+ссылка scripts/kinds-extract.py:417-443 "profiles": profiles,
+ссылка scripts/snapshot.sh:12-22
+ссылка internal/caps/reference.go:90-110 var ruleKeys = []string{"ruleStarts", "ruleActions", "ruleConditions", "ruleControls", "ruleChecks",
+ссылка C/api/fixtures/agents.json:602-1097 "kind": "agent.package",
+ссылка C/api/fixtures/agents.json:1115-1177 "properties": []
+ссылка C/api/fixtures/agents.json:1194-1206 "place": [
+ссылка C/api/fixtures/agents.json:1533-1723 },
+ссылка C/api/fixtures/agents.json:1785-1864 },
+ссылка C/api/fixtures/agents.json:3081-3112 ]
+ссылка C/api/fixtures/agents.json:3206-3216 "image/jpeg",
+ссылка C/api/fixtures/agents.json:3330-3337 "ruleStarts": [
+ссылка C/api/fixture.js:2 window.CONSOLEM_FIXTURES={"demo":{"$comment":"Эталонный набор конфигуратора: его загружает встроенный сервер (api/server.js) и бэкенд на тестовом стенде (POST /test/reset). kinds — описания видов, profiles — профили, uni
+ссылка tests/fakengp/data/embed.go:6-9 // OneDomain — снимок набора one-domain (consolem 590e3cc, api/fixtures/one-domain.json).
+ссылка tests/fakengp/fixture.go:361-371 func LoadFixture(fixture, patch []byte) (*Store, error) {
+ссылка scripts/stand-fixture.py:369-386 shutil.rmtree(target)
+ссылка scripts/stand-fixture.py:467-475 expected = pinned_commit()
+ссылка C/tests/api-agents.js:194 const WORK = { needs: ["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent"] };
+ссылка C/tests/harness.js:250-281 // считается провалом. file — файл теста: ?only= отбирает и по имени теста, и по файлу (api-units).
+ссылка C/tests/api-access.js:520-537 test("Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200", async () => {
+ссылка C/tests/api-access.js:629-638 test("Ключи доступа: удалили ключ между страницами — строки не теряются и не повторяются", async () => {
+ссылка C/tests/api-agents.js:220-246 test("Сценарий задачи (0.85.0): корневая работа запускает сценарий, доработка идёт раундами, break кончает цикл", async () => {
+ссылка C/tests/api-agents.js:248-260 test("Сценарий задачи (0.85.0): раунды кончились — onExhausted; исход без ветки — ошибка сценария", async () => {
+ссылка C/tests/api-agents.js:262-276 test("Сценарий задачи (0.85.0): срок шага — failed с причиной, отмена шага и отмена корневой работы", async () => {
+ссылка C/tests/api-agents.js:278-290 test("Сценарий задачи (0.85.0): правка сценария идущую работу не снимает, «Запустить» не работает", async () => {
+ссылка C/tests/api-agents.js:292-310 test("Сценарий задачи (0.85.0): проверка шагов — исходы, параметры, цикл, глубина", async () => {
+ссылка C/tests/api-agents.js:312-327 test("Сценарий задачи (0.85.0): задача — сценарий свой и только с work, параметры работы по paramsSchema, дочернюю руками не создать", async () => {
+ссылка C/tests/api-agents.js:329-348 test("Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy", async () => {
+ссылка C/tests/api-agents.js:350-359 test("Сценарий задачи (0.85.0): шаг удалили, пока он выполняется, — исход дочерней работы принимают", async () => {
+ссылка C/tests/api-agents.js:361-367 test("Пробный запуск сценария задачи (0.85.0): исходы — в branches, раунд — через @, работ не создаёт", async () => {
+ссылка C/tests/api-agents.js:377-394 test("Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы", async () => {
+ссылка C/tests/api-agents.js:396-416 test("Задание в обычном правиле: исход и отмена работы, «Только журнал», проверка и неполные параметры работ не создают", async () => {
+ссылка C/tests/api-agents.js:418-428 test("Задание в обычном правиле: после вопроса оператору работа не создаётся второй раз", async () => {
+ссылка C/tests/api-agents.js:430-443 test("Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты", async () => {
+ссылка C/tests/api-agents.js:445-458 test("Команда вида с файлом (0.85.0): format file — загруженный файл, битый архив и чужое содержимое версии — причина в params", async () => {
+ссылка C/tests/api-archive.js:811-832 test("Проходки: новые первыми; между страницами создали новую и удалили старую — строки не теряются и не повторяются", async () => {
+ссылка C/tests/api-view.js:46-49 test("Живое видео: сервер камеры без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE", async () => {
+ссылка C/tests/api-view.js:51-54 test("Разговор: сервер динамика без связи — 409 SERVER_OFFLINE, а не DEVICE_OFFLINE", async () => {
+ссылка C/tests/api-view.js:101-104 test("Шкала: недоступный том назван в unavailable", async () => {
+ссылка C/tests/api-units.js:1369-1378 test("Набор без VMS: виды только с профилями механизма, дерево папок, команда агента", async () => {
+ссылка C/tests/api-view.js:82-98 test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера", async () => {
+ссылка C/tests/api-devices.js:467-480 test("Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind", async () => {
+ссылка C/tests/api-edge.js:56-91 test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+ссылка C/tests/api-edge.js:169-196 test("Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done", async () => {
+ссылка C/tests/api-edge.js:198-216 test("Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает", async () => {
+ссылка C/tests/api-edge.js:218-244 test("Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed", async () => {
+ссылка C/tests/api-edge.js:246-304 test("Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)", async () => {
+ссылка C/tests/api-edge.js:340-357 test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", async () => {
+ссылка C/tests/api-edge.js:415-432 test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", async () => {
+ссылка C/tests/api-edge.js:434-460 test("Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ", async () => {
+ссылка C/tests/api-journal.js:221-247 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+ссылка C/tests/api-pages.js:463-505 test("Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax", async () => {
+ссылка C/tests/api-read.js:318-332 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+ссылка C/tests/api-read.js:188-195 test("Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть", async () => {
+ссылка tests/acceptance/run.py:124-177 return None
+ссылка tests/acceptance/manifest.yaml:824 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volume после fixturePatch.stand.timelineUnavailable (C/tests/api-view.
+ссылка tests/acceptance/manifest.yaml:1018 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volume после fixturePatch.stand.timelineUnavailable (C/tests/api-view.
+ссылка tests/acceptance/manifest.yaml:1210 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volume после fixturePatch.stand.timelineUnavailable (C/tests/api-view.
+ссылка tests/acceptance/manifest.yaml:1461 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volume после fixturePatch.stand.timelineUnavailable (C/tests/api-view.
+ссылка tests/acceptance/manifest.yaml:1745 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volume после fixturePatch.stand.timelineUnavailable (C/tests/api-view.
+ссылка tests/acceptance/manifest.yaml:2019 - {test: "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", until: owner, reason: "тест ждёт unavailable[0].what = volume после fixturePatch.stand.timelineUnavailable (C/tests/api-view.
+ссылка C/tests/api-view.js:82-98 test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера", async () => {
+ссылка C/tests/api-view.js:101-104 test("Шкала: недоступный том назван в unavailable", async () => {
+ссылка tests/acceptance/manifest.yaml:1050 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:29448-29449), тест читает
+ссылка tests/acceptance/manifest.yaml:1242 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:29448-29449), тест читает
+ссылка tests/acceptance/manifest.yaml:1493 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:29448-29449), тест читает
+ссылка tests/acceptance/manifest.yaml:1777 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:29448-29449), тест читает
+ссылка tests/acceptance/manifest.yaml:2051 - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:29448-29449), тест читает
+ссылка tests/acceptance/manifest.yaml:895-900 # POST (запрос api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-request.md; прежде В-123 и В-125).
+ссылка C/tests/api-read.js:318-332 test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+ссылка tests/acceptance/manifest.yaml:1916 - {test: "Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", until: owner, reason: "пин 5f6ebe4c: новый тест (api-journal.js:221); бакенд пишет время CSV с точностью до секунды
+ссылка C/tests/api-journal.js:221-247 test("Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)", async () => {
+ссылка tests/demo/4.md:34 4. **Выгрузка (п. 5).** «Все события» → «1 час» → «Экспорт CSV». Консоль пишет: «Консоль выгрузила 605 событий в файл journal-….csv». Откройте «Аудит»: первая запись — «Экспорт журнала», автор `root`. Консоль сама переда
+ссылка tests/acceptance/manifest.yaml:1895 - "Журнал: не все серверы ответили — unavailable у GET /journal на каждой странице, X-Unavailable у выгрузки; пометку сняли — как было"  # api-journal.js:64 (В-178, пин 5f6ebe4c)
+ссылка tests/acceptance/manifest.yaml:2064-2089 stand_known_fail:
+ссылка tests/acceptance/manifest.yaml:1330-1331 - "Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия"  # api-rules.js:25
+ссылка tests/acceptance/manifest.yaml:1605-1606 - "Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия"  # api-rules.js:25
+ссылка C/tests/api-agents.js:329-348 test("Сценарий задачи (0.85.0): IN_USE — шаг в сценарии, сценарий задачи, объект по ссылке refuse; usedBy", async () => {
+ссылка C/tests/api-agents.js:430-443 test("Задание в обычном правиле: веток нет, задача не годится, шаг удалить нельзя; 0.86.0 и 0.87.0 сняты", async () => {
+ссылка tests/acceptance/manifest.yaml:935 - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды вызывает POST /units/{uid}/live и ждёт O
+ссылка tests/acceptance/manifest.yaml:1127 - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды вызывает POST /units/{uid}/live и ждёт O
+ссылка tests/acceptance/manifest.yaml:1360 - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды вызывает POST /units/{uid}/live и ждёт O
+ссылка tests/acceptance/manifest.yaml:1643 - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды вызывает POST /units/{uid}/live и ждёт O
+ссылка tests/acceptance/manifest.yaml:1914 - {test: "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", until: "3.7", reason: "needs требует startUnitLive: после PATCH тест трижды вызывает POST /units/{uid}/live и ждёт O
+ссылка C/tests/api-view.js:38-54 // Запрос ngp 165242Z, п. 3. Система, у которой видео и звук идут мимо сервера, адрес выдаёт и при молчащем: 200 — не ошибка
+ссылка C/tests/api-access.js:520-537 test("Живое видео и разговор: право объявляет вид (apiRights) — роль ниже: 403 PERMISSION_DENIED, params.right; с правом — 200", async () => {
+ссылка C/tests/api-devices.js:467-480 test("Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind", async () => {
+ссылка tests/acceptance/manifest.yaml:731-735 - {test: "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../conso
+ссылка tests/acceptance/manifest.yaml:834 - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", until: owner, reason: "SKIP: не объявлен профиль vms.edge/1, нет ос
+ссылка tests/acceptance/manifest.yaml:1904-1908 - {test: "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../conso
+ссылка tests/acceptance/manifest.yaml:2029 - {test: "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", until: owner, reason: "SKIP: не объявлен профиль vms.edge/1, нет ос
+ссылка C/tests/api-edge.js:28-42 /* История пропусков (gaps) с контракта 0.82.0 необязательна: нет поля — система её не ведёт, и проверки gaps не идут, а state, отметки
+ссылка tests/acceptance/manifest.yaml:25-31 listRuleFires: {status: owner-pending, reason: "решение 4.2.5"}
+ссылка tests/acceptance/manifest.yaml:46-50 listMaintenanceWindows: {status: excluded, reason: "решение владельца 2026-12-09: особые дни и окна обслуживания в 3.4 не объявляем (план 3.4, раздел 2.1)"}
+ссылка tests/acceptance/manifest.yaml:65-69 uploadFile: {status: owner-pending, reason: "пин 564ba43: операция добавлена в контракт после 0.12.0, прототип не назначен — решение владельца"}
+ссылка tests/acceptance/manifest.yaml:78-95 createArchiveScan: {status: owner-pending, reason: "К-56 (ADR-033, ответ 132524Z, решение 2026-12-14): необязательная функция W2C, в NGP нет конечного прогона OfflineAnalytics"}
+ссылка tests/acceptance/manifest.yaml:157-159 listAccessKeys: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; К-57 (решение 2026-12-15): ключ проверяет RTSP-сервер NGP — правка на этапе 5
+ссылка tests/acceptance/manifest.yaml:2089 - {test: "Каждая объявленная операция покрыта тестами", overrides_required: true, reason: "на стенде без тестов GET /exports и POST /access/users/{userId}/unlock. GET /exports вызывает лишь тест «Выгрузка» (../consolem/t
+ссылка C/tests/api-pages.js:483-490 // при идущих часах ждать его, а не одного ответа. Каждый круг — запрос GET /me
+ссылка internal/sse/hub.go:22-25 // treeInterval — не чаще одного tree.changed на пользователя за интервал: частота не зависит от
+ссылка internal/sse/hub.go:287-313 // scheduleTreesLocked отправляет накопленные tree.changed сразу, если с прошлой отправки прошло
+ссылка tests/acceptance/manifest.yaml:1295 baseline: docs/dev-notes/работа/simulate_caps.p33-plan.5f6ebe4c.out.txt
+ссылка tests/acceptance/manifest.yaml:1858 baseline: docs/dev-notes/работа/simulate_caps.p4-plan.5f6ebe4c.out.txt
+ссылка docs/dev-notes/работа/simulate_caps_rebaseline_07362540.py:53-73 head = (ROOT / old).read_text(encoding="utf-8").splitlines()[:2]
+ссылка docs/dev-notes/работа/simulate_caps.p33-plan.dcdb7b64.out.txt:1-5 # simulate_caps.py: consolem /tmp/consolem-pin-dcdb7b64.jxfbzeyh rev=dcdb7b64; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds', 'getKind', 'getUnitSchema', '
+ссылка docs/dev-notes/работа/simulate_caps.p4-plan.dcdb7b64.out.txt:1-5 # simulate_caps.py: consolem /tmp/consolem-pin-dcdb7b64.jxfbzeyh rev=dcdb7b64; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds', 'getKind', 'getUnitSchema', '
+ссылка docs/dev-notes/работа/simulate_caps.p4-plan.dcdb7b64.out.txt:48 PASS  [механизм] Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)
+ссылка docs/dev-notes/работа/simulate_caps.p4-plan.dcdb7b64.out.txt:463-464 PASS  [API видео] Шкала: спаны с spanId и записью, окно, пустое окно, не камера
+ссылка C/tools/check_stand.py:31-42 import urllib.parse
+ссылка C/tools/check_stand.py:90-102 done.clear()
+ссылка C/tools/headless.py:24-27 # Chrome на macOS при запуске клонирует свой пакет в $TMPDIR/../X/com.google.Chrome.code_sign_clone и убирает клон только при
+ссылка tests/acceptance/run.py:342-352 def _load_check_stand(api, tests):
+ссылка tests/acceptance/run.py:404-431 def run_page(check_stand, page_url, stand, report):
+ссылка tests/acceptance/run.py:583-598 check_stand = _load_check_stand(api, tests)
+ссылка C/tools/serve_api.mjs:8-9 --page — и страницы репозитория на том же порту: http://<адрес>:<порт>/ открывает сборку React webui/dist/e2e с этим API)
+ссылка C/tools/serve_api.mjs:75 res.writeHead(302, { Location: "/webui/dist/e2e/index.html" }).end();
+ссылка C/tools/serve_local.py:4-7 python3 tools/serve_local.py                   собранная консоль, webui/dist/site/index.html
+ссылка C/tools/serve_local.py:56-69 page = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else "webui/dist/site/index.html"
+ссылка docs/dev-notes/работа/simulate_caps.py:308-321 node = subprocess.Popen(["node", os.path.join(ROOT, "tools/serve_api.mjs"), str(UP), "--fixture", A.fixture], cwd=ROOT,
+ссылка scripts/accept.sh:67-91 # Сценарии вне consolem (make scenarios) — до приёмки, пока стенд свежий; итог решает run.py.
+ссылка C/tools/check_api.py:42 (--page — ещё и страница старого вида, например old/index.html; --api — копия папки API вместо api; в документе выше пути даны для умолчаний)
+ссылка C/tools/check_api.py:1032-1040 кроме профилей механизма core.*: область, папка, задача, шаг, работа."""
+ссылка C/tools/check_api.py:1424-1440 def check_profile_files(rep, spec, fixtures):
+ссылка C/tools/layers.py:53-61 "Profile": "описание схемы называет профиль как пример",
+ссылка C/tools/mechanism.py:35 LIMIT_KEYS = ("pageMax", "idsMax", "selectMax", "watchMax", "scanPartsMax", "fileMaxBytes", "filesPerTurnMax", "fileTypes", "ruleDepth")
+ссылка C/tools/build_api.py:41-54 def render_fixture_profiles(name):
+ссылка C/tools/build_webui.py:64-89 def known_profiles():
+ссылка C/tools/check_changed.py:49-67 def proto_checks(nn, level):
+ссылка C/tools/check_changed.py:113-124 add(react, "React на том же сервере: e2e:changed возьмёт весь new-chromium")
+ссылка scripts/webui-build.sh:30-45 python3 - "$1" <<'PY'
+ссылка scripts/webui-build.sh:61-79 echo "== исходники consolem $pin → $tmp"
+ссылка scripts/snapshot.sh:4-30
+ссылка scripts/snapshot.sh:31-53 # --- proto NGP ---
+ссылка api/PIN:1-5 commit=5f6ebe4
+ссылка C/api/requests/2026-12-15-202043Z-owner-react-main-address-request.md:17-35 | Старая консоль, временно и только для сравнения | https://ndm234234.github.io/consolem/old/ |
+ссылка C/api/requests/2026-12-15-202043Z-owner-react-main-address-response.md:25-33 ## ngp (Roman Kalinin), 2026-12-16, UTC
+ссылка C/webui/vite.config.ts:82-88 // Стили и значки — общие с нынешней консолью, они лежат выше webui/
+ссылка scripts/webui-proxy.py:40-84 def make_handler(root: Path, backend: tuple[str, int], old: bool = False):
+ссылка scripts/webui-proxy.py:150-169 def main():
+ссылка tests/smoke/webui_smoke.py:1216-1248 def start_proxy(root, stand, old=False):
+ссылка tests/smoke/webui_smoke.py:1302-1321 what = "старая консоль" if old else "React-консоль"
+ссылка tests/smoke/webui_smoke_old.py:1-4 """Старая консоль consolem (index.html дерева ../consolem) для webui_smoke.py --old — до дня переключения на React.
+ссылка tests/smoke/test_webui_smoke_old.py:1-5 """Разбор DOM старой консоли (webui_smoke_old.py, make smoke ARGS=--old) — до её удаления в день переключения."""
+ссылка tests/acceptance/test_webui_proxy.py:61-64 def start(self, root, old=False):
+ссылка tests/acceptance/test_webui_proxy.py:158-164 def test_old_mode_meta(self):
+ссылка Makefile:25-26 smoke:
+ссылка Makefile:38-43 webui-build:
+ссылка scripts/run2.sh:89-104 # По умолчанию вместе со стендом поднимается сервер WebUI (scripts/webui-proxy.py) на WEBUI_PORT (8000).
+ссылка CLAUDE.md:139 make webui                                        # React-консоль на http://127.0.0.1:8000 с прокси к стенду (старая — ARGS=--old); так запускай WebUI в сценариях показа (tests/demo/README.md)
+ссылка tests/demo/README.md:8-12 2. Запуск вместе со стендом: `make run2` (WebUI поднимается по умолчанию; порт — `WEBUI_PORT`, по умолчанию 8000; отключить — `WEBUI=0`); отдельно — `make webui` (второй терминал). Сервер — `scripts/webui-proxy.py`: отда
+ссылка C/webui/src/sections/rules/limits.ts:10-39 /** Поля действия, как их объявила система: у вида цели, а пока цель не одна — у всех видов с этой командой. */
+ссылка C/webui/src/sections/rules/work/objects.ts:35-47 const { kinds, can } = useSystem();
+ссылка C/webui/src/sections/rules/work/useRuns.ts:27-44 const { kinds, can } = useSystem();
+ссылка C/webui/src/sections/rules/createRuleOnce.ts:1-15 import { createRule, listRules, putRule } from "../../core/api/gen/contract";
+ссылка tests/smoke/webui_smoke.py:28-31 # С 3.2 бакенд объявляет getAccess, и WebUI показывает раздел «Права».
+ссылка tests/smoke/webui_smoke.py:352-357 if request.get("method") == "POST" and response.get("status") == 422 and path == "/rules":
+ссылка C/webui/src/sections/journal/EventPanel.tsx:33-36 const openUser = async (login: string) => {
+ссылка C/webui/src/sections/journal/EventPanel.tsx:195-211
+ссылка C/webui/src/core/rules.ts:30-50 [...kinds.values()].filter((k) => k.implements?.includes("core.task/1")).map((k) => k.kind);
+ссылка C/webui/src/cards/vms.detector/Fires.tsx:37-75 const allowed = can("listJournal");
+ссылка tests/smoke/webui_smoke.py:80-93 def check_dom(dom):
+ссылка C/webui/src/cards/vms.detector/actions/request.ts:14-24 /** Почему пункт недоступен, как в старой (dacWhy); null — доступен. */
+ссылка C/webui/src/cards/vms.detector/check/useCheck.ts:247-265 canStop: can("deleteArchiveScan"),
+ссылка C/webui/src/cards/vms.detector/Fires.tsx:50-75 const page = await listJournal({
+ссылка tests/smoke/webui_smoke.py:1063-1069 """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить 1 устройство».
+ссылка tests/smoke/webui_smoke.py:1138-1147 dialogs = " | ".join(d["type"] + ": " + d["text"] for d in cdp.dialogs[first_dialog:])
+ссылка C/webui/src/sections/access/data.ts:128-169 return queryOptions({
+ссылка C/webui/src/sections/access/Members.tsx:179-204 <td>
+ссылка tests/smoke/webui_smoke.py:28-31 # С 3.2 бакенд объявляет getAccess, и WebUI показывает раздел «Права».
+ссылка tests/demo/3.2.md:29-31 1. **Раздел «Права» (п. 1).** Левая панель → «Права». Дерево: «Роли» — 9, «Пользователи» — 387, «Группы пользователей» — пусто (П-32-2), «Папки устройств» — 31. Справа — таблица ролей с пользователями и функциями.
+ссылка C/api/requests/2026-12-15-202043Z-owner-react-main-address-response.md:20-23 2. **Что мешает перейти с `0.85.0` на `0.87.0` (два блокера — отдельный запрос [212500Z](2026-12-15-212500Z-w2c-react-scenarios-and-uuid-request.md)):**
+ссылка C/api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md:27 3. **w2c:** ваш сервер на 0.85.0 работает без правок. Чтобы консоль предлагала задания в обычных правилах, объявите `starts` у `runWork`. Экраны сценариев (п. 1 запроса [212500Z](2026-12-15-212500Z-w2c-react-scenarios-an
+ссылка api/PIN:1-5 commit=5f6ebe4
+ссылка tests/acceptance/manifest.yaml:1-4 # ссылки consolem — 5f6ebe4
+ссылка C/api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md:23-36 ## Что проверить
+ссылка tests/acceptance/manifest.yaml:1311 capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, can
+ссылка internal/rulecomp/data/rule_catalog.json:2-30 "reference": {
+ссылка C/api/BACKEND.md:494-501 **Сценарии задач** (с 0.85.0) — необязательно: нужны системе, которая объявила `work` в `reference.ruleStarts`. Что реализовать:
+ссылка C/api/server.js:2153-2262 заводит дочернюю работу (parentId — корневая) и ждёт её исхода. Исход сообщает исполнитель: на стенде — POST /test/events
+ссылка C/api/server.js:4666-4671 // С 0.85.0: на объект (или его потомка) ссылаются свойством с x-ref onDelete: refuse — удалить нельзя, кто держит — в usedBy
+ссылка C/api/BACKEND.md:197 - **Выгрузка CSV (0.9.0, `exportJournal`).** `GET /journal/export` — все записи отбора потоком, без предела и курсора; столбцы и формат — в описании операции в `openapi.json`. Время — ISO 8601 со смещением пояса `tz` (ум
+ссылка C/api/BACKEND.md:253 - **Лента.** `GET /journal?deviceId=&from=&limit=30` с начала показа минус 30 с, дальше `journal.event` потока: опроса нет. `deviceId` журнала — `uid` камеры, в отбор входят и объекты про неё: дети и `eventsrc` с её `cam
+ссылка internal/ngp/journal_export.go:9-18 // InjectJournalExport пишет в аудит NGP запись AE_JOURNAL_EXPORT с токеном и
+ссылка tests/demo/4.md:201 Дымовая проверка на стенде 2026-12-15 (`bash docs/dev-notes/работа/demo_С_stand.sh`, затем `python3 tests/smoke/webui_smoke.py --stand http://127.0.0.1:18082 --control http://127.0.0.1:1`) — `SMOKE pass` за 24,3 с, шаг `
+ссылка C/api/requests/2026-12-16-090146Z-mockup-contract-085-rollback-done-request.md:25-26 1. **Владелец контракта:** схему `starts` и описание `RuleRunWork` в `api/openapi.json`, поведение в `api/rule-engine.js` и `api/server.js` (`workMake`, `workStart`, `work.outcome`).
+ссылка C/api/requests/2026-12-15-142012Z-owner-hidden-units-response.md:50-54 6. **Вопросы владельцу контракта.**
+ссылка C/tests/api-agents.js:194 const WORK = { needs: ["kind:work.run", "kind:work.task", "kind:work.step", "createUnits", "getUnit", "listRuleFires", "testEvent"] };
+ссылка C/tests/api-agents.js:377-443 test("Задание в обычном правиле: по событию, правило не ждёт конца, срок — всей работы", async () => {
+Опор 41, ссылок 303
+Расхождений 0
