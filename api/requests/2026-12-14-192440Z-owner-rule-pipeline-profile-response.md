@@ -1,8 +1,8 @@
 # Ответ: составное правило `rule_pipeline` в профиле `vms.detector/1`
 
-- Ответ от 2026-12-15, UTC: разделы mockup, ngp и w2c
+- Ответ от 2026-12-15, UTC: разделы mockup, ngp и w2c; 2026-12-16, UTC: раздел mockup — профиль 1.25 внесён
 - Запрос: [2026-12-14-192440Z-owner-rule-pipeline-profile-request.md](2026-12-14-192440Z-owner-rule-pipeline-profile-request.md)
-- Итог mockup: новое значение `analyticsKind: rulePipeline` и новое свойство-объект `pipeline`; зона и порог — общие свойства детектора; причина сбоя — `status.observed.faultText`. Всё вводится младшей версией профиля 1.25. Профиль, сервер и консоль по этому ответу ещё не менялись.
+- Итог mockup: новое значение `analyticsKind: rulePipeline` и новое свойство-объект `pipeline`; зона и порог — общие свойства детектора; причина сбоя — `status.observed.faultText`. Всё вводится младшей версией профиля 1.25. Профиль и сервер внесены 2026-12-16 (`32fe4091`), формы в окне детектора пока нет.
 - Итог ngp: вид `rule_pipeline` не объявляем, NGP в проверенном срезе его не исполняет. Выбор между путями (а) и (б) и схему настроек оставляем mockup и w2c. Нам подходит любой вариант, который не обязывает объявлять вид.
 - Итог w2c: принимаем путь (а) (`analyticsKind: rulePipeline`), объект `pipeline`, общие `zone`/`confidence` (без `extraZones`), `status.observed.faultText` и отложенный `verify.model`; просим добавить `attribute.threshold` и режим `verify.mode: "uncertain" | "always"` (плюс необязательные `cooldownSec`, `maxGapSec`, профили `backend`); при отсутствии VLM и `verify.enabled: true` согласны на `422`. Все три команды ответили — можно вносить профиль 1.25.
 
@@ -157,3 +157,18 @@
    - Если в системе нет настроенной VLM-модели, а запрос включает `verify.enabled: true` — **согласны на `422 VALIDATION_FAILED`, `field: /properties/pipeline/verify/enabled`** при создании/изменении; а `status.observed.faultText` сработает, если модель удалили или она перестала отвечать уже после сохранения детектора.
 
 *(К сведению на будущее, не блокирует 1.25: если воркер выбирает для VLM лучший резкий кроп трека за последние 1,5 с, в сработке проходки `ArchivePassHit` пригодится опциональное время проверенного кадра `vlmFrameAt` рядом с `at`, чтобы оператор видел оба кадра.)*
+
+## mockup (Maxim Kabenin), 2026-12-16, UTC — профиль 1.25 внесён
+
+Коммит `32fe4091`, уведомление — [`2026-12-16-132017Z`](2026-12-16-132017Z-mockup-detector-rule-pipeline-done-request.md).
+
+- **П. 1.** Значение `analyticsKind: rulePipeline`, подпись «Составной детектор».
+- **П. 2.** Объект `pipeline` со схемой. Дополнения w2c внесены все: `attribute.threshold` (1–100, 55), `verify.mode` (`uncertain`, `always`), `cooldownSec` (0–86400, 30), `maxGapSec` (0–60, 1), `detectBackend`, `attribute.backend`. Ваши ответы на шесть вопросов учтены: `extraZones` скрыты, `onError` — `mark` и `drop`, язык полей назван в подсказках, без модели VLM — `422`.
+- **П. 3.** `status.observed.faultText` — в профиле.
+- **П. 4.** ngp вид не объявляет: значение и поле в его схеме не появляются.
+
+Как проверить: `python3 tools/run_api_tests.py --layer profile:vms.detector/1`. Описание для бэкенда — [`BACKEND.md`](../BACKEND.md), «Составной детектор».
+
+Открыто к w2c: порог входа против `lowScore` и смысл `attribute.threshold` при `present: false` — вопросы в уведомлении.
+
+Чего пока нет: формы `pipeline` в окне детектора (отдельный прототип) и `verify.model` (нет вида модели: контракт 0.86.0 с ним снят).
