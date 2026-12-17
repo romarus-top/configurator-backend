@@ -1,0 +1,27 @@
+  root: 503 reason=starting Retry-After=5
+  root: коды первых ответов [503, 200]
+PASS root: экземпляр отвечает 200
+  visnarrow: коды первых ответов [200]
+PASS visnarrow: экземпляр отвечает 200
+  root: объектов 30, камер 6: ['Главный вход', 'Камера 2', 'Камера 3', 'Камера 4', 'Камера 5 (несколько потоков)', 'Камера 6 (TestDevice)']
+  visnarrow: объектов 21
+PASS у root есть «Камера 2» и «Камера 3»
+  скрытых у visnarrow ожидается 2: camera:Камера 2, stream:Main stream
+FAIL visnarrow: камера 2 и её дети не в списке /units
+PASS visnarrow не видит лишнего против root (0)
+  скрыто хранилищ и томов (нет ARCHIVES_SETUP): 9
+PASS visnarrow видит всё прочее: пропусков нет
+FAIL visnarrow: GET /units/camera:Камера 2 → 200 (ждём 404)
+PASS root: GET /units/camera:Камера 2 → 200
+FAIL visnarrow: GET /units/stream:Main stream → 200 (ждём 404)
+PASS root: GET /units/stream:Main stream → 200
+FAIL visnarrow: ids= скрытых → 200, 2 шт.
+FAIL visnarrow: поиск q=«Камера 2» → ['Камера 2']
+PASS root: поиск находит «Камеру 2»
+PASS visnarrow: «Камера 3» видна, writable=[]
+PASS root: «Камера 3» writable непуст (23)
+PASS visnarrow: «Камера 5 (несколько потоков)» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
+PASS visnarrow: «Главный вход» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
+PASS visnarrow: «Камера 4» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
+PASS visnarrow: «Камера 6 (TestDevice)» (FULL) — writable непуст; только у root: ['drv.mic.micGain', 'drv.ptz.autoFocus', 'drv.ptz.autoIris', 'drv.spk.bitRate', 'drv.spk.encoding', 'drv.spk.outputFilePath', 'drv.spk.samplerate']
+== ошибок: 5

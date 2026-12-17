@@ -323,7 +323,7 @@ func (r *Runner) writeIntent(ctx context.Context, op *oprec.Op, item oprec.Item,
 			return true, nil
 		}
 		if errors.Is(err, oprec.ErrConflict) {
-			fresh, readErr := r.records().Read(ctx, r.KV, op.ID)
+			fresh, readErr := r.records().ReadAfterConflict(ctx, r.KV, op.ID, op.Revision)
 			if readErr != nil {
 				return false, readErr
 			}
@@ -502,7 +502,7 @@ func (r *Runner) renew(ctx context.Context, op *oprec.Op) (bool, error) {
 			return true, nil
 		}
 		if errors.Is(err, oprec.ErrConflict) {
-			fresh, readErr := r.records().Read(ctx, r.KV, op.ID)
+			fresh, readErr := r.records().ReadAfterConflict(ctx, r.KV, op.ID, op.Revision)
 			if readErr != nil {
 				return false, readErr
 			}
@@ -581,7 +581,7 @@ func (r *Runner) commit(ctx context.Context, op *oprec.Op, base StepResult, canc
 			return true, nil
 		}
 		if errors.Is(err, oprec.ErrConflict) {
-			fresh, readErr := r.records().Read(ctx, r.KV, op.ID)
+			fresh, readErr := r.records().ReadAfterConflict(ctx, r.KV, op.ID, op.Revision)
 			if readErr != nil {
 				return false, readErr
 			}

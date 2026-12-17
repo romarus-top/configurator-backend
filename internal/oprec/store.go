@@ -390,7 +390,17 @@ func (s *Store) Cancel(ctx context.Context, kv KV, op Op, rev string) (string, e
 		if !result.Conflict {
 			return revision(result, OpKey(op.ID), rev), nil
 		}
-		fresh, found, err := readOp(ctx, kv, op.ID)
+		// Исполнитель пишет операцию на каждом шаге: эхо его Commit отдаёт прежнюю ревизию (ПЗ-1 ФВ-1).
+		var fresh Op
+		found := false
+		err = rereadUntilChanged(ctx, kv, rev, func() (string, error) {
+			var readErr error
+			fresh, found, readErr = readOp(ctx, kv, op.ID)
+			if !found {
+				return "", readErr
+			}
+			return fresh.Revision, readErr
+		}, "oprec: операция после конфликта CAS отмены держит прежнюю ревизию")
 		if err != nil {
 			return rev, err
 		}

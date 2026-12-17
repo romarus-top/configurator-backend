@@ -169,8 +169,35 @@ type watchPoker interface {
 // отдаёт ту же ревизию, снимок NGP отстал: ждём с паузами, пока она не сменится. Единственный
 // ключ записи — history, поэтому прежняя ревизия после конфликта означает именно отставание.
 func (s *Store) rereadHistory(ctx context.Context, kv KV, conflicted string) (History, error) {
-	start := time.Now()
 	var history History
+	err := rereadUntilChanged(ctx, kv, conflicted, func() (string, error) {
+		var err error
+		history, err = s.ReadHistory(ctx, kv)
+		return history.Revision, err
+	}, "oprec: history после конфликта CAS держит прежнюю ревизию")
+	return history, err
+}
+
+// ReadAfterConflict перечитывает операцию после EConflict записи с её ревизией conflicted. Чужой
+// Commit (отмена, перехват аренды) оставляет в снимке NGP эхо: новое значение с ревизией его
+// запроса, то есть с той же conflicted. Перечитывание без паузы отдаёт её же, и три попытки CAS
+// уходили за миллисекунды: исполнитель бросал отменённую операцию «running» (ПЗ-1 приёмки ФВ-1,
+// docs/dev-notes/приёмка-ФВ-1-находки.md, раздел 3д). Ждём, как rereadHistory. Если конфликт дал
+// другой ключ записи, ревизия операции не сменится, и чтение вернёт её после всех пауз.
+func (s *Store) ReadAfterConflict(ctx context.Context, kv KV, id, conflicted string) (Op, error) {
+	var op Op
+	err := rereadUntilChanged(ctx, kv, conflicted, func() (string, error) {
+		var err error
+		op, err = s.Read(ctx, kv, id)
+		return op.Revision, err
+	}, "oprec: операция после конфликта CAS держит прежнюю ревизию")
+	return op, err
+}
+
+// rereadUntilChanged вызывает read с паузами historyRereadPauses, пока ревизия не отличится от
+// conflicted, ошибки или конца пауз; после historyPokeAfter чтений толкает watch NGP.
+func rereadUntilChanged(ctx context.Context, kv KV, conflicted string, read func() (string, error), stale string) error {
+	start := time.Now()
 	for i, pause := range historyRereadPauses {
 		if i == historyPokeAfter {
 			if poker, ok := kv.(watchPoker); ok {
@@ -182,19 +209,17 @@ func (s *Store) rereadHistory(ctx context.Context, kv KV, conflicted string) (Hi
 			select {
 			case <-ctx.Done():
 				timer.Stop()
-				return history, ctx.Err()
+				return ctx.Err()
 			case <-timer.C:
 			}
 		}
-		var err error
-		history, err = s.ReadHistory(ctx, kv)
-		if err != nil || history.Revision != conflicted {
-			return history, err
+		revision, err := read()
+		if err != nil || revision != conflicted {
+			return err
 		}
 	}
-	slog.Warn("oprec: history после конфликта CAS держит прежнюю ревизию", "revision", conflicted,
-		"wait_ms", time.Since(start).Milliseconds())
-	return history, nil
+	slog.Warn(stale, "revision", conflicted, "wait_ms", time.Since(start).Milliseconds())
+	return nil
 }
 
 func (s *Store) writeHistory(ctx context.Context, kv KV, history History) (History, error) {

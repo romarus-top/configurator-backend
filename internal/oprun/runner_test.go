@@ -399,6 +399,34 @@ func TestCancelLeavesCurrentStep(t *testing.T) {
 	}
 }
 
+// ПЗ-1 приёмки ФВ-1 (docs/dev-notes/приёмка-ФВ-1-находки.md, раздел 3д): на стенде отмена легла,
+// пока шёл шаг, и снимок NGP держал эхо — новое значение операции с ревизией запроса отмены.
+// Итог шага с этой же ревизией конфликтовал, перечитывание без паузы отдавало её же, три
+// попытки уходили за миллисекунды, и исполнитель бросал операцию «running»: cancel по пределу
+// ожидания отвечал done, а следующая операция получала 409 BUSY. Отмена доводится до done.
+func TestCancelDuringStepSurvivesSharedKVEcho(t *testing.T) {
+	e := newRunnerEnvWith(t, fakengp.Options{KVEchoLag: 300 * time.Millisecond})
+	op := e.create(t, "op-cancel-echo", 2)
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		current := e.read(t, op.ID)
+		// Отмена — другой писатель: её Commit ждёт настоящую ревизию, а шаг кончается раньше.
+		go func() { _, _ = e.records.Cancel(e.ctx, e.conn, current, current.Revision) }()
+		await(t, func() bool { return e.read(t, op.ID).CancelRequested })
+		item.State = "ok"
+		return StepResult{Item: item}
+	}
+	final, err := e.runner.Run(context.Background(), op)
+	if err != nil {
+		t.Fatalf("Run после отмены при эхе SharedKV: %v", err)
+	}
+	if final.State != "done" || final.Items[0].State != "ok" || final.Items[1].State != "cancel" {
+		t.Fatalf("после отмены: %+v", final)
+	}
+	if got := e.read(t, op.ID); got.State != "done" {
+		t.Fatalf("запись операции: state=%q", got.State)
+	}
+}
+
 func TestResumeFromNext(t *testing.T) {
 	e := newRunnerEnv(t)
 	op := e.create(t, "op-resume-next", 2)

@@ -776,3 +776,50 @@ func TestFolderTargetOfPendingStep(t *testing.T) {
 		t.Fatalf("после конца операции: %q, %v", got, err)
 	}
 }
+
+// staleOpKV отдаёт при чтении записи операции прежнюю ревизию с новым значением до staleUntil —
+// эхо чужого Commit в снимке NGP на Consul (ПЗ-1 приёмки ФВ-1).
+type staleOpKV struct {
+	*ngp.Conn
+	key        string
+	echo       string
+	staleUntil time.Time
+	staleReads int
+}
+
+func (k *staleOpKV) KVGet(ctx context.Context, items []ngp.KVRecord, stripped bool) ([]ngp.KVRecord, error) {
+	records, err := k.Conn.KVGet(ctx, items, stripped)
+	if err != nil || len(items) != 1 || items[0].Key != k.key || !time.Now().Before(k.staleUntil) {
+		return records, err
+	}
+	k.staleReads++
+	for i := range records {
+		records[i].Revision = k.echo
+	}
+	return records, nil
+}
+
+// ПЗ-1 приёмки ФВ-1: исполнитель записал операцию, пока снимок держал эхо его Commit; отмена с
+// прежней ревизией конфликтует, и перечитывание без паузы отдаёт её же — три попытки за
+// миллисекунды, cancel отвечал 502. Отмена дожидается настоящей ревизии.
+func TestCancelWaitsForStaleOpSnapshot(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-cancel-stale", at)
+	create(t, s, conn, ctx, op, testIdem(op, "cancel-stale", 1), nil)
+	op = readOp(t, s, conn, ctx, op.ID)
+	// Чужая запись операции (продление аренды исполнителем): ревизия новая.
+	lease := *op.Lease
+	lease.Deadline = lease.Deadline.Add(time.Second)
+	if _, _, err := s.Renew(ctx, conn, op, op.Revision, lease); err != nil {
+		t.Fatal(err)
+	}
+	kv := &staleOpKV{Conn: conn, key: oprec.OpKey(op.ID), echo: op.Revision, staleUntil: time.Now().Add(300 * time.Millisecond)}
+	if _, err := s.Cancel(ctx, kv, op, op.Revision); err != nil {
+		t.Fatalf("Cancel при отставшем снимке: %v (чтений эха %d)", err, kv.staleReads)
+	}
+	if got := readOp(t, s, conn, ctx, op.ID); !got.CancelRequested {
+		t.Fatalf("отмена не записана: %+v", got)
+	}
+}

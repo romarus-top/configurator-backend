@@ -1,0 +1,8 @@
+узел Node2, адрес 192.168.1.51:11923
+== -fv1 2026-12-17T20:48:54+05:00; фазы setup; узел подключения Node1
+
+=== setup
+[   0.06s] visindex: ChangeConfig роль+0 пользователь+0 назначение+0 пароль+0: OK
+[   0.08s] visindex: SetGlobalPermissions UNRESTRICTED_ACCESS_YES: OK
+[   0.11s] visindex: вход true AUTHENTICATE_CODE_OK
+[   0.14s] visnarrow: ChangeConfig роль+0 пользователь+0 назначение+0 пароль+0: Internal "Operation failed"
