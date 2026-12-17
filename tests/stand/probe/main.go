@@ -172,7 +172,7 @@ func main() {
 	p31Lost := flag.String("p31-lost", "", "узел для -p31 lost")
 	p31Via := flag.String("p31-via", "Node1", "узел подключения пробы -p31")
 	fv1 := flag.Bool("fv1", false, "ЗАПИСЬ: проба ФВ-1 — учётки visindex и visnarrow с ролями и правами (П-С-179; пароли дописываются в deploy/stand.env), roles_ids входа и продления, сверка чтений, формы канала О/R/W (П-С-180), время чтения всех AP под visnarrow (П-С-181)")
-	fv1Phases := flag.String("fv1-phases", "", "фазы -fv1 через запятую: setup,roles,reads,forms,timing; пусто — все")
+	fv1Phases := flag.String("fv1-phases", "", "фазы -fv1 через запятую: setup,roles,reads,forms,timing,perms,grant; пусто — все")
 	p32 := flag.Bool("p32", false, "ЗАПИСЬ: проба 3.2 (S3) — права, пользователи, ревизии, пароли и блокировка П-С-92…104; создаются только probe-объекты, политика и ACL возвращаются")
 	p32Phases := flag.String("p32-phases", "", "фазы -p32 через запятую: snap,rev,race,pwdfail,encpwd,lastadmin,lock,inherit,clean; только явно: fanout (стоп/старт -p32-node2), bulk (9 ролей и 387 пользователей), stuck (ПС-1 3.2: цикл ChangeConfig + SetGlobalPermissions до застревания и толчки); clean всегда последняя")
 	p33 := flag.Bool("p33", false, "ЗАПИСЬ: проба 3.3 (S4) — макросы NGP П-С-113…116, 119; создаются и удаляются только макросы probe-p33-*, без действий над устройствами")

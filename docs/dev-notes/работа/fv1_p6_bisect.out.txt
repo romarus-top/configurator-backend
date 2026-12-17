@@ -1,0 +1,14 @@
+23:10:15 api-hardware narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID index=unr=UNRESTRICTED_ACCESS_YES
+23:12:51 api-devices narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID index=unr=UNRESTRICTED_ACCESS_YES
+23:13:03 api-units narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID index=unr=UNRESTRICTED_ACCESS_YES
+23:13:25 api-bulk narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED index=unr=UNRESTRICTED_ACCESS_YES
+СНЯТО после api-bulk
+[   0.00s] visIndex 2cae06cb-3ba4-43f8-9685-ba233325bc51: global OK unr=UNRESTRICTED_ACCESS_YES default_camera=CAMERA_ACCESS_FORBID features=[FEATURE_ACCESS_FORBID_ALL]
+[   0.01s] visIndex: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED] unreachable=[]
+[   0.01s] visNarrow 7e9e6f87-8430-4021-bec1-27fcdd23b038: global OK unr=UNRESTRICTED_ACCESS_NO default_camera=CAMERA_ACCESS_FULL features=[FEATURE_ACCESS_DEVICES_SETUP]
+[   0.01s] visNarrow: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_ONLY_ARCHIVE] unreachable=[]
+готово
+23:14:47 1 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED ran=FAIL  [механизм] Групповое удаление: устройства, папка, том одним запросом; дочернее удалё|
+23:14:55 2 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED ran=PASS  [механизм] Групповое удаление: хранилище — камеры переходят на следующее или переста|
+23:15:08 3 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID ran=PASS  [механизм] Правка выборки: включить, учётные данные, папка, детектор — одной операци|
+готово

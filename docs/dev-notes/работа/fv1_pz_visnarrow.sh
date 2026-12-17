@@ -17,6 +17,9 @@ env_common=(
   CONFIGURATOR_VISIBILITY_ALL=0
 )
 LOG=${LOG:-.run/fv1-pz-visnarrow}
+# ПЗ-2 (волна П6): групповое удаление объектов Node1 в тестах api-bulk снимает в NGP объектное право
+# FORBID visNarrow на «Камеру 2». Поэтому перед сравнением права ролей проб заводятся заново и печатаются.
+go run ./tests/stand/probe -fv1 -fv1-phases setup,perms 2>&1 | grep -E "SetGlobal|SetObject|global|objects"
 env "${env_common[@]}" \
   CONFIGURATOR_DEV_NGP_USER="$(get CONFIGURATOR_DEV_NGP_USER deploy/stand.env)" \
   CONFIGURATOR_DEV_NGP_PASSWORD="$(get CONFIGURATOR_DEV_NGP_PASSWORD deploy/stand.env)" \

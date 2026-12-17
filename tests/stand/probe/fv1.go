@@ -87,6 +87,10 @@ func probeFV1(nodes, creds map[string]string, phases, via string) {
 			p.forms()
 		case "timing":
 			p.timing()
+		case "perms":
+			p.perms()
+		case "grant":
+			p.grant()
 		default:
 			fail("неизвестная фаза -fv1 %q", ph)
 		}
@@ -151,9 +155,13 @@ func (p *fv1Probe) setup() {
 			password = fv1Password()
 			req.ModifiedUserPasswords = []*securitypb.UserPasswordAssignment{{UserIndex: userID, Password: password}}
 		}
-		c, cancel := p.ctx()
-		_, err := p.sec.ChangeConfig(c, req)
-		cancel()
+		var err error
+		if len(req.AddedRoles)+len(req.AddedUsers)+len(req.AddedUsersAssignments)+len(req.ModifiedUserPasswords) > 0 {
+			// Пустой ChangeConfig NGP может отклонить Internal "Operation failed" (ПЗ-2 приёмки ФВ-1): не шлём его.
+			c, cancel := p.ctx()
+			_, err = p.sec.ChangeConfig(c, req)
+			cancel()
+		}
 		p.say("%s: ChangeConfig роль+%d пользователь+%d назначение+%d пароль+%d: %s", a.login,
 			len(req.AddedRoles), len(req.AddedUsers), len(req.AddedUsersAssignments), len(req.ModifiedUserPasswords), r1ErrOK(err))
 		if err != nil {
@@ -225,6 +233,62 @@ func (p *fv1Probe) uctx(s ngp.Session) (context.Context, context.CancelFunc) {
 }
 
 // roles — roles_ids и is_unrestricted входа и продления (Н-247), сверка с ListRoles.
+// grant — ЗАПИСЬ: visNarrow получает FULL на камеру 2 (показ ФВ-1, раздел 2.1, пункт 3). Вернуть FORBID — фаза setup.
+func (p *fv1Probe) grant() {
+	c, cancel := p.ctx()
+	roles, err := p.sec.ListRoles(c, &securitypb.ListRolesRequest{PageSize: 1000})
+	cancel()
+	if err != nil {
+		fail("ListRoles: %v", err)
+	}
+	for _, r := range roles.GetRoles() {
+		if r.GetName() != "visNarrow" {
+			continue
+		}
+		c, cancel := p.ctx()
+		resp, err := p.sec.SetObjectPermissions(c, &securitypb.SetObjectPermissionsRequest{
+			RoleToPermissions: map[string]*securitypb.ObjectsPermissions{r.GetIndex(): {CameraAccess: map[string]securitypb.ECameraAccess{
+				fv1ForbidAP: securitypb.ECameraAccess_CAMERA_ACCESS_FULL}}}})
+		cancel()
+		p.say("visnarrow: SetObjectPermissions камера 2 FULL: %s; failed=%v", r1ErrOK(err), resp.GetFailed())
+		return
+	}
+	fail("роли visNarrow нет: сначала фаза setup")
+}
+
+// perms — только чтение: глобальные и объектные права ролей проб (ПЗ-2 приёмки ФВ-1).
+func (p *fv1Probe) perms() {
+	c, cancel := p.ctx()
+	roles, err := p.sec.ListRoles(c, &securitypb.ListRolesRequest{PageSize: 1000})
+	cancel()
+	if err != nil {
+		fail("ListRoles: %v", err)
+	}
+	for _, a := range fv1Accounts() {
+		roleID := ""
+		for _, r := range roles.GetRoles() {
+			if r.GetName() == a.role {
+				roleID = r.GetIndex()
+			}
+		}
+		if roleID == "" {
+			p.say("%s: роли нет", a.role)
+			continue
+		}
+		c, cancel := p.ctx()
+		g, err := p.sec.ListGlobalPermissions(c, &securitypb.ListGlobalPermissionsRequest{RoleIds: []string{roleID}})
+		cancel()
+		gp := g.GetPermissions()[roleID]
+		p.say("%s %s: global %s unr=%s default_camera=%s features=%v", a.role, roleID, r1ErrOK(err),
+			gp.GetUnrestrictedAccess(), gp.GetDefaultCameraAccess(), gp.GetFeatureAccess())
+		c, cancel = p.ctx()
+		o, err := p.sec.ListObjectPermissions(c, &securitypb.ListObjectPermissionsRequest{RoleId: roleID,
+			CameraIds: []string{fv1ForbidAP, fv1ArchiveAP}})
+		cancel()
+		p.say("%s: objects %s camera=%v unreachable=%v", a.role, r1ErrOK(err), o.GetPermissions().GetCameraAccess(), o.GetUnreachableObjects())
+	}
+}
+
 func (p *fv1Probe) roles() {
 	c, cancel := p.ctx()
 	roles, err := p.sec.ListRoles(c, &securitypb.ListRolesRequest{PageSize: 1000})
