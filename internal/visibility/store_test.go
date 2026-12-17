@@ -672,3 +672,52 @@ func TestForgetDropsSetsUntilReread(t *testing.T) {
 		t.Fatalf("после Forget ожидали новое чтение без прежней области: видна=%v, чтений прав %d", refreshed.Visible(camera), globals.Load())
 	}
 }
+
+// Событие 80 (ResetAll) во время первого чтения прав отменяет чтение. Отмена — не ошибка NGP:
+// запрос ждёт перечитывание, а не получает 503 (приёмка ФВ-1, П3: 503 сброса стенда на событиях SharedKV).
+func TestFirstRequestSurvivesResetAll(t *testing.T) {
+	started := make(chan struct{}, 4)
+	var calls atomic.Int32
+	store := newStore(t, readers{global: func(ctx context.Context, roles []string) (map[string]ngp.GlobalPermissions, error) {
+		started <- struct{}{}
+		if calls.Add(1) == 1 {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return restricted(ctx, roles)
+	}, units: full}, testIndex(t), 64)
+	done := make(chan error, 1)
+	go func() {
+		_, err := store.For(t.Context(), session("a", "operator"))
+		done <- err
+	}()
+	receive(t, started)
+	store.ResetAll()
+	if err := receive(t, done); err != nil {
+		t.Fatalf("первый запрос после ResetAll во время чтения прав: %v", err)
+	}
+}
+
+// ResetAll во время чтения форм каналов: отменённое чтение не публикуется и ожидание не снимает.
+func TestFirstRequestSurvivesResetAllDuringForms(t *testing.T) {
+	started := make(chan struct{}, 4)
+	var calls atomic.Int32
+	store := newStore(t, readers{global: restricted, units: func(ctx context.Context, aps []string, mask int32) (ngp.APResult, error) {
+		started <- struct{}{}
+		if calls.Add(1) == 1 {
+			<-ctx.Done()
+			return ngp.APResult{}, ctx.Err()
+		}
+		return full(ctx, aps, mask)
+	}}, testIndex(t), 64)
+	done := make(chan error, 1)
+	go func() {
+		_, err := store.For(t.Context(), session("a", "operator"))
+		done <- err
+	}()
+	receive(t, started)
+	store.ResetAll()
+	if err := receive(t, done); err != nil {
+		t.Fatalf("первый запрос после ResetAll во время чтения форм: %v", err)
+	}
+}

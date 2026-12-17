@@ -389,6 +389,8 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 			return t.Exports.ImportFixture(ctx, req.FixturePatch)
 		})
 		if err != nil {
+			// Причина в журнале: разовый 503 сброса без записи (приёмка ФВ-1, П1 и П3).
+			slog.Warn("выгрузки стенда не загружены", "error", err)
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "выгрузки стенда не загружены"))
 			return
 		}

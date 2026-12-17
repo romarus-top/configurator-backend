@@ -239,6 +239,11 @@ func (s *Store) readGlobal(ctx context.Context, set *roleSet) *roleView {
 		if err == nil {
 			return view
 		}
+		if ctx.Err() != nil {
+			// Отмена — не ошибка NGP: ResetAll (событие 80) или Forget остановили чтение, и ждущий запрос
+			// дождётся перечитывания (приёмка ФВ-1, П3-1: 503 сброса стенда на событиях SharedKV).
+			break
+		}
 		// Ошибка NGP: первый запрос не ждёт повторов и сразу получает 503 формы прогрева.
 		s.mu.Lock()
 		s.finishFirstRead(set)
