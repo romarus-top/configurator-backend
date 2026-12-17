@@ -533,3 +533,23 @@ func TestReadOnlyOnEmbeddedStorageOfReadOnlyCamera(t *testing.T) {
 		t.Fatal("встроенное хранилище доступно только для чтения")
 	}
 }
+
+// Н-77 (docs/dev-notes/ngp-ответы-бд-5.md:36): устройство, все видимые каналы которого R, — тоже R;
+// с хотя бы одним W-каналом устройство правится (смешанный случай — device-b в TestScopesForTwoRoleSets).
+func TestDeviceReadOnlyWhenAllChannelsReadOnly(t *testing.T) {
+	store := newStore(t, readers{global: restricted, units: func(_ context.Context, aps []string, _ int32) (ngp.APResult, error) {
+		return result(aps, func(ap string) ngp.UnitForm {
+			if ap == apA {
+				return ngp.FormFull
+			}
+			return ngp.FormReadOnly
+		}), nil
+	}}, testIndex(t), 64)
+	scope := ready(t, store, session("a", "operator"))
+	device := extid.FromNGP("device-b")
+	waitFor(t, func() bool { return scope.Visible(device) })
+	if !scope.ReadOnly(device) || scope.ReadOnly(extid.FromNGP("device-a")) {
+		t.Fatalf("device-b ReadOnly=%v, device-a ReadOnly=%v; ожидали true, false",
+			scope.ReadOnly(device), scope.ReadOnly(extid.FromNGP("device-a")))
+	}
+}

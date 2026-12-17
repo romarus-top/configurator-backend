@@ -326,6 +326,12 @@ func newRig(t *testing.T) *rig {
 
 func newRigWithCameras(t *testing.T, cameraCount int) *rig {
 	t.Helper()
+	return newRigWith(t, cameraCount, nil)
+}
+
+// newRigWith — стенд с правкой Options до New (сигналы видимости ФВ-6).
+func newRigWith(t *testing.T, cameraCount int, edit func(*Options)) *rig {
+	t.Helper()
 	r := &rig{
 		t:     t,
 		clock: newFakeClock(),
@@ -337,9 +343,13 @@ func newRigWithCameras(t *testing.T, cameraCount int) *rig {
 	r.cache = index.NewCache(r.clock.Now)
 	t.Cleanup(r.cache.Close)
 	r.store = &recStore{Cache: r.cache}
-	r.m = New(Options{
+	o := Options{
 		Instance: "i1", Source: r.src, Store: r.store, Publisher: r.hub, Build: r.ngp.build, Clock: r.clock,
-	})
+	}
+	if edit != nil {
+		edit(&o)
+	}
+	r.m = New(o)
 	t.Cleanup(r.m.Close)
 	// Первое построение — по запросу, как в httpapi.cachedIndexSource.
 	if _, err := r.cache.Get(context.Background(), r.key, func(ctx context.Context) (*index.Index, error) {

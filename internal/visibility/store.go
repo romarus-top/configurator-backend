@@ -5,7 +5,6 @@ import (
 	"container/list"
 	"context"
 	"net/http"
-	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -101,9 +100,11 @@ func New(ctx context.Context, units UnitReader, global GlobalReader, system Syst
 
 // For возвращает область текущего набора ролей. Первое чтение каналов идёт в фоне.
 func (s *Store) For(ctx context.Context, session ngp.Session) (index.Scope, error) {
-	roles := slices.Clone(session.RoleIDs)
-	slices.Sort(roles)
-	key := strings.Join(roles, ",")
+	key := setKey(session.RoleIDs)
+	roles := strings.Split(key, ",")
+	if key == "" {
+		roles = nil
+	}
 
 	s.mu.Lock()
 	set := s.sets[key]

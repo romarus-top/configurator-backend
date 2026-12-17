@@ -115,6 +115,14 @@ type Options struct {
 	// Refresh включает точечное перечитывание камер по событиям (БД-4); nil — каждое событие
 	// конфигурации и топологии ведёт к пересборке.
 	Refresh RefreshFunc
+
+	// Observe получает копию каждого события 44, 80 и 21 после разбора (фильтр видимости, ФВ-6).
+	// Вызывается из горутины наблюдателя: должен вернуться быстро. При двух поколениях ключа
+	// событие может прийти дважды.
+	Observe func(ngp.Event)
+	// OnAudit — сверка видимости раз в Audit (К-14). Свой таймер менеджера: таймер сверки
+	// наблюдателя переставляет каждая пересборка, и при частых событиях он не срабатывает.
+	OnAudit func()
 }
 
 // Manager держит наблюдателей ключей индекса.
@@ -161,7 +169,39 @@ func New(o Options) *Manager {
 		o.RebuildTimeout = DefaultRebuildTimeout
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Manager{o: o, ctx: ctx, cancel: cancel, watchers: make(map[index.Key]*watcher)}
+	m := &Manager{o: o, ctx: ctx, cancel: cancel, watchers: make(map[index.Key]*watcher)}
+	if o.OnAudit != nil {
+		m.wg.Add(1)
+		go m.auditLoop()
+	}
+	return m
+}
+
+// auditLoop вызывает OnAudit раз в Audit до Close.
+func (m *Manager) auditLoop() {
+	defer m.wg.Done()
+	timer := m.o.Clock.NewTimer(m.o.Audit)
+	defer func() { timer.Stop() }()
+	for {
+		select {
+		case <-m.ctx.Done():
+			return
+		case <-timer.C():
+			// Следующий срок отсчитывается от срабатывания, а не от конца долгого OnAudit.
+			timer = m.o.Clock.NewTimer(m.o.Audit)
+			m.o.OnAudit()
+		}
+	}
+}
+
+// observe передаёт фильтру видимости события, меняющие права и охрану.
+func (m *Manager) observe(ev ngp.Event) {
+	if m.o.Observe == nil {
+		return
+	}
+	if ev.Kind == ngp.KindArm || (ev.Kind == ngp.KindConfig && (ev.Source == ngp.SourceConfig || ev.Source == ngp.SourceShared)) {
+		m.o.Observe(ev)
+	}
 }
 
 // Ensure запускает наблюдателя ключа, если его нет, и обновляет сеанс, если есть.
@@ -436,6 +476,7 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			}
 			silence.Stop()
 			silence = o.Clock.NewTimer(o.Silence)
+			w.m.observe(ev)
 			switch ev.Kind {
 			case ngp.KindResync:
 				w.subscribed = true

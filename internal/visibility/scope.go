@@ -1,6 +1,8 @@
 package visibility
 
 import (
+	"slices"
+
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 )
@@ -12,7 +14,12 @@ func (s *Store) visible(key string, session ngp.Session, uid string, readOnly bo
 	}
 	s.mu.RLock()
 	set := s.sets[key]
-	if set == nil || set.view == nil {
+	if set == nil {
+		s.mu.RUnlock()
+		s.restore(key, session)
+		return false
+	}
+	if set.view == nil {
 		s.mu.RUnlock()
 		return false
 	}
@@ -51,7 +58,10 @@ func (s *Store) objectVisibility(idx *index.Index, set *roleSet, userID, uid str
 				device = raw
 			}
 		}
+		// Устройство правится, если правится хотя бы один его видимый канал; с одними R-каналами
+		// оно R (матрица Н-77, docs/dev-notes/ngp-ответы-бд-5.md:36).
 		info, _ := idx.Device(device)
+		writable := false
 		for _, channel := range info.Cameras {
 			entry, err := idx.Get(channel)
 			if err != nil {
@@ -60,8 +70,9 @@ func (s *Store) objectVisibility(idx *index.Index, set *roleSet, userID, uid str
 			form, known := s.cameraForm(set, userID, entry.NGPUID)
 			pending = pending || !known
 			visible = visible || form == ngp.FormFull || form == ngp.FormReadOnly
+			writable = writable || form == ngp.FormFull
 		}
-		return visible, false, pending
+		return visible, visible && !writable, pending
 	}
 
 	archive := entry.Kind == "storage"
@@ -100,4 +111,17 @@ func (s *Store) cameraForm(set *roleSet, userID, ap string) (ngp.UnitForm, bool)
 		return ngp.FormUnknown, false
 	}
 	return setForm(set, ap)
+}
+
+// restore возвращает вытесненный набор для долгоживущего предиката (поток SSE): пока набор
+// читается заново, предикат скрывает всё. Чтение идёт последним сеансом пользователя этого набора.
+func (s *Store) restore(key string, session ngp.Session) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.sets[key] != nil || s.ctx.Err() != nil {
+		return
+	}
+	set := s.addSet(key, slices.Clone(session.RoleIDs), session)
+	slices.Sort(set.roles)
+	s.startRead(set)
 }

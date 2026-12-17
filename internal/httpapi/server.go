@@ -12,7 +12,6 @@ import (
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/discovery"
 	"configurator-backend/internal/exports"
-	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/ptz"
@@ -104,19 +103,32 @@ func NewVisibleHub(stream sse.Options, sessions Sessions, visibility Visibility)
 	return sse.NewHub(o)
 }
 
+// StreamVisibility — фильтр видимости с отдельным предикатом для долгоживущего потока SSE
+// (ФВ-6). Пустая область For годится одному запросу индекса, но поток, открытый с ней, не
+// заметил бы отзыва неограниченного права; предикат Stream читает текущее состояние набора
+// на каждом вызове. *visibility.Store подходит.
+type StreamVisibility interface {
+	Stream(ctx context.Context, session ngp.Session) (func(uid string) bool, error)
+}
+
 func streamVisible(sessions Sessions, visibility Visibility) func(*http.Request) (func(string) bool, error) {
 	return func(r *http.Request) (func(string) bool, error) {
-		var scope index.Scope
+		var visible func(string) bool
 		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			var err error
-			scope, err = visibility.For(ctx, session)
+			if stream, ok := visibility.(StreamVisibility); ok {
+				var err error
+				visible, err = stream.Stream(ctx, session)
+				return err
+			}
+			scope, err := visibility.For(ctx, session)
+			// Поток несёт только uid изменённых объектов, без writable: ReadOnly ему не нужен.
+			visible = scope.Visible
 			return err
 		})
 		if err != nil {
 			return nil, ngp.ToProblem(err)
 		}
-		// Поток несёт только uid изменённых объектов, без writable: ReadOnly ему не нужен.
-		return scope.Visible, nil
+		return visible, nil
 	}
 }
 
