@@ -2,6 +2,7 @@ package visibility
 
 import (
 	"context"
+	"log/slog"
 	"maps"
 	"slices"
 	"time"
@@ -97,6 +98,8 @@ type readJob struct {
 	reload bool
 	idx    *index.Index
 	dirty  map[string]struct{}
+	// rightsTook — время чтения глобальных прав, только для журнала.
+	rightsTook time.Duration
 }
 
 // startRead вызывается под mu. Для набора выполняется только одно чтение общих AP.
@@ -126,7 +129,9 @@ func (s *Store) startRead(set *roleSet) {
 func (s *Store) readShared(ctx context.Context, set *roleSet, job readJob) {
 	var next *roleView
 	if job.reload {
+		start := time.Now()
 		rights := s.readGlobal(ctx, set)
+		job.rightsTook = time.Since(start)
 		if rights == nil {
 			return
 		}
@@ -232,15 +237,11 @@ func (s *Store) readGlobal(ctx context.Context, set *roleSet) *roleView {
 			return nil
 		})
 		if err == nil {
-			if !view.unrestricted {
-				s.mu.Lock()
-				s.finishFirstCheck(set)
-				s.mu.Unlock()
-			}
 			return view
 		}
+		// Ошибка NGP: первый запрос не ждёт повторов и сразу получает 503 формы прогрева.
 		s.mu.Lock()
-		s.finishFirstCheck(set)
+		s.finishFirstRead(set)
 		s.mu.Unlock()
 		if !pause(ctx, backoff) {
 			break
@@ -249,10 +250,11 @@ func (s *Store) readGlobal(ctx context.Context, set *roleSet) *roleView {
 	return nil
 }
 
-func (s *Store) finishFirstCheck(set *roleSet) {
-	if set.firstCheck != nil {
-		close(set.firstCheck)
-		set.firstCheck = nil
+// finishFirstRead вызывается под mu: отпускает запросы, ждущие первого чтения набора.
+func (s *Store) finishFirstRead(set *roleSet) {
+	if set.firstRead != nil {
+		close(set.firstRead)
+		set.firstRead = nil
 	}
 }
 
@@ -292,7 +294,22 @@ func (s *Store) publish(ctx context.Context, set *roleSet, job readJob, next *ro
 	if !job.reload && set.view != nil && !set.view.unrestricted {
 		maps.Copy(set.view.forms, forms)
 	}
-	s.finishFirstCheck(set)
+	if set.firstRead != nil && set.view != nil {
+		// Время первого чтения — в журнал: на стенде иначе нечем измерить ожидание (находка П0-3).
+		opaque, readOnly := 0, 0
+		for _, form := range set.view.forms {
+			switch form {
+			case ngp.FormOpaque:
+				opaque++
+			case ngp.FormReadOnly:
+				readOnly++
+			}
+		}
+		slog.Info("видимость: набор прочитан", "roles", len(set.roles), "unrestricted", set.view.unrestricted,
+			"channels", len(set.view.forms), "opaque", opaque, "read_only", readOnly,
+			"rights_ms", job.rightsTook.Milliseconds(), "total_ms", time.Since(set.started).Milliseconds())
+	}
+	s.finishFirstRead(set)
 }
 
 // readForms сохраняет решённые AP между попытками и считает пропуск AP неполным ответом.

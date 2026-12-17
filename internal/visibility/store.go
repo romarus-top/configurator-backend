@@ -16,8 +16,14 @@ import (
 )
 
 const (
-	defaultLimit      = 64
-	initialRightsWait = 200 * time.Millisecond
+	defaultLimit = 64
+	// defaultFirstReadWait — сколько первый запрос нового набора ждёт его чтения до 503 (П1 приёмки ФВ-1).
+	// На подделке набор из 10 000 камер читается за 0,6 с, 20 000 — за 1,7 с (ADR-036, Consequences);
+	// 5 с покрывают такие домены и медленную системную проверку стенда, а большой домен получает 503
+	// формы прогрева, которую консоль повторяет сама.
+	defaultFirstReadWait = 5 * time.Second
+	// startingRetryAfter — Retry-After и params.retryAfter 503 до готовности набора, секунды.
+	startingRetryAfter = 1
 )
 
 // UnitReader читает форму видеоканалов токеном из контекста.
@@ -53,6 +59,8 @@ type Store struct {
 	system SystemSessions
 	source IndexSource
 	limit  int
+	// firstWait задаётся до первого запроса (SetFirstReadWait) и дальше только читается.
+	firstWait time.Duration
 
 	mu   sync.RWMutex
 	sets map[string]*roleSet
@@ -64,12 +72,13 @@ type Store struct {
 }
 
 type roleSet struct {
-	key        string
-	roles      []string
-	session    ngp.Session
-	last       ngp.Session
-	lru        *list.Element
-	firstCheck chan struct{}
+	key       string
+	roles     []string
+	session   ngp.Session
+	last      ngp.Session
+	lru       *list.Element
+	firstRead chan struct{}
+	started   time.Time
 
 	view     *roleView
 	reload   bool
@@ -94,11 +103,16 @@ func New(ctx context.Context, units UnitReader, global GlobalReader, system Syst
 	}
 	return &Store{
 		ctx: ctx, units: units, global: global, system: system, source: source, limit: limit,
-		sets: make(map[string]*roleSet), arms: make(map[string]*privateArm),
+		firstWait: defaultFirstReadWait,
+		sets:      make(map[string]*roleSet), arms: make(map[string]*privateArm),
 	}
 }
 
-// For возвращает область текущего набора ролей. Первое чтение каналов идёт в фоне.
+// SetFirstReadWait задаёт предел ожидания первого чтения набора. Вызывать до первого запроса.
+func (s *Store) SetFirstReadWait(d time.Duration) { s.firstWait = d }
+
+// For возвращает область текущего набора ролей. Первый запрос нового набора ждёт его чтения не дольше
+// firstWait; после предела и пока набор не прочитан — 503 формы прогрева.
 func (s *Store) For(ctx context.Context, session ngp.Session) (index.Scope, error) {
 	key := setKey(session.RoleIDs)
 	roles := strings.Split(key, ",")
@@ -106,37 +120,52 @@ func (s *Store) For(ctx context.Context, session ngp.Session) (index.Scope, erro
 		roles = nil
 	}
 
-	s.mu.Lock()
-	set := s.sets[key]
-	if set == nil {
-		set = s.addSet(key, roles, session)
-	}
-	s.lru.MoveToFront(set.lru)
-	set.last = session
-	if set.view != nil || set.session.UserID == session.UserID {
-		set.session = session
-	}
-	firstCheck := set.firstCheck
-	s.startRead(set)
-	s.mu.Unlock()
-
-	// На первом запросе ждём только системную проверку, чтобы неограниченный набор сразу получил область.
-	if firstCheck != nil {
-		timer := time.NewTimer(initialRightsWait)
-		defer timer.Stop()
-		select {
-		case <-firstCheck:
-		case <-timer.C:
-		case <-ctx.Done():
+	timer := time.NewTimer(s.firstWait)
+	defer timer.Stop()
+	expired := false
+	for {
+		s.mu.Lock()
+		set := s.sets[key]
+		if set == nil {
+			set = s.addSet(key, roles, session)
 		}
-	}
+		s.lru.MoveToFront(set.lru)
+		set.last = session
+		if set.view != nil || set.session.UserID == session.UserID {
+			set.session = session
+		}
+		firstRead := set.firstRead
+		s.startRead(set)
+		s.mu.Unlock()
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+		// Ждём первое чтение целиком: глобальные права и, у ограниченного набора, формы каналов. Раньше
+		// ждали только системную проверку, и ограниченный набор всегда получал 503 (находки П0-1…П0-3).
+		if firstRead != nil && !expired {
+			select {
+			case <-firstRead:
+			case <-timer.C:
+				expired = true
+			case <-ctx.Done():
+				expired = true
+			}
+		}
+
+		s.mu.Lock()
+		if s.sets[key] != set && !expired {
+			// Набор забыт сбросом стенда (Forget) или вытеснен, пока мы ждали: ждём новый в пределах срока.
+			s.mu.Unlock()
+			continue
+		}
+		scope, err := s.scopeLocked(set, key, session)
+		s.mu.Unlock()
+		return scope, err
+	}
+}
+
+// scopeLocked вызывается под mu после ожидания первого чтения.
+func (s *Store) scopeLocked(set *roleSet, key string, session ngp.Session) (index.Scope, error) {
 	if s.sets[key] != set || set.view == nil {
-		p := problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "читаются права на объекты домена")
-		p.RetryAfter = 1
-		return index.Scope{}, p
+		return index.Scope{}, startingProblem()
 	}
 	if set.view.unrestricted {
 		return index.Scope{}, nil
@@ -151,6 +180,15 @@ func (s *Store) For(ctx context.Context, session ngp.Session) (index.Scope, erro
 	}, nil
 }
 
+// startingProblem — 503 до готовности набора в форме прогрева (internal/httpapi/warmup.go:180): консоль
+// повторяет чтение только при params.reason: starting (../consolem/api/BACKEND.md:379, находка П0-4).
+func startingProblem() *problem.Problem {
+	p := problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "читаются права на объекты домена")
+	p.RetryAfter = startingRetryAfter
+	p.Params = map[string]any{"reason": "starting", "retryAfter": startingRetryAfter}
+	return p
+}
+
 // addSet вызывается под mu.
 func (s *Store) addSet(key string, roles []string, session ngp.Session) *roleSet {
 	if len(s.sets) == s.limit {
@@ -161,8 +199,9 @@ func (s *Store) addSet(key string, roles []string, session ngp.Session) *roleSet
 			old.stopRead()
 		}
 		s.clearPrivate(old)
+		s.finishFirstRead(old)
 	}
-	set := &roleSet{key: key, roles: roles, session: session, firstCheck: make(chan struct{}), reload: true}
+	set := &roleSet{key: key, roles: roles, session: session, firstRead: make(chan struct{}), started: time.Now(), reload: true}
 	set.lru = s.lru.PushFront(set)
 	s.sets[key] = set
 	return set
@@ -180,7 +219,7 @@ func (s *Store) Forget() {
 			set.stopRead()
 		}
 		s.clearPrivate(set)
-		s.finishFirstCheck(set)
+		s.finishFirstRead(set)
 	}
 	s.sets = make(map[string]*roleSet)
 	s.lru.Init()

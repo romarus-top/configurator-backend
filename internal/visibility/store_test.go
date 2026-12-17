@@ -139,6 +139,10 @@ func checkUnavailable(t *testing.T, err error) {
 	if !errors.As(err, &p) || p.Status != http.StatusServiceUnavailable || p.Code != problem.CodeUpstreamUnavailable || p.RetryAfter <= 0 {
 		t.Fatalf("ожидали Problem 503 с Retry-After, получили %v", err)
 	}
+	// Консоль повторяет чтение после 503 только с reason: starting (../consolem/api/BACKEND.md:379).
+	if p.Params["reason"] != "starting" || p.Params["retryAfter"] != p.RetryAfter {
+		t.Fatalf("ожидали params.reason: starting и params.retryAfter, получили %v", p.Params)
+	}
 }
 
 func receive[T any](t *testing.T, c <-chan T) T {
@@ -228,6 +232,7 @@ func TestInitialReadSharesFlightAndRetriesOnlyUnresolved(t *testing.T) {
 		}
 		return full(ctx, aps, mask)
 	}}, testIndex(t), 64)
+	store.SetFirstReadWait(20 * time.Millisecond)
 	first, second := session("first", "b", "a"), session("second", "a", "b")
 	_, err := store.For(t.Context(), first)
 	checkUnavailable(t, err)
@@ -248,6 +253,89 @@ func TestInitialReadSharesFlightAndRetriesOnlyUnresolved(t *testing.T) {
 	scope := ready(t, store, second)
 	if !scope.ReadOnly(extid.FromNGP(apA)) || scope.Visible(extid.FromNGP(apB)) || !scope.Visible(extid.FromNGP(apC)) {
 		t.Fatal("результаты первого чтения и повтора должны объединяться")
+	}
+}
+
+// П1 приёмки ФВ-1: первый запрос нового ограниченного набора ждёт чтения каналов и получает область,
+// а не 503 (находки П0-1, П0-2).
+func TestFirstRequestWaitsForRestrictedRead(t *testing.T) {
+	store := newStore(t, readers{global: restricted, units: func(ctx context.Context, aps []string, mask int32) (ngp.APResult, error) {
+		if !pause(ctx, 300*time.Millisecond) {
+			return ngp.APResult{}, ctx.Err()
+		}
+		return full(ctx, aps, mask)
+	}}, testIndex(t), 64)
+	scope, err := store.For(t.Context(), session("a", "operator"))
+	if err != nil {
+		t.Fatalf("первый запрос ограниченного набора: %v", err)
+	}
+	if scope.Visible == nil || !scope.Visible(extid.FromNGP(apA)) {
+		t.Fatal("ожидали готовую область ограниченного набора")
+	}
+}
+
+// П1: чтение дольше предела — 503 формы прогрева, консоль повторит чтение (находка П0-4).
+func TestFirstRequestAfterWaitIsStarting(t *testing.T) {
+	store := newStore(t, readers{global: restricted, units: func(ctx context.Context, _ []string, _ int32) (ngp.APResult, error) {
+		<-ctx.Done()
+		return ngp.APResult{}, ctx.Err()
+	}}, testIndex(t), 64)
+	store.SetFirstReadWait(50 * time.Millisecond)
+	start := time.Now()
+	_, err := store.For(t.Context(), session("a", "operator"))
+	checkUnavailable(t, err)
+	if elapsed := time.Since(start); elapsed < 50*time.Millisecond || elapsed > time.Second {
+		t.Fatalf("503 пришёл через %v, ожидали после предела 50 мс", elapsed)
+	}
+}
+
+// П1: системная проверка дольше прежних 200 мс не даёт 503 неограниченному набору (находка П0-3, root на стенде).
+func TestUnrestrictedWaitsSlowGlobalCheck(t *testing.T) {
+	store := newStore(t, readers{
+		global: func(ctx context.Context, _ []string) (map[string]ngp.GlobalPermissions, error) {
+			if !pause(ctx, 400*time.Millisecond) {
+				return nil, ctx.Err()
+			}
+			return map[string]ngp.GlobalPermissions{"admin": {UnrestrictedAccess: ngp.UnrestrictedYes}}, nil
+		},
+		units: full,
+	}, nil, 64)
+	scope, err := store.For(t.Context(), session("root", "admin"))
+	if err != nil || scope.Visible != nil {
+		t.Fatalf("ожидали неограниченную область, ошибка %v", err)
+	}
+}
+
+// П1: сброс стенда во время ожидания первого чтения не даёт 503 — запрос ждёт набор нового поколения.
+func TestFirstRequestSurvivesForget(t *testing.T) {
+	started := make(chan struct{}, 4)
+	var calls atomic.Int32
+	store := newStore(t, readers{global: restricted, units: func(ctx context.Context, aps []string, mask int32) (ngp.APResult, error) {
+		started <- struct{}{}
+		if calls.Add(1) == 1 {
+			<-ctx.Done()
+			return ngp.APResult{}, ctx.Err()
+		}
+		return full(ctx, aps, mask)
+	}}, testIndex(t), 64)
+	done := make(chan error, 1)
+	go func() {
+		_, err := store.For(t.Context(), session("a", "operator"))
+		done <- err
+	}()
+	receive(t, started)
+	store.Forget()
+	if err := receive(t, done); err != nil {
+		t.Fatalf("первый запрос после Forget во время ожидания: %v", err)
+	}
+}
+
+func pause(ctx context.Context, d time.Duration) bool {
+	select {
+	case <-time.After(d):
+		return true
+	case <-ctx.Done():
+		return false
 	}
 }
 
@@ -478,6 +566,7 @@ func TestUnresolvedSharedCameraStopsBlockingAfterPrivateArm(t *testing.T) {
 		}
 		return full(ctx, aps, mask)
 	}}, testIndex(t), 64)
+	store.SetFirstReadWait(20 * time.Millisecond)
 	_, err := store.For(t.Context(), session("first", "operator"))
 	checkUnavailable(t, err)
 	receive(t, initial)

@@ -143,7 +143,11 @@ func TestStoreWithFakeNGP(t *testing.T) {
 				}
 			}
 			store := env.store(t)
-			scope := ready(t, store, user)
+			// П1 приёмки ФВ-1: первый запрос нового набора на подделке получает область сразу, без 503.
+			scope, err := store.For(t.Context(), user)
+			if err != nil {
+				t.Fatalf("первый запрос набора: %v", err)
+			}
 			uid := extid.FromNGP(ap)
 			if scope.Visible == nil || scope.ReadOnly == nil {
 				t.Fatal("для ограниченной роли ожидали область с предикатами")
