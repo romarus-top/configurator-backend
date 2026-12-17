@@ -42,6 +42,7 @@ import (
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/standreset"
 	"configurator-backend/internal/unitver"
+	"configurator-backend/internal/visibility"
 )
 
 func main() {
@@ -211,10 +212,24 @@ func main() {
 		cache.SetBuildBudget(cfg.IndexBuildBudget)
 		defer cache.Close()
 		// План «Большой домен», 3.5: один индекс на поколение стенда строит системный аккаунт,
-		// видимость пользователя — фильтр на чтении; сейчас заглушка К-32.
-		log.Warn("видимость: заглушка К-32 «все видят всё» (CONFIGURATOR_VISIBILITY_ALL=1); NGP не отсекает недоступное пользователю")
-		visibility := httpapi.AllVisible{}
-		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, visibility)
+		// видимость пользователя — фильтр на чтении (ФВ-1, ADR-036). Флаг К-32 — откат без пересборки.
+		var (
+			vis             httpapi.Visibility
+			visObserve      func(ngp.Event)
+			visAudit        func()
+			visForget       func()
+			visCtx, visStop = context.WithCancel(context.Background())
+		)
+		defer visStop()
+		if cfg.VisibilityAll {
+			log.Warn("видимость: заглушка К-32 «все видят всё» (CONFIGURATOR_VISIBILITY_ALL=1); NGP не отсекает недоступное пользователю")
+			vis = httpapi.AllVisible{}
+		} else {
+			store := visibility.New(visCtx, conn, conn, system, visibility.IndexFunc(cache.Latest), cfg.VisibilitySets)
+			vis, visObserve, visAudit, visForget = store, store.Observe, store.Audit, store.Forget
+			log.Info("видимость: фильтр по правам NGP", "sets", cfg.VisibilitySets)
+		}
+		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, vis)
 		instance := sse.RandomClientID()[:8]
 		deps.Access.Instance = instance
 		deps.Access.Publisher = deps.Hub
@@ -259,11 +274,12 @@ func main() {
 			Instance: instance, Source: conn, Store: cache, Publisher: deps.Hub,
 			Build: httpapi.BuildIndex(serverInfo, versions), Log: log, Versions: versions, KV: conn,
 			Refresh: httpapi.RefreshCameras(conn, versions), RebuildTimeout: cfg.IndexBuildBudget,
+			Observe: visObserve, OnAudit: visAudit,
 		})
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewSystemIndexSource(cache, serverInfo, versions, liveIndex,
 			httpapi.SystemIndexOptions{
-				System: system, Visibility: visibility,
+				System: system, Visibility: vis,
 				// План «Большой домен», 3.6: индекс строится при старте, до готовности чтения — 503.
 				Startup: httpapi.StartupOptions{Enabled: true, Log: log},
 			})
@@ -300,6 +316,9 @@ func main() {
 		go httpapi.EnsureServiceRole(context.Background(), log, system, conn)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
+			if visForget != nil {
+				visForget() // наборы ролей прошлого поколения описывают другие данные и права (ФВ-7)
+			}
 			exportService.ForgetLinkKey()
 			discoveryService.Reset()
 			if schedExec != nil {

@@ -71,16 +71,41 @@ func auditRow(t *testing.T, id string, at time.Time, aps ...string) *events.Even
 	return &events.Event{EventType: events.EEventType_ET_Audit, Body: any, Subjects: aps}
 }
 
+// detectorRow — событие детектора камеры: NGP скрывает такие события недоступной камеры, и фильтр
+// видимости бакенда тоже (ADR-034, «Права»).
+func detectorRow(t *testing.T, id string, at time.Time, detectorAP, cameraAP string) *events.Event {
+	t.Helper()
+	body := &events.DetectorEvent{Guid: id, Timestamp: at.Format(time.RFC3339Nano), EventType: "MotionDetected",
+		State: events.DetectorEvent_BEGAN, DetectorExt: &events.ComponentRef{AccessPoint: detectorAP},
+		OriginExt: &events.ComponentRef{AccessPoint: cameraAP}}
+	any, err := anypb.New(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &events.Event{EventType: events.EEventType_ET_DetectorEvent, Body: any, Subjects: []string{detectorAP, cameraAP}}
+}
+
+func rowTimestamp(item *events.Event) (string, error) {
+	var audit events.AuditEvent
+	if item.Body.MessageIs(&audit) {
+		err := item.Body.UnmarshalTo(&audit)
+		return audit.Timestamp, err
+	}
+	var detector events.DetectorEvent
+	err := item.Body.UnmarshalTo(&detector)
+	return detector.Timestamp, err
+}
+
 func portionRead(portions ...[]*events.Event) eventReadFunc {
 	return func(ctx context.Context, q ngp.EventQuery, consume func(ngp.EventPortion) error) error {
 		for _, items := range portions {
 			var rows []*events.Event
 			for _, item := range items {
-				var body events.AuditEvent
-				if err := item.Body.UnmarshalTo(&body); err != nil {
+				stamp, err := rowTimestamp(item)
+				if err != nil {
 					return err
 				}
-				at, err := time.Parse(time.RFC3339Nano, body.Timestamp)
+				at, err := time.Parse(time.RFC3339Nano, stamp)
 				if err != nil {
 					return err
 				}
@@ -219,13 +244,21 @@ func TestDeviceRelated(t *testing.T) {
 	related := auditRow(t, "related", journalTime, detectorAP)
 	direct := auditRow(t, "direct", journalTime, cameraAP)
 	other := auditRow(t, "other", journalTime, "other-device")
-	read := portionRead([]*events.Event{related, direct, other})
+	motion := detectorRow(t, "motion", journalTime, detectorAP, cameraAP)
+	read := portionRead([]*events.Event{related, direct, other, motion})
 	r := testReader(idx, read)
-	assertIDs(t, pageOf(t, r, Filter{DeviceID: cam.UID}, "", 10).Items, "related", "direct")
+	assertIDs(t, pageOf(t, r, Filter{DeviceID: cam.UID}, "", 10).Items, "related", "motion", "direct")
 	detector, _ := idx.ByNGP(detectorAP)
+	// План 4, T-Права (docs/plans/4-журнал.md:133): без доступа к камере её детекторов нет, аудит есть —
+	// NGP аудит тоже не скрывает (ADR-034, «Права»). Имя скрытого объекта аудит не получает.
 	r = testReader(idx.For(func(uid string) bool { return uid != detector.UID && uid != cam.UID }), read)
 	page := pageOf(t, r, Filter{}, "", 10)
-	assertIDs(t, page.Items, "other")
+	assertIDs(t, page.Items, "related", "other", "direct")
+	for _, item := range page.Items {
+		if item.DeviceName != "" && item.DeviceID == cam.UID {
+			t.Errorf("аудит %s получил имя скрытой камеры %q", item.ID, item.DeviceName)
+		}
+	}
 	if page.WithheldCount != nil {
 		t.Fatalf("withheldCount = %v при скрытой камере", *page.WithheldCount)
 	}

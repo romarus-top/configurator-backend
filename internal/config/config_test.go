@@ -251,15 +251,24 @@ func TestVersionTimingRejectsInvalidValues(t *testing.T) {
 	}
 }
 
-// БД-6: без фильтра видимости бакенд с индексом не стартует; заглушка К-32 — только явным флагом.
-func TestVisibilityStubRequiresFlag(t *testing.T) {
-	_, err := Load(devEnv(map[string]string{"CONFIGURATOR_VISIBILITY_ALL": ""}), "127.0.0.1:18081")
-	if err == nil || !strings.Contains(err.Error(), "CONFIGURATOR_VISIBILITY_ALL=1") {
-		t.Fatalf("без флага: %v, ожидали отказ с подсказкой флага", err)
+// ФВ-7 (решение 8 плана ФВ-1): без флага — настоящий фильтр, флаг К-32 — откат на «все видят всё».
+func TestVisibilityFilterByDefault(t *testing.T) {
+	cfg, err := Load(devEnv(map[string]string{"CONFIGURATOR_VISIBILITY_ALL": ""}), "127.0.0.1:18081")
+	if err != nil || cfg.VisibilityAll || cfg.VisibilitySets != 64 {
+		t.Fatalf("без флага: VisibilityAll=%v, VisibilitySets=%d, %v; ожидали фильтр и предел 64", cfg.VisibilityAll, cfg.VisibilitySets, err)
 	}
-	cfg, err := Load(devEnv(nil), "127.0.0.1:18081")
+	cfg, err = Load(devEnv(nil), "127.0.0.1:18081")
 	if err != nil || !cfg.VisibilityAll {
 		t.Fatalf("с флагом: VisibilityAll=%v, %v", cfg.VisibilityAll, err)
+	}
+	cfg, err = Load(devEnv(map[string]string{"CONFIGURATOR_VISIBILITY_SETS": "3"}), "127.0.0.1:18081")
+	if err != nil || cfg.VisibilitySets != 3 {
+		t.Fatalf("CONFIGURATOR_VISIBILITY_SETS=3: %d, %v", cfg.VisibilitySets, err)
+	}
+	for _, raw := range []string{"0", "-1", "x"} {
+		if _, err := Load(devEnv(map[string]string{"CONFIGURATOR_VISIBILITY_SETS": raw}), "127.0.0.1:18081"); err == nil {
+			t.Errorf("CONFIGURATOR_VISIBILITY_SETS=%q принят", raw)
+		}
 	}
 }
 

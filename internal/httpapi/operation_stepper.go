@@ -301,25 +301,23 @@ func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, o
 	if s.ServerInfo != nil {
 		source = s.ServerInfo
 	}
-	updated, err := index.BuildVersioned(ctx, source, conn, versions, previous)
-	if err != nil {
-		return err
-	}
 	s.mu.RLock()
 	session := s.sessions[op.ID]
 	s.mu.RUnlock()
-	if updater, ok := s.Source.(IndexUpdater); ok {
-		old, next, err := updater.Update(ctx, session, func(*index.Index) *index.Index {
-			return updated
-		})
-		if err != nil && !errors.Is(err, index.ErrGone) {
-			return err
-		}
-		// Шаг подставляет индекс раньше события NGP: пересборка по событию потом видит ноль
-		// изменений, и без этой публикации entity.deleted и прочие не дошли бы до потока (Р-П5-1).
-		if err == nil && s.Publisher != nil {
-			s.Publisher.Publish(sharedStream, index.Diff(old, next))
-		}
+	_, isUpdater := s.Source.(IndexUpdater)
+	old, updated, err := rebuildIndex(ctx, s.Source, session, previous, func(ctx context.Context, previous *index.Index) (*index.Index, error) {
+		return index.BuildVersioned(ctx, source, conn, versions, previous)
+	})
+	if updated == nil {
+		return err
+	}
+	if err != nil && !errors.Is(err, index.ErrGone) {
+		return err
+	}
+	// Шаг подставляет индекс раньше события NGP: пересборка по событию потом видит ноль
+	// изменений, и без этой публикации entity.deleted и прочие не дошли бы до потока (Р-П5-1).
+	if err == nil && isUpdater && s.Publisher != nil {
+		s.Publisher.Publish(sharedStream, index.Diff(old.Shared(), updated.Shared()))
 	}
 	s.mu.Lock()
 	s.byOp[op.ID] = updated

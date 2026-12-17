@@ -11,6 +11,8 @@ import (
 
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
+
+	"google.golang.org/grpc/metadata"
 )
 
 // testUserKey — пользователь запроса в тесте системного индекса (заголовок X-Test-User).
@@ -319,4 +321,72 @@ func TestSystemIndexReadOnlyWritableEmpty(t *testing.T) {
 			t.Errorf("Боб %s: writable = %v, ожидали []", target, got)
 		}
 	}
+}
+
+// ФВ-7: пересборка общего индекса после записи или промаха идёт системным сеансом от общего индекса,
+// а не сеансом запроса: иначе общий кэш сузился бы до прав пользователя для всех. Итог для запроса
+// остаётся суженным той же областью.
+func TestRebuildIndexUsesSystemSessionAndKeepsScope(t *testing.T) {
+	cache := index.NewCache(time.Now)
+	defer cache.Close()
+	shared, err := index.Build(index.Snapshot{Domain: index.Domain{UID: "domains/d1", Name: "Домен"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := index.Key{}
+	if _, err := cache.Get(context.Background(), key, func(context.Context) (*index.Index, error) { return shared, nil }); err != nil {
+		t.Fatal(err)
+	}
+	var system ngp.Session = ngp.Session{UserID: "system", Token: "system-token"}
+	var builtBy []ngp.Session
+	src := &cachedIndexSource{cache: cache, system: recordingSessions{session: system, used: &builtBy}}
+	hidden := func(uid string) bool { return false }
+	user := ngp.Session{UserID: "bob", Token: "bob-token"}
+	scoped := shared.ForScope(index.Scope{Visible: hidden})
+
+	var gotPrevious *index.Index
+	rebuilt, err := index.Build(index.Snapshot{Domain: index.Domain{UID: "domains/d1", Name: "Домен 2"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Контекст запроса уже несёт токен пользователя: системный вызов не должен задвоить токен.
+	var tokens []string
+	old, next, err := rebuildIndex(ngp.WithToken(context.Background(), user.Token), src, user, scoped, func(ctx context.Context, previous *index.Index) (*index.Index, error) {
+		md, _ := metadata.FromOutgoingContext(ctx)
+		tokens = md.Get("auth_token")
+		gotPrevious = previous
+		return rebuilt, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(builtBy) != 1 || builtBy[0].Token != system.Token {
+		t.Fatalf("пересборка шла сеансами %+v, ожидали один раз системным", builtBy)
+	}
+	if len(tokens) != 1 || tokens[0] != system.Token {
+		t.Errorf("пересборка шла с токенами %v, ожидали только системный", tokens)
+	}
+	if gotPrevious != shared {
+		t.Errorf("пересборка получила previous %p, ожидали общий индекс %p, а не суженный", gotPrevious, shared)
+	}
+	if old != shared {
+		t.Errorf("old = %p, ожидали общий индекс до пересборки %p", old, shared)
+	}
+	if got := cache.Current(key); got != rebuilt {
+		t.Errorf("в кэше %p, ожидали пересобранный индекс %p", got, rebuilt)
+	}
+	if _, err := next.Get("domains/d1"); err == nil {
+		t.Error("итог для запроса не сужен областью previous: скрытый домен виден")
+	}
+}
+
+// recordingSessions — системный сеанс, который запоминает каждый вызов Do.
+type recordingSessions struct {
+	session ngp.Session
+	used    *[]ngp.Session
+}
+
+func (r recordingSessions) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
+	*r.used = append(*r.used, r.session)
+	return fn(ngp.WithToken(ctx, r.session.Token), r.session)
 }

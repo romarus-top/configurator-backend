@@ -551,6 +551,11 @@ func linkOfAP(idx *index.Index, nodes map[string]journalNode, ap string) string 
 }
 
 func visibleEntry(idx *index.Index, entry Entry) bool {
+	// План 4, T-Права (docs/plans/4-журнал.md:133): аудит виден и без доступа к объекту — NGP его тоже
+	// не скрывает (ADR-034, «Права»). Имя скрытого объекта запись не получает: его ищет суженный индекс.
+	if entry.Category == "audit" {
+		return true
+	}
 	if !visibleID(idx, entry.DeviceID) || !visibleID(idx, entry.CameraID) {
 		return false
 	}

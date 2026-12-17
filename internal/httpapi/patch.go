@@ -58,6 +58,40 @@ type IndexUpdater interface {
 	Update(ctx context.Context, session ngp.Session, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error)
 }
 
+// IndexRebuilder перестраивает общий индекс системным сеансом и подставляет итог в кэш (ФВ-7).
+// Источник NewSystemIndexSource подходит.
+type IndexRebuilder interface {
+	Rebuild(ctx context.Context, session ngp.Session, previous *index.Index,
+		build func(context.Context, *index.Index) (*index.Index, error)) (old, updated *index.Index, err error)
+}
+
+// rebuildIndex — пересборка общего индекса после записи или промаха. Источник с IndexRebuilder строит
+// её системным сеансом от общего индекса, иначе build идёт контекстом запроса, а итог подставляет
+// IndexUpdater. Итог для запроса сужен областью previous: без этого ответ показал бы скрытое
+// фильтром видимости. updated == nil — build не удался; иначе err — ошибка подстановки в кэш.
+// old и updated годятся для index.Diff общего потока только через Shared.
+func rebuildIndex(ctx context.Context, src any, session ngp.Session, previous *index.Index,
+	build func(context.Context, *index.Index) (*index.Index, error)) (old, updated *index.Index, err error) {
+	scope := previous.Scope()
+	if r, ok := src.(IndexRebuilder); ok {
+		old, updated, err = r.Rebuild(ctx, session, previous, build)
+		return old, updated.ForScope(scope), err
+	}
+	built, err := build(ctx, previous)
+	if err != nil {
+		return nil, nil, err
+	}
+	old = previous
+	if u, ok := src.(IndexUpdater); ok {
+		prev, next, err := u.Update(ctx, session, func(*index.Index) *index.Index { return built })
+		if err != nil {
+			return previous, built.ForScope(scope), err
+		}
+		old, built = prev, next
+	}
+	return old, built.ForScope(scope), nil
+}
+
 // IndexEditor — точечная правка общего индекса, которую пересборка наблюдателя не теряет
 // (index.Cache.Edit); fn годится для повторного вызова на другом индексе. Источник NewSystemIndexSource подходит.
 type IndexEditor interface {
@@ -480,15 +514,11 @@ func (p *patchRun) runSingle(ctx context.Context, out *patchOutcome, idx *index.
 		out.problem = pr
 		return nil
 	}
-	currentIndex, err := index.BuildVersioned(ctx, p.w.NGP, p.w.NGP, p.w.Versions, idx)
+	_, currentIndex, err := rebuildIndex(ctx, p.src, p.session, idx, func(ctx context.Context, previous *index.Index) (*index.Index, error) {
+		return index.BuildVersioned(ctx, p.w.NGP, p.w.NGP, p.w.Versions, previous)
+	})
 	if err != nil {
 		return err
-	}
-	if updater, ok := p.src.(IndexUpdater); ok {
-		currentIndex, _, err = updater.Update(ctx, p.session, func(*index.Index) *index.Index { return currentIndex })
-		if err != nil {
-			return err
-		}
 	}
 	updated, err := currentIndex.Get(p.uid)
 	if err != nil {
@@ -802,13 +832,12 @@ func (p *patchRun) finishFailed(err error, out *patchOutcome) {
 // publish подставляет свежие камеры и новые версии в свой индекс, публикует разницу и готовит ответ.
 func (p *patchRun) publish(ctx context.Context, idx *index.Index, fresh map[string]index.FreshCamera, recs map[string]unitver.Record, out *patchOutcome) {
 	if p.streamChanged {
-		updated, err := index.BuildVersioned(ctx, p.w.NGP, p.w.NGP, p.w.Versions, idx)
-		if err == nil {
-			if updater, ok := p.src.(IndexUpdater); ok {
-				_, _, _ = updater.Update(ctx, p.session, func(*index.Index) *index.Index { return updated })
-			}
+		_, updated, _ := rebuildIndex(ctx, p.src, p.session, idx, func(ctx context.Context, previous *index.Index) (*index.Index, error) {
+			return index.BuildVersioned(ctx, p.w.NGP, p.w.NGP, p.w.Versions, previous)
+		})
+		if updated != nil {
 			if p.publisher != nil {
-				p.publisher.Publish(sharedStream, index.Diff(idx, updated))
+				p.publisher.Publish(sharedStream, index.Diff(idx.Shared(), updated.Shared()))
 			}
 			if entry, getErr := updated.Get(p.uid); getErr == nil {
 				out.entry = index.ApplyRecord(entry, recs[p.uid])

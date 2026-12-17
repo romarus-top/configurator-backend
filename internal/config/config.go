@@ -24,9 +24,12 @@ type Config struct {
 	DevLogin DevLogin
 	// System — системный аккаунт NGP общего индекса (план «Большой домен», 3.5).
 	System SystemAccount
-	// VisibilityAll — CONFIGURATOR_VISIBILITY_ALL=1: заглушка К-32 «все видят всё» вместо фильтра
-	// видимости по правам NGP. Без неё бакенд с индексом не стартует: фильтра по правам ещё нет.
+	// VisibilityAll — CONFIGURATOR_VISIBILITY_ALL=1: откат на заглушку К-32 «все видят всё» вместо
+	// фильтра видимости по правам NGP (решение 8 плана ФВ-1). Без флага работает фильтр.
 	VisibilityAll bool
+	// VisibilitySets — CONFIGURATOR_VISIBILITY_SETS: сколько наборов ролей фильтр держит в памяти
+	// (решение 7 плана ФВ-1); по умолчанию 64.
+	VisibilitySets int
 	// IndexBuildBudget — CONFIGURATOR_INDEX_BUILD_BUDGET: срок одного построения общего индекса
 	// (план «Большой домен», 3.6); 0 — index.DefaultBuildBudget (10 мин).
 	IndexBuildBudget time.Duration
@@ -118,12 +121,20 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			Password: getenv("CONFIGURATOR_SYSTEM_NGP_PASSWORD"),
 		},
 		VisibilityAll:    getenv("CONFIGURATOR_VISIBILITY_ALL") == "1",
+		VisibilitySets:   64,
 		IPScanMax:        1024,
 		TestSupport:      getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
 		TestResetURL:     getenv("CONFIGURATOR_TEST_RESET_URL"),
 		TestStand:        getenv("CONFIGURATOR_TEST_STAND"),
 		TestStandDesired: "tests/stand/desired.json",
 		TestStandFixture: "tests/fakengp/data/one-domain.json",
+	}
+	if raw := getenv("CONFIGURATOR_VISIBILITY_SETS"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value <= 0 {
+			return Config{}, fmt.Errorf("CONFIGURATOR_VISIBILITY_SETS: нужно положительное целое, получено %q", raw)
+		}
+		cfg.VisibilitySets = value
 	}
 	if raw := getenv("CONFIGURATOR_IP_SCAN_MAX"); raw != "" {
 		value, err := strconv.Atoi(raw)
@@ -220,9 +231,6 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		}
 		if !d.AllowRemote && !netutil.IsLoopbackAddr(listen) {
 			return Config{}, errors.New("разработческий вход З-1 на адресе не loopback запрещён; нужен CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE=1")
-		}
-		if !cfg.VisibilityAll {
-			return Config{}, errors.New("фильтра видимости по правам NGP ещё нет; CONFIGURATOR_VISIBILITY_ALL=1 включает заглушку К-32 «все видят всё»")
 		}
 		if (cfg.System.User == "") != (cfg.System.Password == "") {
 			return Config{}, errors.New("CONFIGURATOR_SYSTEM_NGP_USER и CONFIGURATOR_SYSTEM_NGP_PASSWORD задаются вместе")

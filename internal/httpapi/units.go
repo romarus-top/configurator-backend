@@ -102,7 +102,10 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 				return err
 			}
 			entry, err = idx.Get(r.PathValue("uid"))
-			if errors.Is(err, index.ErrNotFound) && wr != nil && wr.NGP != nil && wr.Versions != nil {
+			// Объект общего индекса, скрытый фильтром видимости, — 404 без пересборки домена (ФВ-7):
+			// иначе каждый запрос скрытого uid перечитывал бы весь домен.
+			_, sharedErr := idx.Shared().Get(r.PathValue("uid"))
+			if errors.Is(err, index.ErrNotFound) && sharedErr != nil && wr != nil && wr.NGP != nil && wr.Versions != nil {
 				idx, err = wr.refreshUnitIndex(ctx, src, hub, session, idx)
 				if err == nil {
 					entry, err = idx.Get(r.PathValue("uid"))
@@ -161,23 +164,18 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 }
 
 // refreshUnitIndex перечитывает домен потоковыми RPC, когда индекс не знает uid: созданный объект
-// мог появиться на другом экземпляре после последней пересборки (В-41).
+// мог появиться на другом экземпляре после последней пересборки (В-41). Домен читает системный
+// сеанс источника (rebuildIndex), итог сужен областью запроса.
 func (wr *UnitWriter) refreshUnitIndex(ctx context.Context, src IndexSource, publisher ChangePublisher,
 	session ngp.Session, previous *index.Index) (*index.Index, error) {
-	updated, err := index.BuildVersioned(ctx, wr.NGP, wr.NGP, wr.Versions, previous)
-	if err != nil {
-		return nil, err
-	}
-	updater, ok := src.(IndexUpdater)
-	if !ok {
-		return updated, nil
-	}
-	old, next, err := updater.Update(ctx, session, func(*index.Index) *index.Index { return updated })
+	old, next, err := rebuildIndex(ctx, src, session, previous, func(ctx context.Context, previous *index.Index) (*index.Index, error) {
+		return index.BuildVersioned(ctx, wr.NGP, wr.NGP, wr.Versions, previous)
+	})
 	if err != nil {
 		return nil, err
 	}
 	if publisher != nil {
-		publisher.Publish(sharedStream, index.Diff(old, next))
+		publisher.Publish(sharedStream, index.Diff(old.Shared(), next.Shared()))
 	}
 	return next, nil
 }

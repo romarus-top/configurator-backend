@@ -91,8 +91,10 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "NGP не подтвердил правку потока")
 		return
 	}
-	updated, err := index.BuildVersioned(ctx, kv, kv, store, idx)
-	if err != nil {
+	_, updated, err := rebuildIndex(ctx, p.src, p.session, idx, func(ctx context.Context, previous *index.Index) (*index.Index, error) {
+		return index.BuildVersioned(ctx, kv, kv, store, previous)
+	})
+	if updated == nil {
 		finish(true)
 		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 		return
@@ -107,11 +109,8 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 	if out.problem != nil {
 		return
 	}
-	if updater, ok := p.src.(IndexUpdater); ok {
-		_, _, _ = updater.Update(ctx, p.session, func(*index.Index) *index.Index { return updated })
-	}
 	if p.publisher != nil {
-		changes := index.Diff(idx, updated)
+		changes := index.Diff(idx.Shared(), updated.Shared())
 		p.publisher.Publish(sharedStream, changes)
 	}
 	// Версия ответа — из записи, которую поднял Finish, а не из перестроенного индекса:

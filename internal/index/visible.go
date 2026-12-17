@@ -38,6 +38,15 @@ func (i *Index) ForScope(s Scope) *Index {
 	return &scoped
 }
 
+// Scope возвращает область, которой сужен индекс; у общего индекса она пуста.
+// По ней итог пересборки сужают так же, как индекс запроса (ФВ-7).
+func (i *Index) Scope() Scope {
+	if i == nil {
+		return Scope{}
+	}
+	return Scope{Visible: i.visible, ReadOnly: i.readOnly}
+}
+
 // ReadOnly — запись uid видна пользователю только для чтения.
 func (i *Index) ReadOnly(uid string) bool {
 	return i != nil && i.readOnly != nil && i.readOnly(uid)

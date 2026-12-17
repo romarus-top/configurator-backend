@@ -4,6 +4,8 @@ import (
 	"context"
 	"log/slog"
 
+	"google.golang.org/grpc/metadata"
+
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
@@ -148,7 +150,36 @@ func (s *cachedIndexSource) asSystem(ctx context.Context, session ngp.Session, f
 	if s.system == nil {
 		return fn(ctx, session)
 	}
+	// Контекст запроса уже несёт токен пользователя; системный Do добавил бы второй, и NGP отклонил бы
+	// вызов (UNAUTHORIZED). Метаданные сбрасываются, адрес клиента (G1) возвращается, как в DoAs.
+	ctx = ngp.WithOrigin(metadata.NewOutgoingContext(ctx, metadata.MD{}), ngp.Origin(ctx))
 	return s.system.Do(ctx, fn)
+}
+
+// Rebuild перестраивает общий индекс поколения запроса системным сеансом и подставляет итог в кэш
+// (ФВ-7). build получает общий индекс ключа, а не суженный previous. Сеанс запроса индекс не строит:
+// его токен видит не весь домен, и общий кэш сузился бы до прав пользователя для всех. Ключа нет
+// в кэше — итог пересборки и index.ErrGone.
+func (s *cachedIndexSource) Rebuild(ctx context.Context, session ngp.Session, previous *index.Index,
+	build func(context.Context, *index.Index) (*index.Index, error)) (old, updated *index.Index, err error) {
+	key := index.Key{Generation: standGeneration(ctx)}
+	shared := s.cache.Current(key)
+	if shared == nil {
+		shared = previous.Shared()
+	}
+	var built *index.Index
+	if err := s.asSystem(ctx, session, func(ctx context.Context, _ ngp.Session) error {
+		var err error
+		built, err = build(ctx, shared)
+		return err
+	}); err != nil {
+		return nil, nil, err
+	}
+	old, updated, err = s.cache.Update(key, func(*index.Index) *index.Index { return built })
+	if err != nil {
+		return shared, built, err
+	}
+	return old, updated, nil
 }
 
 // Update подставляет итог записи пользователя в общий индекс (план 1.1, раздел 3.1): писатель не ждёт

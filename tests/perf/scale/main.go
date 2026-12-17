@@ -46,10 +46,17 @@ func main() {
 	load := flag.Bool("load", false, "загружать снимок через поддельный NGP")
 	users := flag.Int("users", 2, "число пользователей в замере кэша")
 	memprofile := flag.String("memprofile", "", "файл heap-профиля после замера")
+	vis := flag.Bool("visibility", false, "замер фильтра видимости ФВ-1 на поддельном NGP (план ФВ-1, раздел 5)")
 	flag.Parse()
 	if *cameras <= 0 || *nodes <= 0 || *nodes > *cameras || *users <= 0 {
 		fmt.Fprintln(os.Stderr, "нужны положительные числа камер, узлов и пользователей, узлов не больше камер")
 		os.Exit(2)
+	}
+	if *vis {
+		fmt.Printf("Форма: %d камер, %d узлов; фильтр видимости ФВ-1.\n\n", *cameras, *nodes)
+		fixture, _ := generateDataset(*cameras, *nodes)
+		printMeasurements(visibilityMeasurements(fixture))
+		return
 	}
 	if err := runScale(*cameras, *nodes, scaleOptions{load: *load, users: *users, memprofile: *memprofile}); err != nil {
 		fmt.Fprintln(os.Stderr, err)

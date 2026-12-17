@@ -169,3 +169,22 @@ func TestWriteHeapProfile(t *testing.T) {
 		t.Fatalf("heap-профиль: info=%v err=%v", info, err)
 	}
 }
+
+// ФВ-7: режим -visibility даёт строки порогов раздела 5 плана ФВ-1 без ошибок.
+func TestVisibilityMode(t *testing.T) {
+	fixture, _ := generateDataset(100, 5)
+	results := visibilityMeasurements(fixture)
+	names := make([]string, 0, len(results))
+	for _, r := range results {
+		names = append(names, r.name)
+		if strings.HasPrefix(r.value, "ошибка") {
+			t.Errorf("%s: %s", r.name, r.value)
+		}
+	}
+	joined := strings.Join(names, "\n")
+	for _, want := range []string{"первое чтение набора", "второй пользователь", "короткий путь", "Visible 1 000 камер"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("нет строки %q:\n%s", want, joined)
+		}
+	}
+}

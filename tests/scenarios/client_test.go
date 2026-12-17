@@ -307,6 +307,7 @@ type unitView struct {
 	Name       string         `json:"name"`
 	Version    string         `json:"version"`
 	Properties map[string]any `json:"properties"`
+	Writable   []string       `json:"writable"`
 }
 
 func (s stand) unit(t *testing.T, base, uid string) unitView {

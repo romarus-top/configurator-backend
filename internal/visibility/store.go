@@ -168,6 +168,25 @@ func (s *Store) addSet(key string, roles []string, session ngp.Session) *roleSet
 	return set
 }
 
+// Forget забывает все наборы и частную охрану: следующий запрос читает свой набор заново, до чтения —
+// 503, как после запуска. Только для сброса стенда (новое поколение, ФВ-7): прежняя область описывает
+// другой набор данных и другие права, а ResetAll отдавал бы её до перечитывания (В-180). Снимок типа 21
+// приходит заново с подпиской нового поколения.
+func (s *Store) Forget() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, set := range s.sets {
+		if set.stopRead != nil {
+			set.stopRead()
+		}
+		s.clearPrivate(set)
+		s.finishFirstCheck(set)
+	}
+	s.sets = make(map[string]*roleSet)
+	s.lru.Init()
+	s.arms = make(map[string]*privateArm)
+}
+
 // ResetAll перечитывает права и каналы в фоне. Готовые области действуют до публикации результата.
 func (s *Store) ResetAll() {
 	idx := s.source.Current()

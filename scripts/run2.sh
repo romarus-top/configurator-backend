@@ -52,8 +52,8 @@ export CONFIGURATOR_NGP_ADDR=127.0.0.1:$NGP_PORT
 export CONFIGURATOR_NGP_CA_FILE=.run/ca.pem
 export CONFIGURATOR_NGP_SERVER_NAME=localhost
 export CONFIGURATOR_DEV_LOGIN=1
-# К-32: заглушка видимости «все видят всё» (план «Большой домен», 3.5).
-export CONFIGURATOR_VISIBILITY_ALL=1
+# ФВ-1 (решение 8): по умолчанию — фильтр видимости по правам NGP; CONFIGURATOR_VISIBILITY_ALL=1 — откат К-32.
+export CONFIGURATOR_VISIBILITY_ALL="${CONFIGURATOR_VISIBILITY_ALL:-0}"
 export CONFIGURATOR_TEST_SUPPORT=1
 export CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:$NGP_CONTROL_PORT
 # Сценарий падения писателя ждёт фактический deadline записи, а не фиксированную паузу.

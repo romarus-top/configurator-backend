@@ -195,6 +195,24 @@ func (c *Cache) Current(key Key) *Index {
 	return nil
 }
 
+// Latest возвращает индекс самого нового поколения стенда без построения; nil — индексов нет.
+// Им пользуется фильтр видимости (ФВ-7): у его фоновых чтений и сигналов нет контекста запроса,
+// а поколение растёт с каждым сбросом стенда. Вне стенда поколение одно — 0.
+func (c *Cache) Latest() *Index {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var (
+		latest *Index
+		gen    uint64
+	)
+	for key, entry := range c.entries {
+		if entry.index != nil && (latest == nil || key.Generation > gen) {
+			latest, gen = entry.index, key.Generation
+		}
+	}
+	return latest
+}
+
 // Refresh строит индекс ключа сейчас и записывает его. build получает текущий индекс (для Rebuild).
 // Возвращает индекс до записи и новый — их разница уходит в поток. Ключа нет или у него ещё нет
 // индекса — ErrGone: живой индекс не создаёт ключи сам.

@@ -552,3 +552,29 @@ func TestCacheHardExpiryWaitsForHealthyRebuild(t *testing.T) {
 		t.Fatalf("Get() после простоя = (%p, %v), ожидали новый индекс (%p, nil)", got, err, second)
 	}
 }
+
+// ФВ-7: фильтр видимости берёт индекс без контекста запроса — самого нового поколения стенда.
+func TestCacheLatest(t *testing.T) {
+	cache := NewCache(time.Now)
+	defer cache.Close()
+	if got := cache.Latest(); got != nil {
+		t.Fatalf("пустой кэш: %p", got)
+	}
+	old, fresh := &Index{}, &Index{}
+	for key, idx := range map[Key]*Index{{Generation: 1}: old, {Generation: 2}: fresh} {
+		idx := idx
+		if _, err := cache.Get(context.Background(), key, func(context.Context) (*Index, error) { return idx, nil }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := cache.Latest(); got != fresh {
+		t.Fatalf("Latest = %p, ожидали индекс поколения 2 %p", got, fresh)
+	}
+	// Запрос старого поколения после нового не делает его новейшим.
+	if _, err := cache.Get(context.Background(), Key{Generation: 1}, func(context.Context) (*Index, error) { return old, nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got := cache.Latest(); got != fresh {
+		t.Fatalf("после чтения поколения 1 Latest = %p", got)
+	}
+}

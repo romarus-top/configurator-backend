@@ -192,7 +192,17 @@ func getRaw(t *testing.T, url string, headers map[string]string) (*http.Response
 
 func journalGet(t *testing.T, base, query string) journalPage {
 	t.Helper()
-	raw := mustDo(t, http.MethodGet, base+"/journal?"+query, nil, http.StatusOK)
+	// Первый запрос нового набора ролей отвечает 503, пока фильтр видимости читает его права (ФВ-1,
+	// решение 3 плана): повторяем до 10 с.
+	deadline := time.Now().Add(10 * time.Second)
+	code, raw := do(t, http.MethodGet, base+"/journal?"+query, nil)
+	for code == http.StatusServiceUnavailable && time.Now().Before(deadline) {
+		time.Sleep(100 * time.Millisecond)
+		code, raw = do(t, http.MethodGet, base+"/journal?"+query, nil)
+	}
+	if code != http.StatusOK {
+		t.Fatalf("GET %s/journal?%s: %d, want 200: %s", base, query, code, raw)
+	}
 	var page journalPage
 	if err := json.Unmarshal(raw, &page); err != nil {
 		t.Fatalf("GET /journal?%s: %v; %s", query, err, raw)

@@ -553,3 +553,33 @@ func TestDeviceReadOnlyWhenAllChannelsReadOnly(t *testing.T) {
 			scope.ReadOnly(device), scope.ReadOnly(extid.FromNGP("device-a")))
 	}
 }
+
+// ФВ-7: сброс стенда (новое поколение) забывает наборы — первый запрос после сброса читает права
+// заново и не видит прежнюю область, в отличие от ResetAll (В-180).
+func TestForgetDropsSetsUntilReread(t *testing.T) {
+	var forbid atomic.Bool
+	var globals atomic.Int32
+	store := newStore(t, readers{
+		global: func(context.Context, []string) (map[string]ngp.GlobalPermissions, error) {
+			globals.Add(1)
+			return nil, nil
+		},
+		units: func(ctx context.Context, aps []string, mask int32) (ngp.APResult, error) {
+			if forbid.Load() {
+				return result(aps, func(string) ngp.UnitForm { return ngp.FormOpaque }), nil
+			}
+			return full(ctx, aps, mask)
+		},
+	}, testIndex(t), 64)
+	user := session("a", "operator")
+	camera := extid.FromNGP(apA)
+	if old := ready(t, store, user); !old.Visible(camera) {
+		t.Fatal("до сброса камера должна быть видна")
+	}
+	forbid.Store(true)
+	store.Forget()
+	refreshed := ready(t, store, user)
+	if refreshed.Visible(camera) || globals.Load() != 2 {
+		t.Fatalf("после Forget ожидали новое чтение без прежней области: видна=%v, чтений прав %d", refreshed.Visible(camera), globals.Load())
+	}
+}
