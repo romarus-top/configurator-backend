@@ -580,6 +580,9 @@
       "getAccessPolicy",
       "patchAccessPolicy",
       "unlockAccessUser",
+      "createTwoFactorSecret",
+      "enableTwoFactor",
+      "disableTwoFactor",
       "listAccessKeys",
       "createAccessKey",
       "revokeAccessKey"

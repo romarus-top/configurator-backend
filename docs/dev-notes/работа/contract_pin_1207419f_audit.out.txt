@@ -1,0 +1,710 @@
+0df3d9da 0.90.0: операций 161, схем 238
+1207419f 0.98.0: операций 167, схем 255
+Новые операции:
+  createTwoFactorSecret POST /access/two-factor/secret
+  disableTwoFactor POST /access/two-factor/disable
+  enableTwoFactor POST /access/two-factor/enable
+  listCatalogUsers GET /access/catalogs/{catalogId}/users
+  stopCatalogSync POST /access/catalogs/{catalogId}/sync/stop
+  testCatalog POST /access/catalogs/test
+Новые схемы: AccessFailedObject, CatalogLink, CatalogReadError, CatalogSyncChange, CatalogSyncResult, CatalogTestRequest, CatalogTestResult, CatalogUser, CatalogWrite, MyRights, TwoFactorDisableRequest, TwoFactorDisableResult, TwoFactorEnableRequest, TwoFactorEnableResult, TwoFactorSecret, TwoFactorSecretRequest, UnitDenial
+Новых полей required в существующих схемах: 0; {}
+  Access: + failedObjects
+  AccessApplyRequest: + retryObjects
+  AccessApplyResult: + failedObjects
+  AccessPolicy: + integrityAction
+  AccessPolicyPatch: + integrityAction
+  AccessUser: + builtin, ldapLink, mustChangePassword, twoFactorEnabled
+  AccessUserWrite: + builtin, ldapLink, mustChangePassword, oldPassword, twoFactorEnabled
+  Catalog: + dnAttr, groupFilter, lastResult, rolesForNewUsers, searchMode
+  Me: + rights
+  Unit: + denied
+Новых ProblemCode: 0; ∅
+  syncCatalog: новые ответы 403
+Изменённых профилей: 4
+  vms.detector/1: 1.24 → 1.25; бакенд 1.1
+  vms.domain.video/1: 1.1 → 1.2; бакенд ∅
+  vms.pos/1: 1.8 → 1.9; бакенд 1.1
+  vms.server/1: 1.9 → 1.11; бакенд 1.4
+Файлов tests/: 9; новых тестов 57, изменённых 18
+policyFields (6): clientIpAllow, lockAfterFails, lockMinutes, pwdComplexity, pwdMinLength, pwdage; ruleFields (1): operatorMenu
+Групп: 10; прототипов: 6
+2.1: операций 47, features 6; simulate_caps.p21-caps.0df3d9da.out.txt
+  полные (3): выгрузка, поворот камеры, архив камеры
+  отсутствуют (7): режимы, расписания, особые дни, поиск в сети, 2FA, права, ассистент
+  неполные (0): ∅
+3.1: операций 51, features 6; simulate_caps.p31-caps.0df3d9da.out.txt
+  полные (4): выгрузка, поиск в сети, поворот камеры, архив камеры
+  отсутствуют (6): режимы, расписания, особые дни, 2FA, права, ассистент
+  неполные (0): ∅
+3.2: операций 61, features 6; simulate_caps.p32-caps.0df3d9da.out.txt
+  дельта базы и манифеста: операции ['listAccessGroups']; features []
+  полные (5): выгрузка, поиск в сети, поворот камеры, архив камеры, права
+  отсутствуют (5): режимы, расписания, особые дни, 2FA, ассистент
+  неполные (0): ∅
+3.3: операций 69, features 6; simulate_caps.p33-plan.0df3d9da.out.txt
+  дельта базы и манифеста: операции ['listAccessGroups']; features []
+  полные (5): выгрузка, поиск в сети, поворот камеры, архив камеры, права
+  отсутствуют (5): режимы, расписания, особые дни, 2FA, ассистент
+  неполные (0): ∅
+3.4: операций 78, features 6; simulate_caps.p34-plan.0df3d9da.out.txt
+  дельта базы и манифеста: операции ['listAccessGroups']; features []
+  полные (7): режимы, расписания, выгрузка, поиск в сети, поворот камеры, архив камеры, права
+  отсутствуют (3): особые дни, 2FA, ассистент
+  неполные (0): ∅
+4: операций 81, features 6; simulate_caps.p4-plan.0df3d9da.out.txt
+  дельта базы и манифеста: операции ['listAccessGroups']; features []
+  полные (7): режимы, расписания, выгрузка, поиск в сети, поворот камеры, архив камеры, права
+  отсутствуют (3): особые дни, 2FA, ассистент
+  неполные (0): ∅
+Матрица тестов:
+C/tests/api-access.js:367 [новый] Пароль каталога (0.91.0): новый каталог и смена — hasPassword true, значения нет в ответах, журнале и истории; hasPassword от клиента не берётся
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 4 SKIP: feature:accessCatalogs, feature:accessCatalogPassword
+C/tests/api-access.js:403 [новый] Пароль каталога (0.91.0): dryRun его не задаёт; без права менять права — 403
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 4 SKIP: feature:accessCatalogs, feature:accessCatalogPassword
+C/tests/api-access.js:441 [новый] Пароль каталога без accessCatalogPassword (0.91.0): 422 NOT_SUPPORTED, field password; без пароля — 200
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogPassword, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogPassword | 4 SKIP: feature:accessCatalogs, feature:accessCatalogPassword
+C/tests/api-access.js:468 [новый] Каталог (0.92.0): новые поля записываются; запрос без них проходит и прежних значений не стирает; неизвестный режим — 422
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch
+C/tests/api-access.js:485 [новый] Каталог (0.92.0): роль удалили — сервер убирает её из ролей новых пользователей, прежний запрос не отклоняет
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch
+C/tests/api-access.js:495 [новый] Каталог (0.92.0): роль администратора новым пользователям даёт только администратор; каталог с ней другой человек не меняет
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch
+C/tests/api-access.js:523 [новый] Каталог (0.92.0): управляющий удаляет обычную роль из списка рядом с ролью администратора — 200; каталог с ней не удаляет и не пересоздаёт — 403
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch
+C/tests/api-access.js:541 [новый] Каталог без accessCatalogSearch (0.92.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200
+  mechanism; needs: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups
+  2.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.1 SKIP: feature:accessCatalogs, feature:accessCatalogSearch, listAccessGroups | 3.2 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.3 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 3.4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch | 4 SKIP: feature:accessCatalogs, feature:accessCatalogSearch
+C/tests/api-access.js:551 [новый] Проверка подключения к каталогу (0.92.0): сохранённый пароль — только прежнему серверу; другой адрес без пароля — 422; не администратору — 403
+  mechanism; needs: testCatalog, feature:accessCatalogPassword
+  2.1 SKIP: testCatalog, feature:accessCatalogPassword | 3.1 SKIP: testCatalog, feature:accessCatalogPassword | 3.2 SKIP: testCatalog, feature:accessCatalogPassword | 3.3 SKIP: testCatalog, feature:accessCatalogPassword | 3.4 SKIP: testCatalog, feature:accessCatalogPassword | 4 SKIP: testCatalog, feature:accessCatalogPassword
+C/tests/api-access.js:606 [новый] Люди каталога (0.96.0): страницы, поиск, кто есть в системе, фильтр по роли; ошибка чтения — 200 с причиной; не администратору — 403
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:632 [новый] Синхронизация (0.96.0): создаёт людей подключённых групп, удаляет исчезнувших, занятый логин пропускает; итог — lastResult
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:661 [новый] Синхронизация (0.96.0): каталог с ошибкой, неполный или пустой — err, никто не удалён и не создан
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:678 [новый] Синхронизация (0.96.0): запустившего, встроенного и последнего администратора не удаляет, хотя в каталоге их нет
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:707 [новый] Остановка синхронизации (0.96.0): ничего не изменено, состояние прежнее, итог — stopped; не идёт — 200; не администратору — 403
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:730 [новый] Связь с записью каталога (0.96.0): пароль снят, запрос без поля её не стирает, отвязать — с новым паролем; себя, встроенного и занятую запись — нельзя
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:774 [новый] Связь с записью каталога (0.96.0): управляющий не связывает, не меняет связь и не отвязывает — 403; каталог, через который входит администратор, не меняет
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:809 [новый] Расписание каталога (0.96.0): выключить, период, сервер; запрос без полей их не стирает; период вне предела и чужой сервер — 422; по периоду каталог синхронизируется сам
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:841 [новый] Без accessCatalogUsers (0.96.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200; синхронизация людей не меняет
+  mechanism; needs: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:945 [изменён] Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше
+  mechanism; needs: applyAccess, listSchedules
+  2.1 SKIP: applyAccess, listSchedules | 3.1 SKIP: applyAccess, listSchedules | 3.2 SKIP: listSchedules | 3.3 SKIP: listSchedules | 3.4 PASS: проверки полей и сохранение запроса без неисполняемых значений | 4 PASS: проверки полей и сохранение запроса без неисполняемых значений
+C/tests/api-access.js:1266 [новый] Права на объект, чей сервер без связи (0.94.0): запись остаётся, failedObjects называет объект, повтор, доставка при появлении связи; прочие запросы — без поля
+  mechanism; needs: kind:camera, kind:server
+  2.1 SKIP: выход при отсутствии подходящей пары камер или вызове необъявленного getAccess | 3.1 SKIP: выход при отсутствии подходящей пары камер или вызове необъявленного getAccess | 3.2 УСЛОВНО: SKIP без камер на online и offline серверах, иначе FAIL на failedObjects | 3.3 УСЛОВНО: SKIP без камер на online и offline серверах, иначе FAIL на failedObjects | 3.4 УСЛОВНО: SKIP без камер на online и offline серверах, иначе FAIL на failedObjects | 4 УСЛОВНО: SKIP без камер на online и offline серверах, иначе FAIL на failedObjects
+C/tests/api-access.js:1311 [новый] Права на объект, которые не дошли (0.94.0): отказ без потери связи, удаление роли убирает строку, повторяет только тот, кто применяет права
+  mechanism; needs: kind:camera, testActAs
+  2.1 УСЛОВНО: при принятом reset — SKIP по getAccess, при отклонённой подмене — FAIL | 3.1 УСЛОВНО: при принятом reset — SKIP по getAccess, при отклонённой подмене — FAIL | 3.2 FAIL: живой стенд отвергает refuseObjects при reset, подделка не создаёт failedObjects | 3.3 FAIL: живой стенд отвергает refuseObjects при reset, подделка не создаёт failedObjects | 3.4 FAIL: живой стенд отвергает refuseObjects при reset, подделка не создаёт failedObjects | 4 FAIL: живой стенд отвергает refuseObjects при reset, подделка не создаёт failedObjects
+C/tests/api-access.js:1346 [изменён] Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422
+  mechanism; needs: getAccessPolicy, patchAccessPolicy, policyField:pwdMinLength, policyField:pwdComplexity, policyField:clientIpAllow, policyField:lockMinutes
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy | 3.1 SKIP: getAccessPolicy, patchAccessPolicy | 3.2 П0: needs выполнены на 3.2, результат зависит от ответов и служб стенда | 3.3 П0: needs выполнены на 3.3, результат зависит от ответов и служб стенда | 3.4 П0: needs выполнены на 3.4, результат зависит от ответов и служб стенда | 4 П0: needs выполнены на 4, результат зависит от ответов и служб стенда
+C/tests/api-access.js:1376 [изменён] Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422
+  mechanism; needs: getAccessPolicy, patchAccessPolicy, policyField:twoFactor
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:twoFactor | 3.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:twoFactor | 3.2 SKIP: policyField:twoFactor | 3.3 SKIP: policyField:twoFactor | 3.4 SKIP: policyField:twoFactor | 4 SKIP: policyField:twoFactor
+C/tests/api-access.js:1386 [новый] Политика входа (0.98.0): integrityAction — warnAdmins по умолчанию; PATCH меняет только его, четыре значения; правка без поля его не трогает; вне списка — 422
+  mechanism; needs: getAccessPolicy, patchAccessPolicy, policyField:integrityAction
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:integrityAction | 3.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:integrityAction | 3.2 SKIP: policyField:integrityAction | 3.3 SKIP: policyField:integrityAction | 3.4 SKIP: policyField:integrityAction | 4 SKIP: policyField:integrityAction
+C/tests/api-access.js:1405 [изменён] Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переписывает сложность справочника
+  mechanism; needs: getAccessPolicy, patchAccessPolicy, policyField:pwdage, policyField:pwdMinLength, getSettings, patchSettings
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy, getSettings, patchSettings | 3.1 SKIP: getAccessPolicy, patchAccessPolicy, getSettings, patchSettings | 3.2 SKIP: getSettings, patchSettings | 3.3 SKIP: getSettings, patchSettings | 3.4 SKIP: getSettings, patchSettings | 4 SKIP: getSettings, patchSettings
+C/tests/api-access.js:1427 [изменён] Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history
+  mechanism; needs: getAccessPolicy, patchAccessPolicy, policyField:pwdHistory
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:pwdHistory | 3.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:pwdHistory | 3.2 SKIP: policyField:pwdHistory | 3.3 SKIP: policyField:pwdHistory | 3.4 SKIP: policyField:pwdHistory | 4 SKIP: policyField:pwdHistory
+C/tests/api-access.js:1449 [изменён] Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога — loginInvalid
+  mechanism; needs: getAccessPolicy, patchAccessPolicy, policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, kind:camera, feature:accessLoginRules
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, feature:accessLoginRules | 3.1 SKIP: getAccessPolicy, patchAccessPolicy, policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, feature:accessLoginRules | 3.2 SKIP: policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, feature:accessLoginRules | 3.3 SKIP: policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, feature:accessLoginRules | 3.4 SKIP: policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, feature:accessLoginRules | 4 SKIP: policyField:loginMinLength, policyField:loginMinDigits, policyField:loginNotRoleName, feature:accessLoginRules
+C/tests/api-access.js:1489 [изменён] Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят
+  mechanism; needs: getAccessPolicy, patchAccessPolicy
+  2.1 SKIP: getAccessPolicy, patchAccessPolicy | 3.1 SKIP: getAccessPolicy, patchAccessPolicy | 3.2 PASS: проверки полей и сохранение запроса без неисполняемых значений | 3.3 PASS: проверки полей и сохранение запроса без неисполняемых значений | 3.4 PASS: проверки полей и сохранение запроса без неисполняемых значений | 4 PASS: проверки полей и сохранение запроса без неисполняемых значений
+C/tests/api-access.js:1508 [новый] Смена пароля (0.93.0): mustChangePassword — вместе с паролем; без пароля не меняется; новый пароль без признака снимает его
+  mechanism; needs: feature:accessPasswordChange, kind:camera
+  2.1 SKIP: feature:accessPasswordChange | 3.1 SKIP: feature:accessPasswordChange | 3.2 SKIP: feature:accessPasswordChange | 3.3 SKIP: feature:accessPasswordChange | 3.4 SKIP: feature:accessPasswordChange | 4 SKIP: feature:accessPasswordChange
+C/tests/api-access.js:1526 [новый] Смена пароля (0.93.0): oldPassword проверяется у себя; нет поля — без проверки; значения в ответах нет; у другого не действует
+  mechanism; needs: feature:accessPasswordChange, kind:camera
+  2.1 SKIP: feature:accessPasswordChange | 3.1 SKIP: feature:accessPasswordChange | 3.2 SKIP: feature:accessPasswordChange | 3.3 SKIP: feature:accessPasswordChange | 3.4 SKIP: feature:accessPasswordChange | 4 SKIP: feature:accessPasswordChange
+C/tests/api-access.js:1546 [новый] Смена пароля (0.93.0): свой новый пароль снимает признак; у пользователя, ставшего пользователем каталога, признака нет
+  mechanism; needs: feature:accessPasswordChange, kind:camera
+  2.1 SKIP: feature:accessPasswordChange | 3.1 SKIP: feature:accessPasswordChange | 3.2 SKIP: feature:accessPasswordChange | 3.3 SKIP: feature:accessPasswordChange | 3.4 SKIP: feature:accessPasswordChange | 4 SKIP: feature:accessPasswordChange
+C/tests/api-access.js:1559 [новый] Смена пароля без accessPasswordChange (0.93.0): oldPassword и mustChangePassword — 422 NOT_SUPPORTED; без них — 200
+  mechanism; needs: feature:accessPasswordChange, kind:camera
+  2.1 SKIP: feature:accessPasswordChange | 3.1 SKIP: feature:accessPasswordChange | 3.2 SKIP: feature:accessPasswordChange | 3.3 SKIP: feature:accessPasswordChange | 3.4 SKIP: feature:accessPasswordChange | 4 SKIP: feature:accessPasswordChange
+C/tests/api-access.js:1577 [новый] Встроенный пользователь (0.93.0): признак builtin ведёт сервер, присланный не берётся
+  mechanism; needs: feature:accessPasswordChange, kind:camera
+  2.1 SKIP: feature:accessPasswordChange | 3.1 SKIP: feature:accessPasswordChange | 3.2 SKIP: feature:accessPasswordChange | 3.3 SKIP: feature:accessPasswordChange | 3.4 SKIP: feature:accessPasswordChange | 4 SKIP: feature:accessPasswordChange
+C/tests/api-access.js:1713 [новый] 2FA (0.98.0): коды — TOTP по векторам RFC 6238; сервер принимает код нынешнего шага и соседних, другие — wrongCode; ключ длиннее блока SHA-1 тоже годится
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1732 [новый] 2FA (0.98.0): новый ключ — 160 бит Base32, каждый раз другой, ничего не записывает; включение — итог по каждому, ok, alreadyEnabled, userNotFound, wrongCode, failed
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1761 [новый] 2FA (0.98.0): администратор выключает без кода — ok, notEnabled, userNotFound; выключенный включается снова с другим ключом
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1778 [новый] 2FA (0.98.0): обычный человек — только себя: включает, выключает с верным кодом, без кода и с неверным — wrongCode; чужой в списке — 403, и не меняется никто
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1796 [новый] 2FA (0.98.0): пользователь в списке дважды — 422, и не меняется никто: одним запросом коды не перебрать
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1807 [новый] 2FA (0.98.0): управляющий пользователями меняет других без кода, «Администратора» — нет: 403, и не меняется никто из списка
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1820 [новый] 2FA (0.98.0): ключа нет ни в одном ответе — права, история, журнал, поток, отказ, применение черновика; неверный ключ и код — 422 без самого значения
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1849 [новый] 2FA (0.98.0): POST /access/apply признак не меняет — прочитанная запись, старая запись с другим признаком, запись без поля; новый пользователь — выключен; удаление стирает и ключ
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1872 [новый] 2FA (0.98.0): удалить и записать снова одним пакетом — ключ стёрт; без права менять этого человека — 403, и 2FA остаётся
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1893 [новый] 2FA (0.98.0): синхронизация каталога удалила человека — ключ тоже: у нового пользователя с тем же id 2FA выключена
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listAccessGroups, listCatalogUsers, stopCatalogSync, syncCatalog | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:accessCatalogUsers, feature:accessCatalogs, listCatalogUsers, stopCatalogSync, syncCatalog
+C/tests/api-access.js:1905 [новый] 2FA (0.98.0): аудит называет, кого изменили и кому не удалось — логин и result; кода и ключа в записи нет
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, listJournal, feature:journalAudit
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, listJournal, feature:journalAudit | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, listJournal, feature:journalAudit | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, listJournal, feature:journalAudit | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, listJournal, feature:journalAudit | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, listJournal, feature:journalAudit | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor, feature:journalAudit
+C/tests/api-access.js:1921 [новый] 2FA (0.98.0): признак в черновике права управляющего не расширяет — чужая запись администратора с другим признаком правкой не считается
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1929 [новый] 2FA (0.98.0): система без операций — признака у пользователей нет, прежние ответы те же
+  mechanism; needs: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+  2.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.1 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.2 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.3 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 3.4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor | 4 SKIP: createTwoFactorSecret, enableTwoFactor, disableTwoFactor
+C/tests/api-access.js:1955 [новый] Права вошедшего (0.97.0): /me называет функции и уровень настройки прав действующих ролей
+  mechanism; needs: kind:camera, feature:accessUserRights
+  2.1 SKIP: feature:accessUserRights | 3.1 SKIP: feature:accessUserRights | 3.2 SKIP: feature:accessUserRights | 3.3 SKIP: feature:accessUserRights | 3.4 SKIP: feature:accessUserRights | 4 SKIP: feature:accessUserRights
+C/tests/api-access.js:1976 [новый] Права вошедшего (0.97.0): объект называет, чего нельзя и какого права нет
+  mechanism; needs: kind:camera
+  2.1 SKIP: защита в теле: /me без rights | 3.1 SKIP: защита в теле: /me без rights | 3.2 SKIP: защита в теле: /me без rights | 3.3 SKIP: защита в теле: /me без rights | 3.4 SKIP: защита в теле: /me без rights | 4 SKIP: защита в теле: /me без rights
+C/tests/api-access.js:2004 [новый] Права вошедшего (0.97.0): сценарии и задания меняет «Настройка автоматизации»
+  mechanism; needs: kind:work.task
+  2.1 SKIP: kind:work.task | 3.1 SKIP: kind:work.task | 3.2 SKIP: kind:work.task | 3.3 SKIP: kind:work.task | 3.4 SKIP: kind:work.task | 4 SKIP: kind:work.task
+C/tests/api-access.js:2019 [новый] Права вошедшего (0.97.0): своя функция у архива, детектора, сервера и домена; срок и группы ролей
+  mechanism; needs: kind:camera
+  2.1 SKIP: защита в теле: /me без rights | 3.1 SKIP: защита в теле: /me без rights | 3.2 SKIP: защита в теле: /me без rights | 3.3 SKIP: защита в теле: /me без rights | 3.4 SKIP: защита в теле: /me без rights | 4 SKIP: защита в теле: /me без rights
+C/tests/api-archive.js:862 [новый] Составной детектор на архиве: settings с правилом (vms.detector/1 1.25) — снимок в скане и в проходке
+  profile:vms.detector/1; needs: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25
+  2.1 SKIP: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.1 SKIP: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.2 SKIP: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.3 SKIP: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.4 SKIP: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25 | 4 SKIP: createArchiveScan, getArchivePass, prop:det.pipeline, profile:vms.detector/1@1.25
+C/tests/api-assist.js:305 [изменён] План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly
+  mechanism; needs: assistTurn, ruleField:logOnly
+  2.1 SKIP: assistTurn, ruleField:logOnly | 3.1 SKIP: assistTurn, ruleField:logOnly | 3.2 SKIP: assistTurn, ruleField:logOnly | 3.3 SKIP: assistTurn, ruleField:logOnly | 3.4 SKIP: assistTurn, ruleField:logOnly | 4 SKIP: assistTurn, ruleField:logOnly
+C/tests/api-assist.js:346 [изменён] План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+  mechanism; needs: assistTurn, ruleField:logOnly
+  2.1 SKIP: assistTurn, ruleField:logOnly | 3.1 SKIP: assistTurn, ruleField:logOnly | 3.2 SKIP: assistTurn, ruleField:logOnly | 3.3 SKIP: assistTurn, ruleField:logOnly | 3.4 SKIP: assistTurn, ruleField:logOnly | 4 SKIP: assistTurn, ruleField:logOnly
+C/tests/api-automation.js:318 [изменён] Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422
+  mechanism; needs: kind:camera, putRule, listRuleVersions, ruleField:validForSec
+  2.1 SKIP: putRule, listRuleVersions, ruleField:validForSec | 3.1 SKIP: putRule, listRuleVersions, ruleField:validForSec | 3.2 SKIP: putRule, listRuleVersions, ruleField:validForSec | 3.3 SKIP: ruleField:validForSec | 3.4 SKIP: ruleField:validForSec | 4 SKIP: ruleField:validForSec
+C/tests/api-automation.js:461 [изменён] Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422
+  mechanism; needs: ruleField:runAsRoleId
+  2.1 SKIP: ruleField:runAsRoleId | 3.1 SKIP: ruleField:runAsRoleId | 3.2 SKIP: ruleField:runAsRoleId | 3.3 SKIP: ruleField:runAsRoleId | 3.4 SKIP: ruleField:runAsRoleId | 4 SKIP: ruleField:runAsRoleId
+C/tests/api-automation.js:1672 [новый] Целостность системы (F305): событие integrity.violation сервера — правило с причиной слышит только её, без уточнения — любую; файл — только свой
+  profile:vms.server/1; needs: createRule, kind:server, profile:vms.server/1@1.11
+  2.1 SKIP: createRule, profile:vms.server/1@1.11 | 3.1 SKIP: createRule, profile:vms.server/1@1.11 | 3.2 SKIP: createRule, profile:vms.server/1@1.11 | 3.3 SKIP: profile:vms.server/1@1.11 | 3.4 SKIP: profile:vms.server/1@1.11 | 4 SKIP: profile:vms.server/1@1.11
+C/tests/api-devices.js:2412 [новый] Источник событий: pos.parse (1.9) — кодировка и режим обработки меняют строки, настройки запроса не сохраняются, pos/raw прежний
+  profile:vms.pos/1; needs: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits, action:eventsrc/pos.parse, runUnitAction, profile:vms.pos/1@1.9
+  2.1 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.1 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.2 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.3 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.4 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 4 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9
+C/tests/api-devices.js:2434 [новый] Источник событий: pos.parse (1.9) — файл парсера: функции и границы чека, причины отказа; сам путь сервер принимает без проверки
+  profile:vms.pos/1; needs: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits, action:eventsrc/pos.parse, runUnitAction, profile:vms.pos/1@1.9
+  2.1 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.1 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.2 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.3 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.4 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 4 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9
+C/tests/api-devices.js:2455 [новый] Источник событий: pos.parse (1.9) — права: свои строки — уровень SEARCH, другой файл парсера — ещё и edit на сервер источника
+  profile:vms.pos/1; needs: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits, action:eventsrc/pos.parse, runUnitAction, profile:vms.pos/1@1.9
+  2.1 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.1 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.2 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.3 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 3.4 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9 | 4 SKIP: kind:eventsrc, implements:vms.pos/1, action:eventsrc/pos.parse, profile:vms.pos/1@1.9
+C/tests/api-devices.js:2471 [новый] Источник событий: удаление (1.9) — сам по себе удаляется, под IP-сервером его ведёт драйвер
+  profile:vms.pos/1; needs: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits, deleteUnit, deleteObjects, profile:vms.pos/1@1.9
+  2.1 SKIP: kind:eventsrc, implements:vms.pos/1, profile:vms.pos/1@1.9 | 3.1 SKIP: kind:eventsrc, implements:vms.pos/1, profile:vms.pos/1@1.9 | 3.2 SKIP: kind:eventsrc, implements:vms.pos/1, profile:vms.pos/1@1.9 | 3.3 SKIP: kind:eventsrc, implements:vms.pos/1, profile:vms.pos/1@1.9 | 3.4 SKIP: kind:eventsrc, implements:vms.pos/1, profile:vms.pos/1@1.9 | 4 SKIP: kind:eventsrc, implements:vms.pos/1, profile:vms.pos/1@1.9
+C/tests/api-devices.js:3343 [новый] Составной детектор (1.25): вид с подписью, pipeline записывается и правится по полям, null снимает часть; схема объекта показывает своё
+  profile:vms.detector/1; needs: createUnits, patchUnit, kind:det, kind:camera, prop:det.analyticsKind, prop:det.pipeline, getUnitSchema, profile:vms.detector/1@1.25
+  2.1 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.1 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.2 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.3 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.4 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 4 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25
+C/tests/api-devices.js:3360 [новый] Составной детектор (1.25): отказы 422 называют поле — лишний ключ, пределы, обязательное, границы, чужой вид, params, линия; отказ ничего не меняет
+  profile:vms.detector/1; needs: createUnits, patchUnit, kind:det, kind:camera, prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25
+  2.1 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.1 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.2 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.3 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.4 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 4 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25
+C/tests/api-devices.js:3385 [новый] Составной детектор (1.25): проверка через VLM — вопрос обязателен; нет модели — 422 при включении, у записанного — faultText, другие правки проходят
+  profile:vms.detector/1; needs: createUnits, patchUnit, kind:det, kind:camera, prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25
+  2.1 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.1 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.2 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.3 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 3.4 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25 | 4 SKIP: prop:det.analyticsKind, prop:det.pipeline, profile:vms.detector/1@1.25
+C/tests/api-domains.js:219 [новый] Серверы: целостность (F305) — state, время, манифест; нарушена — файлы с причинами; в порядке — без файлов; правка сервера её не меняет
+  profile:vms.server/1; needs: patchUnit, implements:vms.server/1, profile:vms.server/1@1.11
+  2.1 SKIP: profile:vms.server/1@1.11 | 3.1 SKIP: profile:vms.server/1@1.11 | 3.2 SKIP: profile:vms.server/1@1.11 | 3.3 SKIP: profile:vms.server/1@1.11 | 3.4 SKIP: profile:vms.server/1@1.11 | 4 SKIP: profile:vms.server/1@1.11
+C/tests/api-domains.js:234 [новый] Серверы: нарушение целостности в журнале (F305) — событие integrity.violation с причиной и файлом на каждый файл из status.observed.integrity
+  profile:vms.server/1; needs: listJournal, implements:vms.server/1, profile:vms.server/1@1.11
+  2.1 SKIP: listJournal, profile:vms.server/1@1.11 | 3.1 SKIP: listJournal, profile:vms.server/1@1.11 | 3.2 SKIP: listJournal, profile:vms.server/1@1.11 | 3.3 SKIP: listJournal, profile:vms.server/1@1.11 | 3.4 SKIP: listJournal, profile:vms.server/1@1.11 | 4 SKIP: profile:vms.server/1@1.11
+C/tests/api-domains.js:1068 [новый] Водяной знак домена (F335, профиль 1.2): status.observed.watermarkPresets — пять наборов с подписью и размерами; watermarkPreset — medium по умолчанию, значение вне перечня — 422; прежняя правка его не трогает
+  profile:vms.domain.video/1; needs: getUnit, patchUnit, profile:vms.domain.video/1@1.2
+  2.1 SKIP: profile:vms.domain.video/1@1.2 | 3.1 SKIP: profile:vms.domain.video/1@1.2 | 3.2 SKIP: profile:vms.domain.video/1@1.2 | 3.3 SKIP: profile:vms.domain.video/1@1.2 | 3.4 SKIP: profile:vms.domain.video/1@1.2 | 4 SKIP: profile:vms.domain.video/1@1.2
+C/tests/api-domains.js:1092 [новый] Опции домена: прочитанные properties целиком принимаются обратно — 200, значения прежние
+  profile:vms.domain.video/1; needs: getUnit, patchUnit, profile:vms.domain.video/1@1.0
+  2.1 SKIP: profile:vms.domain.video/1@1.0 | 3.1 SKIP: profile:vms.domain.video/1@1.0 | 3.2 SKIP: profile:vms.domain.video/1@1.0 | 3.3 SKIP: profile:vms.domain.video/1@1.0 | 3.4 SKIP: profile:vms.domain.video/1@1.0 | 4 SKIP: profile:vms.domain.video/1@1.0
+C/tests/api-domains.js:1259 [новый] Сервер: serialPorts.list (1.10) — имя подходит полю comPort
+  profile:vms.server/1; needs: runUnitAction, kind:server, action:server/serialPorts.list, profile:vms.server/1@1.10
+  2.1 SKIP: action:server/serialPorts.list, profile:vms.server/1@1.10 | 3.1 SKIP: action:server/serialPorts.list, profile:vms.server/1@1.10 | 3.2 SKIP: action:server/serialPorts.list, profile:vms.server/1@1.10 | 3.3 SKIP: action:server/serialPorts.list, profile:vms.server/1@1.10 | 3.4 SKIP: action:server/serialPorts.list, profile:vms.server/1@1.10 | 4 SKIP: action:server/serialPorts.list, profile:vms.server/1@1.10
+C/tests/api-read.js:166 [изменён] Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+  mechanism; needs: ∅
+  2.1 SKIP: вызов необъявленного listJournal | 3.1 SKIP: вызов необъявленного listJournal | 3.2 SKIP: вызов необъявленного listJournal | 3.3 SKIP: вызов необъявленного listJournal | 3.4 SKIP: вызов необъявленного listJournal | 4 FAIL: в проекции пользователя нет даты входа
+C/tests/api-read.js:282 [изменён] Группы возможностей: объявлены целиком или никак
+  mechanism; needs: getReference
+  2.1 PASS: группы полные или отсутствуют | 3.1 PASS: группы полные или отсутствуют | 3.2 PASS: группы полные или отсутствуют | 3.3 PASS: группы полные или отсутствуют | 3.4 PASS: группы полные или отсутствуют | 4 PASS: группы полные или отсутствуют
+C/tests/api-read.js:343 [изменён] Журнал: новые первыми, фильтр по категории
+  mechanism; needs: ∅
+  2.1 SKIP: вызов необъявленного listJournal | 3.1 SKIP: вызов необъявленного listJournal | 3.2 SKIP: вызов необъявленного listJournal | 3.3 SKIP: вызов необъявленного listJournal | 3.4 SKIP: вызов необъявленного listJournal | 4 PASS: при полном чтении живой истории без записей FX.journal, подтвердить на стенде
+C/tests/api-read.js:442 [изменён] Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  mechanism; needs: listJournal
+  2.1 SKIP: listJournal | 3.1 SKIP: listJournal | 3.2 SKIP: listJournal | 3.3 SKIP: listJournal | 3.4 SKIP: listJournal | 4 PASS: при полном чтении живой истории без записей FX.journal, подтвердить на стенде
+C/tests/api-rules.js:84 [изменён] Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния
+  mechanism; needs: kind:camera, updateRules, listRuleVersions, ruleField:logOnly, ruleField:mute
+  2.1 SKIP: updateRules, listRuleVersions, ruleField:logOnly, ruleField:mute | 3.1 SKIP: updateRules, listRuleVersions, ruleField:logOnly, ruleField:mute | 3.2 SKIP: updateRules, listRuleVersions, ruleField:logOnly, ruleField:mute | 3.3 SKIP: ruleField:logOnly, ruleField:mute | 3.4 SKIP: ruleField:logOnly, ruleField:mute | 4 SKIP: ruleField:logOnly, ruleField:mute
+C/tests/api-rules.js:103 [изменён] Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет
+  mechanism; needs: kind:camera, putRule, updateRules, listRuleVersions, ruleField:mute
+  2.1 SKIP: putRule, updateRules, listRuleVersions, ruleField:mute | 3.1 SKIP: putRule, updateRules, listRuleVersions, ruleField:mute | 3.2 SKIP: putRule, updateRules, listRuleVersions, ruleField:mute | 3.3 SKIP: ruleField:mute | 3.4 SKIP: ruleField:mute | 4 SKIP: ruleField:mute
+C/tests/api-rules.js:125 [изменён] «Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая
+  mechanism; needs: kind:camera, putRule, updateRules, listRuleVersions, ruleField:logOnly
+  2.1 SKIP: putRule, updateRules, listRuleVersions, ruleField:logOnly | 3.1 SKIP: putRule, updateRules, listRuleVersions, ruleField:logOnly | 3.2 SKIP: putRule, updateRules, listRuleVersions, ruleField:logOnly | 3.3 SKIP: ruleField:logOnly | 3.4 SKIP: ruleField:logOnly | 4 SKIP: ruleField:logOnly
+Условия полей: policyField 6, ruleField 7
+Прогнозы: FAIL 5, PASS 14, SKIP 421, П0 4, УСЛОВНО 6
+Сопоставление с манифестом:
+  B/tests/acceptance/manifest.yaml:742 2.1 known_fail C/tests/api-read.js:282 PASS
+  B/tests/acceptance/manifest.yaml:938 3.1 known_fail C/tests/api-read.js:282 PASS
+  B/tests/acceptance/manifest.yaml:1130 3.2 known_fail C/tests/api-read.js:282 PASS
+  B/tests/acceptance/manifest.yaml:1131 3.2 known_fail C/tests/api-access.js:1376 SKIP
+  B/tests/acceptance/manifest.yaml:1132 3.2 known_fail C/tests/api-access.js:1489 PASS
+  B/tests/acceptance/manifest.yaml:1253 3.2 known_fail C/tests/api-access.js:1427 SKIP
+  B/tests/acceptance/manifest.yaml:1335 3.3 required C/tests/api-rules.js:103 SKIP
+  B/tests/acceptance/manifest.yaml:1336 3.3 required C/tests/api-rules.js:125 SKIP
+  B/tests/acceptance/manifest.yaml:1365 3.3 known_fail C/tests/api-read.js:282 PASS
+  B/tests/acceptance/manifest.yaml:1366 3.3 known_fail C/tests/api-access.js:1376 SKIP
+  B/tests/acceptance/manifest.yaml:1367 3.3 known_fail C/tests/api-access.js:1489 PASS
+  B/tests/acceptance/manifest.yaml:1378 3.3 known_fail C/tests/api-automation.js:461 SKIP
+  B/tests/acceptance/manifest.yaml:1379 3.3 known_fail C/tests/api-automation.js:318 SKIP
+  B/tests/acceptance/manifest.yaml:1380 3.3 known_fail C/tests/api-rules.js:84 SKIP
+  B/tests/acceptance/manifest.yaml:1506 3.3 known_fail C/tests/api-access.js:1427 SKIP
+  B/tests/acceptance/manifest.yaml:1612 3.4 required C/tests/api-rules.js:103 SKIP
+  B/tests/acceptance/manifest.yaml:1613 3.4 required C/tests/api-rules.js:125 SKIP
+  B/tests/acceptance/manifest.yaml:1650 3.4 known_fail C/tests/api-read.js:282 PASS
+  B/tests/acceptance/manifest.yaml:1651 3.4 known_fail C/tests/api-access.js:1376 SKIP
+  B/tests/acceptance/manifest.yaml:1652 3.4 known_fail C/tests/api-access.js:1489 PASS
+  B/tests/acceptance/manifest.yaml:1664 3.4 known_fail C/tests/api-automation.js:461 SKIP
+  B/tests/acceptance/manifest.yaml:1665 3.4 known_fail C/tests/api-automation.js:318 SKIP
+  B/tests/acceptance/manifest.yaml:1666 3.4 known_fail C/tests/api-rules.js:84 SKIP
+  B/tests/acceptance/manifest.yaml:1792 3.4 known_fail C/tests/api-access.js:1427 SKIP
+  B/tests/acceptance/manifest.yaml:1854 3.4 stand_known_fail C/tests/api-access.js:1346 П0
+  B/tests/acceptance/manifest.yaml:1903 4 required C/tests/api-read.js:343 PASS
+  B/tests/acceptance/manifest.yaml:1904 4 required C/tests/api-read.js:442 PASS
+  B/tests/acceptance/manifest.yaml:1928 4 known_fail C/tests/api-read.js:282 PASS
+  B/tests/acceptance/manifest.yaml:1929 4 known_fail C/tests/api-access.js:1376 SKIP
+  B/tests/acceptance/manifest.yaml:1930 4 known_fail C/tests/api-access.js:1489 PASS
+  B/tests/acceptance/manifest.yaml:1933 4 known_fail C/tests/api-read.js:166 FAIL
+  B/tests/acceptance/manifest.yaml:1945 4 known_fail C/tests/api-automation.js:461 SKIP
+  B/tests/acceptance/manifest.yaml:1946 4 known_fail C/tests/api-automation.js:318 SKIP
+  B/tests/acceptance/manifest.yaml:1947 4 known_fail C/tests/api-rules.js:84 SKIP
+  B/tests/acceptance/manifest.yaml:2073 4 known_fail C/tests/api-access.js:1427 SKIP
+  B/tests/acceptance/manifest.yaml:2080 4 stand_known_fail C/tests/api-read.js:343 PASS
+  B/tests/acceptance/manifest.yaml:2081 4 stand_known_fail C/tests/api-read.js:442 PASS
+  B/tests/acceptance/manifest.yaml:2139 4 stand_known_fail C/tests/api-access.js:1346 П0
+Строки манифеста: known_fail FAIL 1, known_fail PASS 10, known_fail SKIP 17, required PASS 2, required SKIP 4, stand_known_fail PASS 2, stand_known_fail П0 2
+Дополнительные строки живого журнала:
+  C/tests/api-journal.js:12 mechanism; needs: feature:journalSearch, listJournal; 4: SKIP feature:journalSearch; манифест: ∅
+  C/tests/api-pages.js:29 mechanism; needs: ∅; 4: допущен; манифест: 4 required:1908, 4 stand_known_fail:2082
+  C/tests/api-devices.js:2677 profile:vms.detector/1; needs: listJournal, feature:journalSearch, kind:det, kind:camera, profile:vms.detector/1@1.22; 4: SKIP feature:journalSearch, profile:vms.detector/1@1.22; манифест: ∅
+  C/tests/api-archive.js:337 profile:vms.camera/1; needs: patchUnit, kind:storage, kind:camera, listJournal, createOperation, profile:vms.camera/1; 4: SKIP kind:storage; манифест: 2.1 known_fail:833, 3.1 known_fail:1028, 3.2 known_fail:1222, 3.3 known_fail:1475, 3.4 known_fail:1761, 4 known_fail:2042
+Образец 4: # строк PASS 327, FAIL 20, SKIP 464; 323 с
+  C/tests/api-access.js:367 SKIP Пароль каталога (0.91.0): новый каталог и смена — hasPassword true, значения нет в ответах, журнале и истории; hasPassword от клиента не берётся
+  C/tests/api-access.js:403 SKIP Пароль каталога (0.91.0): dryRun его не задаёт; без права менять права — 403
+  C/tests/api-access.js:441 SKIP Пароль каталога без accessCatalogPassword (0.91.0): 422 NOT_SUPPORTED, field password; без пароля — 200
+  C/tests/api-access.js:468 SKIP Каталог (0.92.0): новые поля записываются; запрос без них проходит и прежних значений не стирает; неизвестный режим — 422
+  C/tests/api-access.js:485 SKIP Каталог (0.92.0): роль удалили — сервер убирает её из ролей новых пользователей, прежний запрос не отклоняет
+  C/tests/api-access.js:495 SKIP Каталог (0.92.0): роль администратора новым пользователям даёт только администратор; каталог с ней другой человек не меняет
+  C/tests/api-access.js:523 SKIP Каталог (0.92.0): управляющий удаляет обычную роль из списка рядом с ролью администратора — 200; каталог с ней не удаляет и не пересоздаёт — 403
+  C/tests/api-access.js:541 SKIP Каталог без accessCatalogSearch (0.92.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200
+  C/tests/api-access.js:551 SKIP Проверка подключения к каталогу (0.92.0): сохранённый пароль — только прежнему серверу; другой адрес без пароля — 422; не администратору — 403
+  C/tests/api-access.js:606 SKIP Люди каталога (0.96.0): страницы, поиск, кто есть в системе, фильтр по роли; ошибка чтения — 200 с причиной; не администратору — 403
+  C/tests/api-access.js:632 SKIP Синхронизация (0.96.0): создаёт людей подключённых групп, удаляет исчезнувших, занятый логин пропускает; итог — lastResult
+  C/tests/api-access.js:661 SKIP Синхронизация (0.96.0): каталог с ошибкой, неполный или пустой — err, никто не удалён и не создан
+  C/tests/api-access.js:678 SKIP Синхронизация (0.96.0): запустившего, встроенного и последнего администратора не удаляет, хотя в каталоге их нет
+  C/tests/api-access.js:707 SKIP Остановка синхронизации (0.96.0): ничего не изменено, состояние прежнее, итог — stopped; не идёт — 200; не администратору — 403
+  C/tests/api-access.js:730 SKIP Связь с записью каталога (0.96.0): пароль снят, запрос без поля её не стирает, отвязать — с новым паролем; себя, встроенного и занятую запись — нельзя
+  C/tests/api-access.js:774 SKIP Связь с записью каталога (0.96.0): управляющий не связывает, не меняет связь и не отвязывает — 403; каталог, через который входит администратор, не меняет
+  C/tests/api-access.js:809 SKIP Расписание каталога (0.96.0): выключить, период, сервер; запрос без полей их не стирает; период вне предела и чужой сервер — 422; по периоду каталог синхронизируется сам
+  C/tests/api-access.js:841 SKIP Без accessCatalogUsers (0.96.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200; синхронизация людей не меняет
+  C/tests/api-access.js:945 FAIL Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше
+  C/tests/api-access.js:1266 FAIL Права на объект, чей сервер без связи (0.94.0): запись остаётся, failedObjects называет объект, повтор, доставка при появлении связи; прочие запросы — без поля
+  C/tests/api-access.js:1311 FAIL Права на объект, которые не дошли (0.94.0): отказ без потери связи, удаление роли убирает строку, повторяет только тот, кто применяет права
+  C/tests/api-access.js:1346 FAIL Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422
+  C/tests/api-access.js:1376 PASS Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422
+  C/tests/api-access.js:1386 PASS Политика входа (0.98.0): integrityAction — warnAdmins по умолчанию; PATCH меняет только его, четыре значения; правка без поля его не трогает; вне списка — 422
+  C/tests/api-access.js:1405 SKIP Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переписывает сложность справочника
+  C/tests/api-access.js:1427 FAIL Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history
+  C/tests/api-access.js:1449 SKIP Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога — loginInvalid
+  C/tests/api-access.js:1489 PASS Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят
+  C/tests/api-access.js:1508 SKIP Смена пароля (0.93.0): mustChangePassword — вместе с паролем; без пароля не меняется; новый пароль без признака снимает его
+  C/tests/api-access.js:1526 SKIP Смена пароля (0.93.0): oldPassword проверяется у себя; нет поля — без проверки; значения в ответах нет; у другого не действует
+  C/tests/api-access.js:1546 SKIP Смена пароля (0.93.0): свой новый пароль снимает признак; у пользователя, ставшего пользователем каталога, признака нет
+  C/tests/api-access.js:1559 SKIP Смена пароля без accessPasswordChange (0.93.0): oldPassword и mustChangePassword — 422 NOT_SUPPORTED; без них — 200
+  C/tests/api-access.js:1577 SKIP Встроенный пользователь (0.93.0): признак builtin ведёт сервер, присланный не берётся
+  C/tests/api-access.js:1713 SKIP 2FA (0.98.0): коды — TOTP по векторам RFC 6238; сервер принимает код нынешнего шага и соседних, другие — wrongCode; ключ длиннее блока SHA-1 тоже годится
+  C/tests/api-access.js:1732 SKIP 2FA (0.98.0): новый ключ — 160 бит Base32, каждый раз другой, ничего не записывает; включение — итог по каждому, ok, alreadyEnabled, userNotFound, wrongCode, failed
+  C/tests/api-access.js:1761 SKIP 2FA (0.98.0): администратор выключает без кода — ok, notEnabled, userNotFound; выключенный включается снова с другим ключом
+  C/tests/api-access.js:1778 SKIP 2FA (0.98.0): обычный человек — только себя: включает, выключает с верным кодом, без кода и с неверным — wrongCode; чужой в списке — 403, и не меняется никто
+  C/tests/api-access.js:1796 SKIP 2FA (0.98.0): пользователь в списке дважды — 422, и не меняется никто: одним запросом коды не перебрать
+  C/tests/api-access.js:1807 SKIP 2FA (0.98.0): управляющий пользователями меняет других без кода, «Администратора» — нет: 403, и не меняется никто из списка
+  C/tests/api-access.js:1820 SKIP 2FA (0.98.0): ключа нет ни в одном ответе — права, история, журнал, поток, отказ, применение черновика; неверный ключ и код — 422 без самого значения
+  C/tests/api-access.js:1849 SKIP 2FA (0.98.0): POST /access/apply признак не меняет — прочитанная запись, старая запись с другим признаком, запись без поля; новый пользователь — выключен; удаление стирает и ключ
+  C/tests/api-access.js:1872 SKIP 2FA (0.98.0): удалить и записать снова одним пакетом — ключ стёрт; без права менять этого человека — 403, и 2FA остаётся
+  C/tests/api-access.js:1893 SKIP 2FA (0.98.0): синхронизация каталога удалила человека — ключ тоже: у нового пользователя с тем же id 2FA выключена
+  C/tests/api-access.js:1905 SKIP 2FA (0.98.0): аудит называет, кого изменили и кому не удалось — логин и result; кода и ключа в записи нет
+  C/tests/api-access.js:1921 SKIP 2FA (0.98.0): признак в черновике права управляющего не расширяет — чужая запись администратора с другим признаком правкой не считается
+  C/tests/api-access.js:1929 SKIP 2FA (0.98.0): система без операций — признака у пользователей нет, прежние ответы те же
+  C/tests/api-access.js:1955 SKIP Права вошедшего (0.97.0): /me называет функции и уровень настройки прав действующих ролей
+  C/tests/api-access.js:1976 PASS Права вошедшего (0.97.0): объект называет, чего нельзя и какого права нет
+  C/tests/api-access.js:2004 SKIP Права вошедшего (0.97.0): сценарии и задания меняет «Настройка автоматизации»
+  C/tests/api-access.js:2019 PASS Права вошедшего (0.97.0): своя функция у архива, детектора, сервера и домена; срок и группы ролей
+  C/tests/api-archive.js:862 SKIP Составной детектор на архиве: settings с правилом (vms.detector/1 1.25) — снимок в скане и в проходке
+  C/tests/api-assist.js:305 SKIP План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly
+  C/tests/api-assist.js:346 SKIP План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+  C/tests/api-automation.js:318 PASS Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422
+  C/tests/api-automation.js:461 PASS Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422
+  C/tests/api-automation.js:1672 FAIL Целостность системы (F305): событие integrity.violation сервера — правило с причиной слышит только её, без уточнения — любую; файл — только свой
+  C/tests/api-devices.js:2412 SKIP Источник событий: pos.parse (1.9) — кодировка и режим обработки меняют строки, настройки запроса не сохраняются, pos/raw прежний
+  C/tests/api-devices.js:2434 SKIP Источник событий: pos.parse (1.9) — файл парсера: функции и границы чека, причины отказа; сам путь сервер принимает без проверки
+  C/tests/api-devices.js:2455 SKIP Источник событий: pos.parse (1.9) — права: свои строки — уровень SEARCH, другой файл парсера — ещё и edit на сервер источника
+  C/tests/api-devices.js:2471 SKIP Источник событий: удаление (1.9) — сам по себе удаляется, под IP-сервером его ведёт драйвер
+  C/tests/api-devices.js:3343 SKIP Составной детектор (1.25): вид с подписью, pipeline записывается и правится по полям, null снимает часть; схема объекта показывает своё
+  C/tests/api-devices.js:3360 SKIP Составной детектор (1.25): отказы 422 называют поле — лишний ключ, пределы, обязательное, границы, чужой вид, params, линия; отказ ничего не меняет
+  C/tests/api-devices.js:3385 SKIP Составной детектор (1.25): проверка через VLM — вопрос обязателен; нет модели — 422 при включении, у записанного — faultText, другие правки проходят
+  C/tests/api-domains.js:219 PASS Серверы: целостность (F305) — state, время, манифест; нарушена — файлы с причинами; в порядке — без файлов; правка сервера её не меняет
+  C/tests/api-domains.js:234 SKIP Серверы: нарушение целостности в журнале (F305) — событие integrity.violation с причиной и файлом на каждый файл из status.observed.integrity
+  C/tests/api-domains.js:1068 PASS Водяной знак домена (F335, профиль 1.2): status.observed.watermarkPresets — пять наборов с подписью и размерами; watermarkPreset — medium по умолчанию, значение вне перечня — 422; прежняя правка его не трогает
+  C/tests/api-domains.js:1092 PASS Опции домена: прочитанные properties целиком принимаются обратно — 200, значения прежние
+  C/tests/api-domains.js:1259 PASS Сервер: serialPorts.list (1.10) — имя подходит полю comPort
+  C/tests/api-read.js:166 PASS Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+  C/tests/api-read.js:282 PASS Группы возможностей: объявлены целиком или никак
+  C/tests/api-read.js:343 PASS Журнал: новые первыми, фильтр по категории
+  C/tests/api-read.js:442 PASS Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount
+  C/tests/api-rules.js:84 PASS Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния
+  C/tests/api-rules.js:103 PASS Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет
+  C/tests/api-rules.js:125 PASS «Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая
+C/tests/harness.js:264-285 const since = (opts && opts.since) || null;
+C/tests/harness.js:287-371 // Профили системы (GET /kinds) — строятся после чтения видов
+C/tests/layers.js:34-65 // Профили, которые объявила система: id → { version, usable }.
+B/docs/dev-notes/работа/simulate_caps_rebaseline_0df3d9da.py:52-75 def args_of(old):
+B/tests/acceptance/manifest.yaml:695-697 baseline: docs/dev-notes/работа/simulate_caps.p21-caps.0df3d9da.out.txt
+B/tests/acceptance/manifest.yaml:1090-1093 baseline: docs/dev-notes/работа/simulate_caps.p32-caps.0df3d9da.out.txt
+B/tests/acceptance/manifest.yaml:1865-1881 baseline: docs/dev-notes/работа/simulate_caps.p4-plan.0df3d9da.out.txt
+B/internal/caps/caps.go:13-37 var Declared = []string{
+C/tests/harness.js:79-94 function guard(method, path) {
+C/tests/harness.js:129-147 async function makeEnv(opts) {
+C/tests/harness.js:512-540 const note = await Promise.race([Promise.resolve().then(() => t.fn()), limit]);
+C/tests/api-access.js:367 test("Пароль каталога (0.91.0): новый каталог и смена — hasPassword true, значения нет в ответах, журнале и истории; hasPassword от клиента не берётся", async () => {
+C/tests/api-access.js:403 test("Пароль каталога (0.91.0): dryRun его не задаёт; без права менять права — 403", async () => {
+C/tests/api-access.js:441 test("Пароль каталога без accessCatalogPassword (0.91.0): 422 NOT_SUPPORTED, field password; без пароля — 200", async () => {
+C/tests/api-access.js:468 test("Каталог (0.92.0): новые поля записываются; запрос без них проходит и прежних значений не стирает; неизвестный режим — 422", async () => {
+C/tests/api-access.js:485 test("Каталог (0.92.0): роль удалили — сервер убирает её из ролей новых пользователей, прежний запрос не отклоняет", async () => {
+C/tests/api-access.js:495 test("Каталог (0.92.0): роль администратора новым пользователям даёт только администратор; каталог с ней другой человек не меняет", async () => {
+C/tests/api-access.js:523 test("Каталог (0.92.0): управляющий удаляет обычную роль из списка рядом с ролью администратора — 200; каталог с ней не удаляет и не пересоздаёт — 403", async () => {
+C/tests/api-access.js:541 test("Каталог без accessCatalogSearch (0.92.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200", async () => {
+C/tests/api-access.js:551 test("Проверка подключения к каталогу (0.92.0): сохранённый пароль — только прежнему серверу; другой адрес без пароля — 422; не администратору — 403", async () => {
+C/tests/api-access.js:606 test("Люди каталога (0.96.0): страницы, поиск, кто есть в системе, фильтр по роли; ошибка чтения — 200 с причиной; не администратору — 403", async () => {
+C/tests/api-access.js:632 test("Синхронизация (0.96.0): создаёт людей подключённых групп, удаляет исчезнувших, занятый логин пропускает; итог — lastResult", async () => {
+C/tests/api-access.js:661 test("Синхронизация (0.96.0): каталог с ошибкой, неполный или пустой — err, никто не удалён и не создан", async () => {
+C/tests/api-access.js:678 test("Синхронизация (0.96.0): запустившего, встроенного и последнего администратора не удаляет, хотя в каталоге их нет", async () => {
+C/tests/api-access.js:707 test("Остановка синхронизации (0.96.0): ничего не изменено, состояние прежнее, итог — stopped; не идёт — 200; не администратору — 403", async () => {
+C/tests/api-access.js:730 test("Связь с записью каталога (0.96.0): пароль снят, запрос без поля её не стирает, отвязать — с новым паролем; себя, встроенного и занятую запись — нельзя", async () =>
+C/tests/api-access.js:774 test("Связь с записью каталога (0.96.0): управляющий не связывает, не меняет связь и не отвязывает — 403; каталог, через который входит администратор, не меняет", async (
+C/tests/api-access.js:809 test("Расписание каталога (0.96.0): выключить, период, сервер; запрос без полей их не стирает; период вне предела и чужой сервер — 422; по периоду каталог синхронизируетс
+C/tests/api-access.js:841 test("Без accessCatalogUsers (0.96.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200; синхронизация людей не меняет", async () => {
+C/tests/api-access.js:945 test("Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше", async () => {
+C/tests/api-access.js:1266 test("Права на объект, чей сервер без связи (0.94.0): запись остаётся, failedObjects называет объект, повтор, доставка при появлении связи; прочие запросы — без поля", as
+C/tests/api-access.js:1311 test("Права на объект, которые не дошли (0.94.0): отказ без потери связи, удаление роли убирает строку, повторяет только тот, кто применяет права", async () => {
+C/tests/api-access.js:1346 test("Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повт
+C/tests/api-access.js:1376 test("Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", async () => {
+C/tests/api-access.js:1386 test("Политика входа (0.98.0): integrityAction — warnAdmins по умолчанию; PATCH меняет только его, четыре значения; правка без поля его не трогает; вне списка — 422", asy
+C/tests/api-access.js:1405 test("Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переп
+C/tests/api-access.js:1427 test("Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", async () => {
+C/tests/api-access.js:1449 test("Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога —
+C/tests/api-access.js:1489 test("Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят", async () => {
+C/tests/api-access.js:1508 test("Смена пароля (0.93.0): mustChangePassword — вместе с паролем; без пароля не меняется; новый пароль без признака снимает его", async () => {
+C/tests/api-access.js:1526 test("Смена пароля (0.93.0): oldPassword проверяется у себя; нет поля — без проверки; значения в ответах нет; у другого не действует", async () => {
+C/tests/api-access.js:1546 test("Смена пароля (0.93.0): свой новый пароль снимает признак; у пользователя, ставшего пользователем каталога, признака нет", async () => {
+C/tests/api-access.js:1559 test("Смена пароля без accessPasswordChange (0.93.0): oldPassword и mustChangePassword — 422 NOT_SUPPORTED; без них — 200", async () => {
+C/tests/api-access.js:1577 test("Встроенный пользователь (0.93.0): признак builtin ведёт сервер, присланный не берётся", async () => {
+C/tests/api-access.js:1713 test("2FA (0.98.0): коды — TOTP по векторам RFC 6238; сервер принимает код нынешнего шага и соседних, другие — wrongCode; ключ длиннее блока SHA-1 тоже годится", async ()
+C/tests/api-access.js:1732 test("2FA (0.98.0): новый ключ — 160 бит Base32, каждый раз другой, ничего не записывает; включение — итог по каждому, ok, alreadyEnabled, userNotFound, wrongCode, failed
+C/tests/api-access.js:1761 test("2FA (0.98.0): администратор выключает без кода — ok, notEnabled, userNotFound; выключенный включается снова с другим ключом", async () => {
+C/tests/api-access.js:1778 test("2FA (0.98.0): обычный человек — только себя: включает, выключает с верным кодом, без кода и с неверным — wrongCode; чужой в списке — 403, и не меняется никто", asyn
+C/tests/api-access.js:1796 test("2FA (0.98.0): пользователь в списке дважды — 422, и не меняется никто: одним запросом коды не перебрать", async () => {
+C/tests/api-access.js:1807 test("2FA (0.98.0): управляющий пользователями меняет других без кода, «Администратора» — нет: 403, и не меняется никто из списка", async () => {
+C/tests/api-access.js:1820 test("2FA (0.98.0): ключа нет ни в одном ответе — права, история, журнал, поток, отказ, применение черновика; неверный ключ и код — 422 без самого значения", async () =>
+C/tests/api-access.js:1849 test("2FA (0.98.0): POST /access/apply признак не меняет — прочитанная запись, старая запись с другим признаком, запись без поля; новый пользователь — выключен; удаление
+C/tests/api-access.js:1872 test("2FA (0.98.0): удалить и записать снова одним пакетом — ключ стёрт; без права менять этого человека — 403, и 2FA остаётся", async () => {
+C/tests/api-access.js:1893 test("2FA (0.98.0): синхронизация каталога удалила человека — ключ тоже: у нового пользователя с тем же id 2FA выключена", async () => {
+C/tests/api-access.js:1905 test("2FA (0.98.0): аудит называет, кого изменили и кому не удалось — логин и result; кода и ключа в записи нет", async () => {
+C/tests/api-access.js:1921 test("2FA (0.98.0): признак в черновике права управляющего не расширяет — чужая запись администратора с другим признаком правкой не считается", async () => {
+C/tests/api-access.js:1929 test("2FA (0.98.0): система без операций — признака у пользователей нет, прежние ответы те же", async () => {
+C/tests/api-access.js:1955 test("Права вошедшего (0.97.0): /me называет функции и уровень настройки прав действующих ролей", async () => {
+C/tests/api-access.js:1976 test("Права вошедшего (0.97.0): объект называет, чего нельзя и какого права нет", async () => {
+C/tests/api-access.js:2004 test("Права вошедшего (0.97.0): сценарии и задания меняет «Настройка автоматизации»", async () => {
+C/tests/api-access.js:2019 test("Права вошедшего (0.97.0): своя функция у архива, детектора, сервера и домена; срок и группы ролей", async () => {
+C/tests/api-archive.js:862 test("Составной детектор на архиве: settings с правилом (vms.detector/1 1.25) — снимок в скане и в проходке", async () => {
+C/tests/api-assist.js:305 test("План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly", async () => {
+C/tests/api-assist.js:346 test("План правил: новое расписание — запись с ref, правило ссылается на него «@ref»", async () => {
+C/tests/api-automation.js:318 test("Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422", async () => {
+C/tests/api-automation.js:461 test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+C/tests/api-automation.js:1672 test("Целостность системы (F305): событие integrity.violation сервера — правило с причиной слышит только её, без уточнения — любую; файл — только свой", async () => {
+C/tests/api-devices.js:2412 posTest("Источник событий: pos.parse (1.9) — кодировка и режим обработки меняют строки, настройки запроса не сохраняются, pos/raw прежний", async () => {
+C/tests/api-devices.js:2434 posTest("Источник событий: pos.parse (1.9) — файл парсера: функции и границы чека, причины отказа; сам путь сервер принимает без проверки", async () => {
+C/tests/api-devices.js:2455 posTest("Источник событий: pos.parse (1.9) — права: свои строки — уровень SEARCH, другой файл парсера — ещё и edit на сервер источника", async () => {
+C/tests/api-devices.js:2471 posTest("Источник событий: удаление (1.9) — сам по себе удаляется, под IP-сервером его ведёт драйвер", async () => {
+C/tests/api-devices.js:3343 test("Составной детектор (1.25): вид с подписью, pipeline записывается и правится по полям, null снимает часть; схема объекта показывает своё", async () => {
+C/tests/api-devices.js:3360 test("Составной детектор (1.25): отказы 422 называют поле — лишний ключ, пределы, обязательное, границы, чужой вид, params, линия; отказ ничего не меняет", async () => {
+C/tests/api-devices.js:3385 test("Составной детектор (1.25): проверка через VLM — вопрос обязателен; нет модели — 422 при включении, у записанного — faultText, другие правки проходят", async () => {
+C/tests/api-domains.js:219 test("Серверы: целостность (F305) — state, время, манифест; нарушена — файлы с причинами; в порядке — без файлов; правка сервера её не меняет", async () => {
+C/tests/api-domains.js:234 test("Серверы: нарушение целостности в журнале (F305) — событие integrity.violation с причиной и файлом на каждый файл из status.observed.integrity", async () => {
+C/tests/api-domains.js:1068 test("Водяной знак домена (F335, профиль 1.2): status.observed.watermarkPresets — пять наборов с подписью и размерами; watermarkPreset — medium по умолчанию, значение вне
+C/tests/api-domains.js:1092 test("Опции домена: прочитанные properties целиком принимаются обратно — 200, значения прежние", async () => {
+C/tests/api-domains.js:1259 test("Сервер: serialPorts.list (1.10) — имя подходит полю comPort", async () => {
+C/tests/api-read.js:166 test("Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", async () => {
+C/tests/api-read.js:282 test("Группы возможностей: объявлены целиком или никак", async () => {
+C/tests/api-read.js:343 test("Журнал: новые первыми, фильтр по категории", async () => {
+C/tests/api-read.js:442 test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+C/tests/api-rules.js:84 test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния", async () => {
+C/tests/api-rules.js:103 test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет", async () => {
+C/tests/api-rules.js:125 test("«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая", async () => {
+C/api/BACKEND.md:570 - **Свойства правила и политики (с 0.90.0).** Правила объявлены, но исполняется не всё: перечислите исполняемое в `reference.ruleFields` (`logOnly`, `mute`, `operatorMenu
+C/tests/harness.js:298-305 if (n.startsWith("feature:")) return !CAPS.features.includes(n.slice(8));
+B/internal/caps/reference.go:99-110 // PolicyFields — reference.access.policyFields (контракт 0.90.0, ../consolem/api/openapi.json:12127-12133):
+B/internal/httpapi/reference.go:56-83 func withPasswordPolicy(r *http.Request, service *access.Service, parts map[string]json.RawMessage) ([]byte, error) {
+B/internal/rulecomp/data/rule_catalog.json:25-28 "ruleFeatures": ["whenAny"],
+C/tests/api-access.js:1346-1374 test("Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повт
+C/tests/api-access.js:1376-1384 test("Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", async () => {
+C/tests/api-access.js:1386-1403 test("Политика входа (0.98.0): integrityAction — warnAdmins по умолчанию; PATCH меняет только его, четыре значения; правка без поля его не трогает; вне списка — 422", asy
+C/tests/api-access.js:1405-1425 test("Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переп
+C/tests/api-access.js:1427-1447 test("Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", async () => {
+C/tests/api-access.js:1449-1486 test("Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога —
+C/tests/api-access.js:1489-1499 test("Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят", async () => {
+B/internal/access/policy.go:129-164 func CheckPolicyFields(cur Policy, body []byte, declared []string) error {
+B/internal/access/write.go:190-200 // Поля вне policyFields — после версии: тест 412 шлёт необъявленное поле (C/tests/api-access.js:795).
+C/tests/api-automation.js:318-331 test("Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422", async () => {
+C/tests/api-automation.js:461-476 test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+C/tests/api-rules.js:84-101 test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния", async () => {
+C/tests/api-rules.js:103-123 test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет", async () => {
+C/tests/api-rules.js:125-143 test("«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая", async () => {
+C/tests/api-assist.js:305-322 test("План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly", async () => {
+C/tests/api-assist.js:346-355 test("План правил: новое расписание — запись с ref, правило ссылается на него «@ref»", async () => {
+C/api/requests/2026-12-16-120547Z-owner-optional-parts-response.md:25-35 Всё сделано в контракте 0.95.0, коммит `da642c33`.
+C/tests/api-access.js:945-961 test("Расписание входа роли: без возможности — 422 NOT_SUPPORTED; роль без поля проходит, как раньше", async () => {
+B/internal/access/apply_validate.go:80-92 var role ContractRole
+B/internal/access/apply_validate.go:315-327 wantUR := "NO"
+C/api/BACKEND.md:551-571
+C/api/openapi.json:13342-13345 "type": "string"
+C/api/openapi.json:4056-4100 "operationId": "testCatalog",
+C/tests/api-access.js:551-567 test("Проверка подключения к каталогу (0.92.0): сохранённый пароль — только прежнему серверу; другой адрес без пароля — 422; не администратору — 403", async () => {
+C/api/BACKEND.md:372 - **Проверка подключения** (с 0.92.0, операция `testCatalog`, `POST /access/catalogs/test`). Подключиться к `host:port`, войти под `bindDn`, прочесть `baseDn`; предел — 1
+C/api/openapi.json:14809-14883 "CatalogTestRequest": {
+C/api/openapi.json:4161-4185 "operationId": "listCatalogUsers",
+C/api/openapi.json:4285-4332 "operationId": "stopCatalogSync",
+C/api/openapi.json:13242-13246 "accessCatalogs": "Каталоги LDAP: Access.catalogs, UserGroup.source, AccessUser.catalogId, POST /access/catalogs/{id}/sync. Без неё каталогов в интерфейсе нет, непустое з
+C/tests/api-access.js:581-606 const CATALOG_USERS = { needs: ["feature:accessCatalogUsers", "feature:accessCatalogs", "listAccessGroups", "listCatalogUsers", "stopCatalogSync", "syncCatalog"] };
+C/api/openapi.json:25015-25154 "CatalogUser": {
+C/api/openapi.json:9801-9837 "operationId": "createTwoFactorSecret",
+C/api/openapi.json:9848-9887 "operationId": "enableTwoFactor",
+C/api/openapi.json:9897-9934 "operationId": "disableTwoFactor",
+C/api/BACKEND.md:565 | 2FA (с 0.98.0) | `createTwoFactorSecret`, `enableTwoFactor`, `disableTwoFactor` | — |
+C/api/openapi.json:24371-24554 "TwoFactorSecretRequest": {
+C/api/openapi.json:12096-12143 "CatalogWrite": {
+C/api/openapi.json:12334-12356 "AccessFailedObject": {
+C/api/openapi.json:10363-10434 "rights": {
+C/api/openapi.json:22538-22542 "denied": {
+C/api/openapi.json:11747-11781 "mustChangePassword": {
+C/api/openapi.json:12334-12396 "AccessFailedObject": {
+C/api/openapi.json:14783-14789 "failedObjects": {
+B/internal/httpapi/me.go:183-193 body, _ := json.Marshal(meBody{
+B/internal/access/model.go:48-70 type User struct {
+B/internal/access/apply_types.go:43-63 // ApplyResult — AccessApplyResult. Version не сериализуется: HTTP ставит её в ETag.
+C/api/openapi.json:13242-13248 "accessCatalogs": "Каталоги LDAP: Access.catalogs, UserGroup.source, AccessUser.catalogId, POST /access/catalogs/{id}/sync. Без неё каталогов в интерфейсе нет, непустое з
+C/api/openapi.json:18728-18778 "ldapLink": {
+C/tests/api-access.js:1559-1575 test("Смена пароля без accessPasswordChange (0.93.0): oldPassword и mustChangePassword — 422 NOT_SUPPORTED; без них — 200", async () => {
+C/api/BACKEND.md:361-370 - объект, который администратору не виден, ведёт себя как несуществующий: `404 NOT_FOUND`, в списках его нет;
+C/api/openapi.json:4103-4154 "operationId": "syncCatalog",
+C/api/openapi.json:14792-14806 "CatalogSyncRequest": {
+C/api/openapi.json:18728-18737 "ldapLink": {
+C/api/BACKEND.md:372-374 - **Проверка подключения** (с 0.92.0, операция `testCatalog`, `POST /access/catalogs/test`). Подключиться к `host:port`, войти под `bindDn`, прочесть `baseDn`; предел — 1
+C/api/openapi.json:14703-14722 "retryObjects": {
+C/tests/api-access.js:1287-1328 assert.ok(!("failedObjects" in (await env.ok("GET", "/access"))), "проверка ничего не записывает");
+C/api/BACKEND.md:379-383 - **2FA** (с 0.98.0, операции `createTwoFactorSecret`, `enableTwoFactor`, `disableTwoFactor`; не умеете — не объявляйте). Код — TOTP по RFC 6238: SHA-1, 6 цифр, 30 секунд
+C/api/BACKEND.md:370-374 - **Пароль каталога** (с 0.91.0, возможность `accessCatalogPassword`). `password` в `CatalogWrite` только на запись: у нового каталога и при смене. В ответах, журнале и и
+C/tests/api-access.js:441-455 test("Пароль каталога без accessCatalogPassword (0.91.0): 422 NOT_SUPPORTED, field password; без пароля — 200", async () => {
+C/tests/api-access.js:541-549 test("Каталог без accessCatalogSearch (0.92.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200", async () => {
+C/tests/api-access.js:841-859 test("Без accessCatalogUsers (0.96.0): новое значение — 422 NOT_SUPPORTED с полем; прежний запрос — 200; синхронизация людей не меняет", async () => {
+B/internal/caps/caps.go:24-37 "listLicenses",
+B/internal/access/apply.go:247-260 func snapshotFromModel(record VersionRecord, model *securityModel, spread storedSpread) Snapshot {
+B/internal/access/apply_validate.go:65-72 func applyChanges(before, next *applyDraft, req ApplyRequest, caller Caller, session ngp.Session) error {
+C/api/BACKEND.md:375 - **Лицензия на каталоги** (с 0.92.0). Функция `ldap` в `GET /licenses` и в ключах: `total: 0` — лицензия каталогов не даёт, консоль их не показывает; `null` — без предел
+C/api/openapi.json:12469-12496 "License": {
+B/internal/httpapi/licenses.go:113-142 for _, constraint := range global {
+C/api/openapi.json:13248 "accessPasswordChange": "Смена пароля при входе и проверка текущего (с 0.93.0): AccessUserWrite.mustChangePassword и oldPassword в POST /access/apply. Без неё консоль эти
+C/api/openapi.json:18766-18786 "mustChangePassword": {
+C/tests/api-access.js:1501-1508 const PASSWORD_CHANGE = { needs: ["feature:accessPasswordChange", "kind:camera"] };
+C/tests/api-access.js:1559-1585 test("Смена пароля без accessPasswordChange (0.93.0): oldPassword и mustChangePassword — 422 NOT_SUPPORTED; без них — 200", async () => {
+B/internal/access/apply_types.go:52-63 type applyUser struct {
+B/internal/access/apply_validate.go:99-119 var user applyUser
+C/api/BACKEND.md:369 - **Права, которые не дошли до объекта** (с 0.94.0). Права пишутся на сервер объекта, и сервер не ответил или отказал — запись в системе остаётся, а объект назван в `fail
+C/tests/api-access.js:1266-1328 test("Права на объект, чей сервер без связи (0.94.0): запись остаётся, failedObjects называет объект, повтор, доставка при появлении связи; прочие запросы — без поля", as
+C/tests/harness.js:523-535 if (err instanceof Undeclared) {
+B/internal/access/apply_types.go:19-49 type ApplyRequest struct {
+B/internal/access/apply_execute.go:135-151 out.succeeded = append(out.succeeded, SpreadRetry{RoleID: role, NativeRole: role, Node: node, ServerID: serverForNode(prepared.model.idx, node)})
+B/internal/standreset/kv.go:488-507 case name == "stand":
+B/tests/fakengp/fixture.go:373-410 func loadFixtureAt(now time.Time, fixture []byte, patches ...[]byte) (*Store, error) {
+C/api/openapi.json:10377-10434 "MyRights": {
+C/api/openapi.json:13253 "accessUserRights": "Права на права пользователей: выбор RoleGlobal.ur. Без неё ur следует за функцией: ALL при USERS_RIGHTS_SETUP, иначе NO; другое значение — 422 NOT_SU
+C/tests/api-access.js:1955-2047 test("Права вошедшего (0.97.0): /me называет функции и уровень настройки прав действующих ролей", async () => {
+B/internal/access/apply_validate.go:315-321 wantUR := "NO"
+C/api/BACKEND.md:384 - **Целостность системы** (с 0.98.0, `AccessPolicy.integrityAction`; нет поля — `warnAdmins`). Не умеете — не отдавайте поле в `GET /access/policy` или перечислите осталь
+C/api/openapi.json:24263-24272 "integrityAction": {
+C/api/openapi.json:12854-12860 "policyFields": {
+B/internal/access/policy.go:129-201 func CheckPolicyFields(cur Policy, body []byte, declared []string) error {
+B/internal/access/write.go:174-196 err = s.do(ctx, func(system context.Context) error {
+C/api/BACKEND.md:377-383 - **Двухфакторная аутентификация** (с 0.59.0, `AccessPolicy.twoFactor`): `off` (нет поля — тоже `off`) или `admins`. Перенесено из `sec.2fa` устаревшего `/settings`. Конс
+C/api/openapi.json:11759-11761 "twoFactorEnabled": {
+C/tests/api-access.js:1694 const TWO = { needs: ["createTwoFactorSecret", "enableTwoFactor", "disableTwoFactor"] };
+C/tests/api-access.js:1921-1934 test("2FA (0.98.0): признак в черновике права управляющего не расширяет — чужая запись администратора с другим признаком правкой не считается", async () => {
+B/internal/caps/caps.go:28-37 "getAccess", "listAccessUsers", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess",
+C/api/BACKEND.md:165-166 - **POS: разбор строк кассы** (`vms.pos/1` 1.9, пробелы F241, F242, F243). Команда `pos.parse` вида `eventsrc` (`direct: true`, право `SEARCH` класса `pos`: в ответе — те
+C/api/BACKEND.md:189 - **Маска приватности домена** (с 0.47.0; профиль `vms.domain.video/1` 1.0, решение пользователя 2026-11-29). Свойство `privacyMask` вида `domain`: `mosaic` (по умолчанию
+C/tests/api-domains.js:1068-1098 test("Водяной знак домена (F335, профиль 1.2): status.observed.watermarkPresets — пять наборов с подписью и размерами; watermarkPreset — medium по умолчанию, значение вне
+C/tests/api-domains.js:1259-1266 test("Сервер: serialPorts.list (1.10) — имя подходит полю comPort", async () => {
+B/internal/httpapi/units_write.go:1262-1270 descriptor, ok := s.actionDescriptor(entry.Kind, action)
+B/internal/kinds/catalog.go:16-42 var embeddedKinds []byte
+B/internal/httpapi/kinds.go:24-40 // listKinds — GET /kinds: готовые байты каталога, ETag по ADR-006, 304 по If-None-Match.
+C/tests/harness.js:306-344 if (n.startsWith("kind:")) return !usableKind(n.slice(5));
+C/api/profiles/vms.detector.json:87-100 "floatingObjects",
+C/api/profiles/vms.detector.json:1696-1818 "pipeline": {
+C/tests/api-archive.js:862-870 test("Составной детектор на архиве: settings с правилом (vms.detector/1 1.25) — снимок в скане и в проходке", async () => {
+B/internal/kinds/data/kinds.json:3829-3845 "kind": "det",
+B/internal/kinds/data/kinds.json:5889-5904 "id": "vms.detector/1",
+B/internal/index/build.go:501-525 for _, detector := range snapshot.Detectors {
+C/api/profiles/vms.server.json:460-522 "integrity": {
+C/api/profiles/vms.server.json:591-599 "version": "1.11",
+C/tests/api-domains.js:219-243 test("Серверы: целостность (F305) — state, время, манифест; нарушена — файлы с причинами; в порядке — без файлов; правка сервера её не меняет", async () => {
+C/tests/api-automation.js:1672-1681 test("Целостность системы (F305): событие integrity.violation сервера — правило с причиной слышит только её, без уточнения — любую; файл — только свой", async () => {
+B/internal/kinds/data/kinds.json:32-49 "kind": "server",
+B/internal/kinds/data/kinds.json:6082-6098 "id": "vms.server/1",
+B/internal/index/build.go:1280-1289 // ServerState проецирует состояние узла NGP в vms.server/1 1.4 (план 3.1, раздел 3.5).
+C/api/profiles/vms.domain.video.json:23-110 "watermarkPreset": {
+B/internal/kinds/data/kinds.json:4-31 "kind": "domain",
+C/api/requests/2026-12-17-132832Z-mockup-system-security-done-request.md:36-39 ## Что проверить: ngp
+C/api/profiles/vms.pos.json:297-301 "minLength": 1,
+C/api/profiles/vms.pos.json:376-393 "pattern": "^.+\\.(txt|prl)$",
+C/api/profiles/vms.pos.json:510-513 {
+C/api/BACKEND.md:165-167 - **POS: разбор строк кассы** (`vms.pos/1` 1.9, пробелы F241, F242, F243). Команда `pos.parse` вида `eventsrc` (`direct: true`, право `SEARCH` класса `pos`: в ответе — те
+C/tests/api-devices.js:2412-2482 posTest("Источник событий: pos.parse (1.9) — кодировка и режим обработки меняют строки, настройки запроса не сохраняются, pos/raw прежний", async () => {
+B/internal/kinds/data/kinds.json:5180-5195 "kind": "eventsrc",
+B/internal/kinds/data/kinds.json:5977-5991 "id": "vms.pos/1",
+B/internal/index/build.go:528-548 for _, source := range snapshot.TextSources {
+B/internal/caps/caps.go:19-24 "retryFailedOperation", "revertOperation", "redoOperation",
+C/api/requests/2026-12-16-132017Z-mockup-detector-rule-pipeline-done-request.md:24-35 ## Что проверить
+C/api/requests/2026-12-17-093950Z-mockup-pos-parse-done-request.md:18-30 ## Что проверить: w2c и ngp
+C/api/requests/2026-12-17-132832Z-mockup-system-security-done-request.md:31-39 ## Что проверить: ngp и w2c
+C/api/BACKEND.md:625 **Живой журнал.** Стенд на настоящей системе не всегда может очистить её журнал и записать туда записи набора (запрос ngp 124610Z). Тогда `GET /journal` отдаёт историю си
+C/tests/api-read.js:12-24 // Журнал стенда: встроенный сервер добавляет к записям набора stand.journal.count своих (0.8.0); бэкенд без них — только набор
+C/api/requests/2026-12-16-124610Z-ngp-journal-live-size-response.md:7-27 Тест сам определяет живой журнал: в `GET /journal` нет ни одной записи из `FX.journal`. В отчёте у такого теста стоит «журнал живой: …». Нашлась только часть записей набо
+B/tests/acceptance/manifest.yaml:2080 - {test: "Журнал: новые первыми, фильтр по категории", overrides_required: true, reason: "журнал стенда не совпадает с FX.journal: тест ждёт записи и ID набора (C/tests/a
+C/tests/api-read.js:343-361 test("Журнал: новые первыми, фильтр по категории", async () => {
+B/internal/journal/reader.go:134-147 // newest набирает n самых новых записей по мере чтения и останавливает узлы.
+B/internal/journal/reader.go:425-442 err := source.ReadEvents(ctx, query, func(portion ngp.EventPortion) error {
+B/tests/acceptance/manifest.yaml:2081 - {test: "Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", overrides_required: true, reason: "журнал стенда не совпадает с FX.journal:
+C/tests/api-read.js:442-471 test("Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount", async () => {
+B/internal/httpapi/journal.go:36-59 func listJournal(reader journal.Reader, rights journalPermissions, sessions Sessions) http.Handler {
+B/internal/journal/reader.go:118-129 if len(page.Items) > limit {
+B/internal/journal/reader.go:374-383 func (r Reader) plan(ctx context.Context, sess ngp.Session, filter Filter, after cursorMark) (readPlan, error) {
+B/internal/journal/reader.go:433-442 for _, ev := range portion.Items {
+B/tests/acceptance/manifest.yaml:1933 - {test: "Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", until: owner, reason: "В-172: тест ждёт lastLoginDate, а в NGP даты в
+C/tests/api-read.js:166-182 test("Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", async () => {
+B/internal/access/pages.go:99-110 func contractUser(native ngp.User, roles []string, flags PasswordFlags, showEmail bool, now time.Time) User {
+C/tests/api-read.js:444-467 const all = await env.ok("GET", "/journal");
+C/tests/harness.js:504-510 try {
+C/tests/harness.js:657 const TEST_LIMIT_SEC = Number(params.get("testLimit")) || 120;
+B/internal/journal/reader.go:402-411 // finish проверяет связь узлов после чтения (В-162, ADR-034, п. 5а).
+C/api/requests/2026-12-16-124610Z-ngp-journal-live-size-response.md:29-36 ## Чего пока нет
+C/tests/api-journal.js:10-25 const SAMPLE = FX.journal.find((e) => e.text.split(" ").length >= 3) || FX.journal[0];
+B/internal/caps/caps.go:33-37 "listJournal", "listJournalKinds", "exportJournal",
+C/tests/api-pages.js:15-46 async function allPages(env, path, limit) {
+B/tests/acceptance/manifest.yaml:1908 - "Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор"  # api-pages.js:29
+B/tests/acceptance/manifest.yaml:2082 - {test: "Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", overrides_required: true, reason: "ПЗ-1: тест обходит весь жу
+B/docs/dev-notes/приёмка-4-находки.md:246-254 | `api-pages.js:29` | FAIL | **ПЗ-1**, единственная причина отказа; теперь `stand_known_fail` (В-174) |
+B/internal/journal/reader.go:118-125 if len(page.Items) > limit {
+C/tests/api-devices.js:2677-2700 test("События детектора в наборе: GET /journal по детектору за последний час — все его сработки с камерой и событием своего вида, новые первыми", async () => {
+C/tests/api-archive.js:290 const needs = { needs: ["patchUnit", "kind:storage", "kind:camera"] };
+C/tests/api-archive.js:337-360 test("replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", async () => {
+B/tests/acceptance/manifest.yaml:2042 - {test: "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", until: owner, reason: "SKIP: не объявлен вид stor
+C/api/BACKEND.md:552-571 **Группы возможностей (с 0.88.0).** Ассистент, режимы, расписания, особые дни и остальные строки таблицы необязательны. Каждую группу объявляют целиком или не объявляют с
+C/tests/api-read.js:268-296 const CAPABILITY_GROUPS = {
+C/api/requests/2026-12-16-120547Z-owner-optional-parts-response.md:23-35 ## Владелец контракта (joynickray) — ответ ngp, 2026-12-16, UTC
+B/docs/dev-notes/работа/simulate_caps.py:175-194 def _handle(self):
+B/docs/dev-notes/работа/simulate_caps.p4-model.1207419f.out.txt:1-5 # simulate_caps.py: consolem /home/roman/Work/consolem rev=1207419f; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'l
+C/api/server.js:2631-2635 // Сроки назначений — по возможности accessRoleUntil (с 0.77.0)
+C/tests/harness.js:83-94 // Служебная операция стенда (тег test-support), кроме POST /test/reset, — необязательна: стенд, чья система её не умеет,
+B/tests/acceptance/run.py:133-156 required = []
+B/tests/acceptance/manifest.yaml:2 # Манифест приёмки (ADR-004). Список operations получен скриптом из api/openapi.json.
+C/tests/api-read.js:282-296 test("Группы возможностей: объявлены целиком или никак", async () => {
+B/tests/acceptance/manifest.yaml:742 - {test: "Группы возможностей: объявлены целиком или никак", until: owner, reason: "пин 0df3d9d, П0-1: в группе «Архив камеры» не объявлен getUnitPlayback (В-94, ждёт ADR
+B/tests/acceptance/manifest.yaml:938 - {test: "Группы возможностей: объявлены целиком или никак", until: owner, reason: "пин 0df3d9d, П0-1: в группе «Архив камеры» не объявлен getUnitPlayback (В-94, ждёт ADR
+B/tests/acceptance/manifest.yaml:1130 - {test: "Группы возможностей: объявлены целиком или никак", until: owner, reason: "пин 0df3d9d, П0-1: в группе «Архив камеры» не объявлен getUnitPlayback (В-94, ждёт ADR
+B/tests/acceptance/manifest.yaml:1365 - {test: "Группы возможностей: объявлены целиком или никак", until: owner, reason: "пин 0df3d9d, П0-1: в группе «Архив камеры» не объявлен getUnitPlayback (В-94, ждёт ADR
+B/tests/acceptance/manifest.yaml:1650 - {test: "Группы возможностей: объявлены целиком или никак", until: owner, reason: "пин 0df3d9d, П0-1: в группе «Архив камеры» не объявлен getUnitPlayback (В-94, ждёт ADR
+B/tests/acceptance/manifest.yaml:1928 - {test: "Группы возможностей: объявлены целиком или никак", until: owner, reason: "пин 0df3d9d, П0-1: в группе «Архив камеры» не объявлен getUnitPlayback (В-94, ждёт ADR
+B/tests/acceptance/manifest.yaml:1131 - {test: "Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", until: owner, rea
+B/tests/acceptance/manifest.yaml:1366 - {test: "Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", until: owner, rea
+B/tests/acceptance/manifest.yaml:1651 - {test: "Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", until: owner, rea
+B/tests/acceptance/manifest.yaml:1929 - {test: "Политика входа (0.59.0): двухфакторная аутентификация twoFactor — off по умолчанию; PATCH admins меняет только её; значение вне списка — 422", until: owner, rea
+B/tests/acceptance/manifest.yaml:1132 - {test: "Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят", until: owner, reason: "Т7 пина 0df3d
+B/tests/acceptance/manifest.yaml:1367 - {test: "Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят", until: owner, reason: "Т7 пина 0df3d
+B/tests/acceptance/manifest.yaml:1652 - {test: "Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят", until: owner, reason: "Т7 пина 0df3d
+B/tests/acceptance/manifest.yaml:1930 - {test: "Требования к логину без accessLoginRules (0.76.0): не умолчание — 422 NOT_SUPPORTED, field — имя поля; умолчания проходят", until: owner, reason: "Т7 пина 0df3d
+B/tests/acceptance/manifest.yaml:1253 - {test: "Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", until: owner, reason: "В-137
+B/tests/acceptance/manifest.yaml:1506 - {test: "Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", until: owner, reason: "В-137
+B/tests/acceptance/manifest.yaml:1792 - {test: "Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", until: owner, reason: "В-137
+B/tests/acceptance/manifest.yaml:2073 - {test: "Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history", until: owner, reason: "В-137
+B/tests/acceptance/manifest.yaml:1378-1380 - {test: "Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", until: owner, reason: "runAsRoleId и state: fail, role.denied — исполни
+B/tests/acceptance/manifest.yaml:1664-1666 - {test: "Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", until: owner, reason: "runAsRoleId и state: fail, role.denied — исполни
+B/tests/acceptance/manifest.yaml:1945-1947 - {test: "Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", until: owner, reason: "runAsRoleId и state: fail, role.denied — исполни
+C/tests/api-rules.js:103-143 test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет", async () => {
+B/tests/acceptance/manifest.yaml:1335-1336 - "Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет"  # api-rules.js:103
+B/tests/acceptance/manifest.yaml:1612-1613 - "Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет"  # api-rules.js:103
+B/tests/acceptance/manifest.yaml:2080-2081 - {test: "Журнал: новые первыми, фильтр по категории", overrides_required: true, reason: "журнал стенда не совпадает с FX.journal: тест ждёт записи и ID набора (C/tests/a
+B/tests/acceptance/manifest.yaml:1903-1904 - "Журнал: новые первыми, фильтр по категории"  # api-read.js:326
+B/internal/access/write.go:174-200 err = s.do(ctx, func(system context.Context) error {
+B/internal/access/apply_types.go:19-26 type ApplyRequest struct {
+B/internal/access/apply.go:47-74 func (s *Service) Apply(ctx context.Context, session ngp.Session, req ApplyRequest, idx *index.Index) (ApplyResult, error) {
+C/api/BACKEND.md:563-570 | Архив камеры (с 0.90.0) | `getUnitTimeline` | `getUnitPlayback` (по желанию с 0.95.0; без неё шкала есть, запись не воспроизводится), `getUnitRecordingDays`, `fetchUnit
+C/api/openapi.json:10377-10395 "MyRights": {
+B/tests/acceptance/run.py:130-169 accepted_before = _accepted_before(manifest, prototype)
+C/tests/api-access.js:1929-1934 test("2FA (0.98.0): система без операций — признака у пользователей нет, прежние ответы те же", async () => {
+C/api/BACKEND.md:368 - **Встроенный пользователь** (с 0.93.0). `AccessUser.builtin: true` — признак, его ведёт сервер. Консоль не удаляет такого пользователя и не снимает с него роли.
+C/api/openapi.json:11751-11754 "builtin": {
+C/tests/api-domains.js:1073-1078 if (presets === undefined) ApiTest.skip("система не отдаёт watermarkPresets");
+C/tests/api-read.js:177-181 const access = await env.access();
+C/api/openapi.json:11681-11687 "lastLoginDate": {
+Самопроверка: опор 31, уникальных ссылок 301, расхождений 0

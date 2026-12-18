@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.90.0",
+    "version": "0.98.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -4051,6 +4051,53 @@
         }
       }
     },
+    "/access/catalogs/test": {
+      "post": {
+        "operationId": "testCatalog",
+        "tags": [
+          "access"
+        ],
+        "summary": "Проверить подключение к каталогу",
+        "description": "С 0.92.0, необязательная операция: без неё консоль кнопки не показывает. Сервер подключается к каталогу, входит под bindDn и читает запись baseDn. Ничего не сохраняет и состояние каталога не меняет. Предел ожидания — не больше 10 с. Только администратор, иначе — 403 PERMISSION_DENIED. В ответе только код причины: текст чужого сервера не передаётся",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogTestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Проверка закончена: ok или причина",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogTestResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/access/catalogs/{catalogId}/sync": {
       "post": {
         "operationId": "syncCatalog",
@@ -4058,7 +4105,7 @@
           "access"
         ],
         "summary": "Синхронизировать каталог или одну его группу",
-        "description": "Сразу — status=run; когда закончит (во встроенном сервере через 1,5 с), — ok, время, длительность; изменение снимка прав — в поток",
+        "description": "Сразу — status=run; когда закончит (во встроенном сервере через 1,5 с), — ok, время, длительность; изменение снимка прав — в поток. С 0.96.0 у системы с возможностью accessCatalogUsers синхронизация каталога целиком меняет пользователей. Создаёт людей подключённых групп (у importOthers — всех найденных) с ролями rolesForNewUsers (в режиме groups — без них) и добавляет их в подключённые группы; человека с занятым логином пропускает. Обновляет DN связанных. Удаляет пользователей этого каталога, которых в нём больше нет, — кроме того, кто запустил, встроенного и последнего администратора. Каталог ответил с ошибкой, не полностью или не вернул ни одного человека — никого не меняет, status — err. Итог — Catalog.lastResult. Синхронизация одной группы людей не удаляет. Каталог целиком у такой системы синхронизирует администратор или человек с функцией USERS_RIGHTS_SETUP, иначе — 403 PERMISSION_DENIED",
         "parameters": [
           {
             "name": "catalogId",
@@ -4094,10 +4141,182 @@
           "401": {
             "$ref": "#/components/responses/Problem"
           },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
           "404": {
             "$ref": "#/components/responses/Problem"
           },
           "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/catalogs/{catalogId}/users": {
+      "get": {
+        "operationId": "listCatalogUsers",
+        "tags": [
+          "access"
+        ],
+        "summary": "Люди каталога: страницы",
+        "description": "С 0.96.0, необязательная операция. Сервер читает людей из каталога по его сохранённым настройкам (searchMode, filter, groupFilter) и называет, кто из них есть в системе. Ничего не сохраняет. Каталог не ответил или ответил не полностью — 200 с тем, что прочитано, и errors: причина кодом, без текста чужого сервера. Предел ожидания — не больше 10 с на страницу. Только администратор, иначе — 403 PERMISSION_DENIED. Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}, пустые items при живом nextCursor законны",
+        "parameters": [
+          {
+            "name": "catalogId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Текст: логин, имя или DN"
+          },
+          {
+            "name": "inSystem",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "true — только связанные с пользователем системы, false — только остальные"
+          },
+          {
+            "name": "roleId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Только те, чей пользователь системы имеет эту роль: личную или через группу"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CatalogUser"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Есть — читать дальше. Нет — конец. Непрозрачный, хранит место, а не номер строки: вставка не сдвигает страницы"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Только без фильтра. Оценка: форма пишет «≈»"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CatalogReadError"
+                      },
+                      "description": "Что не прочиталось. Нет поля или пустой список — прочитано всё"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/catalogs/{catalogId}/sync/stop": {
+      "post": {
+        "operationId": "stopCatalogSync",
+        "tags": [
+          "access"
+        ],
+        "summary": "Остановить синхронизацию каталога",
+        "description": "С 0.96.0, необязательная операция. Останавливает синхронизацию каталога или его группы. Система записывает итог одним шагом в конце, поэтому остановленная синхронизация ничего не меняет: status каталога и групп — прежние, у каталога lastResult.outcome — stopped. Синхронизация не идёт — 200 без изменений. Только администратор, иначе — 403 PERMISSION_DENIED",
+        "parameters": [
+          {
+            "name": "catalogId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Остановлена или не шла",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
             "$ref": "#/components/responses/Problem"
           },
           "default": {
@@ -9577,6 +9796,151 @@
         }
       }
     },
+    "/access/two-factor/secret": {
+      "post": {
+        "operationId": "createTwoFactorSecret",
+        "tags": [
+          "access"
+        ],
+        "summary": "Создать ключ для 2FA",
+        "description": "С 0.98.0. Новый случайный ключ для приложения Google Authenticator: 160 бит, Base32 без заполнения. Сервер ничего не записывает: 2FA включает POST /access/two-factor/enable с этим ключом. Каждый вызов — другой ключ. Права — как у включения. Чужой вход меняет администратор или человек с USERS_RIGHTS_SETUP, вход «Администратора» — только администратор, остальные — только свой вход; иначе 403 PERMISSION_DENIED. Неизвестный пользователь — 404 NOT_FOUND; тому, кто меняет только свой вход, — 403",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorSecretRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorSecret"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/two-factor/enable": {
+      "post": {
+        "operationId": "enableTwoFactor",
+        "tags": [
+          "access"
+        ],
+        "summary": "Включить 2FA",
+        "description": "С 0.98.0. Включает 2FA списку пользователей и сразу записывает ключ каждого. Итог — по каждому, в порядке assignments: ошибка одного не останавливает остальных. Есть code — сервер проверяет его по ключу (TOTP, RFC 6238: SHA-1, 6 цифр, 30 секунд, допуск — один шаг в каждую сторону), неверный — wrongCode, 2FA не включается. Включён хотя бы один — меняется версия снимка прав, в поток уходит entity.changed (access), в истории прав — запись на каждого; вызов — запись в журнале аудита. Чужой вход меняет администратор или человек с USERS_RIGHTS_SETUP, вход «Администратора» — только администратор, остальные — только свой вход; иначе 403 PERMISSION_DENIED, и не меняется никто из списка. Пользователь в списке повторяется — 422 VALIDATION_FAILED, field: assignments/<i>/userId, params.reason: duplicate. Ключ сервер не отдаёт ни в ответах, ни в журнале, ни в тексте ошибки; удаление пользователя удаляет и ключ",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorEnableResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/two-factor/disable": {
+      "post": {
+        "operationId": "disableTwoFactor",
+        "tags": [
+          "access"
+        ],
+        "summary": "Выключить 2FA",
+        "description": "С 0.98.0. Выключает 2FA списку пользователей и сразу удаляет ключ каждого. Итог — по каждому, в порядке assignments. Администратор и человек с USERS_RIGHTS_SETUP выключают без кода, присланный code у них не проверяется. Остальные выключают только свой вход и только с верным кодом из приложения: кода нет или он неверный — wrongCode, 2FA остаётся. Версия, поток, история и аудит — как у включения. Чужой вход меняет администратор или человек с USERS_RIGHTS_SETUP, вход «Администратора» — только администратор, остальные — только свой вход; иначе 403 PERMISSION_DENIED, и не меняется никто из списка. Пользователь в списке повторяется — 422 VALIDATION_FAILED, field: assignments/<i>/userId, params.reason: duplicate. Частоту неверных кодов ограничивает бэкенд",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorDisableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorDisableResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/test/act-as": {
       "post": {
         "operationId": "testActAs",
@@ -9995,6 +10359,9 @@
             "type": "string",
             "description": "Сервер, через который вошла сессия: uid объекта вида server. Исключение этого сервера из домена (POST /units/{uid}/move, parentId null) завершает вход через него: клиент предупреждает об этом и после исключения ведёт администратора на страницу входа (index.html). Нет поля — система не называет сервер сессии. С 0.39.0",
             "x-layer": "vms.server/1"
+          },
+          "rights": {
+            "$ref": "#/components/schemas/MyRights"
           }
         },
         "additionalProperties": false,
@@ -10006,6 +10373,64 @@
           "timezone"
         ],
         "description": "Текущий администратор"
+      },
+      "MyRights": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["admin", "feat", "ur"],
+        "description": "Общие права вошедшего по его действующим ролям: личным и от групп, чей срок не прошёл. По ним консоль решает, какие разделы и действия показать. Это подсказка интерфейсу: отказывает по-прежнему операция. Нет поля — система прав не называет, консоль показывает всё, что система объявила. Права вошедшего сменились — в поток идёт entity.changed вида access, клиент читает /me снова. С 0.97.0",
+        "properties": {
+          "admin": {
+            "type": "boolean",
+            "description": "Есть встроенная роль «Администратор»: разрешено всё, feat и ur можно не смотреть"
+          },
+          "feat": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Функции всех действующих ролей (reference.access.features), без повторов"
+          },
+          "ur": {
+            "type": "string",
+            "enum": ["NO", "DEV", "ALL"],
+            "description": "Наибольший уровень «Настройки прав пользователей» среди ролей с функцией USERS_RIGHTS_SETUP. DEV — только права чужих ролей на папки и объекты, ALL — всё, кроме администратора. Система без возможности accessUserRights отдаёт ALL, если функция есть, иначе NO"
+          }
+        }
+      },
+      "UnitDenial": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["ability"],
+        "description": "Чего вошедшему нельзя с объектом и какого права не хватает. Причина — feature или right; нет ни того, ни другого — это делает только администратор. С 0.97.0",
+        "properties": {
+          "ability": {
+            "type": "string",
+            "description": "Что нельзя: edit (свойства и имя), delete, move, folders (состав папок), action:<код команды>. Незнакомое значение клиент пропускает"
+          },
+          "feature": {
+            "type": "string",
+            "description": "Функция роли, которой нет (reference.access.features)"
+          },
+          "right": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["class", "level"],
+            "description": "Уровень доступа к объекту, которого не хватает",
+            "properties": {
+              "class": { "type": "string", "description": "Класс доступа" },
+              "level": { "type": "string", "description": "Наименьший уровень, с которого можно" }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Только у edit: запрет касается одних этих свойств, остальные вошедший меняет. Пример — запись камеры в хранилища без функции ARCHIVES_SETUP. Нет поля — запрет на весь объект, кроме except"
+          },
+          "except": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Только у edit без fields: свойства, которые вошедший всё же меняет. Пример — запись камеры в хранилища с одной функцией ARCHIVES_SETUP"
+          }
+        }
       },
       "RecordMode": {
         "type": "string",
@@ -11287,6 +11712,17 @@
             ],
             "format": "uuid"
           },
+          "ldapLink": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Связь с записью каталога catalogId (с 0.96.0): человек входит с паролем каталога, логин в системе остаётся своим. null или нет поля у пользователя каталога — логин в каталоге равен login. Только у системы с возможностью accessCatalogUsers"
+          },
           "syncedGroupId": {
             "type": "string",
             "description": "Создан синхронизацией группы каталога",
@@ -11308,9 +11744,21 @@
             "format": "date-time",
             "description": "До какого момента пользователь заблокирован после неверных паролей (AccessPolicy.lockAfterFails). null, нет поля или момент в прошлом — не заблокирован. Блокировка без срока (AccessPolicy.lockMinutes 0) — 9999-12-31T23:59:59Z: её снимает только администратор. Снять — POST /access/users/{userId}/unlock"
           },
+          "mustChangePassword": {
+            "type": "boolean",
+            "description": "Пользователь сменит пароль при следующем входе (с 0.93.0). В запросе действует вместе с password: нет поля — false. Без password значение равно прежнему, другое — 422 VALIDATION_FAILED, field: mustChangePassword. Свой новый пароль пользователя снимает признак. У пользователя каталога (catalogId) признака нет. Только у системы с возможностью accessPasswordChange. Нет поля в ответе — false"
+          },
+          "builtin": {
+            "type": "boolean",
+            "description": "Встроенный пользователь системы, например root (с 0.93.0). Консоль не даёт удалить его и снять с него роль «Администратор». Признак ведёт сервер, присланное не берётся. Нет поля — обычный пользователь"
+          },
           "loginInvalid": {
             "type": "boolean",
             "description": "true — логин пользователя из каталога не отвечает требованиям AccessPolicy (loginMinLength, loginMinDigits, loginNotRoleName). Отказа нет: консоль не выбирает имя пользователя каталога. Нет поля — логин отвечает требованиям или пользователь не из каталога"
+          },
+          "twoFactorEnabled": {
+            "type": "boolean",
+            "description": "2FA через приложение Google Authenticator включена (с 0.98.0): при входе человек вводит пароль и код. Нет поля — неизвестно: система об этом не сообщает. Признак ведёт сервер, присланное в POST /access/apply не берётся. Включить и выключить — POST /access/two-factor/enable и /access/two-factor/disable. Самого ключа здесь нет"
           }
         },
         "additionalProperties": false,
@@ -11481,7 +11929,8 @@
             "type": "string"
           },
           "hasPassword": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Пароль учётной записи каталога (bindDn) задан. Ведёт сервер; сам пароль он не отдаёт"
           },
           "baseDn": {
             "type": "string"
@@ -11497,6 +11946,32 @@
           },
           "importOthers": {
             "type": "boolean"
+          },
+          "searchMode": {
+            "type": "string",
+            "enum": [
+              "users",
+              "groups",
+              "usersInGroups",
+              "usersAndUsersInGroups"
+            ],
+            "description": "Что система ищет в каталоге (с 0.92.0): users — пользователей по filter; groups — группы по groupFilter; usersInGroups — только пользователей, которые состоят в найденных группах; usersAndUsersInGroups — всех найденных пользователей и участников найденных групп. Нет поля в ответе — groups: так система работала до 0.92.0"
+          },
+          "groupFilter": {
+            "type": "string",
+            "description": "Фильтр групп (с 0.92.0), например (objectClass=group). Не действует в режиме users. Нет поля или пустая строка — система берёт свой фильтр"
+          },
+          "dnAttr": {
+            "type": "string",
+            "description": "Атрибут, в котором каталог хранит полное имя записи, DN (с 0.92.0): distinguishedName у Active Directory, entryDN у OpenLDAP. Нет поля или пустая строка — система определяет его сама"
+          },
+          "rolesForNewUsers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Роли новых пользователей (с 0.92.0). Список не пуст: пользователь каталога, которого нет в системе, входит со своим паролем каталога, система создаёт его и даёт ему эти роли; такие же роли получают пользователи, которых создала синхронизация. Нет поля или пустой список — при первом входе система пользователя не создаёт. Не действует в режиме groups. Удалённую роль сервер убирает из списка сам"
           },
           "schedule": {
             "type": "object",
@@ -11522,6 +11997,27 @@
               },
               "tz": {
                 "type": "string"
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Автоматическая синхронизация включена (с 0.96.0). Нет поля — включена. false — каталог синхронизируют только вручную, nextSyncAt — null. Только у системы с возможностью accessCatalogUsers"
+              },
+              "periodMinutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 10,
+                "maximum": 10080,
+                "description": "Синхронизировать через промежуток, в минутах: от 10 минут до 7 дней (с 0.96.0). Задан — every, at и days не действуют. null или нет поля — действуют они. Только у системы с возможностью accessCatalogUsers"
+              },
+              "serverId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Сервер, который синхронизирует каталог (с 0.96.0). null или нет поля — любой сервер; сервера больше нет — тоже любой. Только у системы с возможностью accessCatalogUsers"
               }
             },
             "additionalProperties": false,
@@ -11567,6 +12063,10 @@
             "items": {
               "$ref": "#/components/schemas/CatalogEntry"
             }
+          },
+          "lastResult": {
+            "$ref": "#/components/schemas/CatalogSyncResult",
+            "description": "Итог последней синхронизации каталога целиком (с 0.96.0). Нет поля — итога ещё нет. Только у системы с возможностью accessCatalogUsers"
           }
         },
         "additionalProperties": false,
@@ -11592,6 +12092,198 @@
           "entries"
         ],
         "description": "Каталог LDAP / Active Directory"
+      },
+      "CatalogWrite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "ssl": {
+            "type": "boolean"
+          },
+          "bindDn": {
+            "type": "string"
+          },
+          "hasPassword": {
+            "type": "boolean",
+            "description": "Пароль задан. Ведёт сервер: значение из запроса он не берёт"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true,
+            "description": "Новый пароль учётной записи bindDn (с 0.91.0): у нового каталога и при смене. Только на запись: в ответах, журнале и истории его нет, после записи hasPassword — true. Нет поля — прежний пароль остаётся. Политика паролей пользователей к нему не относится. Задаёт только администратор, иначе — 403 PERMISSION_DENIED всему пакету. Только у системы с возможностью accessCatalogPassword; без неё — 422 NOT_SUPPORTED, field: password, params.id — каталог"
+          },
+          "baseDn": {
+            "type": "string"
+          },
+          "filter": {
+            "type": "string"
+          },
+          "loginAttr": {
+            "type": "string"
+          },
+          "nameAttr": {
+            "type": "string"
+          },
+          "importOthers": {
+            "type": "boolean"
+          },
+          "searchMode": {
+            "type": "string",
+            "enum": [
+              "users",
+              "groups",
+              "usersInGroups",
+              "usersAndUsersInGroups"
+            ],
+            "description": "Что система ищет в каталоге (с 0.92.0): users — пользователей по filter; groups — группы по groupFilter; usersInGroups — только пользователей, которые состоят в найденных группах; usersAndUsersInGroups — всех найденных пользователей и участников найденных групп. Нет поля в ответе — groups: так система работала до 0.92.0. В запросе нет поля — прежнее значение остаётся. Только у системы с возможностью accessCatalogSearch; без неё новое значение — 422 NOT_SUPPORTED"
+          },
+          "groupFilter": {
+            "type": "string",
+            "description": "Фильтр групп (с 0.92.0), например (objectClass=group). Не действует в режиме users. Нет поля или пустая строка — система берёт свой фильтр. В запросе нет поля — прежнее значение остаётся. Только у системы с возможностью accessCatalogSearch; без неё новое значение — 422 NOT_SUPPORTED"
+          },
+          "dnAttr": {
+            "type": "string",
+            "description": "Атрибут, в котором каталог хранит полное имя записи, DN (с 0.92.0): distinguishedName у Active Directory, entryDN у OpenLDAP. Нет поля или пустая строка — система определяет его сама. В запросе нет поля — прежнее значение остаётся. Только у системы с возможностью accessCatalogSearch; без неё новое значение — 422 NOT_SUPPORTED"
+          },
+          "rolesForNewUsers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Роли новых пользователей (с 0.92.0). Список не пуст: пользователь каталога, которого нет в системе, входит со своим паролем каталога, система создаёт его и даёт ему эти роли; такие же роли получают пользователи, которых создала синхронизация. Нет поля или пустой список — при первом входе система пользователя не создаёт. Не действует в режиме groups. Удалённую роль сервер убирает из списка сам. В запросе нет поля — прежнее значение остаётся. Только у системы с возможностью accessCatalogSearch; без неё новое значение — 422 NOT_SUPPORTED. Роли нет — 422 VALIDATION_FAILED, field: rolesForNewUsers. Встроенную роль «Администратор» и роль с функцией USERS_RIGHTS_SETUP назначает здесь только администратор; каталог с такой ролью меняет и удаляет тоже только он, иначе — 403 PERMISSION_DENIED всему пакету"
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {
+              "every": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week"
+                ]
+              },
+              "at": {
+                "type": "string",
+                "pattern": "^\\d\\d:\\d\\d$"
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                }
+              },
+              "tz": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Автоматическая синхронизация включена (с 0.96.0). Нет поля — включена. false — каталог синхронизируют только вручную, nextSyncAt — null. В запросе нет поля — прежнее значение остаётся. Только у системы с возможностью accessCatalogUsers; без неё новое значение — 422 NOT_SUPPORTED"
+              },
+              "periodMinutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 10,
+                "maximum": 10080,
+                "description": "Синхронизировать через промежуток, в минутах: от 10 минут до 7 дней (с 0.96.0). Задан — every, at и days не действуют. null или нет поля — действуют они. В запросе нет поля — прежнее значение остаётся. Только у системы с возможностью accessCatalogUsers; без неё новое значение — 422 NOT_SUPPORTED"
+              },
+              "serverId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Сервер, который синхронизирует каталог (с 0.96.0). null или нет поля — любой сервер; сервера больше нет — тоже любой. В запросе нет поля — прежнее значение остаётся. Нового сервера нет — 422 VALIDATION_FAILED, field: schedule.serverId. Только у системы с возможностью accessCatalogUsers; без неё новое значение — 422 NOT_SUPPORTED"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "every",
+              "at",
+              "days",
+              "tz"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "err",
+              "run",
+              "never"
+            ]
+          },
+          "lastSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "nextSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "durationSec": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "description": "Группы и подразделения, которые вернул каталог",
+            "items": {
+              "$ref": "#/components/schemas/CatalogEntry"
+            }
+          },
+          "lastResult": {
+            "$ref": "#/components/schemas/CatalogSyncResult",
+            "description": "Ведёт сервер: значение из запроса он не берёт"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "host",
+          "port",
+          "ssl",
+          "bindDn",
+          "baseDn",
+          "filter",
+          "loginAttr",
+          "nameAttr",
+          "importOthers",
+          "schedule",
+          "status",
+          "lastSyncAt",
+          "nextSyncAt",
+          "durationSec",
+          "message",
+          "entries"
+        ],
+        "description": "Каталог в черновике: Catalog и пароль на запись (с 0.91.0). hasPassword ведёт сервер. У системы с возможностью accessCatalogUsers подключение и поиск каталога, через который входит администратор (его catalogId, с ldapLink или без), — host, port, ssl, bindDn, baseDn, searchMode, filter, groupFilter, loginAttr, dnAttr — меняет только администратор; удаляет такой каталог тоже он, иначе — 403 PERMISSION_DENIED всему пакету, field: catalogs"
       },
       "AccessHistoryEntry": {
         "type": "object",
@@ -11639,6 +12331,34 @@
           "text"
         ]
       },
+      "AccessFailedObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roleId",
+          "objectId",
+          "code"
+        ],
+        "description": "Права роли на объект, которые не дошли до его сервера (с 0.94.0). Снятое исключение тоже может не дойти: строки в GET /access/roles/{roleId}/objects у него уже нет",
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "objectId": {
+            "type": "string",
+            "description": "Объект, как в RoleObject.objectId"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ProblemCode"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Когда система пробовала в последний раз"
+          }
+        }
+      },
       "Access": {
         "type": "object",
         "properties": {
@@ -11657,6 +12377,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Catalog"
+            }
+          },
+          "failedObjects": {
+            "type": "array",
+            "description": "Необязательно (с 0.94.0): права на отдельные объекты, которые записаны в системе, но ещё не дошли до сервера объекта. Это состояние, как связь: version от него не меняется. Связь появилась — система доставляет права сама и убирает строку; повтор сразу — retryObjects в POST /access/apply. Нет поля — всё дошло или система этого не сообщает",
+            "items": {
+              "$ref": "#/components/schemas/AccessFailedObject"
             }
           }
         },
@@ -11744,7 +12471,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "Код функции лицензии: cameras, acfa, faceSearch, lpr, tagTrackPro, servers (с 0.62.0: серверы, принятые в домен)… Список открыт: незнакомый код клиент показывает подписью label или как есть"
+            "description": "Код функции лицензии: cameras, acfa, faceSearch, lpr, tagTrackPro, servers (с 0.62.0: серверы, принятые в домен), ldap (с 0.92.0: каталоги LDAP; total: 0 — лицензия их не даёт, и консоль раздела каталогов не показывает; строки нет — ограничения нет)… Список открыт: незнакомый код клиент показывает подписью label или как есть"
           },
           "used": {
             "type": "integer",
@@ -12470,6 +13197,10 @@
           "archiveEncryption",
           "assist",
           "accessCatalogs",
+          "accessCatalogPassword",
+          "accessCatalogSearch",
+          "accessCatalogUsers",
+          "accessPasswordChange",
           "accessSupervision",
           "accessLoginSchedule",
           "accessRoleSchedule",
@@ -12509,8 +13240,12 @@
           "archiveEncryption": "Шифрование хранилища: свойство encrypted (true) видов хранилища (профиль vms.archive/1), при создании и правке",
           "assist": "Ассистент конфигурирования (POST /assist/turns). Объявляют только вместе с операцией assistTurn; одно без другого клиент считает необъявленным, и ассистента в интерфейсе нет",
           "accessCatalogs": "Каталоги LDAP: Access.catalogs, UserGroup.source, AccessUser.catalogId, POST /access/catalogs/{id}/sync. Без неё каталогов в интерфейсе нет, непустое значение — 422 NOT_SUPPORTED, field — путь поля",
+          "accessCatalogPassword": "Пароль учётной записи каталога (с 0.91.0): CatalogWrite.password в POST /access/apply. Объявляют вместе с accessCatalogs. Без неё консоль поля не показывает, пароль в запросе — 422 NOT_SUPPORTED, field: password",
+          "accessCatalogSearch": "Поиск в каталоге и роли новых пользователей (с 0.92.0): CatalogWrite.searchMode, groupFilter, dnAttr, rolesForNewUsers в POST /access/apply. Объявляют вместе с accessCatalogs. Без неё консоль полей не показывает, новое значение — 422 NOT_SUPPORTED, field — имя поля",
+          "accessCatalogUsers": "Люди каталога (с 0.96.0): AccessUserWrite.ldapLink, schedule.enabled, periodMinutes и serverId каталога, Catalog.lastResult, операции listCatalogUsers и stopCatalogSync. Синхронизация каталога целиком создаёт, обновляет и удаляет пользователей: пользователя каталога, которого в каталоге больше нет, система удаляет. Объявляют вместе с accessCatalogs и обеими операциями. Без неё консоль этого не показывает, новое значение — 422 NOT_SUPPORTED, field — путь поля",
           "accessSupervision": "Правка Role.supervision в разделе прав: кто подтверждает вход и экспорт. Без неё значение не по умолчанию — 422 NOT_SUPPORTED. Надзор над выгрузкой от неё не зависит: его признак — ExportGrant.supervisorRequired",
           "accessLoginSchedule": "Расписание входа: Role.loginSchedule. Без неё значение не 0 — 422 NOT_SUPPORTED",
+          "accessPasswordChange": "Смена пароля при входе и проверка текущего (с 0.93.0): AccessUserWrite.mustChangePassword и oldPassword в POST /access/apply. Без неё консоль этих полей не показывает, oldPassword и mustChangePassword: true в запросе — 422 NOT_SUPPORTED",
           "accessRoleSchedule": "Расписание входа из расписаний системы: Role.scheduleId. Объявляют вместе с listSchedules. Без неё непустое значение — 422 NOT_SUPPORTED",
           "accessSessions": "Лимиты сессий: AccessUser.webSessions, mobileSessions. Без неё значение не 0 — 422 NOT_SUPPORTED",
           "accessDepth": "Глубина просмотра архива: RoleGlobal.depth. Без неё значение не 0 — 422 NOT_SUPPORTED",
@@ -12606,7 +13341,7 @@
             "items": {
               "type": "string"
             },
-            "description": "operationId операций контракта, которые система выполняет. Остальные отвечают 404 NO_ROUTE. getMe, getReference, stream и listKinds есть всегда: без них консоль не открывается (listKinds — уточнено в 0.90.0); служебные операции стенда (test-support) сюда не входят. С 0.88.0 часть операций объявляют группами (api/BACKEND.md, «Группы возможностей»). Режимы: listRules, getModes и getModeCurrent — только вместе, putModes и setModeCurrent — по желанию и только с ними; объявлять режимы может система, которая не запускает правила, выключенные режимом (ObjectMode.off). Расписания: createSchedule, getSchedule, putSchedule, deleteSchedule — только с listSchedules. Особые дни: createDayGroup, getDayGroup, putDayGroup, deleteDayGroup — только с listDayGroups. Ассистент: assistTurn — только вместе с возможностью assist. С 0.90.0 группами объявляют ещё выгрузку (createExport, listExports, getExport, getExportReference), поиск в сети (startDiscovery, getDiscovery, stopDiscovery), поворот камеры (putUnitPtz, deleteUnitPtz), архив камеры (getUnitTimeline, getUnitPlayback) и права (getAccess, listAccessUsers, listRoleObjects). Неполную группу клиент считает необъявленной целиком"
+            "description": "operationId операций контракта, которые система выполняет. Остальные отвечают 404 NO_ROUTE. getMe, getReference, stream и listKinds есть всегда: без них консоль не открывается (listKinds — уточнено в 0.90.0); служебные операции стенда (test-support) сюда не входят. С 0.88.0 часть операций объявляют группами (api/BACKEND.md, «Группы возможностей»). С 0.95.0 getUnitPlayback в группе «Архив камеры» необязательна: без неё консоль показывает шкалу, но не воспроизводит запись. Режимы: listRules, getModes и getModeCurrent — только вместе, putModes и setModeCurrent — по желанию и только с ними; объявлять режимы может система, которая не запускает правила, выключенные режимом (ObjectMode.off). Расписания: createSchedule, getSchedule, putSchedule, deleteSchedule — только с listSchedules. Особые дни: createDayGroup, getDayGroup, putDayGroup, deleteDayGroup — только с listDayGroups. Ассистент: assistTurn — только вместе с возможностью assist. С 0.90.0 группами объявляют ещё выгрузку (createExport, listExports, getExport, getExportReference), поиск в сети (startDiscovery, getDiscovery, stopDiscovery), поворот камеры (putUnitPtz, deleteUnitPtz), архив камеры (getUnitTimeline, getUnitPlayback) и права (getAccess, listAccessUsers, listRoleObjects). Неполную группу клиент считает необъявленной целиком"
           },
           "features": {
             "type": "array",
@@ -13964,6 +14699,27 @@
               "type": "string"
             },
             "description": "Повторить расход прав ролей на эти кластеры. changes может быть пустым"
+          },
+          "retryObjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "roleId",
+                "objectId"
+              ],
+              "properties": {
+                "roleId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "objectId": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Необязательно (с 0.94.0): повторить запись прав на эти объекты — пары из Access.failedObjects. changes может быть пустым. Пара, которой в failedObjects уже нет, ничего не меняет и отказа не даёт. Повторяет администратор или человек с USERS_RIGHTS_SETUP, остальным — 403 PERMISSION_DENIED"
           }
         }
       },
@@ -14023,6 +14779,13 @@
             "type": "integer",
             "minimum": 0,
             "description": "На сколько кластеров расходилась правка"
+          },
+          "failedObjects": {
+            "type": "array",
+            "description": "Необязательно (с 0.94.0): права на отдельные объекты из этого запроса (changes с kind: roleObject и retryObjects), которые не дошли до сервера объекта. Запись в системе остаётся: отказ одного объекта не откатывает прочие. Нет поля или пусто — дошли все или система этого не сообщает",
+            "items": {
+              "$ref": "#/components/schemas/AccessFailedObject"
+            }
           }
         }
       },
@@ -14040,6 +14803,66 @@
             ],
             "format": "uuid",
             "description": "Одна группа каталога; null — каталог целиком"
+          }
+        }
+      },
+      "CatalogTestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "host",
+          "port",
+          "ssl",
+          "bindDn",
+          "baseDn"
+        ],
+        "description": "Что проверить (с 0.92.0): данные формы, сохранённые или ещё нет",
+        "properties": {
+          "catalogId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Каталог, чей сохранённый пароль взять, если password нет. Нет поля — каталог ещё не сохранён"
+          },
+          "host": {
+            "type": "string",
+            "minLength": 1
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "ssl": {
+            "type": "boolean"
+          },
+          "bindDn": {
+            "type": "string"
+          },
+          "baseDn": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true,
+            "description": "Пароль учётной записи bindDn. Только на запись: сервер его не хранит, в ответе и журнале его нет. Нет поля — сохранённый пароль каталога catalogId, но только если host, port, ssl и bindDn те же, что сохранены. Иначе — 422 VALIDATION_FAILED, field: password, params.reason: required: проверка не шлёт сохранённый пароль по адресу, которого в каталоге нет"
+          }
+        }
+      },
+      "CatalogTestResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "description": "Итог проверки (с 0.92.0). Каталог не ответил или отказал — это тоже 200: ok: false и причина",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Причина, если ok: false. host — сервер не найден или не отвечает; tls — защищённое соединение не установлено; credentials — каталог не принял учётную запись или пароль; baseDn — вход выполнен, но записи baseDn нет. Список открыт: незнакомый код клиент показывает общим текстом"
           }
         }
       },
@@ -17902,6 +18725,17 @@
             ],
             "format": "uuid"
           },
+          "ldapLink": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Связь с записью каталога catalogId (с 0.96.0): человек входит с паролем каталога, логин в системе остаётся своим. null или нет поля у пользователя каталога — логин в каталоге равен login. В запросе нет поля: catalogId прежний — связь остаётся, другой — снята. Связать, сменить связь и снять её может только администратор, иначе — 403 PERMISSION_DENIED всему пакету. Себя — 409 SELF_LOCKOUT, встроенного пользователя — 409 BUILTIN; запись каталога уже связана с другим — 409 LOGIN_TAKEN, field: ldapLink; без catalogId — 422 VALIDATION_FAILED. Новая связь снимает прежний пароль: hasPassword — false. Прежняя связь вместе с catalogId: null — связь снята: так её возвращает клиент, который поля не знает. Только у системы с возможностью accessCatalogUsers; без неё новое значение — 422 NOT_SUPPORTED, field: ldapLink"
+          },
           "syncedGroupId": {
             "type": "string",
             "description": "Создан синхронизацией группы каталога",
@@ -17929,9 +18763,27 @@
             "format": "date-time",
             "description": "До какого момента пользователь заблокирован после неверных паролей (AccessPolicy.lockAfterFails). null, нет поля или момент в прошлом — не заблокирован. Блокировка без срока (AccessPolicy.lockMinutes 0) — 9999-12-31T23:59:59Z: её снимает только администратор. Снять — POST /access/users/{userId}/unlock"
           },
+          "mustChangePassword": {
+            "type": "boolean",
+            "description": "Пользователь сменит пароль при следующем входе (с 0.93.0). В запросе действует вместе с password: нет поля — false. Без password значение равно прежнему, другое — 422 VALIDATION_FAILED, field: mustChangePassword. Свой новый пароль пользователя снимает признак. У пользователя каталога (catalogId) признака нет. Только у системы с возможностью accessPasswordChange. Нет поля в ответе — false"
+          },
+          "oldPassword": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true,
+            "description": "Текущий пароль (с 0.93.0): только на запись, когда человек меняет свой пароль. Неверный — 422 VALIDATION_FAILED, field: oldPassword, params.reason: wrong. Нет поля — без проверки, как до 0.93.0. У другого пользователя поле не действует. Только у системы с возможностью accessPasswordChange"
+          },
+          "builtin": {
+            "type": "boolean",
+            "description": "Встроенный пользователь системы, например root (с 0.93.0). Консоль не даёт удалить его и снять с него роль «Администратор». Признак ведёт сервер, присланное не берётся. Нет поля — обычный пользователь"
+          },
           "loginInvalid": {
             "type": "boolean",
             "description": "true — логин пользователя из каталога не отвечает требованиям AccessPolicy (loginMinLength, loginMinDigits, loginNotRoleName). Отказа нет: консоль не выбирает имя пользователя каталога. Нет поля — логин отвечает требованиям или пользователь не из каталога"
+          },
+          "twoFactorEnabled": {
+            "type": "boolean",
+            "description": "2FA через приложение Google Authenticator включена (с 0.98.0): при входе человек вводит пароль и код. Нет поля — неизвестно: система об этом не сообщает. Признак ведёт сервер, присланное в POST /access/apply не берётся. Включить и выключить — POST /access/two-factor/enable и /access/two-factor/disable. Самого ключа здесь нет"
           }
         },
         "additionalProperties": false,
@@ -17949,7 +18801,7 @@
           "mobileSessions",
           "catalogId"
         ],
-        "description": "Пользователь в черновике. hasPassword, passwordByAdmin, lockedUntil и loginInvalid ведёт сервер, присланное не берётся"
+        "description": "Пользователь в черновике. hasPassword, passwordByAdmin, lockedUntil, builtin, loginInvalid и twoFactorEnabled ведёт сервер, присланное не берётся"
       },
       "RuleStatus": {
         "type": "object",
@@ -18664,7 +19516,7 @@
                 "$ref": "#/components/schemas/UserGroup"
               },
               {
-                "$ref": "#/components/schemas/Catalog"
+                "$ref": "#/components/schemas/CatalogWrite"
               },
               {
                 "$ref": "#/components/schemas/RoleObjectWrite"
@@ -21683,6 +22535,11 @@
             },
             "description": "Что можно с объектом сейчас, с учётом прав и состояния: rename, delete, move, action:ARM…; setupUi — пользователь может открыть страницу (UnitKind.setupUi; у mode iframe — право view, у mode tab — edit). Незнакомое значение клиент пропускает"
           },
+          "denied": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/UnitDenial" },
+            "description": "Чего вошедшему нельзя с этим объектом из-за прав. Судит сервер: по функциям роли и уровню доступа к объекту. Нет поля — запретов нет или система их не называет; отсутствие записи в capabilities запретом не считается. Консоль закрывает поля и кнопки и называет причину. Смена прав версию объекта не меняет: после события entity.changed вида access клиент читает открытые объекты заново. С 0.97.0"
+          },
           "hasChildren": {
             "type": "boolean"
           },
@@ -23402,6 +24259,17 @@
             ],
             "default": "off",
             "description": "Двухфакторная аутентификация: off — не требовать; admins — обязательна администраторам. Перенесено из /settings (sec.2fa, значения те же). С 0.59.0; нет поля — off. Встроенный сервер хранит значение и не проверяет второй фактор"
+          },
+          "integrityAction": {
+            "type": "string",
+            "enum": [
+              "warnAdmins",
+              "warnAll",
+              "blockNonAdmins",
+              "stopServices"
+            ],
+            "default": "warnAdmins",
+            "description": "Что делает система, если её целостность нарушена (с 0.98.0): warnAdmins — предупреждает администраторов; warnAll — предупреждает всех пользователей; blockNonAdmins — не пускает пользователей без прав администратора; stopServices — останавливает необязательные службы: камеры, детекторы и другие объекты, которым нужна лицензия. Нет поля — warnAdmins. Предупреждение показывает консоль, остальное выполняет бэкенд. Встроенный сервер только хранит значение: вход не запрещает, службы не останавливает"
           }
         },
         "description": "Политика паролей и входа (с 0.46.0): одна на систему, как пользователи в Access. Пароли, блокировка, вход, адреса клиентов, маска приватности и требования к логину. reference.access.passwordPolicy только показывает её часть (длину и сложность пароля). Умолчания (default) сохраняют прежнее поведение: требований к логину нет, повтор пароля не проверяется. Проверку при входе (блокировку, адреса, один вход) ведёт бэкенд; встроенный сервер входа не моделирует и значения только хранит"
@@ -23486,9 +24354,222 @@
               "admins"
             ],
             "description": "Двухфакторная аутентификация: off — не требовать; admins — обязательна администраторам. Перенесено из /settings (sec.2fa, значения те же). С 0.59.0; нет поля — off. Встроенный сервер хранит значение и не проверяет второй фактор"
+          },
+          "integrityAction": {
+            "type": "string",
+            "enum": [
+              "warnAdmins",
+              "warnAll",
+              "blockNonAdmins",
+              "stopServices"
+            ],
+            "description": "Что делает система, если её целостность нарушена (с 0.98.0): warnAdmins — предупреждает администраторов; warnAll — предупреждает всех пользователей; blockNonAdmins — не пускает пользователей без прав администратора; stopServices — останавливает необязательные службы: камеры, детекторы и другие объекты, которым нужна лицензия. Нет поля — warnAdmins. Предупреждение показывает консоль, остальное выполняет бэкенд. Встроенный сервер только хранит значение: вход не запрещает, службы не останавливает"
           }
         },
         "description": "Изменить часть политики: переданные поля заменяются, остальные остаются. Список clientIpAllow заменяется целиком"
+      },
+      "TwoFactorSecretRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Для кого ключ"
+          }
+        },
+        "description": "С 0.98.0. Для кого создать ключ"
+      },
+      "TwoFactorSecret": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "secret"
+        ],
+        "properties": {
+          "secret": {
+            "type": "string",
+            "pattern": "^[A-Z2-7]{32}$",
+            "description": "Ключ: 160 бит, Base32 без заполнения. Его вводят в приложение или показывают QR-кодом"
+          }
+        },
+        "description": "С 0.98.0. Новый ключ для 2FA. Приходит только в этом ответе: сервер его не хранит, пока 2FA не включена"
+      },
+      "TwoFactorEnableRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignments"
+        ],
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "userId",
+                "secret"
+              ],
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Пользователь"
+                },
+                "secret": {
+                  "type": "string",
+                  "pattern": "^[A-Z2-7]{16,128}$",
+                  "writeOnly": true,
+                  "description": "Ключ Base32 без заполнения: из POST /access/two-factor/secret. Короче 16 или длиннее 128 знаков, другие знаки — 422 VALIDATION_FAILED; знаки верные, но такой длины у Base32 не бывает — итог failed. Только на запись"
+                },
+                "code": {
+                  "type": "string",
+                  "pattern": "^[0-9]{6}$",
+                  "writeOnly": true,
+                  "description": "Код из приложения: 6 цифр. Есть — сервер проверяет его до включения, нет — включает без проверки"
+                }
+              },
+              "description": "Кому включить и с каким ключом"
+            },
+            "description": "Кому: каждый пользователь — один раз"
+          }
+        },
+        "description": "С 0.98.0. Кому включить 2FA"
+      },
+      "TwoFactorEnableResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "userId",
+                "result"
+              ],
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Пользователь"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "alreadyEnabled",
+                    "userNotFound",
+                    "wrongCode",
+                    "failed"
+                  ],
+                  "x-enum-descriptions": {
+                    "ok": "Вход по коду включён",
+                    "alreadyEnabled": "Уже был включён: прежний ключ не меняется",
+                    "userNotFound": "Такого пользователя нет",
+                    "wrongCode": "Код не подходит к ключу: вход по коду не включён",
+                    "failed": "Сервер не смог разобрать или записать ключ"
+                  }
+                }
+              },
+              "description": "Итог одного пользователя"
+            },
+            "description": "Итоги в порядке assignments"
+          }
+        },
+        "description": "С 0.98.0. Итоги включения. Незнакомый result клиент показывает как failed"
+      },
+      "TwoFactorDisableRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignments"
+        ],
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "userId"
+              ],
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Пользователь"
+                },
+                "code": {
+                  "type": "string",
+                  "pattern": "^[0-9]{6}$",
+                  "writeOnly": true,
+                  "description": "Код из приложения: 6 цифр. Нужен тому, кто выключает свой вход без права менять права"
+                }
+              },
+              "description": "Кому выключить"
+            },
+            "description": "Кому: каждый пользователь — один раз"
+          }
+        },
+        "description": "С 0.98.0. Кому выключить 2FA"
+      },
+      "TwoFactorDisableResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "userId",
+                "result"
+              ],
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Пользователь"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "notEnabled",
+                    "userNotFound",
+                    "wrongCode",
+                    "failed"
+                  ],
+                  "x-enum-descriptions": {
+                    "ok": "Вход по коду выключен, ключ удалён",
+                    "notEnabled": "Вход по коду не был включён",
+                    "userNotFound": "Такого пользователя нет",
+                    "wrongCode": "Кода нет, или он неверный: вход по коду остаётся",
+                    "failed": "Сервер не смог удалить ключ. Встроенный сервер так не отвечает"
+                  }
+                }
+              },
+              "description": "Итог одного пользователя"
+            },
+            "description": "Итоги в порядке assignments"
+          }
+        },
+        "description": "С 0.98.0. Итоги выключения. Незнакомый result клиент показывает как failed"
       },
       "RuleChange": {
         "type": "object",
@@ -23930,6 +25011,199 @@
           "control"
         ],
         "description": "С 0.85.0. continue — следующий раунд охватывающего цикла, break — шаг после цикла (без onExhausted). Вне тела цикла — 422 RULE_INVALID, control.outsideLoop"
+      },
+      "CatalogUser": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "description": "Логин в каталоге (атрибут loginAttr)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Имя (атрибут nameAttr); пустая строка — у записи его нет"
+          },
+          "dn": {
+            "type": "string",
+            "description": "Полное имя записи, DN"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Пользователь системы, который связан с этой записью. Нет поля — связи нет"
+          },
+          "takenBy": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Пользователь системы с таким же логином, не связанный с этой записью: синхронизация его не трогает и нового не создаёт. Нет поля — логин свободен"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "login",
+          "name",
+          "dn"
+        ],
+        "description": "Человек из каталога (с 0.96.0)"
+      },
+      "CatalogReadError": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "users",
+              "groups"
+            ],
+            "description": "Что не прочиталось: люди или группы каталога"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "host",
+              "tls",
+              "credentials",
+              "baseDn",
+              "timeout",
+              "partial"
+            ],
+            "description": "host — сервер не отвечает; tls — защита соединения не подходит; credentials — каталог не принял учётную запись; baseDn — нет записи baseDn; timeout — каталог не ответил вовремя; partial — каталог ответил не полностью"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "reason"
+        ],
+        "description": "Ошибка чтения каталога (с 0.96.0). Текст чужого сервера не передаётся"
+      },
+      "CatalogLink": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Логин в каталоге; может отличаться от логина в системе"
+          },
+          "dn": {
+            "type": "string",
+            "description": "DN записи. Запись в каталоге перенесли — синхронизация меняет его сама"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "login",
+          "dn"
+        ],
+        "description": "Связь пользователя с записью каталога (с 0.96.0)"
+      },
+      "CatalogSyncChange": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "updated",
+              "removed",
+              "kept",
+              "skipped"
+            ],
+            "description": "added — создан; updated — сменился DN или логин в каталоге; removed — удалён: в каталоге его больше нет; kept — в каталоге его нет, но система его не удалила (reason); skipped — не создан: логин занят другим пользователем"
+          },
+          "login": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Пользователь системы; у removed — прежний id"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "self",
+              "builtin",
+              "lastAdmin"
+            ],
+            "description": "Только у kept: запустил синхронизацию сам; встроенный; последний администратор"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "change",
+          "login",
+          "name"
+        ],
+        "description": "Что синхронизация сделала с одним человеком (с 0.96.0)"
+      },
+      "CatalogSyncResult": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "done",
+              "stopped",
+              "failed"
+            ],
+            "description": "done — закончена; stopped — остановлена, ничего не изменено; failed — каталог ответил с ошибкой, не полностью или пусто, ничего не изменено"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogReadError"
+            },
+            "description": "Почему failed. Пустой список при failed — каталог не вернул ни одного человека"
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "removed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kept": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogSyncChange"
+            },
+            "description": "Люди, которых коснулась синхронизация, не больше 200; числа рядом — полные"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "outcome",
+          "errors",
+          "added",
+          "updated",
+          "removed",
+          "kept",
+          "skipped",
+          "changes"
+        ],
+        "description": "Итог последней синхронизации каталога целиком (с 0.96.0)"
       }
     }
   }

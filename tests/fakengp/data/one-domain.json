@@ -898,6 +898,56 @@
        }
       },
       "description": "Вид маски приватности в видео домена. Перенесено из AccessPolicy.privacyMask (устарело в 0.47.0, снято в 0.52.0). Профиль vms.domain.video/1"
+     },
+     "watermarkPreset": {
+      "x-label": {
+       "key": "field.domain.watermarkPreset",
+       "text": "Вид водяного знака",
+       "lang": "ru"
+      },
+      "x-ui-group": {
+       "key": "group.domain.video",
+       "text": "Видео",
+       "lang": "ru"
+      },
+      "x-ui-order": 2,
+      "type": "string",
+      "enum": [
+       "smallDense",
+       "smallSparse",
+       "medium",
+       "large",
+       "largeBright"
+      ],
+      "default": "medium",
+      "x-enum-labels": {
+       "smallDense": {
+        "key": "enum.domain.watermarkPreset.smallDense",
+        "text": "Мелкий частый",
+        "lang": "ru"
+       },
+       "smallSparse": {
+        "key": "enum.domain.watermarkPreset.smallSparse",
+        "text": "Мелкий редкий",
+        "lang": "ru"
+       },
+       "medium": {
+        "key": "enum.domain.watermarkPreset.medium",
+        "text": "Средний",
+        "lang": "ru"
+       },
+       "large": {
+        "key": "enum.domain.watermarkPreset.large",
+        "text": "Крупный",
+        "lang": "ru"
+       },
+       "largeBright": {
+        "key": "enum.domain.watermarkPreset.largeBright",
+        "text": "Крупный яркий",
+        "lang": "ru"
+       }
+      },
+      "description": "Вид водяного знака с логином на видео домена: id набора из status.observed.watermarkPresets. Профиль vms.domain.video/1 1.2"
      }
     }
    },
@@ -917,6 +967,73 @@
        "lang": "ru"
       },
       "description": "Профиль vms.domain.export/1 1.1: шрифты, которые сервер домена может поставить в PDF. Нет поля — имя шрифта вводят текстом"
+     },
+     "watermarkPresets": {
+      "x-label": {
+       "key": "field.domain.watermarkPresets",
+       "text": "Наборы водяного знака",
+       "lang": "ru"
+      },
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "label",
+        "opacity",
+        "textHeightPx",
+        "verticalGapPx",
+        "horizontalGapPx",
+        "rotateDeg"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "label": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "text"
+         ],
+         "properties": {
+          "key": {
+           "type": "string"
+          },
+          "text": {
+           "type": "string"
+          },
+          "lang": {
+           "type": "string"
+          }
+         }
+        },
+        "opacity": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "textHeightPx": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "verticalGapPx": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "horizontalGapPx": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "rotateDeg": {
+         "type": "integer",
+         "minimum": -180,
+         "maximum": 180
+        }
+       }
+      },
+      "description": "Профиль vms.domain.video/1 1.2: наборы водяного знака, которые умеет сервер домена: непрозрачность 0–1, высота текста и промежутки в пикселях, поворот в градусах. Нет поля — сервер наборов не знает, выбора вида знака нет"
      }
     }
    }
@@ -2370,6 +2487,57 @@
      "right": {
       "level": "admin"
      }
+    },
+    {
+     "id": "serialPorts.list",
+     "label": {
+      "key": "action.server.serialPorts.list",
+      "text": "Последовательные порты сервера",
+      "lang": "ru"
+     },
+     "execution": "instant",
+     "scope": [
+      "unit"
+     ],
+     "direct": true,
+     "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+     },
+     "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "items"
+      ],
+      "properties": {
+       "items": {
+        "type": "array",
+        "description": "Порты, которые служба сервера видит сейчас",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "Имя порта, как в comPort источника событий: COM1, /dev/ttyS0"
+          },
+          "description": {
+           "type": "string",
+           "description": "Что за порт, по данным системы сервера"
+          }
+         }
+        }
+       }
+      }
+     },
+     "right": {
+      "level": "edit"
+     }
     }
    ],
    "events": [
@@ -2550,6 +2718,69 @@
         }
        }
       ]
+     },
+     "right": {
+      "level": "view"
+     }
+    },
+    {
+     "id": "integrity.violation",
+     "label": {
+      "key": "event.integrity.violation",
+      "text": "Сервер: нарушена целостность системы",
+      "lang": "ru"
+     },
+     "severity": "critical",
+     "params": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "enum": [
+         "fileNotFound",
+         "fileModified",
+         "fileForbidden",
+         "manifestSignature"
+        ],
+        "x-label": {
+         "key": "field.event.integrity.violation.reason",
+         "text": "Причина",
+         "lang": "ru"
+        },
+        "x-enum-labels": {
+         "fileNotFound": {
+          "key": "field.event.integrity.violation.reason.fileNotFound",
+          "text": "файл отсутствует",
+          "lang": "ru"
+         },
+         "fileModified": {
+          "key": "field.event.integrity.violation.reason.fileModified",
+          "text": "файл изменён",
+          "lang": "ru"
+         },
+         "fileForbidden": {
+          "key": "field.event.integrity.violation.reason.fileForbidden",
+          "text": "файл запрещён",
+          "lang": "ru"
+         },
+         "manifestSignature": {
+          "key": "field.event.integrity.violation.reason.manifestSignature",
+          "text": "подпись манифеста не прошла проверку",
+          "lang": "ru"
+         }
+        }
+       },
+       "path": {
+        "type": "string",
+        "maxLength": 1024,
+        "x-label": {
+         "key": "field.event.integrity.violation.path",
+         "text": "Файл",
+         "lang": "ru"
+        },
+        "description": "Путь файла, с которым связано нарушение. У причины «подпись манифеста» — путь манифеста. Нет поля в правиле — любой файл"
+       }
+      }
      },
      "right": {
       "level": "view"
@@ -14887,7 +15118,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "description": "RS-232: COM-порт (COM1, /dev/ttyS0). Только при protocol = rs232"
+      "description": "RS-232: COM-порт (COM1, /dev/ttyS0). Только при protocol = rs232. Порты, которые видит сервер, — команда serialPorts.list сервера; порт вне списка сервер принимает"
      },
      "enabled": {
       "x-label": {
@@ -15094,7 +15325,7 @@
       "format": "server-file",
       "maxLength": 260,
       "pattern": "^.+\\.(txt|prl)$",
-      "description": "Файл шаблона разбора данных на сервере: .txt — парсер XML, .prl — парсер POS. На стенде — заглушка: имя хранится, файл не читается и данные им не разбираются"
+      "description": "Файл шаблона разбора данных на сервере: .txt — парсер XML, .prl — парсер POS. Сервер принимает путь без проверки файла; прочитал ли он файл и что в нём не так, отвечает команда pos.parse"
      },
      "password": {
       "x-label": {
@@ -15123,7 +15354,7 @@
        "json"
       ],
       "default": "line",
-      "description": "Разбор данных: построчно, по событию или JSON. На стенде — заглушка: значение хранится, данные не разбираются"
+      "description": "Разбор данных: построчно, по событию или JSON. Что выйдет из последних строк кассы, показывает команда pos.parse"
      },
      "protocol": {
       "type": "string",
@@ -15467,7 +15698,198 @@
      }
     }
    ],
-   "schemaPerUnit": true
+   "schemaPerUnit": true,
+   "actions": [
+    {
+     "id": "pos.parse",
+     "label": {
+      "key": "action.eventsrc.pos.parse",
+      "text": "Разобрать последние строки кассы",
+      "lang": "ru"
+     },
+     "execution": "instant",
+     "scope": [
+      "unit"
+     ],
+     "direct": true,
+     "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "vendor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "Драйвер. Нет поля — как у объекта; так же у остальных настроек. Команда ничего не сохраняет: ими проверяют правку до сохранения"
+       },
+       "encoding": {
+        "type": "string",
+        "enum": [
+         "auto",
+         "utf8",
+         "dos2win"
+        ],
+        "description": "Кодировка данных кассы, как свойство encoding"
+       },
+       "processing": {
+        "type": "string",
+        "enum": [
+         "line",
+         "event",
+         "json"
+        ],
+        "description": "Разбор данных, как свойство processing"
+       },
+       "terminalType": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 64,
+        "description": "Тип терминала; null — не задан"
+       },
+       "parserFile": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 260,
+        "pattern": "^.+\\.(txt|prl)$",
+        "description": "Файл парсера на сервере источника (serverId объекта); null — без парсера. Другой файл, чем в объекте, — только с уровнем edit на этот сервер, иначе 403 PERMISSION_DENIED"
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 50,
+        "description": "Сколько последних строк кассы разобрать"
+       }
+      }
+     },
+     "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "parser",
+       "problem",
+       "items",
+       "skipped",
+       "receiptLinesMax"
+      ],
+      "properties": {
+       "parser": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+         "path",
+         "format"
+        ],
+        "description": "Файл парсера; null — парсер не задан",
+        "properties": {
+         "path": {
+          "type": "string"
+         },
+         "format": {
+          "type": "string",
+          "enum": [
+           "xml",
+           "pos"
+          ],
+          "description": "xml — парсер XML (.txt), pos — парсер POS (.prl)"
+         },
+         "functions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Парсер XML: сколько функций кассы он знает. Нет поля — файл не прочитан или это парсер POS"
+         },
+         "start": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Парсер XML: функции, с которых начинается чек (PROLOG)"
+         },
+         "end": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Парсер XML: функции, которыми чек кончается (EPILOG)"
+         }
+        }
+       },
+       "problem": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+         "reason"
+        ],
+        "description": "Почему парсер не работает; null — работает или не задан. Строки тогда разобраны без парсера",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "description": "notFound — файла нет; noServer — у источника нет сервера; denied — служба сервера не может читать папку; format — путь не в записи сервера; driver — драйвер не читает такой файл (PosXml — только .txt); terminalType — у POSLegacy .txt работает только с типом терминала XML PROTOCOL, а .prl — с любым другим; encoding — файл не в UTF-8; badFormat — в файле нет известных разделов или правил; noEpilog — нет раздела EPILOG: сервер не найдёт конец чека. Незнакомую причину клиент показывает как общую ошибку"
+         },
+         "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Строка файла, если причина в ней"
+         }
+        }
+       },
+       "items": {
+        "type": "array",
+        "maxItems": 200,
+        "description": "Строки после разбора, от старых к новым",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "at",
+          "text"
+         ],
+         "properties": {
+          "at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "text": {
+           "type": "string"
+          },
+          "mark": {
+           "type": "string",
+           "enum": [
+            "start",
+            "end"
+           ],
+           "description": "Парсер XML: строка начинает чек или кончает его"
+          }
+         }
+        }
+       },
+       "skipped": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Сколько строк кассы в титры не попало: не JSON при processing = json или функция, которой парсер не знает или которую он скрывает"
+       },
+       "receiptLinesMax": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Предел строк чека: без слова конца чека сервер закрывает чек на этой строке и тогда записывает его в базу"
+       }
+      }
+     },
+     "right": {
+      "level": "SEARCH"
+     }
+    }
+   ]
   },
   {
    "kind": "acfa",
@@ -16930,7 +17352,7 @@
     "text": "Детектор",
     "lang": "ru"
    },
-   "version": "1.24",
+   "version": "1.25",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -16967,6 +17389,9 @@
     "maskParts",
     "trackedObjectsMax",
     "ruleParams"
+   ],
+   "status": [
+    "faultText"
    ]
   },
   {
@@ -17066,9 +17491,13 @@
     "text": "Опции домена: видео",
     "lang": "ru"
    },
-   "version": "1.1",
+   "version": "1.2",
    "properties": [
-    "privacyMask"
+    "privacyMask",
+    "watermarkPreset"
+   ],
+   "status": [
+    "watermarkPresets"
    ]
   },
   {
@@ -17138,7 +17567,7 @@
     "text": "Источник событий (касса)",
     "lang": "ru"
    },
-   "version": "1.8",
+   "version": "1.9",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -17262,7 +17691,7 @@
     "text": "Сервер",
     "lang": "ru"
    },
-   "version": "1.9",
+   "version": "1.11",
    "uses": [
     {
      "id": "vms.archive/1",
@@ -17313,6 +17742,7 @@
     "disks",
     "fingerprint",
     "gpu",
+    "integrity",
     "ownConfig",
     "telemetry"
    ]
@@ -17719,6 +18149,73 @@
       "Roboto",
       "Times New Roman",
       "Courier New"
+     ],
+     "watermarkPresets": [
+      {
+       "id": "smallDense",
+       "label": {
+        "key": "enum.domain.watermarkPreset.smallDense",
+        "text": "Мелкий частый",
+        "lang": "ru"
+       },
+       "opacity": 0.3,
+       "textHeightPx": 20,
+       "verticalGapPx": 40,
+       "horizontalGapPx": 116,
+       "rotateDeg": -30
+      },
+      {
+       "id": "smallSparse",
+       "label": {
+        "key": "enum.domain.watermarkPreset.smallSparse",
+        "text": "Мелкий редкий",
+        "lang": "ru"
+       },
+       "opacity": 0.3,
+       "textHeightPx": 24,
+       "verticalGapPx": 81,
+       "horizontalGapPx": 85,
+       "rotateDeg": -30
+      },
+      {
+       "id": "medium",
+       "label": {
+        "key": "enum.domain.watermarkPreset.medium",
+        "text": "Средний",
+        "lang": "ru"
+       },
+       "opacity": 0.4,
+       "textHeightPx": 36,
+       "verticalGapPx": 81,
+       "horizontalGapPx": 19,
+       "rotateDeg": -30
+      },
+      {
+       "id": "large",
+       "label": {
+        "key": "enum.domain.watermarkPreset.large",
+        "text": "Крупный",
+        "lang": "ru"
+       },
+       "opacity": 0.3,
+       "textHeightPx": 64,
+       "verticalGapPx": 80,
+       "horizontalGapPx": 80,
+       "rotateDeg": -30
+      },
+      {
+       "id": "largeBright",
+       "label": {
+        "key": "enum.domain.watermarkPreset.largeBright",
+        "text": "Крупный яркий",
+        "lang": "ru"
+       },
+       "opacity": 0.6,
+       "textHeightPx": 64,
+       "verticalGapPx": 50,
+       "horizontalGapPx": 50,
+       "rotateDeg": -30
+      }
      ]
     }
    }
@@ -17864,6 +18361,13 @@
       "groups": 5,
       "roles": 4,
       "users": 9
+     },
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T04:07:00Z",
+      "filesChecked": 1841,
+      "manifest": "trusted",
+      "files": []
      }
     }
    }
@@ -17925,7 +18429,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T07:28:00Z",
+      "filesChecked": 1844,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -17981,7 +18492,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T03:35:00Z",
+      "filesChecked": 1845,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18038,7 +18556,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T04:42:00Z",
+      "filesChecked": 1846,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18093,7 +18618,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T05:49:00Z",
+      "filesChecked": 1847,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18150,7 +18682,14 @@
       }
      ],
      "class": "camera",
-     "fingerprint": "SHA256:20000013"
+     "fingerprint": "SHA256:20000013",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T06:31:00Z",
+      "filesChecked": 1844,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18207,7 +18746,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000014"
+     "fingerprint": "SHA256:20000014",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T07:38:00Z",
+      "filesChecked": 1845,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18266,7 +18812,14 @@
       }
      ],
      "class": "camera",
-     "fingerprint": "SHA256:20000015"
+     "fingerprint": "SHA256:20000015",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T03:45:00Z",
+      "filesChecked": 1846,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18323,7 +18876,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000016"
+     "fingerprint": "SHA256:20000016",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T04:52:00Z",
+      "filesChecked": 1847,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18379,7 +18939,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000017"
+     "fingerprint": "SHA256:20000017",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T05:59:00Z",
+      "filesChecked": 1848,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18435,7 +19002,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000018"
+     "fingerprint": "SHA256:20000018",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T06:06:00Z",
+      "filesChecked": 1840,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18491,7 +19065,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000019"
+     "fingerprint": "SHA256:20000019",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T07:13:00Z",
+      "filesChecked": 1841,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18547,7 +19128,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000020"
+     "fingerprint": "SHA256:20000020",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T03:20:00Z",
+      "filesChecked": 1842,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18603,7 +19191,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000021"
+     "fingerprint": "SHA256:20000021",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T04:27:00Z",
+      "filesChecked": 1843,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18659,7 +19254,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000022"
+     "fingerprint": "SHA256:20000022",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T05:34:00Z",
+      "filesChecked": 1844,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18715,7 +19317,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000023"
+     "fingerprint": "SHA256:20000023",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T06:41:00Z",
+      "filesChecked": 1845,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18771,7 +19380,14 @@
       }
      ],
      "class": "server",
-     "fingerprint": "SHA256:20000024"
+     "fingerprint": "SHA256:20000024",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T07:48:00Z",
+      "filesChecked": 1846,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18826,7 +19442,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T03:55:00Z",
+      "filesChecked": 1847,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18881,7 +19504,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T04:02:00Z",
+      "filesChecked": 1848,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18938,7 +19568,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T05:09:00Z",
+      "filesChecked": 1840,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -18993,7 +19630,14 @@
        "system": false
       }
      ],
-     "class": "camera"
+     "class": "camera",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T06:16:00Z",
+      "filesChecked": 1841,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -19048,7 +19692,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T07:23:00Z",
+      "filesChecked": 1842,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -19103,7 +19754,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T03:30:00Z",
+      "filesChecked": 1843,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -19158,7 +19816,14 @@
        "system": false
       }
      ],
-     "class": "server"
+     "class": "server",
+     "integrity": {
+      "state": "trusted",
+      "checkedAt": "2026-10-29T04:37:00Z",
+      "filesChecked": 1844,
+      "manifest": "trusted",
+      "files": []
+     }
     }
    }
   },
@@ -29997,6 +30662,7 @@
    {
     "id": "90000001-0000-4000-8000-000000000000",
     "login": "root",
+    "builtin": true,
     "name": "Администратор системы",
     "email": "",
     "enabled": true,
@@ -30005,6 +30671,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-11-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30023,6 +30690,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-02-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30039,6 +30707,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-08-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30075,6 +30744,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-07-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30095,6 +30765,7 @@
      "80000002-0000-4000-8000-000000000000": "2026-10-19"
     },
     "lastLoginDate": "2026-09-14",
+    "createdDate": "2024-10-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30111,6 +30782,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2024-11-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30131,6 +30803,7 @@
      "80000004-0000-4000-8000-000000000000": "2026-11-28"
     },
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-07-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30147,6 +30820,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-01-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30163,6 +30837,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-08-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30179,6 +30854,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-17",
+    "createdDate": "2025-05-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30197,6 +30873,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-06-11",
+    "createdDate": "2025-09-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30216,6 +30893,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-06-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30234,6 +30912,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-10-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30252,6 +30931,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-01-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30270,6 +30950,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30288,6 +30969,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-03-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30306,6 +30988,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-03-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30325,6 +31008,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-06-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30343,6 +31027,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-04-12",
+    "createdDate": "2025-08-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30361,6 +31046,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2024-11-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30379,6 +31065,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-08-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30395,6 +31082,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-07-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30413,6 +31101,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-07-24",
+    "createdDate": "2026-06-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30463,6 +31152,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-07-01",
+    "createdDate": "2025-02-09",
     "expiresDate": "2026-09-29",
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30479,6 +31169,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-01-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30495,6 +31186,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-03-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30511,6 +31203,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-04-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30527,6 +31220,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30543,6 +31237,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-06-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30559,6 +31254,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2024-12-12",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30575,6 +31271,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-01-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30591,6 +31288,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-06-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30607,6 +31305,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30623,6 +31322,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-10-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30639,6 +31339,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-09-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30655,6 +31356,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-12-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30671,6 +31373,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-09-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30687,6 +31390,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-07-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30703,6 +31407,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-03-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30719,6 +31424,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30735,6 +31441,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-09-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30751,6 +31458,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-03-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30767,6 +31475,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-04-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30783,6 +31492,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-04-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30799,6 +31509,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-10-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30815,6 +31526,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30831,6 +31543,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-01-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30847,6 +31560,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-10-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30863,6 +31577,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-11-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30879,6 +31594,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-07-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30895,6 +31611,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-01-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30911,6 +31628,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-06-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30927,6 +31645,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-03-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30943,6 +31662,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-06-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30959,6 +31679,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-09-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30975,6 +31696,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-07-06",
+    "createdDate": "2025-03-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -30991,6 +31713,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-03-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31007,6 +31730,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-10-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31023,6 +31747,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31039,6 +31764,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-10-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31055,6 +31781,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-01-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31071,6 +31798,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-09-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31087,6 +31815,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-09-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31103,6 +31832,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31119,6 +31849,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-05-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31135,6 +31866,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-03-08",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31151,6 +31883,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31167,6 +31900,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-04-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31183,6 +31917,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-08-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31199,6 +31934,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-02-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31215,6 +31951,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-04-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31231,6 +31968,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2024-12-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31247,6 +31985,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-10-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31263,6 +32002,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-06-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31279,6 +32019,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31295,6 +32036,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31311,6 +32053,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-09-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31327,6 +32070,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-01-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31343,6 +32087,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-05-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31359,6 +32104,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-08-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31375,6 +32121,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31391,6 +32138,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-05-12",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31407,6 +32155,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-05-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31423,6 +32172,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-04-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31441,6 +32191,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-03-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31459,6 +32210,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-07-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31477,6 +32229,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31495,6 +32248,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31513,6 +32267,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-08-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31531,6 +32286,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-08-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31549,6 +32305,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31567,6 +32324,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-04-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31585,6 +32343,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-07-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31603,6 +32362,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-04-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31621,6 +32381,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31639,6 +32400,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31657,6 +32419,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-05-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31675,6 +32438,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-08-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31693,6 +32457,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-05-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31711,6 +32476,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-01-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31729,6 +32495,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-02-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31747,6 +32514,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-11-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31765,6 +32533,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-05-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31783,6 +32552,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-05-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31799,6 +32569,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-05-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31815,6 +32586,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-05-20",
+    "createdDate": "2025-06-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31831,6 +32603,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-09-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31847,6 +32620,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-05-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31863,6 +32637,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-08-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31879,6 +32654,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-08-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31895,6 +32671,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-04-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31911,6 +32688,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31927,6 +32705,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-06-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31943,6 +32722,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-03-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31961,6 +32741,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31979,6 +32760,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-09-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -31997,6 +32779,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-07-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32015,6 +32798,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-06-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32033,6 +32817,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-03-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32051,6 +32836,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-01-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32069,6 +32855,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32087,6 +32874,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32105,6 +32893,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-06-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32123,6 +32912,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-04-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32141,6 +32931,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2024-11-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32159,6 +32950,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32177,6 +32969,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-05-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32195,6 +32988,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32213,6 +33007,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32231,6 +33026,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-11-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32249,6 +33045,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-03-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32267,6 +33064,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-11-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32285,6 +33083,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-03-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32303,6 +33102,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2024-11-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32319,6 +33119,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32335,6 +33136,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-04-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32351,6 +33153,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-01-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32367,6 +33170,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-06-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32383,6 +33187,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-09-08",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32399,6 +33204,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-11-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32415,6 +33221,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-04-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32431,6 +33238,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-02-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32447,6 +33255,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-02-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32463,6 +33272,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-09-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32481,6 +33291,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-10-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32499,6 +33310,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32517,6 +33329,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32535,6 +33348,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2024-12-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32553,6 +33367,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-02-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32571,6 +33386,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-04-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32589,6 +33405,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-02-12",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32607,6 +33424,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-02-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32625,6 +33443,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-11-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32643,6 +33462,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-08-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32661,6 +33481,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-01-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32679,6 +33500,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-07-13",
+    "createdDate": "2025-05-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32697,6 +33519,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-05-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32715,6 +33538,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32733,6 +33557,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32751,6 +33576,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-07-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32769,6 +33595,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-09-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32787,6 +33614,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32805,6 +33633,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32823,6 +33652,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32839,6 +33669,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-11-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32855,6 +33686,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-06-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32871,6 +33703,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-04-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32887,6 +33720,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-07-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32903,6 +33737,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32919,6 +33754,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-05-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32935,6 +33771,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-02-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32951,6 +33788,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-07-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32967,6 +33805,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-01-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -32983,6 +33822,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-01-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33001,6 +33841,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-02-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33019,6 +33860,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-10-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33037,6 +33879,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-06-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33055,6 +33898,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33073,6 +33917,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33091,6 +33936,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-04-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33109,6 +33955,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-06-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33127,6 +33974,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-07-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33145,6 +33993,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-11-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33163,6 +34012,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33181,6 +34031,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-11-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33199,6 +34050,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-03-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33217,6 +34069,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-03-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33235,6 +34088,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-12-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33253,6 +34107,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-03-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33271,6 +34126,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-07-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33289,6 +34145,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33307,6 +34164,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-03-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33325,6 +34183,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-05-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33343,6 +34202,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-01-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33359,6 +34219,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33375,6 +34236,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33391,6 +34253,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-02-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33407,6 +34270,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-05-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33423,6 +34287,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-06-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33439,6 +34304,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-02-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33455,6 +34321,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-07-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33471,6 +34338,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-08-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33487,6 +34355,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-03-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33503,6 +34372,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-04-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33521,6 +34391,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-03-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33539,6 +34410,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-05-27",
+    "createdDate": "2025-09-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33557,6 +34429,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33575,6 +34448,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-03-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33593,6 +34467,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-03-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33611,6 +34486,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-01-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33629,6 +34505,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-01-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33647,6 +34524,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-09-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33665,6 +34543,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-07-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33683,6 +34562,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-04-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33701,6 +34581,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33719,6 +34600,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33737,6 +34619,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-04-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33755,6 +34638,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-04-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33773,6 +34657,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-06-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33791,6 +34676,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33809,6 +34695,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-01-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33827,6 +34714,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-01-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33845,6 +34733,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33863,6 +34752,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-03-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33879,6 +34769,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-06-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33895,6 +34786,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-05-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33911,6 +34803,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-08-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33927,6 +34820,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-03-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33943,6 +34837,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-01-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33959,6 +34854,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33975,6 +34871,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -33991,6 +34888,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-08-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34007,6 +34905,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-09-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34023,6 +34922,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-07-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34041,6 +34941,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34059,6 +34960,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-06-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34077,6 +34979,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-01-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34095,6 +34998,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34113,6 +35017,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-07-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34131,6 +35036,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-03-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34149,6 +35055,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-09-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34167,6 +35074,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-08-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34185,6 +35093,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34203,6 +35112,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-03-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34221,6 +35131,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-01-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34239,6 +35150,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34257,6 +35169,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-01-08",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34275,6 +35188,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-08-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34293,6 +35207,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-03-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34311,6 +35226,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-06-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34329,6 +35245,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-01-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34347,6 +35264,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-04-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34365,6 +35283,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2024-12-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34383,6 +35302,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-09-08",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34399,6 +35319,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-03-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34415,6 +35336,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-07-20",
+    "createdDate": "2026-03-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34431,6 +35353,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-03-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34447,6 +35370,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-04-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34463,6 +35387,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-05-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34479,6 +35404,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-08-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34495,6 +35421,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-12-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34511,6 +35438,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-06-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34527,6 +35455,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-06-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34543,6 +35472,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-01-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34561,6 +35491,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-11-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34579,6 +35510,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2024-12-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34597,6 +35529,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34615,6 +35548,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-08-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34633,6 +35567,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2024-12-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34651,6 +35586,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-07-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34669,6 +35605,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-05-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34687,6 +35624,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-09-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34705,6 +35643,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-03-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34723,6 +35662,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-03-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34741,6 +35681,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-09-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34759,6 +35700,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-11-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34777,6 +35719,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-07-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34795,6 +35738,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-09-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34813,6 +35757,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-09-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34831,6 +35776,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-09-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34849,6 +35795,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-07-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34867,6 +35814,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-08-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34885,6 +35833,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34903,6 +35852,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-03-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34919,6 +35869,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-02-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34935,6 +35886,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-04-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34951,6 +35903,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-07-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34967,6 +35920,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-06-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34983,6 +35937,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-03-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -34999,6 +35954,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-03-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35015,6 +35971,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-04-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35031,6 +35988,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-03-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35047,6 +36005,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-02-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35063,6 +36022,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-01-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35081,6 +36041,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-02-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35099,6 +36060,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35117,6 +36079,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-03-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35135,6 +36098,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35153,6 +36117,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-11-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35171,6 +36136,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-01-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35189,6 +36155,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-09-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35207,6 +36174,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35225,6 +36193,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35243,6 +36212,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-09-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35261,6 +36231,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-06-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35279,6 +36250,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-06-03",
+    "createdDate": "2025-03-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35297,6 +36269,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-27",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35315,6 +36288,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-01-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35333,6 +36307,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-08-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35351,6 +36326,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2024-11-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35369,6 +36345,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-11-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35387,6 +36364,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-05-03",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35405,6 +36383,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-05-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35423,6 +36402,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-07-12",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35439,6 +36419,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-04-22",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35455,6 +36436,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-02-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35471,6 +36453,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-04-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35487,6 +36470,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-11-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35503,6 +36487,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-04-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35519,6 +36504,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-12-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35535,6 +36521,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-05-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35551,6 +36538,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35567,6 +36555,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-04-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35583,6 +36572,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-02-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35601,6 +36591,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-15",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35619,6 +36610,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-04-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35637,6 +36629,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-04-10",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35655,6 +36648,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-04-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35673,6 +36667,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35691,6 +36686,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-03-17",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35709,6 +36705,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35727,6 +36724,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35745,6 +36743,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-04-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35763,6 +36762,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-04-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35781,6 +36781,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-08-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35799,6 +36800,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35817,6 +36819,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-04-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35835,6 +36838,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-09-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35853,6 +36857,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-09-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35871,6 +36876,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-10-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35889,6 +36895,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-02-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35907,6 +36914,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-02-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35925,6 +36933,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-09-30",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35943,6 +36952,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-05-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35959,6 +36969,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-08-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35975,6 +36986,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-03-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -35991,6 +37003,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-05-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36007,6 +37020,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-09-19",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36023,6 +37037,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-04-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36039,6 +37054,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-04-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36055,6 +37071,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2026-02-11",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36071,6 +37088,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-11-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36087,6 +37105,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2026-03-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36103,6 +37122,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2026-03-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36121,6 +37141,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-03-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36139,6 +37160,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-04-17",
+    "createdDate": "2025-05-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36157,6 +37179,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-10-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36175,6 +37198,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-09",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36193,6 +37217,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-05-06",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36211,6 +37236,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-05-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36229,6 +37255,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-08-18",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36247,6 +37274,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2025-01-25",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36265,6 +37293,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-11-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36283,6 +37312,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-02-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36301,6 +37331,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-05-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36319,6 +37350,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-01-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36337,6 +37369,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-23",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36355,6 +37388,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-01-07",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36373,6 +37407,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-11-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36391,6 +37426,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-03-01",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36409,6 +37445,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-05-29",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36427,6 +37464,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-01-20",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36445,6 +37483,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2026-08-31",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36463,6 +37502,7 @@
     ],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-05-13",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36479,6 +37519,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2025-02-21",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36495,6 +37536,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2025-02-14",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36511,6 +37553,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-09-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36527,6 +37570,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-09-24",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36543,6 +37587,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-29",
+    "createdDate": "2025-10-04",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36559,6 +37604,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-28",
+    "createdDate": "2026-03-05",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36575,6 +37621,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-27",
+    "createdDate": "2024-12-16",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36591,6 +37638,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-26",
+    "createdDate": "2026-01-26",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36607,6 +37655,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-25",
+    "createdDate": "2025-08-28",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -36623,6 +37672,7 @@
     "roleIds": [],
     "roleUntil": {},
     "lastLoginDate": "2026-10-24",
+    "createdDate": "2025-06-02",
     "expiresDate": null,
     "webSessions": 0,
     "mobileSessions": 0,
@@ -38332,6 +39382,9 @@
     "getAccessPolicy",
     "patchAccessPolicy",
     "unlockAccessUser",
+    "createTwoFactorSecret",
+    "enableTwoFactor",
+    "disableTwoFactor",
     "listAccessKeys",
     "createAccessKey",
     "revokeAccessKey"
@@ -39140,11 +40193,11 @@
     "C:\\AxxonSoft\\POS": [
      {
       "name": "pos_kassa.prl",
-      "sizeBytes": 4812
+      "content": "# Учебный пример стенда: выражение, табуляция, замена\nСКИДКА\\s+(\\d+)%\tСкидка $1%\n\\*+(\\d{4})\tкарта $1\n"
      },
      {
       "name": "pos_xml.txt",
-      "sizeBytes": 2210
+      "content": "// Парсер XML: учебный пример стенда\n[PROLOG]\n2000\n[BODY]\n2002\n2024\n[EPILOG]\n2001\n[2000]\nЧЕК <CheckNumber>   КАССИР <Cashier>\n[2002]\n<Item>   <Price>\n[2024]\nИТОГО <Total>\n[2001]\nКОНЕЦ ЧЕКА <CheckNumber>\n"
      }
     ],
     "D:\\Certs": [
@@ -39185,6 +40238,12 @@
       "name": "camera1.sdp",
       "sizeBytes": 398
      }
+    ],
+    "C:\\AxxonSoft\\POS (черновики)": [
+     {
+      "name": "pos_xml_no_end.txt",
+      "content": "// Парсер XML: учебный пример стенда\n[PROLOG]\n2000\n[BODY]\n2002\n2024\n[2000]\nЧЕК <CheckNumber>   КАССИР <Cashier>\n[2002]\n<Item>   <Price>\n[2024]\nИТОГО <Total>\n[2001]\nКОНЕЦ ЧЕКА <CheckNumber>\n"
+     }
     ]
    },
    "series": [
@@ -39202,6 +40261,1377 @@
     "nas09"
    ],
    "wrongPassword": "wrong"
+  },
+  "ldapEntries": [
+   {
+    "dn": "CN=Branch-Operators,OU=Groups,DC=branch,DC=local",
+    "name": "Branch-Operators",
+    "kind": "group",
+    "logins": [
+     "br.sokolova",
+     "br.orlov",
+     "br.zaitseva"
+    ]
+   },
+   {
+    "dn": "CN=Branch-Guards,OU=Groups,DC=branch,DC=local",
+    "name": "Branch-Guards",
+    "kind": "group",
+    "logins": [
+     "br.guard1",
+     "br.guard2"
+    ]
+   },
+   {
+    "dn": "OU=Филиал,DC=branch,DC=local",
+    "name": "Филиал",
+    "kind": "ou",
+    "logins": [
+     "br.sokolova",
+     "br.manager"
+    ]
+   }
+  ],
+  "ldapUsers": {
+   "b0000001-0000-4000-8000-000000000000": [
+    {
+     "login": "it.chief",
+     "name": "Андрей Ковалёв",
+     "dn": "CN=Андрей Ковалёв,OU=IT,DC=corp,DC=local",
+     "groups": [
+      "CN=IT-Admins"
+     ]
+    },
+    {
+     "login": "ivan",
+     "name": "Иван Петров",
+     "dn": "CN=Иван Петров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "olga",
+     "name": "Ольга Смирнова",
+     "dn": "CN=Ольга Смирнова,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "petr",
+     "name": "Пётр Соколов",
+     "dn": "CN=Пётр Соколов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "anna",
+     "name": "Анна Кузнецова",
+     "dn": "CN=Анна Кузнецова,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "marina",
+     "name": "Марина Попова",
+     "dn": "CN=Марина Попова,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.op1",
+     "name": "Геннадий Ермаков",
+     "dn": "CN=Геннадий Ермаков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.op2",
+     "name": "Максим Исаев",
+     "dn": "CN=Максим Исаев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.op3",
+     "name": "Фёдор Миронов",
+     "dn": "CN=Фёдор Миронов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.op4",
+     "name": "Денис Прохоров",
+     "dn": "CN=Денис Прохоров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.op5",
+     "name": "Никита Тарасов",
+     "dn": "CN=Никита Тарасов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.op6",
+     "name": "Юрий Андреев",
+     "dn": "CN=Юрий Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s1.view1",
+     "name": "Олег Орлов",
+     "dn": "CN=Олег Орлов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s1.view2",
+     "name": "Сергей Васильев",
+     "dn": "CN=Сергей Васильев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s1.view3",
+     "name": "Юрий Миронов",
+     "dn": "CN=Юрий Миронов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s1.view4",
+     "name": "Борис Андреев",
+     "dn": "CN=Борис Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s2.op1",
+     "name": "Захар Логинов",
+     "dn": "CN=Захар Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s2.op2",
+     "name": "Павел Орлов",
+     "dn": "CN=Павел Орлов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s2.op3",
+     "name": "Алексей Субботин",
+     "dn": "CN=Алексей Субботин,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s2.op4",
+     "name": "Игорь Филиппов",
+     "dn": "CN=Игорь Филиппов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s2.op5",
+     "name": "Роман Васильев",
+     "dn": "CN=Роман Васильев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s2.op6",
+     "name": "Борис Ермаков",
+     "dn": "CN=Борис Ермаков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s2.view1",
+     "name": "Ярослав Денисов",
+     "dn": "CN=Ярослав Денисов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s2.view2",
+     "name": "Виктор Орлов",
+     "dn": "CN=Виктор Орлов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s2.view3",
+     "name": "Егор Васильев",
+     "dn": "CN=Егор Васильев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s2.view4",
+     "name": "Кирилл Миронов",
+     "dn": "CN=Кирилл Миронов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s3.op1",
+     "name": "Леонид Родионов",
+     "dn": "CN=Леонид Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s3.op2",
+     "name": "Тимур Устинов",
+     "dn": "CN=Тимур Устинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s3.op3",
+     "name": "Геннадий Беляев",
+     "dn": "CN=Геннадий Беляев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s3.op4",
+     "name": "Максим Денисов",
+     "dn": "CN=Максим Денисов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s3.op5",
+     "name": "Фёдор Зуев",
+     "dn": "CN=Фёдор Зуев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s3.op6",
+     "name": "Денис Логинов",
+     "dn": "CN=Денис Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s3.view1",
+     "name": "Захар Родионов",
+     "dn": "CN=Захар Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s3.view2",
+     "name": "Леонид Денисов",
+     "dn": "CN=Леонид Денисов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s3.view3",
+     "name": "Олег Орлов",
+     "dn": "CN=Олег Орлов (s3.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s3.view4",
+     "name": "Сергей Васильев",
+     "dn": "CN=Сергей Васильев (s3.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s4.op1",
+     "name": "Олег Андреев",
+     "dn": "CN=Олег Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s4.op2",
+     "name": "Ярослав Григорьев",
+     "dn": "CN=Ярослав Григорьев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s4.op3",
+     "name": "Захар Жуков",
+     "dn": "CN=Захар Жуков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s4.op4",
+     "name": "Павел Крылов",
+     "dn": "CN=Павел Крылов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s4.op5",
+     "name": "Алексей Назаров",
+     "dn": "CN=Алексей Назаров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s4.op6",
+     "name": "Игорь Родионов",
+     "dn": "CN=Игорь Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s4.view1",
+     "name": "Павел Жуков",
+     "dn": "CN=Павел Жуков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s4.view2",
+     "name": "Тимур Родионов",
+     "dn": "CN=Тимур Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s4.view3",
+     "name": "Ярослав Денисов",
+     "dn": "CN=Ярослав Денисов (s4.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s4.view4",
+     "name": "Виктор Орлов",
+     "dn": "CN=Виктор Орлов (s4.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s5.op1",
+     "name": "Сергей Ермаков",
+     "dn": "CN=Сергей Ермаков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s5.op2",
+     "name": "Виктор Исаев",
+     "dn": "CN=Виктор Исаев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s5.op3",
+     "name": "Леонид Миронов",
+     "dn": "CN=Леонид Миронов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s5.op4",
+     "name": "Тимур Прохоров",
+     "dn": "CN=Тимур Прохоров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s5.op5",
+     "name": "Геннадий Тарасов",
+     "dn": "CN=Геннадий Тарасов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s5.op6",
+     "name": "Максим Андреев",
+     "dn": "CN=Максим Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s5.view1",
+     "name": "Алексей Тарасов",
+     "dn": "CN=Алексей Тарасов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s5.view2",
+     "name": "Геннадий Жуков",
+     "dn": "CN=Геннадий Жуков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s5.view3",
+     "name": "Захар Родионов",
+     "dn": "CN=Захар Родионов (s5.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s5.view4",
+     "name": "Леонид Денисов",
+     "dn": "CN=Леонид Денисов (s5.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s6.op1",
+     "name": "Юрий Логинов",
+     "dn": "CN=Юрий Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s6.op2",
+     "name": "Егор Орлов",
+     "dn": "CN=Егор Орлов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s6.op3",
+     "name": "Олег Субботин",
+     "dn": "CN=Олег Субботин,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s6.op4",
+     "name": "Ярослав Филиппов",
+     "dn": "CN=Ярослав Филиппов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s6.op5",
+     "name": "Захар Васильев",
+     "dn": "CN=Захар Васильев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s6.op6",
+     "name": "Павел Ермаков",
+     "dn": "CN=Павел Ермаков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s6.view1",
+     "name": "Игорь Исаев",
+     "dn": "CN=Игорь Исаев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s6.view2",
+     "name": "Максим Тарасов",
+     "dn": "CN=Максим Тарасов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s6.view3",
+     "name": "Павел Жуков",
+     "dn": "CN=Павел Жуков (s6.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s6.view4",
+     "name": "Тимур Родионов",
+     "dn": "CN=Тимур Родионов (s6.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s7.op1",
+     "name": "Борис Родионов",
+     "dn": "CN=Борис Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s7.op2",
+     "name": "Кирилл Устинов",
+     "dn": "CN=Кирилл Устинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s7.op3",
+     "name": "Сергей Беляев",
+     "dn": "CN=Сергей Беляев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s7.op4",
+     "name": "Виктор Денисов",
+     "dn": "CN=Виктор Денисов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s7.op5",
+     "name": "Леонид Зуев",
+     "dn": "CN=Леонид Зуев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s7.op6",
+     "name": "Тимур Логинов",
+     "dn": "CN=Тимур Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s7.view1",
+     "name": "Роман Филиппов",
+     "dn": "CN=Роман Филиппов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s7.view2",
+     "name": "Фёдор Исаев",
+     "dn": "CN=Фёдор Исаев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s7.view3",
+     "name": "Алексей Тарасов",
+     "dn": "CN=Алексей Тарасов (s7.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s7.view4",
+     "name": "Геннадий Жуков",
+     "dn": "CN=Геннадий Жуков (s7.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s8.op1",
+     "name": "Денис Андреев",
+     "dn": "CN=Денис Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s8.op2",
+     "name": "Никита Григорьев",
+     "dn": "CN=Никита Григорьев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s8.op3",
+     "name": "Юрий Жуков",
+     "dn": "CN=Юрий Жуков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s8.op4",
+     "name": "Егор Крылов",
+     "dn": "CN=Егор Крылов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s8.op5",
+     "name": "Олег Назаров",
+     "dn": "CN=Олег Назаров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s8.op6",
+     "name": "Ярослав Родионов",
+     "dn": "CN=Ярослав Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s8.view1",
+     "name": "Борис Логинов",
+     "dn": "CN=Борис Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s8.view2",
+     "name": "Денис Филиппов",
+     "dn": "CN=Денис Филиппов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s8.view3",
+     "name": "Игорь Исаев",
+     "dn": "CN=Игорь Исаев (s8.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s8.view4",
+     "name": "Максим Тарасов",
+     "dn": "CN=Максим Тарасов (s8.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s9.op1",
+     "name": "Игорь Ермаков",
+     "dn": "CN=Игорь Ермаков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s9.op2",
+     "name": "Роман Исаев",
+     "dn": "CN=Роман Исаев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s9.op3",
+     "name": "Борис Миронов",
+     "dn": "CN=Борис Миронов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s9.op4",
+     "name": "Кирилл Прохоров",
+     "dn": "CN=Кирилл Прохоров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s9.op5",
+     "name": "Сергей Тарасов",
+     "dn": "CN=Сергей Тарасов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s9.op6",
+     "name": "Виктор Андреев",
+     "dn": "CN=Виктор Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s9.view1",
+     "name": "Кирилл Беляев",
+     "dn": "CN=Кирилл Беляев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s9.view2",
+     "name": "Никита Логинов",
+     "dn": "CN=Никита Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s9.view3",
+     "name": "Роман Филиппов",
+     "dn": "CN=Роман Филиппов (s9.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s9.view4",
+     "name": "Фёдор Исаев",
+     "dn": "CN=Фёдор Исаев (s9.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s10.op1",
+     "name": "Максим Логинов",
+     "dn": "CN=Максим Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s10.op2",
+     "name": "Фёдор Орлов",
+     "dn": "CN=Фёдор Орлов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s10.op3",
+     "name": "Денис Субботин",
+     "dn": "CN=Денис Субботин,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s10.op4",
+     "name": "Никита Филиппов",
+     "dn": "CN=Никита Филиппов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s10.op5",
+     "name": "Юрий Васильев",
+     "dn": "CN=Юрий Васильев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s10.op6",
+     "name": "Егор Ермаков",
+     "dn": "CN=Егор Ермаков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s10.view1",
+     "name": "Сергей Назаров",
+     "dn": "CN=Сергей Назаров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s10.view2",
+     "name": "Юрий Беляев",
+     "dn": "CN=Юрий Беляев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s10.view3",
+     "name": "Борис Логинов",
+     "dn": "CN=Борис Логинов (s10.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s10.view4",
+     "name": "Денис Филиппов",
+     "dn": "CN=Денис Филиппов (s10.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s11.op1",
+     "name": "Павел Родионов",
+     "dn": "CN=Павел Родионов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s11.op2",
+     "name": "Алексей Устинов",
+     "dn": "CN=Алексей Устинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s11.op3",
+     "name": "Игорь Беляев",
+     "dn": "CN=Игорь Беляев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s11.op4",
+     "name": "Роман Денисов",
+     "dn": "CN=Роман Денисов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s11.op5",
+     "name": "Борис Зуев",
+     "dn": "CN=Борис Зуев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s11.op6",
+     "name": "Кирилл Логинов",
+     "dn": "CN=Кирилл Логинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s11.view1",
+     "name": "Виктор Григорьев",
+     "dn": "CN=Виктор Григорьев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s11.view2",
+     "name": "Егор Назаров",
+     "dn": "CN=Егор Назаров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s11.view3",
+     "name": "Кирилл Беляев",
+     "dn": "CN=Кирилл Беляев (s11.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s11.view4",
+     "name": "Никита Логинов",
+     "dn": "CN=Никита Логинов (s11.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s12.op1",
+     "name": "Тимур Андреев",
+     "dn": "CN=Тимур Андреев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s12.op2",
+     "name": "Геннадий Григорьев",
+     "dn": "CN=Геннадий Григорьев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s12.op3",
+     "name": "Максим Жуков",
+     "dn": "CN=Максим Жуков,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s12.op4",
+     "name": "Фёдор Крылов",
+     "dn": "CN=Фёдор Крылов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "s12.view1",
+     "name": "Леонид Прохоров",
+     "dn": "CN=Леонид Прохоров,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s12.view2",
+     "name": "Олег Григорьев",
+     "dn": "CN=Олег Григорьев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s12.view3",
+     "name": "Сергей Назаров",
+     "dn": "CN=Сергей Назаров (s12.view3),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s12.view4",
+     "name": "Юрий Беляев",
+     "dn": "CN=Юрий Беляев (s12.view4),OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "hr.ivanova",
+     "name": "Ольга Иванова",
+     "dn": "CN=Ольга Иванова,OU=HR,DC=corp,DC=local",
+     "groups": [
+      "CN=HR"
+     ]
+    },
+    {
+     "login": "hr.petrov",
+     "name": "Пётр Петров",
+     "dn": "CN=Пётр Петров,OU=HR,DC=corp,DC=local",
+     "groups": [
+      "CN=HR"
+     ]
+    },
+    {
+     "login": "fin.kuznetsov",
+     "name": "Илья Кузнецов",
+     "dn": "CN=Илья Кузнецов,OU=Finance,DC=corp,DC=local",
+     "groups": [
+      "CN=Finance"
+     ]
+    },
+    {
+     "login": "fin.sidorova",
+     "name": "Марина Сидорова",
+     "dn": "CN=Марина Сидорова,OU=Finance,DC=corp,DC=local",
+     "groups": [
+      "CN=Finance"
+     ]
+    },
+    {
+     "login": "fin.smirnov",
+     "name": "Олег Смирнов",
+     "dn": "CN=Олег Смирнов,OU=Finance,DC=corp,DC=local",
+     "groups": [
+      "CN=Finance"
+     ]
+    },
+    {
+     "login": "wh.op1",
+     "name": "Артём Белов",
+     "dn": "CN=Артём Белов,OU=Склад,DC=corp,DC=local",
+     "groups": [
+      "OU=Склад"
+     ]
+    },
+    {
+     "login": "wh.op2",
+     "name": "Роман Егоров",
+     "dn": "CN=Роман Егоров,OU=Склад,DC=corp,DC=local",
+     "groups": [
+      "OU=Склад"
+     ]
+    },
+    {
+     "login": "wh.op3",
+     "name": "Денис Жуков",
+     "dn": "CN=Денис Жуков,OU=Склад,DC=corp,DC=local",
+     "groups": [
+      "OU=Склад"
+     ]
+    },
+    {
+     "login": "wh.op4",
+     "name": "Павел Комаров",
+     "dn": "CN=Павел Комаров,OU=Склад,DC=corp,DC=local",
+     "groups": [
+      "OU=Склад"
+     ]
+    },
+    {
+     "login": "wh.op5",
+     "name": "Игорь Лазарев",
+     "dn": "CN=Игорь Лазарев,OU=Склад,DC=corp,DC=local",
+     "groups": [
+      "OU=Склад"
+     ]
+    },
+    {
+     "login": "wh.op6",
+     "name": "Никита Фомин",
+     "dn": "CN=Никита Фомин,OU=Склад,DC=corp,DC=local",
+     "groups": [
+      "OU=Склад"
+     ]
+    },
+    {
+     "login": "op.belyaeva",
+     "name": "Анна Беляева",
+     "dn": "CN=Анна Беляева,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "op.gusev",
+     "name": "Максим Гусев",
+     "dn": "CN=Максим Гусев,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "op.tarasov",
+     "name": "Кирилл Тарасов",
+     "dn": "CN=Кирилл Тарасов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Operators"
+     ]
+    },
+    {
+     "login": "commissioning",
+     "name": "Павел Литвинов",
+     "dn": "CN=Павел Литвинов,OU=Охрана,DC=corp,DC=local",
+     "groups": [
+      "CN=VMS-Viewers"
+     ]
+    },
+    {
+     "login": "s.alekseev",
+     "name": "Сергей Алексеев",
+     "dn": "CN=Сергей Алексеев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.alekseev",
+     "name": "Виктор Алексеев",
+     "dn": "CN=Виктор Алексеев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.alekseev",
+     "name": "Юрий Алексеев",
+     "dn": "CN=Юрий Алексеев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.borisov",
+     "name": "Сергей Борисов",
+     "dn": "CN=Сергей Борисов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.borisov",
+     "name": "Виктор Борисов",
+     "dn": "CN=Виктор Борисов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.borisov",
+     "name": "Юрий Борисов",
+     "dn": "CN=Юрий Борисов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.vlasov",
+     "name": "Сергей Власов",
+     "dn": "CN=Сергей Власов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.vlasov",
+     "name": "Виктор Власов",
+     "dn": "CN=Виктор Власов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.vlasov",
+     "name": "Юрий Власов",
+     "dn": "CN=Юрий Власов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.gromov",
+     "name": "Сергей Громов",
+     "dn": "CN=Сергей Громов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.gromov",
+     "name": "Виктор Громов",
+     "dn": "CN=Виктор Громов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.gromov",
+     "name": "Юрий Громов",
+     "dn": "CN=Юрий Громов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.dorofeev",
+     "name": "Сергей Дорофеев",
+     "dn": "CN=Сергей Дорофеев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.dorofeev",
+     "name": "Виктор Дорофеев",
+     "dn": "CN=Виктор Дорофеев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.dorofeev",
+     "name": "Юрий Дорофеев",
+     "dn": "CN=Юрий Дорофеев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.ershov",
+     "name": "Сергей Ершов",
+     "dn": "CN=Сергей Ершов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.ershov",
+     "name": "Виктор Ершов",
+     "dn": "CN=Виктор Ершов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.ershov",
+     "name": "Юрий Ершов",
+     "dn": "CN=Юрий Ершов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.zimin",
+     "name": "Сергей Зимин",
+     "dn": "CN=Сергей Зимин,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.zimin",
+     "name": "Виктор Зимин",
+     "dn": "CN=Виктор Зимин,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.zimin",
+     "name": "Юрий Зимин",
+     "dn": "CN=Юрий Зимин,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.isaev",
+     "name": "Сергей Исаев",
+     "dn": "CN=Сергей Исаев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.isaev",
+     "name": "Виктор Исаев",
+     "dn": "CN=Виктор Исаев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.isaev",
+     "name": "Юрий Исаев",
+     "dn": "CN=Юрий Исаев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.karpov",
+     "name": "Сергей Карпов",
+     "dn": "CN=Сергей Карпов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.karpov",
+     "name": "Виктор Карпов",
+     "dn": "CN=Виктор Карпов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.karpov",
+     "name": "Юрий Карпов",
+     "dn": "CN=Юрий Карпов,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "s.lebedev",
+     "name": "Сергей Лебедев",
+     "dn": "CN=Сергей Лебедев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "v.lebedev",
+     "name": "Виктор Лебедев",
+     "dn": "CN=Виктор Лебедев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    },
+    {
+     "login": "yu.lebedev",
+     "name": "Юрий Лебедев",
+     "dn": "CN=Юрий Лебедев,OU=Офис,DC=corp,DC=local",
+     "groups": []
+    }
+   ]
+  },
+  "serialPorts": {
+   "$comment": "Стенд: ответ команды serialPorts.list вида server (профиль vms.server/1 1.10) по системе сервера",
+   "windows": [
+    {
+     "name": "COM1",
+     "description": "Последовательный порт"
+    },
+    {
+     "name": "COM3",
+     "description": "USB Serial Port"
+    },
+    {
+     "name": "COM4",
+     "description": "Prolific USB-to-Serial Comm Port"
+    }
+   ],
+   "linux": [
+    {
+     "name": "/dev/ttyS0"
+    },
+    {
+     "name": "/dev/ttyUSB0",
+     "description": "USB Serial"
+    }
+   ]
+  },
+  "posSources": {
+   "$comment": "Стенд: что шлёт касса источника (uid): encoding — кодировка кассы (нет — Windows-1251), lines — строки, пока их не подложили через POST /test/events. Источник без записи шлёт общий пример чека",
+   "30000338-0000-4000-8000-000000000000": {
+    "encoding": "utf8",
+    "lines": [
+     "<Transaction><FunctionNumber>2000</FunctionNumber><CheckNumber>4512</CheckNumber><Cashier>Иванова</Cashier></Transaction>",
+     "<Transaction><FunctionNumber>2002</FunctionNumber><Item>Молоко 3,2% 1 л</Item><Price>89,90</Price></Transaction>",
+     "<Transaction><FunctionNumber>2002</FunctionNumber><Item>Хлеб бородинский</Item><Price>54,00</Price></Transaction>",
+     "<Transaction><FunctionNumber>2099</FunctionNumber><Drawer>open</Drawer></Transaction>",
+     "<Transaction><FunctionNumber>2024</FunctionNumber><Total>143,90</Total></Transaction>",
+     "<Transaction><FunctionNumber>2001</FunctionNumber><CheckNumber>4512</CheckNumber></Transaction>"
+    ]
+   }
+  },
+  "twoFactorKeys": {
+   "$comment": "Стенд: у кого 2FA уже включена — id пользователя и его ключ. Ключи учебные (первый — из примеров RFC 6238), в ответах сервера их нет",
+   "90000015-0000-4000-8000-000000000000": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+   "90000024-0000-4000-8000-000000000000": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
   }
  }
 }

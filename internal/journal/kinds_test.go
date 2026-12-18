@@ -8,7 +8,7 @@ import (
 	"configurator-backend/internal/kinds"
 )
 
-func TestKindsCover99FixtureCodes(t *testing.T) {
+func TestKindsCover100FixtureCodes(t *testing.T) {
 	raw, err := os.ReadFile("../../tests/fakengp/data/one-domain.json")
 	if err != nil {
 		t.Fatal(err)
@@ -27,8 +27,8 @@ func TestKindsCover99FixtureCodes(t *testing.T) {
 			fixtureCodes[event.ID] = true
 		}
 	}
-	if len(fixtureCodes) != 99 {
-		t.Fatalf("в наборе %d кодов, ожидалось 99", len(fixtureCodes))
+	if len(fixtureCodes) != 100 {
+		t.Fatalf("в наборе %d кодов, ожидалось 100", len(fixtureCodes))
 	}
 	codes := map[string]bool{}
 	for _, kind := range Kinds(*kinds.Default()) {

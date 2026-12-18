@@ -152,6 +152,14 @@
     }
   },
   {
+    "id": "integrity.violation",
+    "label": {
+      "key": "event.integrity.violation",
+      "text": "Сервер: нарушена целостность системы",
+      "lang": "ru"
+    }
+  },
+  {
     "id": "io.input",
     "label": {
       "key": "event.io.input",
