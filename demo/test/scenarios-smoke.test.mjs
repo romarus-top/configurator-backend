@@ -13,8 +13,11 @@ import * as s210 from '../scenarios/2.10-export-ptz.mjs';
 import * as s211 from '../scenarios/2.11-discovery-domain.mjs';
 import * as s212 from '../scenarios/2.12-access.mjs';
 import * as s213 from '../scenarios/2.13-rules.mjs';
+import * as s214 from '../scenarios/2.14-schedules.mjs';
+import * as s215 from '../scenarios/2.15-journal.mjs';
+import * as s216 from '../scenarios/2.16-visibility.mjs';
 
-test('scenarios 2.1-2.13 export valid metadata and run function', () => {
+test('scenarios 2.1-2.16 export valid metadata and run function', () => {
   const mods = [
     [s21, '2.1'],
     [s22, '2.2'],
@@ -29,6 +32,9 @@ test('scenarios 2.1-2.13 export valid metadata and run function', () => {
     [s211, '2.11'],
     [s212, '2.12'],
     [s213, '2.13'],
+    [s214, '2.14'],
+    [s215, '2.15'],
+    [s216, '2.16'],
   ];
   for (const [mod, id] of mods) {
     assert.equal(mod.meta.id, id);

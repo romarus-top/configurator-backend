@@ -17,6 +17,9 @@ import * as s210 from './scenarios/2.10-export-ptz.mjs';
 import * as s211 from './scenarios/2.11-discovery-domain.mjs';
 import * as s212 from './scenarios/2.12-access.mjs';
 import * as s213 from './scenarios/2.13-rules.mjs';
+import * as s214 from './scenarios/2.14-schedules.mjs';
+import * as s215 from './scenarios/2.15-journal.mjs';
+import * as s216 from './scenarios/2.16-visibility.mjs';
 
 export const SCENARIOS = [
   s21,
@@ -32,6 +35,9 @@ export const SCENARIOS = [
   s211,
   s212,
   s213,
+  s214,
+  s215,
+  s216,
 ];
 
 export function resolveScenarios(spec = 'all') {

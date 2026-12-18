@@ -199,6 +199,9 @@ func main() {
 	streamBind := flag.Bool("streambind", false, "ЗАПИСЬ: пробное устройство SB* модели Virtual several streams с привязкой к AliceBlue, свойства потоков и привязки, правка stream_index и streaming_id привязки; устройство удаляется")
 	archCtxProbe := flag.Bool("actx", false, "ЗАПИСЬ: пробное устройство ACTX* с привязкой к AliceBlue, правка привязки с прежним prerecord_sec по uid ArchiveContext с сырой точкой камеры и по base32-uid NGP; устройство удаляется")
 	rightsDel := flag.Bool("rightsdel", false, "ЗАПИСЬ: П-С-27, П-С-28 — права роли u1 к пробным камерам RD* на Node1 при удалении устройства и VideoChannel, запись права к точке без пакета; права возвращаются в UNSPECIFIED, устройства удаляются")
+	rightsDrop := flag.Bool("rightsdrop", false, "ЗАПИСЬ: П-С-183 — какой одиночный ChangeConfig.removed (устройство, том, привязка, хранилище) снимает явные права u1 и visNarrow к уцелевшим пробным камерам RX* на Node1; права возвращаются в UNSPECIFIED, камеры и хранилище T1rx* удаляются")
+	rightsDropTwo := flag.Bool("rightsdrop-two", false, "с -rightsdrop: вариант теста consolem api-bulk «хранилище» — камера с двумя хранилищами, основное удаляется томом и хранилищем, как бакенд")
+	rightsDropEmb := flag.Bool("rightsdrop-emb", false, "с -rightsdrop: удаление и повторное добавление EmbeddedStorage пробной камеры (том камеры 2 из теста api-bulk «устройства, папка, том»)")
 	rightsDelNode2 := flag.Bool("rightsdel-node2", false, "с -rightsdel: ещё сценарий 4 — устройство на Node2 и его удаление через Node1 при остановленной задаче Node2 (супервизор), затем запуск Node2; после — python3 scripts/stand-nodes.py")
 	edgeUnsetAPs := flag.String("edge-unset", "", "ЗАПИСЬ: точки доступа камер через запятую — вернуть праву роли u1 к ним CAMERA_ACCESS_UNSPECIFIED («наследуется»)")
 	r2 := flag.Bool("r2", false, "только чтение: волна Р2 — форма not_found_objects для точек доступа (П-С-25): четыре RPC ListUnits* под администратором и u1 на Node1 и Node2, затем адаптер бакенда с журналом кругов")
@@ -321,6 +324,10 @@ func main() {
 	}
 	if *streamBind {
 		probeStreamBinding(nodes, creds)
+		return
+	}
+	if *rightsDrop {
+		probeRightsDrop(nodes, creds, *rightsDropTwo, *rightsDropEmb)
 		return
 	}
 	if *rightsDel {

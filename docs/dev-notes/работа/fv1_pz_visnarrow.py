@@ -14,6 +14,10 @@ import urllib.parse
 import urllib.request
 
 A, B = sys.argv[1], sys.argv[2]
+# Скрытая у visnarrow камера (FORBID, tests/stand/probe/fv1.go: fv1ForbidAP). С 2026-12-18 — «Камера 5»:
+# «Камеру 2» тест api-bulk удаляет, и сброс заводит её заново без прав (П-С-183, решение владельца (а)).
+HIDDEN = "Камера 5 (несколько потоков)"
+HIDDEN_Q = "Камера 5"
 FAILS = []
 
 
@@ -76,11 +80,11 @@ def main():
     cams = {u["name"]: u for u in ua.values() if u["kind"] == "camera"}
     print(f"  root: объектов {len(ua)}, камер {len(cams)}: {sorted(cams)}")
     print(f"  visnarrow: объектов {len(ub)}")
-    cam2, cam3 = cams.get("Камера 2"), cams.get("Камера 3")
-    check(cam2 is not None and cam3 is not None, "у root есть «Камера 2» и «Камера 3»")
+    cam2, cam3 = cams.get(HIDDEN), cams.get("Камера 3")
+    check(cam2 is not None and cam3 is not None, f"у root есть «{HIDDEN}» и «Камера 3»")
     if not (cam2 and cam3):
         return
-    # дети камеры 2 у root (каналы, потоки, детекторы) — по parentId, транзитивно
+    # дети скрытой камеры у root (каналы, потоки, детекторы) — по parentId, транзитивно
     hidden = {cam2["uid"]}
     grew = True
     while grew:
@@ -91,7 +95,7 @@ def main():
                 grew = True
     print(f"  скрытых у visnarrow ожидается {len(hidden)}: " +
           ", ".join(sorted(f"{ua[x]['kind']}:{ua[x]['name']}" for x in hidden)))
-    check(not (hidden & ub.keys()), "visnarrow: камера 2 и её дети не в списке /units")
+    check(not (hidden & ub.keys()), "visnarrow: скрытая камера и её дети не в списке /units")
     extra = ub.keys() - ua.keys()
     check(not extra, f"visnarrow не видит лишнего против root ({len(extra)})")
     # у visNarrow нет FEATURE_ACCESS_ARCHIVES_SETUP: хранилища и тома скрыты (ADR-022, пункт 3; план, раздел 2.3)
@@ -107,11 +111,11 @@ def main():
         check(code == 200, f"root: GET /units/{ua[uid]['kind']}:{ua[uid]['name']} → {code}")
     code, _, body = req(B, "/units?" + urllib.parse.urlencode({"ids": ",".join(sorted(hidden))}))
     check(code == 200 and not body["items"], f"visnarrow: ids= скрытых → {code}, {len((body or {}).get('items', []))} шт.")
-    code, _, body = req(B, "/units?" + urllib.parse.urlencode({"q": "Камера 2"}))
+    code, _, body = req(B, "/units?" + urllib.parse.urlencode({"q": HIDDEN_Q}))
     names = [u["name"] for u in (body or {}).get("items", [])]
-    check(code == 200 and not (set(u["uid"] for u in body["items"]) & hidden), f"visnarrow: поиск q=«Камера 2» → {names}")
-    code, _, body = req(A, "/units?" + urllib.parse.urlencode({"q": "Камера 2"}))
-    check(code == 200 and cam2["uid"] in {u["uid"] for u in body["items"]}, "root: поиск находит «Камеру 2»")
+    check(code == 200 and not (set(u["uid"] for u in body["items"]) & hidden), f"visnarrow: поиск q=«{HIDDEN_Q}» → {names}")
+    code, _, body = req(A, "/units?" + urllib.parse.urlencode({"q": HIDDEN_Q}))
+    check(code == 200 and cam2["uid"] in {u["uid"] for u in body["items"]}, f"root: поиск находит «{HIDDEN}»")
     code, _, c3b = req(B, "/units/" + cam3["uid"])
     check(code == 200 and not c3b.get("writable"), f"visnarrow: «Камера 3» видна, writable={c3b.get('writable') if c3b else None}")
     code, _, c3a = req(A, "/units/" + cam3["uid"])

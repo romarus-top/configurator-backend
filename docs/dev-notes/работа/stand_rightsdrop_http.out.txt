@@ -1,0 +1,18 @@
+П-С-183, 2026-12-18, стенд, бакенд на пине 1207419f. Тесты consolem по одному: ACCEPT_ONLY="<полное имя>" PROTOTYPE=4 scripts/accept-stand.sh;
+права читала проба: go run ./tests/stand/probe -fv1 -fv1-phases perms (visNarrow, камера 2 = hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0).
+
+1) «Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного»
+   до:    CAMERA_ACCESS_FORBID
+   тест:  PASS  [механизм] (отчёт stand/4-20261218T10…, лог .run/rightsdrop/bulk-storage2.log)
+   после: CAMERA_ACCESS_FORBID — право уцелело
+
+2) «Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено»
+   до:    CAMERA_ACCESS_FORBID
+   тест:  FAIL  [механизм] … удалено: ["2b3589c5-…","b19df4d8-…"] вместо [… 4 объекта] (лог .run/rightsdrop/bulk-devices.log)
+   после: CAMERA_ACCESS_UNSPECIFIED
+   ListUnits hosts/Node1/DeviceIpint.2: units=0 not_found=[hosts/Node1/DeviceIpint.2] — устройство удалено тестом (nvr, ../consolem/tests/api-bulk.js:6)
+   restore (SetObjectPermissions FORBID): OK, чтение — UNSPECIFIED (точка без пакета, П-С-28)
+
+3) docs/dev-notes/работа/stand_reset.sh → POST /test/reset 200 за 1,55 с
+   ListUnits hosts/Node1/DeviceIpint.2: units=1 — сброс создал устройство заново с тем же uid
+   право: CAMERA_ACCESS_UNSPECIFIED; после -fv1-phases restore — CAMERA_ACCESS_FORBID, камера 3 ONLY_ARCHIVE, visIndex unr=YES

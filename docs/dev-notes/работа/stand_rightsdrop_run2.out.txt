@@ -1,0 +1,70 @@
+узел Node2, адрес 192.168.1.51:11923
+== -rightsdrop 2026-12-18T15:49:34+05:00; метка 154934
+роль u1: "Оператор" id=80000003-0000-4000-8000-000000000000, пользователей в роли 2
+роль visNarrow: id=7e9e6f87-8430-4021-bec1-27fcdd23b038
+
+=== 0. Подготовка: камеры B, C; хранилища S1 и S2 с томами; B привязана к обоим
+
+[admin] создать Node1/Virtual display_id=RX2B154934 (96ms): {"added":["hosts/Node1/DeviceIpint.RX2B154934"]}
+
+[admin] создать Node1/Virtual display_id=RX2C154934 (67ms): {"added":["hosts/Node1/DeviceIpint.RX2C154934"]}
+
+[admin] хранилище T1rxa (106ms): {"added":["hosts/Node1/MultimediaStorage.T1rxa154934"]}
+
+[admin] хранилище T1rxb (104ms): {"added":["hosts/Node1/MultimediaStorage.T1rxb154934"]}
+
+[admin] том S1 (85ms): {"added":["hosts/Node1/MultimediaStorage.T1rxa154934/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPBQS2MJVGQ4TGNBOMFTHG"]}
+
+[admin] том S2 (92ms): {"added":["hosts/Node1/MultimediaStorage.T1rxb154934/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPBRC2MJVGQ4TGNBOMFTHG"]}
+
+[admin] привязка B → S1 (92ms): {"added":["hosts/Node1/MultimediaStorage.T1rxa154934/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWBSIIYTKNBZGM2C6U3POVZGGZKFNZSHA33JNZ2C45TJMRSW6ORQHIYA"]}
+
+[admin] привязка B → S2 (105ms): {"added":["hosts/Node1/MultimediaStorage.T1rxb154934/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWBSIIYTKNBZGM2C6U3POVZGGZKFNZSHA33JNZ2C45TJMRSW6ORQHIYA"]}
+  S1 hosts/Node1/MultimediaStorage.T1rxa154934 том "hosts/Node1/MultimediaStorage.T1rxa154934/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPBQS2MJVGQ4TGNBOMFTHG" привязка "hosts/Node1/MultimediaStorage.T1rxa154934/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWBSIIYTKNBZGM2C6U3POVZGGZKFNZSHA33JNZ2C45TJMRSW6ORQHIYA"; S2 hosts/Node1/MultimediaStorage.T1rxb154934 том "hosts/Node1/MultimediaStorage.T1rxb154934/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPBRC2MJVGQ4TGNBOMFTHG" привязка "hosts/Node1/MultimediaStorage.T1rxb154934/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWBSIIYTKNBZGM2C6U3POVZGGZKFNZSHA33JNZ2C45TJMRSW6ORQHIYA"
+  [после привязок] B default_archive="hosts/Node1/MultimediaStorage.T1rxa154934/MultimediaStorage"
+[admin] права: u1 B — hosts/Node1/DeviceIpint.RX2B154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, попытка 1, ошибка=нет
+[admin] права: visNarrow B — hosts/Node1/DeviceIpint.RX2B154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, попытка 1, ошибка=Internal "Operation failed"
+[admin] права: visNarrow B — hosts/Node1/DeviceIpint.RX2B154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, попытка 2, ошибка=нет
+[admin] права: u1 C — hosts/Node1/DeviceIpint.RX2C154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, попытка 1, ошибка=нет
+[admin] права: visNarrow C — hosts/Node1/DeviceIpint.RX2C154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, попытка 1, ошибка=нет
+  [0 исходно, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 исходно, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [0 исходно, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 исходно, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [0 исходно] B default_archive="hosts/Node1/MultimediaStorage.T1rxa154934/MultimediaStorage"
+ИТОГ шага «0 исходно»: расхождений сразу 0, через 3 с 0
+  [0 перед удалением] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 перед удалением] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+
+=== 1. Удалить основное хранилище, как бакенд: том со стиранием, затем хранилище
+
+[admin] удалить том S1 (109ms): {}
+
+[admin] удалить хранилище S1 (92ms): {}
+  [1 после S1, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после S1, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после S1, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после S1, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после S1] B default_archive="hosts/Node1/MultimediaStorage.T1rxb154934/MultimediaStorage"
+ИТОГ шага «1 после S1»: расхождений сразу 0, через 3 с 0
+  [1 после S1, +13 с, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после S1, +13 с, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после S1, +13 с, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после S1, +13 с, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после S1, +13 с] B default_archive="hosts/Node1/MultimediaStorage.T1rxb154934/MultimediaStorage"
+ИТОГ шага «1 после S1, +13 с»: расхождений сразу 0, через 3 с 0
+
+=== возврат прав пробных камер
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RX2B154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RX2B154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=Internal "Operation failed"
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RX2C154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RX2C154934/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=Internal "Operation failed"
+
+[admin] уборка хранилища hosts/Node1/MultimediaStorage.T1rxb154934 (101ms): {}
+
+=== уборка
+
+[admin] уборка hosts/Node1/DeviceIpint.RX2B154934 (93ms): {}
+
+[admin] уборка hosts/Node1/DeviceIpint.RX2C154934 (85ms): {}
+событий всего за пробу: 0

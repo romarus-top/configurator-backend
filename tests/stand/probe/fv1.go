@@ -27,10 +27,14 @@ type fv1Account struct {
 	global                              *securitypb.GlobalPermissions
 }
 
-// AP камер стенда (tests/stand/desired.json:12-13): камера 2 на Node1 — FORBID, камера 3 на Node2 — ONLY_ARCHIVE.
+// AP камер стенда (tests/stand/desired.json): камера 5 на Node1 — FORBID, камера 3 на Node2 — ONLY_ARCHIVE.
+// До 2026-12-18 FORBID стоял на камере 2, но её удаляет тест api-bulk «устройства, папка, том», и сброс
+// заводит её заново без прав (П-С-183). Камеру 5 тесты не удаляют (решение владельца (а)); restore снимает
+// старый FORBID с камеры 2 (fv1OldForbidAP).
 const (
-	fv1ForbidAP  = "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"
-	fv1ArchiveAP = "hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"
+	fv1ForbidAP    = "hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0"
+	fv1ArchiveAP   = "hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"
+	fv1OldForbidAP = "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"
 )
 
 func fv1Accounts() []fv1Account {
@@ -89,6 +93,10 @@ func probeFV1(nodes, creds map[string]string, phases, via string) {
 			p.timing()
 		case "perms":
 			p.perms()
+		case "restore":
+			p.restoreNarrow()
+		case "watch":
+			p.watchNarrow()
 		case "grant":
 			p.grant()
 		default:
@@ -177,12 +185,8 @@ func (p *fv1Probe) setup() {
 		cancel()
 		p.say("%s: SetGlobalPermissions %s: %s", a.login, a.global.GetUnrestrictedAccess(), r1ErrOK(err))
 		if a.login == "visnarrow" {
-			c, cancel = p.ctx()
-			r, err := p.sec.SetObjectPermissions(c, &securitypb.SetObjectPermissionsRequest{
-				RoleToPermissions: map[string]*securitypb.ObjectsPermissions{roleID: {CameraAccess: map[string]securitypb.ECameraAccess{
-					fv1ForbidAP: securitypb.ECameraAccess_CAMERA_ACCESS_FORBID, fv1ArchiveAP: securitypb.ECameraAccess_CAMERA_ACCESS_ONLY_ARCHIVE}}}})
-			cancel()
-			p.say("visnarrow: SetObjectPermissions: %s; failed=%v", r1ErrOK(err), r.GetFailed())
+			// С повтором: одна попытка в П6 терялась на Internal "Operation failed" (П-С-183).
+			p.restoreNarrow()
 		}
 		ok, code := p.loginOK(a.login, password)
 		p.say("%s: вход %v %s", a.login, ok, code)
@@ -250,7 +254,7 @@ func (p *fv1Probe) grant() {
 			RoleToPermissions: map[string]*securitypb.ObjectsPermissions{r.GetIndex(): {CameraAccess: map[string]securitypb.ECameraAccess{
 				fv1ForbidAP: securitypb.ECameraAccess_CAMERA_ACCESS_FULL}}}})
 		cancel()
-		p.say("visnarrow: SetObjectPermissions камера 2 FULL: %s; failed=%v", r1ErrOK(err), resp.GetFailed())
+		p.say("visnarrow: SetObjectPermissions скрытая камера FULL: %s; failed=%v", r1ErrOK(err), resp.GetFailed())
 		return
 	}
 	fail("роли visNarrow нет: сначала фаза setup")
@@ -283,7 +287,7 @@ func (p *fv1Probe) perms() {
 			gp.GetUnrestrictedAccess(), gp.GetDefaultCameraAccess(), gp.GetFeatureAccess())
 		c, cancel = p.ctx()
 		o, err := p.sec.ListObjectPermissions(c, &securitypb.ListObjectPermissionsRequest{RoleId: roleID,
-			CameraIds: []string{fv1ForbidAP, fv1ArchiveAP}})
+			CameraIds: []string{fv1ForbidAP, fv1ArchiveAP, fv1OldForbidAP}})
 		cancel()
 		p.say("%s: objects %s camera=%v unreachable=%v", a.role, r1ErrOK(err), o.GetPermissions().GetCameraAccess(), o.GetUnreachableObjects())
 	}
@@ -465,4 +469,56 @@ func fv1AllReadonly(u *configpb.UnitDescriptor) bool {
 		}
 	}
 	return true
+}
+
+// restoreNarrow — вернуть visNarrow FORBID на камеру 5 и ONLY_ARCHIVE на камеру 3, снять FORBID с камеры 2, с повтором: подряд идущие
+// записи к одному пакету NGP отвечает Internal "Operation failed" (П-С-183).
+func (p *fv1Probe) restoreNarrow() {
+	id := p.narrowRole()
+	for i := 1; i <= 5; i++ {
+		c, cancel := p.ctx()
+		_, err := p.sec.SetObjectPermissions(c, &securitypb.SetObjectPermissionsRequest{
+			RoleToPermissions: map[string]*securitypb.ObjectsPermissions{id: {CameraAccess: map[string]securitypb.ECameraAccess{
+				fv1ForbidAP: securitypb.ECameraAccess_CAMERA_ACCESS_FORBID, fv1ArchiveAP: securitypb.ECameraAccess_CAMERA_ACCESS_ONLY_ARCHIVE,
+				fv1OldForbidAP: securitypb.ECameraAccess_CAMERA_ACCESS_UNSPECIFIED}}}})
+		cancel()
+		p.say("visNarrow: восстановление FORBID/ONLY_ARCHIVE, попытка %d: %s", i, r1ErrOK(err))
+		if err == nil {
+			return
+		}
+		time.Sleep(time.Duration(i) * time.Second)
+	}
+}
+
+func (p *fv1Probe) narrowRole() string {
+	c, cancel := p.ctx()
+	roles, err := p.sec.ListRoles(c, &securitypb.ListRolesRequest{PageSize: 1000})
+	cancel()
+	if err != nil {
+		fail("ListRoles: %v", err)
+	}
+	for _, r := range roles.GetRoles() {
+		if r.GetName() == "visNarrow" {
+			return r.GetIndex()
+		}
+	}
+	fail("роли visNarrow нет: сначала фаза setup")
+	return ""
+}
+
+// watchNarrow — только чтение: право visNarrow на скрытую камеру (fv1ForbidAP) каждые 0,5 с до остановки, печать при смене.
+func (p *fv1Probe) watchNarrow() {
+	id := p.narrowRole()
+	last := ""
+	for {
+		c, cancel := p.ctx()
+		o, err := p.sec.ListObjectPermissions(c, &securitypb.ListObjectPermissionsRequest{RoleId: id, CameraIds: []string{fv1ForbidAP}})
+		cancel()
+		cur := r1ErrOK(err) + " " + o.GetPermissions().GetCameraAccess()[fv1ForbidAP].String()
+		if cur != last {
+			fmt.Printf("%s visNarrow скрытая камера: %s\n", time.Now().Format("15:04:05.000"), cur)
+			last = cur
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
 }

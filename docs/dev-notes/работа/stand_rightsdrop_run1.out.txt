@@ -1,0 +1,117 @@
+узел Node2, адрес 192.168.1.51:11923
+== -rightsdrop 2026-12-18T15:47:54+05:00; метка 154754
+роль u1: "Оператор" id=80000003-0000-4000-8000-000000000000, пользователей в роли 2
+роль visNarrow: id=7e9e6f87-8430-4021-bec1-27fcdd23b038
+
+=== 0. Подготовка: камеры A, B, C, хранилище, том, привязка B
+
+[admin] создать Node1/Virtual display_id=RXA154754 (104ms): {"added":["hosts/Node1/DeviceIpint.RXA154754"]}
+
+[admin] создать Node1/Virtual display_id=RXB154754 (111ms): {"added":["hosts/Node1/DeviceIpint.RXB154754"]}
+
+[admin] создать Node1/Virtual display_id=RXC154754 (110ms): {"added":["hosts/Node1/DeviceIpint.RXC154754"]}
+
+[admin] хранилище T1rx (120ms): {"added":["hosts/Node1/MultimediaStorage.T1rx154754"]}
+
+[admin] том 1 (101ms): {"added":["hosts/Node1/MultimediaStorage.T1rx154754/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPAYS2MJVGQ3TKNBOMFTHG"]}
+
+[admin] привязка B → T1rx (constant_recording) (83ms): {"added":["hosts/Node1/MultimediaStorage.T1rx154754/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWCCGE2TINZVGQXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA"]}
+  хранилище hosts/Node1/MultimediaStorage.T1rx154754, том "hosts/Node1/MultimediaStorage.T1rx154754/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPAYS2MJVGQ3TKNBOMFTHG", привязка "hosts/Node1/MultimediaStorage.T1rx154754/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWCCGE2TINZVGQXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA"
+  [после привязки] B default_archive="hosts/Node1/MultimediaStorage.T1rx154754/MultimediaStorage"
+[admin] права: u1 A — hosts/Node1/DeviceIpint.RXA154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+[admin] права: visNarrow A — hosts/Node1/DeviceIpint.RXA154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=Internal "Operation failed"
+[admin] права: u1 B — hosts/Node1/DeviceIpint.RXB154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+[admin] права: visNarrow B — hosts/Node1/DeviceIpint.RXB154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=Internal "Operation failed"
+[admin] права: u1 C — hosts/Node1/DeviceIpint.RXC154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, failed=[], ошибка=нет
+[admin] права: visNarrow C — hosts/Node1/DeviceIpint.RXC154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, failed=[], ошибка=Internal "Operation failed"
+  [0 исходно, сразу] u1: A=CAMERA_ACCESS_FORBID B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 исходно, сразу] visNarrow: A=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [0 исходно, +3 с] u1: A=CAMERA_ACCESS_FORBID B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 исходно, +3 с] visNarrow: A=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [0 исходно] B default_archive="hosts/Node1/MultimediaStorage.T1rx154754/MultimediaStorage"
+ИТОГ шага «0 исходно»: расхождений сразу 3, через 3 с 3
+
+=== 1. Удалить DeviceIpint A
+
+[admin] удалить A (95ms): {}
+  [1 после A, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после A, сразу] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после A, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после A, +3 с] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после A] B default_archive="hosts/Node1/MultimediaStorage.T1rx154754/MultimediaStorage"
+ИТОГ шага «1 после A»: расхождений сразу 2, через 3 с 2
+
+=== 2. Удалить ArchiveVolume со стиранием
+
+[admin] удалить том 1 (72ms): {}
+  [2 после тома, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [2 после тома, сразу] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [2 после тома, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [2 после тома, +3 с] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [2 после тома] B default_archive="hosts/Node1/MultimediaStorage.T1rx154754/MultimediaStorage"
+ИТОГ шага «2 после тома»: расхождений сразу 2, через 3 с 2
+
+=== 3. Удалить ArchiveContext B
+
+[admin] удалить привязку B (115ms): {}
+  [3 после привязки, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [3 после привязки, сразу] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [3 после привязки, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [3 после привязки, +3 с] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [3 после привязки] B default_archive: свойства нет (units=1)
+ИТОГ шага «3 после привязки»: расхождений сразу 2, через 3 с 2
+
+=== 4. Привязать B заново и добавить том (без удаления)
+
+[admin] том 2 (96ms): {"added":["hosts/Node1/MultimediaStorage.T1rx154754/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPAZC2MJVGQ3TKNBOMFTHG"]}
+
+[admin] привязка B → T1rx заново (106ms): {"added":["hosts/Node1/MultimediaStorage.T1rx154754/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWCCGE2TINZVGQXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA"]}
+  том 2 "hosts/Node1/MultimediaStorage.T1rx154754/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSPAZC2MJVGQ3TKNBOMFTHG", привязка "hosts/Node1/MultimediaStorage.T1rx154754/ArchiveContext.IRSXM2LDMVEXA2LOOQXFEWCCGE2TINZVGQXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA"
+  [4 после новой привязки, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [4 после новой привязки, сразу] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [4 после новой привязки, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [4 после новой привязки, +3 с] visNarrow: B=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_UNSPECIFIED ≠ CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [4 после новой привязки] B default_archive="hosts/Node1/MultimediaStorage.T1rx154754/MultimediaStorage"
+ИТОГ шага «4 после новой привязки»: расхождений сразу 2, через 3 с 2
+[admin] права: u1 B — hosts/Node1/DeviceIpint.RXB154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+[admin] права: visNarrow B — hosts/Node1/DeviceIpint.RXB154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+[admin] права: u1 C — hosts/Node1/DeviceIpint.RXC154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, failed=[], ошибка=нет
+[admin] права: visNarrow C — hosts/Node1/DeviceIpint.RXC154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, failed=[], ошибка=нет
+  [4 права записаны заново, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [4 права записаны заново, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [4 права записаны заново, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [4 права записаны заново, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [4 права записаны заново] B default_archive="hosts/Node1/MultimediaStorage.T1rx154754/MultimediaStorage"
+ИТОГ шага «4 права записаны заново»: расхождений сразу 0, через 3 с 0
+
+=== 5. Удалить MultimediaStorage со стиранием (одним RPC)
+
+[admin] удалить хранилище (109ms): {}
+  [5 после хранилища, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [5 после хранилища, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [5 после хранилища, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [5 после хранилища, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [5 после хранилища] B default_archive: свойства нет (units=1)
+ИТОГ шага «5 после хранилища»: расхождений сразу 0, через 3 с 0
+  [5 после хранилища, +13 с, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [5 после хранилища, +13 с, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [5 после хранилища, +13 с, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [5 после хранилища, +13 с, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_FORBID, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [5 после хранилища, +13 с] B default_archive: свойства нет (units=1)
+ИТОГ шага «5 после хранилища, +13 с»: расхождений сразу 0, через 3 с 0
+
+=== возврат прав пробных камер
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RXA154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RXA154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RXB154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RXB154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=Internal "Operation failed"
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RXC154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RXC154754/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+
+=== уборка
+  hosts/Node1/DeviceIpint.RXA154754 уже удалено
+
+[admin] уборка hosts/Node1/DeviceIpint.RXB154754 (80ms): {}
+
+[admin] уборка hosts/Node1/DeviceIpint.RXC154754 (86ms): {}
+событий всего за пробу: 0

@@ -1,0 +1,64 @@
+узел Node2, адрес 192.168.1.51:11923
+== -rightsdrop 2026-12-18T15:52:18+05:00; метка 155218
+роль u1: "Оператор" id=80000003-0000-4000-8000-000000000000, пользователей в роли 2
+роль visNarrow: id=7e9e6f87-8430-4021-bec1-27fcdd23b038
+
+=== 0. Подготовка: камеры B (со встроенным хранилищем) и C
+
+[admin] создать Node1/Virtual display_id=RX3B155218 (101ms): {"added":["hosts/Node1/DeviceIpint.RX3B155218"]}
+
+[admin] создать Node1/Virtual display_id=RX3C155218 (80ms): {"added":["hosts/Node1/DeviceIpint.RX3C155218"]}
+  дети B: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.RX3B155218/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RX3B155218/VideoChannel.0 UNIT_STATUS_ACTIVE
+  встроенное хранилище B: "hosts/Node1/DeviceIpint.RX3B155218/EmbeddedStorage.0"
+[admin] права: visNarrow B — hosts/Node1/DeviceIpint.RX3B155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, попытка 1, ошибка=нет
+[admin] права: u1 B — hosts/Node1/DeviceIpint.RX3B155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, попытка 1, ошибка=нет
+[admin] права: u1 C — hosts/Node1/DeviceIpint.RX3C155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, попытка 1, ошибка=нет
+[admin] права: visNarrow C — hosts/Node1/DeviceIpint.RX3C155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_ONLY_ARCHIVE, попытка 1, ошибка=нет
+  [0 исходно, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 исходно, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [0 исходно, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 исходно, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [0 исходно] B default_archive: свойства нет (units=1)
+ИТОГ шага «0 исходно»: расхождений сразу 0, через 3 с 0
+  [0 перед удалением] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [0 перед удалением] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+
+=== 1. Удалить EmbeddedStorage B
+
+[admin] удалить EmbeddedStorage B (63ms): {}
+  дети B после удаления: units=1 not_found=[]
+    VideoChannel hosts/Node1/DeviceIpint.RX3B155218/VideoChannel.0 UNIT_STATUS_ACTIVE
+  [1 после EmbeddedStorage, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после EmbeddedStorage, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после EmbeddedStorage, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [1 после EmbeddedStorage, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [1 после EmbeddedStorage] B default_archive: свойства нет (units=1)
+ИТОГ шага «1 после EmbeddedStorage»: расхождений сразу 0, через 3 с 0
+
+=== 2. Добавить EmbeddedStorage B заново (как сброс стенда)
+
+[admin] добавить EmbeddedStorage к B (80ms): {"added":["hosts/Node1/DeviceIpint.RX3B155218/EmbeddedStorage.0"]}
+  дети B после добавления: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.RX3B155218/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RX3B155218/VideoChannel.0 UNIT_STATUS_ACTIVE
+  [2 после нового EmbeddedStorage, сразу] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [2 после нового EmbeddedStorage, сразу] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [2 после нового EmbeddedStorage, +3 с] u1: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_UNSPECIFIED
+  [2 после нового EmbeddedStorage, +3 с] visNarrow: B=CAMERA_ACCESS_FORBID C=CAMERA_ACCESS_ONLY_ARCHIVE; стенд Камера2=CAMERA_ACCESS_UNSPECIFIED, Node2 Камера3=CAMERA_ACCESS_ONLY_ARCHIVE
+  [2 после нового EmbeddedStorage] B default_archive: свойства нет (units=1)
+ИТОГ шага «2 после нового EmbeddedStorage»: расхождений сразу 0, через 3 с 0
+
+=== возврат прав пробных камер
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RX3B155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RX3B155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: u1 UNSPECIFIED — hosts/Node1/DeviceIpint.RX3C155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: visNarrow UNSPECIFIED — hosts/Node1/DeviceIpint.RX3C155218/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+
+=== уборка
+
+[admin] уборка hosts/Node1/DeviceIpint.RX3B155218 (85ms): {}
+
+[admin] уборка hosts/Node1/DeviceIpint.RX3C155218 (72ms): {}
+событий всего за пробу: 0

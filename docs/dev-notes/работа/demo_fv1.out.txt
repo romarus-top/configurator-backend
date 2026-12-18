@@ -1,6 +1,5 @@
-[   0.04s] visnarrow: SetObjectPermissions: OK; failed=[]
-[   0.05s] visIndex: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED] unreachable=[]
-[   0.05s] visNarrow: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_ONLY_ARCHIVE] unreachable=[]
+[   0.07s] visIndex: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED] unreachable=[]
+[   0.07s] visNarrow: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_ONLY_ARCHIVE] unreachable=[]
   root: 503 reason=starting Retry-After=5
   root: 503 reason=starting Retry-After=5
   root: коды первых ответов [503, 200]
@@ -8,32 +7,33 @@ PASS root: экземпляр отвечает 200
   visnarrow: коды первых ответов [200]
 PASS visnarrow: экземпляр отвечает 200
   root: объектов 30, камер 6: ['Главный вход', 'Камера 2', 'Камера 3', 'Камера 4', 'Камера 5 (несколько потоков)', 'Камера 6 (TestDevice)']
-  visnarrow: объектов 19
-PASS у root есть «Камера 2» и «Камера 3»
-  скрытых у visnarrow ожидается 2: camera:Камера 2, stream:Main stream
-PASS visnarrow: камера 2 и её дети не в списке /units
+  visnarrow: объектов 18
+PASS у root есть «Камера 5 (несколько потоков)» и «Камера 3»
+  скрытых у visnarrow ожидается 3: camera:Камера 5 (несколько потоков), stream:Main stream, stream:Second stream
+PASS visnarrow: скрытая камера и её дети не в списке /units
 PASS visnarrow не видит лишнего против root (0)
   скрыто хранилищ и томов (нет ARCHIVES_SETUP): 9
 PASS visnarrow видит всё прочее: пропусков нет
-PASS visnarrow: GET /units/camera:Камера 2 → 404 (ждём 404)
-PASS root: GET /units/camera:Камера 2 → 200
+PASS visnarrow: GET /units/camera:Камера 5 (несколько потоков) → 404 (ждём 404)
+PASS root: GET /units/camera:Камера 5 (несколько потоков) → 200
 PASS visnarrow: GET /units/stream:Main stream → 404 (ждём 404)
 PASS root: GET /units/stream:Main stream → 200
+PASS visnarrow: GET /units/stream:Second stream → 404 (ждём 404)
+PASS root: GET /units/stream:Second stream → 200
 PASS visnarrow: ids= скрытых → 200, 0 шт.
-PASS visnarrow: поиск q=«Камера 2» → []
-PASS root: поиск находит «Камеру 2»
+PASS visnarrow: поиск q=«Камера 5» → []
+PASS root: поиск находит «Камера 5 (несколько потоков)»
 PASS visnarrow: «Камера 3» видна, writable=[]
 PASS root: «Камера 3» writable непуст (23)
-PASS visnarrow: «Камера 5 (несколько потоков)» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
+PASS visnarrow: «Камера 2» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
 PASS visnarrow: «Главный вход» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
 PASS visnarrow: «Камера 4» (FULL) — writable непуст; только у root: ['drv.mic.micGain']
 PASS visnarrow: «Камера 6 (TestDevice)» (FULL) — writable непуст; только у root: ['drv.mic.micGain', 'drv.ptz.autoFocus', 'drv.ptz.autoIris', 'drv.spk.bitRate', 'drv.spk.encoding', 'drv.spk.outputFilePath', 'drv.spk.samplerate']
 == ошибок: 0
-«Камера 2» uid=2b3589c5-42af-53cb-899e-3ffda952f31e
+«Камера 5 (несколько потоков)» uid=0ded32f7-40ec-50ff-ad71-946a8c153a0a
 PASS visnarrow до смены права: GET /units/{uid} → 404 (ждём 404)
-  проба: visnarrow: SetObjectPermissions камера 2 FULL: OK; failed=[]
-PASS visnarrow видит «Камеру 2» после FULL через 0.12 с
-  writable у visnarrow: 22 полей
-  проба: visnarrow: SetObjectPermissions: OK; failed=[]
-PASS visnarrow снова не видит «Камеру 2» после FORBID через 0.00 с
+  проба: visnarrow: SetObjectPermissions скрытая камера FULL: OK; failed=[]
+PASS visnarrow видит «Камера 5 (несколько потоков)» после FULL через 0.11 с
+  writable у visnarrow: 24 полей
+PASS visnarrow снова не видит «Камера 5 (несколько потоков)» после FORBID через 0.00 с
 == ошибок: 0

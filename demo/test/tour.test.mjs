@@ -6,11 +6,11 @@ import { resolveScenarios } from '../tour.mjs';
 
 const tourScript = fileURLToPath(new URL('../tour.mjs', import.meta.url));
 
-test('resolveScenarios returns all 13 scenarios for "all"', () => {
+test('resolveScenarios returns all 16 scenarios for "all"', () => {
   const list = resolveScenarios('all');
-  assert.equal(list.length, 13);
+  assert.equal(list.length, 16);
   assert.equal(list[0].meta.id, '2.1');
-  assert.equal(list[12].meta.id, '2.13');
+  assert.equal(list[15].meta.id, '2.16');
 });
 
 test('resolveScenarios filters comma-separated ids and rejects unknown id', () => {
@@ -22,5 +22,5 @@ test('resolveScenarios filters comma-separated ids and rejects unknown id', () =
 test('tour.mjs --list prints scenarios and exits 0', () => {
   const out = execFileSync('node', [tourScript, '--list'], { encoding: 'utf8' });
   assert.match(out, /2\.1\b/);
-  assert.match(out, /2\.13\b/);
+  assert.match(out, /2\.16\b/);
 });

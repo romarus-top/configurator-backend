@@ -22,7 +22,7 @@ env_common=(
 LOG=${LOG:-.run/demo-fv1}
 mkdir -p .run
 go build -o .run/probe ./tests/stand/probe
-# Тесты api-bulk на стенде снимают FORBID visNarrow на «Камеру 2» (ПЗ-2, волна П6): права проб — заново.
+# Права проб — заново перед показом: FORBID visNarrow — на «Камере 5» (П-С-183: «Камеру 2» тест api-bulk удаляет).
 .run/probe -fv1 -fv1-phases setup,perms 2>&1 | grep -E "SetObject|objects"
 
 env "${env_common[@]}" \
