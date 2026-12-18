@@ -931,9 +931,10 @@ def pick_cameras(cdp, session_id, uids):
     return names, []
 
 
-# Группа «Архив камеры» консоли: без любой операции группы консоль снимает и getUnitRecordingDays
-# (../consolem/webui/src/core/kinds/declared.ts:12, :35, :44-46).
-ARCHIVE_GROUP = ("getUnitTimeline", "getUnitPlayback")
+# Группа «Архив камеры» консоли: без getUnitTimeline консоль снимает и getUnitRecordingDays
+# (../consolem/webui/src/core/kinds/declared.ts:36, :47-48). getUnitPlayback с da642c33 (ответ на 120547Z) —
+# по желанию: дни с записью консоль спрашивает и без него.
+ARCHIVE_GROUP = ("getUnitTimeline",)
 
 
 def recording_days_declared(operations):

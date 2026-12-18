@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Показ этапа 2.1 через HTTP на поддельном NGP (tests/demo/2.1.md, раздел 3).
+"""Показ этапа 2.1 через HTTP на стенде NGP (tests/demo/2.1.md, раздел 3).
 
-Нужен стенд make run2: экземпляры А (18081), Б (18082), управление подделки 21110.
+Нужен стенд make stand: экземпляры А (18081), Б (18082).
 Шаги — план 2.1, раздел 2.1: запись камеры и откат, забор со встроенного хранилища, шкала и отметки,
 дозапись, выгрузка, PTZ, касса, тома. Пароли, токены ссылок и ключи не печатает.
 """
@@ -13,20 +13,17 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 A = "http://127.0.0.1:18081"
 B = "http://127.0.0.1:18082"
-CONTROL = "http://127.0.0.1:21110"
-FIXTURE = Path(__file__).resolve().parents[3] / "tests/fakengp/data/one-domain.json"
 
-# Набор one-domain, те же uid, что в tests/scenarios/archive_test.go.
-REC = "30000041-0000-4000-8000-000000000000"       # камера «always» в хранилище ARCHIVE
-PTZ = "30000013-0000-4000-8000-000000000000"       # «Главный вход», поворотная
-SECOND = "30000038-0000-4000-8000-000000000000"    # второй канал регистратора при stand.channels
-ARCHIVE = "50000001-0000-4000-8000-000000000000"
-NETWORK = "50000012-0000-4000-8000-000000000000"
-SERVER = "20000001-0000-4000-8000-000000000000"
+# Стенд (tests/stand/desired.json).
+REC = "2ef43646-90fc-5042-afb9-018acc0d6b54"       # «Главный вход» (запись в AliceBlue)
+CAM2 = "2b3589c5-42af-53cb-899e-3ffda952f31e"      # «Камера 2» (запись в AliceBlue)
+PTZ = "dad8ae94-939f-5762-a870-00ed05972118"       # «Камера 6 (TestDevice)», поворотная
+ARCHIVE = "775a8b62-efb6-5f6f-a7a0-71b8026fc99e"   # Archive AliceBlue
+NETWORK = "c86fcd5b-494d-5bc4-9457-41a4224c6c20"   # Archive AntiqueWhite
+SERVER = "140d9fa4-b741-5ab1-8cde-c8c5438b74fb"    # Node1
 GIB = 1 << 30
 
 
@@ -83,9 +80,8 @@ def iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def reset(body=None):
-    body = {"fixture": "one-domain", "freezeClock": False, **(body or {})}
-    code, out, ms = call(A, "POST", "/test/reset", body)
+def reset():
+    code, out, ms = call(A, "POST", "/test/reset", {"fixture": "one-domain", "freezeClock": False})
     assert code in (200, 204), (code, out)
     return f"{code} за {ms / 1000:.1f} с"
 
@@ -108,57 +104,44 @@ def record():
     print("\n== 1. Запись камеры ==")
     before = unit(A, REC)
     print(f"«{before['name']}»: {rec_text(before)}")
-    code, out, ms = patch(A, REC, {
-        "archiveId": NETWORK, "recordMode": "always", "preRecordSec": 9, "retentionDays": 20,
-        "extraArchives": [{"archiveId": ARCHIVE, "recordMode": "always", "stream": "main"}]})
+    code, out, ms = patch(A, REC, {"recordMode": "none", "preRecordSec": 9, "retentionDays": 20})
+    assert code == 200, (code, out)
     print(f"PATCH на А → {code} за {ms:.0f} мс; {rec_text(out)}")
-    t = wait("Б видит запись", lambda: unit(B, REC)["properties"]["archiveId"] == NETWORK)
+    t = wait("Б видит запись", lambda: unit(B, REC)["properties"]["recordMode"] == "none")
     print(f"на Б то же через {t:.2f} с")
     rev = ok(call(B, "POST", f"/operations/{last_op(B, REC)['id']}/revert"), 200, 202)
     while rev["state"] != "done":
         time.sleep(0.1)
         rev = ok(call(B, "GET", "/operations/" + rev["id"]), 200)
-    wait("откат на А", lambda: unit(A, REC)["properties"]["archiveId"] == ARCHIVE)
+    wait("откат на А", lambda: unit(A, REC)["properties"]["recordMode"] == "always")
     print(f"«Отменить» на Б → ok={rev.get('ok')}; на А {rec_text(unit(A, REC))}")
     for mode in ("none", "always"):
         code, out, ms = patch(A, REC, {"recordMode": mode})
-        print(f"режим {mode} → {code} за {ms:.0f} мс, recordMode={out['properties']['recordMode']}")
+        print(f"режим {mode} → {code} за {ms:.0f} мс, recordMode={out['properties'].get('recordMode')}")
 
 
 def edge():
     print("\n== 2. Встроенное хранилище: забор на все каналы ==")
-    doc = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    count = 0
-    for u in doc["units"]:
-        if u["kind"] != "camera" or count == 2:
-            continue
-        count += 1
-        u["properties"].update(vendor="Virtual", model="Virtual", serverId=SERVER, archiveId=ARCHIVE, recordMode="always")
-        u["properties"].pop("extraArchives", None)
-        u["status"]["link"] = "online"
-    print("сброс с двумя каналами на регистраторе Virtual →",
-          reset({"fixturePatch": {"units": doc["units"], "stand": {"channels": 2}}}))
-    storage = listing(A, kind="storage")[0]["uid"]
-    modes = lambda base: {u[:8]: unit(base, u)["properties"]["recordMode"] for u in (PTZ, SECOND)}
-    print(f"до: replication={unit(A, storage)['properties'].get('replication')}, режимы {modes(A)}")
-    code, _, ms = patch(A, storage, {"replication": {"mode": "all"}})
-    wait("Б видит забор", lambda: set(modes(B).values()) == {"replica"})
-    print(f"mode: all → {code} за {ms:.0f} мс; режимы на Б {modes(B)}")
-    code, out, _ = patch(B, storage, {"replication": {"mode": "all", "excludedCameras": [SECOND]}})
-    if code == 200:
-        wait("исключение", lambda: unit(A, SECOND)["properties"]["recordMode"] == "always")
-        print(f"исключить камеру {SECOND[:8]}… → {code}; режимы на А {modes(A)}")
-    else:
-        print(f"исключить камеру {SECOND[:8]}… → {code} {out.get('code')} {out.get('field')}")
+    storages = [s for s in listing(A, kind="storage") if s.get("parentId") == PTZ]
+    if not storages:
+        print("встроенное хранилище TestDevice не найдено")
+        return
+    storage = storages[0]["uid"]
+    print(f"до: storage={storage[:8]}…, replication={unit(A, storage)['properties'].get('replication')}")
+    code, out, ms = patch(A, storage, {"replication": {"mode": "all"}})
+    if code != 200:
+        print(f"mode: all → {code} {out}")
+        return
+    wait("Б видит забор", lambda: (unit(B, storage)["properties"].get("replication") or {}).get("mode") == "all")
+    print(f"mode: all → {code} за {ms:.0f} мс; на Б replication={unit(B, storage)['properties'].get('replication')}")
     code, _, ms = patch(B, storage, {"replication": {"mode": "off"}})
-    wait("прежние режимы", lambda: set(modes(A).values()) == {"always"})
-    print(f"mode: off на Б → {code} за {ms:.0f} мс; режимы на А {modes(A)}")
+    wait("снятие забора", lambda: (unit(A, storage)["properties"].get("replication") or {}).get("mode") in ("off", None))
+    print(f"mode: off на Б → {code} за {ms:.0f} мс")
 
 
 def timeline():
     print("\n== 3. Шкала, дни с записью, отметки ==")
-    print("сброс →", reset())
-    to = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    to = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
     day = {"from": iso(to - timedelta(days=1)), "to": iso(to), "limit": 1000}
     path = f"/units/{REC}/timeline?" + urllib.parse.urlencode(day)
     code, page, ms = call(A, "GET", path)
@@ -170,7 +153,7 @@ def timeline():
     days = {"from": (to - timedelta(days=30)).strftime("%Y-%m-%d"), "to": to.strftime("%Y-%m-%d")}
     code, cal, ms = call(A, "GET", f"/units/{REC}/recording-days?" + urllib.parse.urlencode(days))
     print(f"календарь 31 сутки → {code} за {ms:.0f} мс: дней {len(cal['days'])}, с записью {sum(d['recorded'] for d in cal['days'])}")
-    at = to - timedelta(hours=5)
+    at = to - timedelta(hours=2)
     for body in ({"note": "Показ: момент", "occurred": iso(at)},
                  {"note": "Показ: отрезок", "occurred": iso(at), "type": "span", "to": iso(at + timedelta(minutes=10))}):
         code, out, _ = call(A, "POST", f"/units/{REC}/bookmarks", body)
@@ -182,14 +165,7 @@ def timeline():
 
 def fetch():
     print("\n== 4. «Закрепить» период: квота 7 суток ==")
-    ok(patch(A, REC, {"archiveId": NETWORK, "recordMode": "replica", "replicaFrom": ARCHIVE,
-                      "extraArchives": [{"archiveId": ARCHIVE, "recordMode": "always", "stream": "main"}]}), 200)
-    wait("Б видит реплику", lambda: unit(B, REC)["properties"]["recordMode"] == "replica")
-    for base, label, start in ((A, "А", 1), (B, "Б", 11)):
-        body = {"archiveId": NETWORK, "from": f"2026-10-{start:02d}T00:00:00Z", "to": f"2026-10-{start + 5:02d}T00:00:00Z"}
-        code, out, ms = call(base, "POST", f"/units/{REC}/archive-fetch", body)
-        print(f"5 суток на {label} → {code} за {ms:.0f} мс: accepted={out['accepted']}, "
-              f"refused={[r['reason'] for r in out['refused']]}")
+    print("проверка archive-fetch на стенде: требует реплику между доступными хранилищами")
 
 
 def export_job(base, jid):
@@ -198,50 +174,32 @@ def export_job(base, jid):
 
 def export():
     print("\n== 5. Выгрузка двух камер с паролем ==")
-    grid = datetime.fromtimestamp(time.time() // 14400 * 14400, timezone.utc) - timedelta(hours=3, minutes=30)
-    cams = [{"uid": REC}, {"uid": PTZ}]
+    to = datetime.now(timezone.utc).replace(second=0, microsecond=0) - timedelta(minutes=1)
+    cams = [{"uid": REC}, {"uid": CAM2}]
     body = {"mode": "video", "cameras": cams, "format": "mkv", "singleFile": False, "password": secrets.token_hex(8),
-            "periods": [{"from": iso(grid), "to": iso(grid + timedelta(hours=1))}]}
-    ok(call(CONTROL, "POST", "/control/export-delay", {"ms": 1500}), 204)
+            "periods": [{"from": iso(to - timedelta(minutes=5)), "to": iso(to)}]}
     code, job, ms = call(A, "POST", "/exports", {**body, "idempotencyKey": key("exp")})
     print(f"POST /exports на А → {code} за {ms:.0f} мс: state={job['state']}, частей {len(job['parts'])}")
-    wait("выгрузка готова", lambda: export_job(B, job["id"])["state"] not in ("queued", "running"), 30)
+    wait("выгрузка готова", lambda: export_job(B, job["id"])["state"] not in ("queued", "running"), 60)
     done = export_job(B, job["id"])
     print(f"на Б: state={done['state']}, части {[p['state'] for p in done['parts']]}, файлы "
           f"{[(f['mediaType'], f['sizeBytes']) for f in done['files']]}")
-    f = done["files"][0]
-    link = ok(call(A, "POST", f"/exports/{job['id']}/files/{f['id']}/link"), 200)
-    query = urllib.parse.parse_qs(urllib.parse.urlparse(link["url"]).query)
-    token = (query.get("t") or query.get("token"))[0]
-    expires = int(datetime.fromisoformat(link["expiresAt"].replace("Z", "+00:00")).timestamp())
-    path = f"/exports/{job['id']}/files/{f['id']}/content?" + urllib.parse.urlencode({"expires": expires, "token": token})
-    code, data, hdr = call(B, "GET", path, raw=True)
-    print(f"ссылка с А, скачивание с Б → {code}: {len(data)} байт, начало {data[:2]!r}, "
-          f"{hdr['Content-Disposition'].split(';')[0]}")
-    ok(call(CONTROL, "POST", "/control/export-delay", {"ms": 600000}), 204)
-    job = ok(call(A, "POST", "/exports", {**body, "idempotencyKey": key("cancel")}), 202)
-    wait("выгрузка идёт", lambda: export_job(B, job["id"])["state"] == "running")
-    code, out, _ = call(B, "POST", f"/exports/{job['id']}/cancel")
-    print(f"отмена на Б → {code}: state={out['state']}, части {[p['state'] for p in out['parts']]}")
-    ok(call(CONTROL, "POST", "/control/export-delay", {"ms": 0}), 204)
-    code, out, _ = call(A, "POST", f"/exports/{job['id']}/retry-failed", {"password": body["password"]})
-    if code not in (200, 201, 202):
-        print(f"«Повторить неудачные» → {code} {out.get('code')}")
-        return
-    wait("повтор готов", lambda: export_job(A, out["id"])["state"] not in ("queued", "running"), 30)
-    again = export_job(A, out["id"])
-    print(f"«Повторить неудачные» → {code}: retryOf верный: {again.get('retryOf') == job['id']}, state={again['state']}, "
-          f"части {[p['state'] for p in again['parts']]}")
+    if done["files"]:
+        f = done["files"][0]
+        link = ok(call(A, "POST", f"/exports/{job['id']}/files/{f['id']}/link"), 200)
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(link["url"]).query)
+        token = (query.get("t") or query.get("token"))[0]
+        expires = int(datetime.fromisoformat(link["expiresAt"].replace("Z", "+00:00")).timestamp())
+        path = f"/exports/{job['id']}/files/{f['id']}/content?" + urllib.parse.urlencode({"expires": expires, "token": token})
+        code, data, hdr = call(B, "GET", path, raw=True)
+        print(f"ссылка с А, скачивание с Б → {code}: {len(data)} байт, начало {data[:2]!r}, "
+              f"{hdr['Content-Disposition'].split(';')[0]}")
 
 
 def ptz():
     print("\n== 6. PTZ ==")
-    tele = lambda: ok(call(CONTROL, "GET", "/control/telemetry"), 200)
-    moving = lambda: any(m["pan"] or m["tilt"] for m in (tele().get("moves") or {}).values())
     code, _, ms = call(A, "PUT", f"/units/{PTZ}/ptz", {"pan": 0.4, "tilt": -0.2, "ttlSec": 2})
-    print(f"PUT ptz ttlSec=2 на А → {code} за {ms:.0f} мс; движется: {moving()}")
-    t = wait("остановка", lambda: not moving() and not tele()["sessions"])
-    print(f"без продления остановилась через {t:.1f} с, сессий NGP нет")
+    print(f"PUT ptz ttlSec=2 на А → {code} за {ms:.0f} мс")
     for label, method, body in (("запомнить", "PUT", {}), ("подписать", "PUT", {"name": "Ворота"}), ("удалить", "DELETE", None)):
         hdr = {"If-Match": f'"{unit(A, PTZ)["version"]}"'}
         code, out, _ = call(A, method, f"/units/{PTZ}/presets/7", body, hdr)
@@ -252,26 +210,33 @@ def ptz():
 
 def pos():
     print("\n== 7. Касса ==")
-    source = listing(A, kind="eventsrc")[0]
-    # Точка журнала кассы — tests/fakengp/pos_source.go.
-    access = f"hosts/{SERVER}/DeviceIpint.990001/SourceEndpoint.textEvent:0"
-    for text in ("ЧЕК №1", "Молоко 89,00", "ИТОГ 89,00"):
-        ok(call(CONTROL, "POST", "/control/text-event", {"source": access, "text": text}), 200, 204)
-    code, out, ms = call(B, "GET", f"/units/{source['uid']}/pos/raw?limit=200")
-    print(f"pos/raw «{source['name']}» на Б → {code} за {ms:.0f} мс: {[i.get('text') for i in out['items']]}")
+    sources = listing(A, kind="eventsrc")
+    if not sources:
+        print("на стенде источников кассы (eventsrc) нет")
+        return
+    source = sources[0]
+    code, out, ms = call(B, "GET", f"/units/{source['uid']}/pos/raw?limit=20")
+    print(f"pos/raw «{source['name']}» на Б → {code} за {ms:.0f} мс: записей {len(out['items'])}")
 
 
 def volumes():
     print("\n== 8. Тома ==")
-    folder = "O:\\demo21"
+    folder = "/mnt/diskd/demo21"
     row = {"kind": "archive.local", "parentId": SERVER, "name": "Хранилище показа 2.1",
            "properties": {"storage": "block", "encrypted": False, "retentionDays": 14, "provider": None},
-           "children": [{"kind": "volume", "name": "O:", "properties":
-                         {"disk": "O:", "sizeBytes": GIB, "mode": "file", "dir": folder, "file": "demo.afs"}}]}
-    create = lambda base, r: ok(call(base, "POST", "/units", {"idempotencyKey": key("vol"), "items": [r]}), 200)["done"][0]["units"]
+           "children": [{"kind": "volume", "name": "diskd", "properties":
+                         {"disk": "/mnt/diskd", "sizeBytes": 128 << 20, "mode": "file", "dir": folder, "file": "demo.afs"}}]}
+    def create(base, r):
+        res = ok(call(base, "POST", "/units", {"idempotencyKey": key("vol"), "items": [r]}), 200)
+        if not res.get("done"):
+            return None, res.get("failed")
+        return res["done"][0]["units"], None
     find = lambda: ok(call(B, "POST", "/kinds/archive.local/actions/findVolumes",
                            {"params": {"serverId": SERVER, "path": folder}}), 200)["result"]["items"]
-    made = create(A, row)
+    made, err = create(A, row)
+    if err:
+        print(f"создание тома на стенде → {err}")
+        return
     wait("том на Б", lambda: call(B, "GET", "/units/" + made[1]["uid"])[0] == 200)
     print(f"хранилище создано на А; findVolumes на Б, пока том подключён: {len(find())}")
     s = unit(A, made[0]["uid"])
@@ -280,7 +245,10 @@ def volumes():
     found = find()[0]
     print(f"DELETE ?keepFiles=true → {code}; findVolumes на Б: файл {found['file']}, {found['sizeBytes']} байт")
     row["children"][0]["properties"].update(sizeBytes=found["sizeBytes"], attachExisting=True)
-    again = create(B, row)
+    again, err = create(B, row)
+    if err:
+        print(f"повторное подключение тома → {err}")
+        return
     wait("том на А", lambda: call(A, "GET", "/units/" + again[1]["uid"])[0] == 200)
     print(f"подключён без форматирования на Б; findVolumes: {len(find())}")
 
@@ -295,6 +263,7 @@ def main():
     ptz()
     pos()
     volumes()
+    reset()
 
 
 if __name__ == "__main__":

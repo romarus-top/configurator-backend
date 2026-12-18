@@ -1,0 +1,225 @@
+Опора docs/dev-notes/работа/fv1_p6_bisect.out.txt:4 23:13:25 api-bulk narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED index=unr=UNRESTRICTED_ACCESS_YES
+Опора docs/dev-notes/работа/fv1_p6_bisect.out.txt:9 [   0.01s] visNarrow: objects OK camera=map[hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_ONLY_ARCHIVE] unreachable=[]
+Опора docs/dev-notes/работа/fv1_p6_bisect.out.txt:11 23:14:47 1 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED ran=FAIL  [механизм] Групповое удаление: устройства, папка, том одним запросом; дочернее удалё|
+Опора docs/dev-notes/работа/fv1_p6_bisect.out.txt:12 23:14:55 2 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED ran=PASS  [механизм] Групповое удаление: хранилище — камеры переходят на следующее или переста|
+Опора docs/dev-notes/работа/fv1_p6_bisect.out.txt:13 23:15:08 3 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID ran=PASS  [механизм] Правка выборки: включить, учётные данные, папка, детектор — одной операци|
+Опора tests/stand/probe/fv1.go:285 o, err := p.sec.ListObjectPermissions(c, &securitypb.ListObjectPermissionsRequest{RoleId: roleID,
+Опора ../consolem/tests/api-bulk.js:39 const res = await env.ok("POST", "/objects/delete", { idempotencyKey: key(), items: [{ id: a.id, version: await ver(env, a.id) }] });
+Опора internal/httpapi/units_write.go:677 op.Items = append(op.Items, oprec.Item{Index: len(op.Items), Row: &rowNumber, TargetID: row.ID, Action: "delete", Req: rowReq, State: "wait", Version: row.Version})
+Опора internal/httpapi/units_write.go:687 finished, err := s.runDirect(*existing, idx, nil, session)
+Опора internal/opstep/stepper.go:277 return s.execDelete(ctx, conn, op, item, p)
+Опора internal/opstep/deletion.go:172 intent.Erase = !keepFiles
+Опора internal/opstep/deletion.go:356 err = conn.ChangeGroups(ctx, nil, []ngp.Group{{UID: intent.UID}})
+Опора internal/opstep/deletion.go:393 result, err := conn.Remove(ctx, []ngp.UnitRemove{ngp.RemoveErasingData(volume, "ArchiveVolume")})
+Опора internal/opstep/deletion.go:404 result, err := conn.Remove(ctx, []ngp.UnitRemove{remove})
+Опора internal/ngp/groups.go:57 req.RemovedGroups = append(req.RemovedGroups, group.UID)
+Опора internal/ngp/creation.go:112 return c.ChangeConfig(ctx, nil, nil, uids)
+Опора internal/ngp/change.go:128 req.Removed = append(req.Removed, unit)
+Опора internal/ngp/change.go:131 resp, err := c.config.ChangeConfig(ctx, req)
+Опора NBL/SecurityService.cpp:1543 return NCorbaHelpers::CObjectName::FromString(objId).GetObjectParent();
+Опора NBL/SecurityService.cpp:1640 return (*map[getNodeName(id)].mutable_role_to_permissions())[role2perm.first];
+Опора NBL/SecurityService.cpp:4157 nis::TConfigPackets_var packets = m_configRepo->GetSeveralConfigParts(configNames, nis::CONF_META);
+Опора NBL/SecurityService.cpp:4213 ObjectsPermissionsMap_t maps = loadObjectsPermissions(objects);
+Опора NBL/SecurityService.cpp:4218 bl::security::ECameraAccess access = bl::security::CAMERA_ACCESS_UNSPECIFIED;
+Опора NBL/SecurityService.cpp:4219 if (const auto* p = locateObjectPermissions(objId, roleId, maps))
+Опора NBL/SecurityService.cpp:4396 ensureHasPermissions(session, bl::security::USER_RIGHTS_SETUP_ACCESS_DEVICES_RIGHTS_ONLY);
+Опора NBL/SecurityService.cpp:4452 ObjectsPermissionsMap_t maps = loadObjectsPermissions(objects);
+Опора NBL/SecurityService.cpp:4479 nis::SCommitResult_var info = m_configRepo->Commit(changeSet, "Object Permissions update.");
+Опора NBL/PermissionsIO.cpp:624 bl::security::ObjectsPermissions& objPerm = permMap[NCrypto::UuidFromString(p.roleId.in())];
+Опора NBL/PermissionsIO.cpp:1036 package.Permissions = parsePacketACL(GET_LOGGER_PTR, packet.Meta.AccessControlList);
+Опора NBL/PermissionsIO.cpp:1046 const std::string serviceName = NCorbaHelpers::CObjectName::FromString(objectId).SetAccessPoint(std::string()).Unqualify().ToString();
+Опора NBL/PermissionsIO.cpp:1081 packet.Meta.AccessControlList = acl;
+Опора NBL/PermissionsChecker.cpp:1144 m_objects.erase(r);
+Опора NBL/PermissionsChecker.cpp:1148 m_objects[o.first].Permissions.swap(o.second.Permissions);
+Опора NBL/ConfigurationService.cpp:195 result[nodeId].add_removed()->CopyFrom(u);
+Опора NBL/ConfigurationService.cpp:2079 &bl::config::internal::ConfigurationService::Stub::AsyncChangeConfig,
+Опора NBL/ConfigurationService.cpp:2027 changeConfig(GET_LOGGER_PTR, filtered, resp, ctx);
+Опора NBL/ConfigurationService.cpp:2488 scheduleRemoveUnits(req, loader, ctx, continuation);
+Опора NBL/ConfigurationService.cpp:2517 scheduleOffersRemoved(diff.removed, ctx.yield(), loader, continuation);
+Опора NBL/ConfigurationService.cpp:2546 return configRepo->CommitAsync(changeSet, "Native BL commit");
+Опора NBL/ConfigurationService.cpp:2841 && currentUnitUid[prevUnitUid.size()] == '/')
+Опора NBL/ConfigurationService.cpp:2859 unitConfigurator->RemoveUnit(&removedUnit, ctx.yield(), loader, session, m_checker);
+Опора NBL/ConfigurationService.cpp:2923 intrcptr->OfferRemoved(offer, yield, loader);
+Опора NBL/UnitConfigurator.cpp:245 PushOffersFromRemoved(GET_LOGGER_PTR, loader.ConfigPackets()->Get(serviceName), offers);
+Опора NBL/BatchLoader.cpp:247 results = m_configRepo->GetSeveralConfigs(configNames);
+Опора NBL/BatchLoader.cpp:529 state.second->FlushChangedState(ch);
+Опора NBL/BatchLoader.h:198 state = std::make_unique<TConfigState>(packet);
+Опора NBL/ConfiguratorUtils.h:127 NCorbaHelpers::PushBack(h.changeSet.Removed, packet);
+Опора NBL/ConfiguratorUtils.h:129 NCorbaHelpers::PushBack(h.changeSet.Modified, packet);
+Опора NBL/ConfiguratorUtils.cpp:348 m_meta(packet.Meta)
+Опора NBL/ConfiguratorUtils.cpp:383 meta = m_meta.value();
+Опора NBL/IpintConfigurator.cpp:1129 state->MarkRemoved();
+Опора NBL/IpintConfigurator.cpp:1184 removeUnitLeaveOne(errorMessage, mainConf.videoChannels, channelIndex);
+Опора NBL/IpintConfigurator.cpp:1908 settings.defaultArchives.erase(objectTypeId);
+Опора NBL/IpintConfigurator.cpp:2545 interceptors.emplace_back(std::make_unique<RemoveDefaultArchiveTagOnStorageSource>(GET_LOGGER_PTR));
+Опора NBL/IpintConfiguratorHelper.cpp:2725 metaConf.Convert(out);
+Опора NBL/ArchiveConfigurator.cpp:1192 state->MarkRemoved();
+Опора NBL/ArchiveConfigurator.cpp:1218 removeLiveContext(subUnitIt->ID, current, parsedId.ServiceName());
+Опора NBL/ArchiveConfigurator.cpp:2783 contexts.erase(it);
+Опора NBL/ArchiveConfigurator.cpp:2888 volumes.erase(it);
+Опора NBL/ArchiveConfigurator.cpp:3441 .addBindingName(bindingName)
+Опора NBL/GroupManager.cpp:471 group->State = SModifiable::STATE_DEAD;
+Опора NBL/GroupManager.cpp:481 gManager->Apply(change, "Changing Groups from Native BL.");
+Опора IS/GlobalManager.h:107 m_cs.Remove(name, m_snapshot.GetVersion(name));
+Опора IS/GlobalManager.h:200 InfraServer::New::SCommitResult_var(m_repo->Commit(cs.Get(), comment));
+Опора IS/SharedDatabaseManager.cpp:298 PortableServer::ServantBase_var manager = CreateGroupsManager(m_containerCommon.Get(), configRepo);
+Опора IS/ConfigRepo.cpp:221 ::InfraServer::New::SCommitResult_var res = Commit(changeset, commentCopy.c_str());
+Опора IS/ConfigRepo.cpp:675 auto outcome = m_snapshot->Commit(changeSet, comment);
+Опора IS/ConfigSnapshot.cpp:423 request.removedKeys.emplace_back(PacketKeyChecked(removed.ServiceName));
+Опора IS/ConfigSnapshot.cpp:466 m_cache.erase(it);
+Опора IS/ConfigSnapshot.cpp:491 ConfigCodec::MergePacket(src, *next, /*joinPartVersions*/ !complete);
+Опора IS/ConfigCodec.cpp:167 CMetaConfig metaSrc(packet.Meta);
+Опора IS/ConfigCodec.h:16 inline constexpr const char* PART_META = "meta.conf";
+Опора IS/MetaConfig.h:294 m_acl.push_back(op);
+Опора IS/MetaConfig.h:320 auto& p = NCorbaHelpers::AppendBack(meta.AccessControlList);
+Опора IS/ConfigBackendConsul.cpp:140 transactionResult = m_store.ExecTransaction(setRecords, request.removedKeys, /*getTreeList*/ {}, deleteKeys);
+Опора IS/ConfigBackendConsul.cpp:325 handler(RecordsToSnapshot(list, index, dc, /*fullReplace*/ true));
+Опора CU/src/KVStore.cpp:490 j["Verb"] = "delete-tree";
+Опора CU/src/KVStore.cpp:491 j["Key"] = fmt::format(FMT_STRING("{}{}{}"), dataPrefix, d, d.empty() ? "" : "/");
+Опора IS/ConfigBackendHg.cpp:140 hg->Remove(rnames);
+Ссылка tests/stand/probe/fv1.go:267–288 for _, a := range fv1Accounts() {
+Ссылка docs/dev-notes/работа/fv1_p6_bisect.out.txt:1–13 23:10:15 api-hardware narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_FORBID index=unr=UNRESTRICTED_ACCESS_YES
+Ссылка docs/dev-notes/приёмка-ФВ-1-находки.md:247–251 Волна П6 разобрала находку ПЗ-2. Кода бакенда она не меняла.
+Ссылка NBL/SecurityService.cpp:1541–1553 std::string getNodeName(const std::string& objId)
+Ссылка NBL/SecurityService.cpp:1632–1653 std::map<std::string, bl::security::SetObjectPermissionsRequest> split_request_by_node(const bl::security::SetObjectPermissionsRequest& req)
+Ссылка NBL/SecurityService.cpp:3067–3067 , m_configRepo(CConfigRepoGetter(container, std::string()))
+Ссылка NBL/SecurityService.cpp:4146–4158 ObjectsPermissionsMap_t loadObjectsPermissions(const std::vector<std::string>& objects)
+Ссылка ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:61–76 result_type operator()()
+Ссылка NBL/PermissionsIO.cpp:617–635 roleId2ObjPermissions_t parsePacketACL(DECLARE_LOGGER_ARG, const nis::TObjectACL& acl)
+Ссылка NBL/PermissionsIO.cpp:1026–1054 ObjectsPermissionsMap_t ParseObjectsACL(DECLARE_LOGGER_ARG, const nis::TConfigPackets& packets)
+Ссылка IS/ConfigCodec.h:16–16 inline constexpr const char* PART_META = "meta.conf";
+Ссылка IS/ConfigCodec.cpp:162–169 if (packet.Mask & nis::CONF_META)
+Ссылка IS/MetaConfig.h:371–373 if (version > 0)
+Ссылка NBL/SecurityService.cpp:1593–1599 void mergeObjectPermissions(const bl::security::ObjectsPermissions& perm, TDestGetter getter)
+Ссылка NBL/SecurityService.cpp:4448–4479 std::vector<std::string> objects = get_object_ids(req);
+Ссылка NBL/PermissionsIO.cpp:525–535 for (const auto& pair : traitsMapping)
+Ссылка NBL/PermissionsIO.cpp:638–650 nis::TObjectACL serializeObjectsACL(const ObjectsPermissionsPackage::roleId2Permissions_t& pmap)
+Ссылка NBL/PermissionsIO.cpp:1057–1082 bl::security::ObjectsPermissions& getObjectPermissions(const std::string& objectId, const roleId_t& roleId, ObjectsPermissionsMap_t& map)
+Ссылка NBL/PermissionsTraits.inl:138–147 using CameraAccessTraits = TraitsGeneric<bl::security::ECameraAccess, 7>;
+Ссылка NBL/IpintConfigurator.cpp:1095–1140 bool DeviceIpintConfigurator::PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const
+Ссылка NBL/ConfiguratorUtils.h:119–131 void flushChangedState(ChangesHolder& h) const
+Ссылка IS/ConfigSnapshot.cpp:417–423 request.modified.reserve(changeSet.Modified.length());
+Ссылка NBL/IpintConfigurator.cpp:1173–1185 if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+Ссылка NBL/IpintConfigurator.cpp:1248–1266 auto index = subUnitIt->getIdAsInt();
+Ссылка NBL/IpintConfiguratorHelper.h:343–349 template<typename TCollection>
+Ссылка NBL/IpintConfiguratorHelper.cpp:2177–2185 void Settings::saveToPacketFull(nis::SConfigPacket& packet) const
+Ссылка NBL/IpintConfiguratorHelper.cpp:2716–2727 void Settings::saveMetaConf(nis::SMetaConfig& out) const
+Ссылка NBL/ConfiguratorUtils.cpp:347–350 MetaConfigHolder::MetaConfigHolder(::InfraServer::New::SConfigPacket const& packet) :
+Ссылка NBL/ConfiguratorUtils.cpp:380–388 CMetaConfig meta;
+Ссылка IS/MetaConfig.h:287–295 for (const auto& p : NCorbaHelpers::make_range(meta.AccessControlList))
+Ссылка IS/MetaConfig.h:318–326 for (const auto& acl : m_acl)
+Ссылка NBL/ArchiveConfigurator.cpp:1164–1192 virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+Ссылка NBL/UnitConfigurator.cpp:236–251 void ExtractChangedOffers(DECLARE_LOGGER_ARG, const nis::SChangeSet& changeSet, BatchLoader& loader, ChangedOffers& offers)
+Ссылка NBL/ArchiveConfigurator.cpp:1216–1237 else if (subUnitIt->Type == UNIT_TYPE_ARCHIVE_CONTEXT)
+Ссылка NBL/ArchiveConfigurator.cpp:2773–2784 void removeLiveContext(const std::string& contextId, ArchiveSettings& current, const std::string& serviceName) const
+Ссылка NBL/ArchiveConfigurator.cpp:2879–2893 void RemoveBlockVolume(const std::string& volumeId, const bl::config::Unit* removed, ArchiveSettings& settings,
+Ссылка NBL/ArchiveConfigurator.cpp:2896–2906 void RemoveObjectStorageVolume(const std::string& volumeId, const bl::config::Unit* removed, ArchiveSettings& settings,
+Ссылка NBL/ArchiveConfigurator.cpp:3269–3275 void saveToPacket(DECLARE_LOGGER_ARG, nis::SConfigPacket& packet) const
+Ссылка NBL/ArchiveConfigurator.cpp:3394–3402 void saveMetaConf(nis::SMetaConfig& out) const
+Ссылка NBL/ArchiveConfigurator.cpp:3426–3447 for (auto const& item : m_contexts)
+Ссылка NBL/GroupManager.cpp:455–486 // Removing Groups.
+Ссылка IS/GroupsManager.cpp:128–148 class CGroupsManager
+Ссылка IS/GlobalManager.h:43–55 switch(obj->State)
+Ссылка IS/GlobalManager.h:101–118 bool DoRemove(const PObject obj)
+Ссылка IS/GlobalManager.h:181–201 virtual void DoApply(const globC::TPackets &raw, const char *comment)
+Ссылка IS/SharedDatabaseManager.cpp:264–264 m_configRepo = CreateConfigRepository(cont.Get());
+Ссылка IS/SharedDatabaseManager.cpp:283–300 try
+Ссылка NBL/IpintConfigurator.cpp:128–131 bool match(const FullUnitId& fullUnitId)
+Ссылка NBL/IpintConfigurator.cpp:1095–1129 bool DeviceIpintConfigurator::PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const
+Ссылка NBL/ArchiveConfigurator.cpp:837–846 bool match(const FullUnitId& fullUnitId) const
+Ссылка NBL/ArchiveConfigurator.cpp:1164–1192 virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+Ссылка internal/httpapi/units_write.go:673–691 for _, uid := range uids {
+Ссылка internal/httpapi/units_write.go:268–270 func (s *OperationService) runDirect(op oprec.Op, idx *index.Index, secrets map[int]json.RawMessage, session ngp.Session) (oprec.Op, error) {
+Ссылка internal/opstep/stepper.go:267–277 switch item.Action {
+Ссылка internal/opstep/deletion.go:41–66 func DeleteParams(kind string, params map[string]any) (keepFiles bool, field string) {
+Ссылка internal/opstep/deletion.go:121–132 rootType := ngpTypeForDelete(entry.Kind)
+Ссылка internal/opstep/deletion.go:170–179 intent := deleteIntent{UID: rootUID, Type: rootType, Deleted: deleted}
+Ссылка internal/opstep/deletion.go:342–360 func (s *Stepper) execDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
+Ссылка internal/opstep/deletion.go:378–408 // removeRoot удаляет корень шага. Со стиранием тома хранилища снимаются по одному до хранилища
+Ссылка internal/ngp/groups.go:56–60 for _, group := range remove {
+Ссылка internal/ngp/creation.go:107–113 // Remove удаляет корневые объекты через ChangeConfig и сохраняет failed как есть.
+Ссылка internal/ngp/change.go:123–131 for _, remove := range removed {
+Ссылка ../consolem/tests/api-bulk.js:35–43 test("Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного", async () => {
+Ссылка NBL/ConfigurationService.cpp:176–196 NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::config::ChangeConfigRequest& req, const std::string& defaultNode)
+Ссылка NBL/ConfigurationService.cpp:2062–2084 void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+Ссылка NBL/ConfigurationService.cpp:2012–2028 void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+Ссылка NBL/ConfigurationService.cpp:2485–2494 // Schedule unit load
+Ссылка NBL/ConfigurationService.cpp:2823–2861 void scheduleRemoveUnits(
+Ссылка NBL/IpintConfigurator.cpp:1122–1129 if (parsedUnitId.UnitPath.empty())
+Ссылка NBL/ArchiveConfigurator.cpp:1189–1192 const auto subUnitIt = parsedId.UnitPath.begin();
+Ссылка NBL/ConfiguratorUtils.h:112–131 void MarkRemoved() { m_action = ConfigStateAction::Removing; }
+Ссылка NBL/BatchLoader.cpp:523–533 void BatchLoader::FlushChangedStates(NGrpcHelpers::YieldContext const& yield, ChangesHolder& ch)
+Ссылка NBL/UnitConfigurator.cpp:158–185 void PushOffersFromRemoved(DECLARE_LOGGER_ARG, const nis::SConfigPacket& packet, ChangedOffers& co)
+Ссылка NBL/UnitConfigurator.cpp:236–251 void ExtractChangedOffers(DECLARE_LOGGER_ARG, const nis::SChangeSet& changeSet, BatchLoader& loader, ChangedOffers& offers)
+Ссылка NBL/ConfigurationService.cpp:2497–2525 // Store any cached state first time
+Ссылка NBL/ConfigurationService.cpp:2909–2925 void scheduleOffersRemoved(const OffersList& offers,
+Ссылка NBL/ArchiveConfigurator.cpp:3426–3447 for (auto const& item : m_contexts)
+Ссылка NBL/ConfigurationService.cpp:428–431 &CreateIpintInterceptors,
+Ссылка NBL/IpintConfigurator.cpp:2541–2549 std::vector<PIOffersChangeInterceptor> CreateIpintInterceptors(DECLARE_LOGGER_ARG)
+Ссылка NBL/IpintConfigurator.cpp:1587–1621 bool isNeedToChangeByStorageSourceOffer(const Offer& offer, BatchLoader& loader, std::string& objectTypeId, std::string& storage)
+Ссылка NBL/IpintConfigurator.cpp:1870–1913 virtual bool PrepareOfferRemoved(const Offer& offer, BatchLoader& loader) override
+Ссылка NBL/IpintConfigurator.cpp:1953–2005 virtual bool PrepareOfferRemoved(const Offer& offer, BatchLoader& loader) override
+Ссылка NBL/BatchLoader.cpp:229–253 void Load(NGrpcHelpers::YieldContext const& yield,
+Ссылка NBL/BatchLoader.h:190–205 {
+Ссылка NBL/ConfiguratorUtils.h:94–100 template<typename TSettings>
+Ссылка NBL/IpintConfiguratorHelper.cpp:2155–2168 Settings::Settings(const nis::SConfigPacket& packet) :
+Ссылка NBL/ConfiguratorUtils.cpp:31–36 SettingsBase::SettingsBase(nis::SConfigPacket const& packet)
+Ссылка NBL/ConfiguratorUtils.cpp:347–350 MetaConfigHolder::MetaConfigHolder(::InfraServer::New::SConfigPacket const& packet) :
+Ссылка NBL/ConfiguratorUtils.cpp:380–388 CMetaConfig meta;
+Ссылка NBL/IpintConfiguratorHelper.cpp:2177–2185 void Settings::saveToPacketFull(nis::SConfigPacket& packet) const
+Ссылка NBL/IpintConfiguratorHelper.cpp:2716–2727 void Settings::saveMetaConf(nis::SMetaConfig& out) const
+Ссылка IS/MetaConfig.h:287–295 for (const auto& p : NCorbaHelpers::make_range(meta.AccessControlList))
+Ссылка IS/MetaConfig.h:318–326 for (const auto& acl : m_acl)
+Ссылка NBL/ConfigurationService.cpp:2533–2567 auto const& changeSet = ch.changeSet;
+Ссылка IS/ConfigRepo.cpp:208–223 char* CommitAsync(const ::InfraServer::New::SChangeSet& changeset, const char* comment) override
+Ссылка IS/ConfigRepo.cpp:668–678 std::scoped_lock lock(m_commitMutex);
+Ссылка IS/ConfigSnapshot.cpp:302–318 ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view comment)
+Ссылка IS/ConfigSnapshot.cpp:386–423 auto encodeOne = [&](const nis::SConfigPacket& packet)
+Ссылка IS/ConfigCodec.cpp:162–169 if (packet.Mask & nis::CONF_META)
+Ссылка IS/ConfigSnapshot.cpp:454–505 SnapshotChanges ApplyLocalCommit(const nis::SChangeSet& changeSet, const RepoStorageSnapshot& storageResult)
+Ссылка IS/ConfigBackendConsul.cpp:130–145 RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+Ссылка CU/src/KVStore.cpp:454–476 // Add set operations (including empty values — stored as empty blobs).
+Ссылка CU/src/KVStore.cpp:486–493 // Add remove-tree operations
+Ссылка IS/ConfigBackendHg.cpp:129–155 RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view comment) override
+Ссылка NBL/ConfiguratorUtils.cpp:347–350 MetaConfigHolder::MetaConfigHolder(::InfraServer::New::SConfigPacket const& packet) :
+Ссылка NBL/ConfiguratorUtils.cpp:380–388 CMetaConfig meta;
+Ссылка NBL/IpintConfiguratorHelper.cpp:2177–2185 void Settings::saveToPacketFull(nis::SConfigPacket& packet) const
+Ссылка IS/MetaConfig.h:318–326 for (const auto& acl : m_acl)
+Ссылка IS/ConfigSnapshot.cpp:386–410 auto encodeOne = [&](const nis::SConfigPacket& packet)
+Ссылка CU/src/KVStore.cpp:454–476 // Add set operations (including empty values — stored as empty blobs).
+Ссылка docs/dev-notes/работа/fv1_p6_bisect.out.txt:6–13 [   0.00s] visIndex 2cae06cb-3ba4-43f8-9685-ba233325bc51: global OK unr=UNRESTRICTED_ACCESS_YES default_camera=CAMERA_ACCESS_FORBID features=[FEATURE_ACCESS_FORBID_ALL]
+Ссылка NBL/PermissionsChecker.cpp:554–573 void Init(PConfigSnapshot cs)
+Ссылка NBL/PermissionsChecker.cpp:1124–1149 void updateObjectPermissions(const nis::TConfigPackets& packets)
+Ссылка NBL/SecurityService.cpp:4146–4158 ObjectsPermissionsMap_t loadObjectsPermissions(const std::vector<std::string>& objects)
+Ссылка NBL/SecurityService.cpp:4210–4223 auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+Ссылка IS/ConfigRepo.cpp:409–425 nis::TConfigPackets* GetSeveralConfigParts(const InfraServer::TNames& servicesNames, nis::TMask mask) override
+Ссылка IS/ConfigSnapshot.cpp:256–283 ConfigSnapshot::EFillConfigResult FillConfigUnlocked(
+Ссылка IS/ConfigSnapshot.cpp:513–534 void ReplaceCache(const RepoStorageSnapshot& snapshot, DecodedCache& decoded, SnapshotChanges& changes)
+Ссылка IS/ConfigBackendConsul.cpp:286–326 void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+Ссылка IS/ConfigSnapshot.cpp:417–423 request.modified.reserve(changeSet.Modified.length());
+Ссылка IS/ConfigSnapshot.cpp:460–496 for (const auto& key : storageResult.removedKeys)
+Ссылка NBL/IpintConfiguratorHelper.cpp:2716–2727 void Settings::saveMetaConf(nis::SMetaConfig& out) const
+Ссылка NBL/ConfigurationService.cpp:2832–2861 boost::optional<const std::string&> prevUnitUidOpt;
+Ссылка ../consolem/tests/api-bulk.js:35–43 test("Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного", async () => {
+Ссылка docs/dev-notes/работа/fv1_p6_bisect.out.txt:11–13 23:14:47 1 narrow=DeviceIpint.2/SourceEndpoint.video:0:0:CAMERA_ACCESS_UNSPECIFIED ran=FAIL  [механизм] Групповое удаление: устройства, папка, том одним запросом; дочернее удалё|
+Ссылка internal/opstep/deletion.go:170–179 intent := deleteIntent{UID: rootUID, Type: rootType, Deleted: deleted}
+Ссылка internal/opstep/deletion.go:378–408 // removeRoot удаляет корень шага. Со стиранием тома хранилища снимаются по одному до хранилища
+Ссылка IS/ConfigSnapshot.cpp:417–423 request.modified.reserve(changeSet.Modified.length());
+Ссылка NBL/IpintConfigurator.cpp:1870–1913 virtual bool PrepareOfferRemoved(const Offer& offer, BatchLoader& loader) override
+Ссылка NBL/IpintConfiguratorHelper.cpp:2716–2727 void Settings::saveMetaConf(nis::SMetaConfig& out) const
+Ссылка docs/dev-notes/работа/fv1_p6_bisect.out.txt:6–13 [   0.00s] visIndex 2cae06cb-3ba4-43f8-9685-ba233325bc51: global OK unr=UNRESTRICTED_ACCESS_YES default_camera=CAMERA_ACCESS_FORBID features=[FEATURE_ACCESS_FORBID_ALL]
+Ссылка NBL/ConfigurationService.cpp:2087–2119 void ChangeConfigStreamHandler(const bl::config::ChangeConfigRequest& req,
+Ссылка NBL/IpintConfigurator.cpp:1095–1129 bool DeviceIpintConfigurator::PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const
+Ссылка NBL/ArchiveConfigurator.cpp:1164–1174 virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+Ссылка NBL/SecurityService.cpp:2851–2876 void validateRequest(bl::security::SetObjectPermissionsRequest const& req, NSecurityManager::ISessionReader const& session) const
+Ссылка NBL/SecurityService.cpp:4394–4397 auto const session = m_checker->GetReader(ctx.client_metadata());
+Ссылка NBL/SecurityService.cpp:4448–4479 std::vector<std::string> objects = get_object_ids(req);
+Ссылка ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501–506 message SetObjectPermissionsRequest
+Ссылка docs/dev-notes/приёмка-ФВ-1-находки.md:253–254 * **Правки.** Проба: пустой `ChangeConfig` больше не отправляется (из-за `Internal "Operation failed"` проба пропускала запись прав `visNarrow`); новая фаза `perms`. `docs/dev-notes/работа/fv1_pz_visnarrow.sh` перед сравнением заводит права проб фазой `setup` и печатает их фазой `perms`.
+Ссылка NBL/IpintConfigurator.cpp:1122–1129 if (parsedUnitId.UnitPath.empty())
+Ссылка NBL/ArchiveConfigurator.cpp:1189–1192 const auto subUnitIt = parsedId.UnitPath.begin();
+Ссылка NBL/IpintConfiguratorHelper.cpp:2716–2727 void Settings::saveMetaConf(nis::SMetaConfig& out) const
+Ссылка IS/ConfigSnapshot.cpp:460–496 for (const auto& key : storageResult.removedKeys)
+Ссылка proto/ngp/PIN:1–1 commit=034b26a545
+Ссылка docs/dev-notes/приёмка-ФВ-1-находки.md:280–286 ## 5. Источники и ревизии
+Итог: опор 79, ссылок 145, расхождений 0.

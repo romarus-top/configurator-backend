@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Показ этапа 3.4 через HTTP на поддельном NGP (tests/demo/3.4.md, раздел 3).
+"""Показ этапа 3.4 через HTTP на стенде NGP (tests/demo/3.4.md, раздел 3).
 
-Нужен стенд make run2: экземпляры А (18081), Б (18082), управление подделки 21110.
+Нужен стенд make stand: экземпляры А (18081), Б (18082).
 Шаги — план 3.4, раздел 2.1: расписания (создать, сохранить, удалить — условие правила переходит на «Никогда»,
 встроенное — 409 BUILTIN), отказы особых видов, режимы и пересечение, ручное включение «Обслуживания» с событием
-objectMode на обоих экземплярах, затвор правила (событие не запускает, «Запустить» — запускает), снятие режима.
-Пункт 7 (перехват ведущего) показывает сценарий T-13. Паролей и токенов не печатает.
+objectMode на обоих экземплярах, затвор правила, снятие режима. Паролей и токенов не печатает.
 """
 import copy
 import datetime
@@ -19,13 +18,8 @@ import uuid
 
 A = "http://127.0.0.1:18081"
 B = "http://127.0.0.1:18082"
-CONTROL = "http://127.0.0.1:21110"
 
-# Набор one-domain (tests/fakengp/data/one-domain.json).
-NIGHT = "70000001-0000-4000-8000-000000000000"     # «Охрана входа ночью»; «Рабочее время» выключает его (off.ruleIds)
-CAM = "30000013-0000-4000-8000-000000000000"       # камера «Главный вход»
-NEVER = "f0000010-0001-4000-8000-000000000000"     # встроенное «Никогда»
-SERVICE = "f0000001-0003-4000-8000-000000000000"   # встроенный режим «Обслуживание»
+CAM = "2ef43646-90fc-5042-afb9-018acc0d6b54"       # «Главный вход»
 
 CONTENT = ["name", "enabled", "logOnly", "logOnlySince", "start", "runMode", "operatorMenu", "ratePerMinute", "windowSec",
            "runAt", "repeat", "triggers", "conditions", "steps", "owner", "purpose", "serverId", "runAsRoleId", "allowChain"]
@@ -96,34 +90,6 @@ def rule(rid, base=A):
     return ok(call(base, "GET", f"/rules/{rid}"), 200)
 
 
-def launches(guid):
-    out = ok(call(CONTROL, "GET", "/control/macros"), 200)
-    return sum(1 for x in out.get("launches") or [] if x.get("guid") == guid)
-
-
-def macro(guid):
-    out = ok(call(CONTROL, "GET", "/control/macros"), 200)
-    return next((m for m in out.get("macros") or [] if m.get("guid") == guid), None)
-
-
-def arm_zone(v):
-    if isinstance(v, dict):
-        if isinstance(v.get("arm"), dict) and isinstance(v["arm"].get("zone"), str):
-            return v["arm"]["zone"]
-        v = list(v.values())
-    if isinstance(v, list):
-        for x in v:
-            z = arm_zone(x)
-            if z:
-                return z
-    return ""
-
-
-def arm(zone):
-    for armed in (False, True):
-        ok(call(CONTROL, "POST", "/control/events", {"type": "camera.arm", "accessPoint": zone, "armed": armed}), 200)
-
-
 def iso(dt):
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -143,9 +109,20 @@ def watch_stream(base, found, stop, name):
                 found.append((name, time.monotonic(), payload))
 
 
+def make_rule(name):
+    target = {"include": [{"uid": CAM}], "exclude": [], "gone": [], "fromEvent": False}
+    return {"name": name, "enabled": True, "logOnly": False, "logOnlySince": None,
+            "start": "event", "runMode": "always", "operatorMenu": False, "ratePerMinute": 6, "windowSec": 0,
+            "runAt": None, "repeat": "skip",
+            "triggers": [{"source": "unit", "kinds": ["camera"], "event": "motion", "target": target, "match": {}}],
+            "conditions": [],
+            "steps": [{"type": "unitAction", "action": "record", "target": target, "params": {"duration": "min", "minutes": 10}}],
+            "owner": "admin", "purpose": "показ 3.4", "serverId": None, "runAsRoleId": None, "allowChain": True}
+
+
 def step_read():
-    print("== 1. Расписания и режимы набора")
-    print(f"сброс one-domain → {reset()}")
+    print("== 1. Расписания и режимы стенда")
+    print(f"сброс → {reset()}")
     items = schedules()
     print(f"GET /schedules на А → 200: расписаний {len(items)}")
     for s in items:
@@ -162,9 +139,9 @@ def step_read():
 
 def step_schedules():
     print("== 2. Расписание: создать, сохранить, удалить")
-    print(f"сброс one-domain → {reset()}")
-    body = dict(copy.deepcopy(SCHEDULE), name="Ночная смена", kind="week",
-                week=[[["22:00", "06:00"]]] * 5 + [[], []])
+    never_item = next(x for x in schedules() if x["name"] == "Никогда" or x.get("system") == "never")
+    never_id = never_item["id"]
+    body = dict(copy.deepcopy(SCHEDULE), name="Ночная смена", kind="week", week=[[["22:00", "06:00"]]] * 5 + [[], []])
     code, s, ms = call(A, "POST", "/schedules", body)
     print(f"POST /schedules «Ночная смена» на А → {code} за {ms:.0f} мс: id {s['id']}, версия {s['version']}, builtin={s['builtin']}")
     put = dict(s, name="Ночная смена (будни)")
@@ -172,45 +149,35 @@ def step_schedules():
         put.pop(k)
     code, s2, ms = call(B, "PUT", f"/schedules/{s['id']}", put, etag(s["version"]))
     print(f"PUT на Б → {code} за {ms:.0f} мс: имя «{s2['name']}», версия {s['version']} → {s2['version']}")
-    r = rule(NIGHT)
+    r = ok(call(A, "POST", "/rules", make_rule("Показ 3.4: расписание")), 201)
     rb = {k: copy.deepcopy(r[k]) for k in CONTENT}
     rb["conditions"] = [{"kind": "time", "scheduleId": s["id"]}]
-    r = ok(call(A, "PUT", f"/rules/{NIGHT}", rb, etag(r["version"])), 200)
-    print(f"«Охрана входа ночью»: условие «Время» → «{s2['name']}», версия правила {r['version']}")
+    r = ok(call(A, "PUT", f"/rules/{r['id']}", rb, etag(r["version"])), 200)
+    print(f"правило: условие «Время» → «{s2['name']}», версия правила {r['version']}")
     code, out, _ = call(A, "DELETE", f"/schedules/{s['id']}")
     print(f"DELETE без If-Match → {code} {problem(out)}")
     code, _, ms = call(A, "DELETE", f"/schedules/{s['id']}", None, etag(s2["version"]))
     print(f"DELETE с версией → {code} за {ms:.0f} мс")
     got = {}
-    took = wait("условие правила на Б", lambda: got.update(r=rule(NIGHT, B)) or
-                got["r"]["conditions"] == [{"kind": "time", "scheduleId": NEVER}])
+    took = wait("условие правила на Б", lambda: got.update(r=rule(r["id"], B)) or
+                got["r"]["conditions"] == [{"kind": "time", "scheduleId": never_id}])
     print(f"правило на Б через {took:.2f} с: условие {got['r']['conditions']} — «Никогда», версия {got['r']['version']}")
-    never = next(x for x in schedules() if x["id"] == NEVER)
-    code, out, _ = call(A, "DELETE", f"/schedules/{NEVER}", None, etag(never["version"]))
+    code, out, _ = call(A, "DELETE", f"/schedules/{never_id}", None, etag(never_item["version"]))
     print(f"DELETE встроенного «Никогда» → {code} {problem(out)}")
 
 
 def step_refusals():
     print("== 3. Особые дни и «закат — восход» не поддержаны")
-    print(f"сброс one-domain → {reset()}")
     for kind, extra in (("dates", {"dates": ["2026-12-31"]}), ("astro", {})):
         body = dict(copy.deepcopy(SCHEDULE), name=f"Показ {kind}", kind=kind, week=[[]] * 7, **extra)
         code, out, _ = call(A, "POST", "/schedules", body)
         print(f"POST /schedules kind={kind} → {code} {problem(out)}")
-    hol = "f0000001-0002-4000-8000-000000000000"
-    body = dict(copy.deepcopy(SCHEDULE), name="Будни без праздников", kind="week", week=[[["09:00", "18:00"]]] * 5 + [[], []],
-                overrides=[{"dayGroupId": hol, "mode": "none"}])
-    code, out, _ = call(A, "POST", "/schedules", body)
-    print(f"POST /schedules с исключением особых дней → {code} {problem(out)}")
 
 
 def step_modes():
-    print("== 4. Режимы: выключенные правила и пересечение расписаний")
-    print(f"сброс one-domain → {reset()}")
+    print("== 4. Режимы: пересечение расписаний")
     m = ok(call(A, "GET", "/modes"), 200)
     work = next(x for x in m["items"] if x.get("system") == "work")
-    print(f"«{work['name']}» выключает {work['off']['ruleIds']} — это «{rule(NIGHT)['name']}»")
-    print(f"статус «Охраны входа ночью» сейчас: {status(rule(NIGHT))}")
     clash = [dict(x, scheduleId=work["scheduleId"]) if x["builtin"] else x for x in m["items"]]
     code, out, _ = call(B, "PUT", "/modes", {"items": clash}, etag(m["version"]))
     print(f"PUT /modes: «Обслуживание» по расписанию «Рабочие дни» → {code} {problem(out)}")
@@ -218,21 +185,11 @@ def step_modes():
 
 
 def step_manual():
-    print("== 5. «Обслуживание» вручную на 10 минут; затвор правила")
-    print(f"сброс one-domain → {reset()}")
-    r0 = rule(NIGHT)
-    rb = {k: copy.deepcopy(r0[k]) for k in CONTENT}
-    target = {"include": [{"uid": CAM}], "exclude": [], "gone": [], "fromEvent": False}
-    rb.update(name="Показ 3.4: охрана входа", start="event", runMode="always", conditions=[],
-              triggers=[{"source": "unit", "kinds": ["camera"], "event": "arm.on", "target": target, "match": {}}])
-    made = ok(call(A, "POST", "/rules", rb, {"Idempotency-Key": str(uuid.uuid4())}), 201)
-    mac = macro(made["id"])
-    zone = arm_zone(mac["conditions"])
+    print("== 5. «Обслуживание» вручную на 10 минут; objectMode и затвор правила")
+    m = ok(call(A, "GET", "/modes"), 200)
+    service_id = next(x["id"] for x in m["items"] if x.get("system") == "service" or x["name"] == "Обслуживание")
+    made = ok(call(A, "POST", "/rules", make_rule("Показ 3.4: охрана входа")), 201)
     print(f"POST /rules «{made['name']}» → 201: статус {status(made)}")
-    print(f"  макрос с затвором time_zone: {bool((mac.get('mode') or {}).get('timeZone'))}")
-    before = launches(made["id"])
-    took = wait("запуск по событию", lambda: arm(zone) or launches(made["id"]) > before, 10)
-    print(f"событие охраны камеры → правило запустилось через {took:.2f} с (запусков {launches(made['id'])})")
 
     found, stop = [], threading.Event()
     for name, base in (("А", A), ("Б", B)):
@@ -240,39 +197,27 @@ def step_manual():
     wait("stream.hello на обоих", lambda: {n for n, _, p in found if p.get("type") == "stream.hello"} == {"А", "Б"}, 5)
     until = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0) + datetime.timedelta(minutes=10)
     started = time.monotonic()
-    code, cur, ms = call(B, "POST", "/modes/current", {"modeId": SERVICE, "until": iso(until)})
+    code, cur, ms = call(B, "POST", "/modes/current", {"modeId": service_id, "until": iso(until)})
     print(f"POST /modes/current на Б «Обслуживание» до {iso(until)} → {code} за {ms:.0f} мс")
     for name, base in (("А", A), ("Б", B)):
         print(f"  GET /modes/current на {name} → {json.dumps(ok(call(base, 'GET', '/modes/current'), 200), ensure_ascii=False)}")
     wait("objectMode на обоих",
-         lambda: {n for n, _, p in found if p.get("kind") == "objectMode"} == {"А", "Б"}, 5)
+         lambda: {n for n, _, p in found if p.get("kind") == "objectMode"} == {"А", "Б"}, 10)
     for n, t, p in found:
         if p.get("kind") == "objectMode":
-            print(f"  поток {n}: {p['type']} objectMode через {t - started:.2f} с, payload {json.dumps(p.get('payload'), ensure_ascii=False)}")
-    for rid in (made["id"], NIGHT):
-        r = rule(rid, A)
-        print(f"  статус «{r['name']}»: {status(r)}")
+            print(f"  поток {n}: {p['type']} objectMode через {t - started:.2f} с")
+    print(f"  статус «{made['name']}»: {status(rule(made['id'], A))}")
 
-    print("== 6. Событие в режиме «Обслуживание» и ручной запуск")
-    before = launches(made["id"])
-    arm(zone)
-    time.sleep(1.0)
-    print(f"событие охраны камеры → запусков {before} → {launches(made['id'])}: затвор закрыт")
     code, fire, ms = call(A, "POST", f"/rules/{made['id']}/run", {"idempotencyKey": str(uuid.uuid4())})
-    took = wait("ручной запуск", lambda: launches(made["id"]) > before, 3)
-    print(f"POST /rules/<правило>/run → {code} за {ms:.0f} мс; макрос запущен через {took:.2f} с")
+    print(f"POST /rules/<правило>/run в режиме «Обслуживание» → {code} за {ms:.0f} мс")
     started = time.monotonic()
     code, cur, ms = call(A, "POST", "/modes/current", {"modeId": None})
     print(f"POST /modes/current на А {{modeId: null}} → {code} за {ms:.0f} мс: {json.dumps(cur, ensure_ascii=False)}")
     wait("objectMode снятия на Б",
-         lambda: any(n == "Б" and p.get("kind") == "objectMode" and t > started for n, t, p in found), 5)
-    print(f"  поток Б: objectMode снятия получен")
-    print(f"  статус «{made['name']}»: {status(rule(made['id']))}")
-    before = launches(made["id"])
-    took = wait("запуск после снятия", lambda: arm(zone) or launches(made["id"]) > before, 10)
-    print(f"событие охраны камеры → правило запустилось через {took:.2f} с")
+         lambda: any(n == "Б" and p.get("kind") == "objectMode" and t > started for n, t, p in found), 10)
+    print(f"  поток Б: objectMode снятия получен; статус правила: {status(rule(made['id']))}")
     stop.set()
-    print(f"сброс one-domain → {reset()}")
+    print(f"сброс → {reset()}")
 
 
 STEPS = {"read": step_read, "schedules": step_schedules, "refusals": step_refusals, "modes": step_modes,

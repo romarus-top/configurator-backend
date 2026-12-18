@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept scenarios smoke bench bench-scale ngp-edit webui webui-build
+.PHONY: build gen check-gen test run2 stand accept scenarios smoke bench bench-scale ngp-edit webui webui-build
 
 build:
 	./scripts/build.sh
@@ -15,6 +15,9 @@ test:
 
 run2:
 	./scripts/run2.sh
+
+stand:
+	./scripts/stand-run.sh
 
 accept:
 	./scripts/accept.sh

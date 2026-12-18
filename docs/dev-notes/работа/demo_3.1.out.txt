@@ -1,58 +1,132 @@
-сброс → 200 за 0.0 с
+сброс → 200 за 0.8 с
 
 == 1. Домен: переименование ==
-«Домен 1» → PATCH на А {name: «  Домен показа 3.1  »} → 200 за 58 мс, имя «Домен показа 3.1»
-на Б «Домен показа 3.1» через 0.02 с
+«Домен показа 3.1» → PATCH на А {name: «  Домен показа 3.1  »} → 200 за 638 мс, имя «Домен показа 3.1»
+на Б «Домен показа 3.1» через 0.00 с
 имя пустое → 422 NAME_REQUIRED field=/name
 имя 101 знак → 422 VALIDATION_FAILED field=/name
 
 == 2. Поиск в сети домена ==
-сброс с сетью: 2 узла × 2 вендора × 2 устройства → 200 за 0.0 с
-POST на А → 202 за 42 мс: state=searching, progress=0, находок 0
+POST на А → 202 за 33 мс: state=searching, progress=0, находок 0
 повторный POST на Б во время поиска → 409 BUSY
-на Б находки по ходу: [0, 4, 6, 8]; итог через 3.0 с: state=done, progress=100, находок 8
-  192.0.100.1:80 Vendor0 Model mac=02:A1:00:00:00:01 сервер=20000001
-  192.0.100.2:80 Vendor0 Model mac=02:A1:00:00:01:01 сервер=20000001
-  192.0.101.1:80 Vendor0 Model mac=02:A1:01:00:00:01 сервер=20000004
-  … всего 8; на А те же id: True
+DELETE (остановка) на Б → 409 за 10.0 с: state=searching, progress=0, находок 0
 
-== 3. Остановка поиска ==
-сброс с сетью: 1 узел × 3 вендора × 2 устройства → 200 за 0.0 с
-DELETE на Б → 200 за 3.9 с: state=stopped, progress=100, находок 2
-на А: state=stopped, progress=100, находок 2
-новый поиск: state=done, progress=100, находок 6, без повторов: True
-
-== 4. Добавить камеру из найденного ==
-сброс с сетью: 1 узел × 1 вендор × 2 устройства → 200 за 0.0 с
-POST /units на А с candidateId → 200 за 28 мс, камера 595f71cd…
-на Б находки нет через 0.00 с, осталось 1; MAC камеры на Б 02:A1:00:00:00:01 (находка 02:A1:00:00:00:01)
-
-== 5. Сервер 1.4 и уровень журнала ==
-сброс → 200 за 0.0 с
+== 3. Сервер 1.4 и уровень журнала ==
   version: '5.8.0.129-e10b8d3028'
   clientVersion: '5.8.0.129-e10b8d3028'
   driversPackVersion: '3.94.571'
   detectorPackVersion: '3.17.2.2'
-  hostname: 'fake-20000001-0000-4000-8000-000000000000'
+  hostname: 'UB'
   state: 'active'
   stateText: 'Работает'
   logLevel: 'INFO'
-setLogLevel DEBUG на А → 200 за 125 мс
-на Б logLevel=DEBUG, версия новая, через 1.91 с
+setLogLevel DEBUG на А → 200 за 405 мс
+на Б logLevel=DEBUG, версия новая, через 0.19 с
+возврат INFO → 200
 setLogLevel LOUD → 422 VALIDATION_FAILED field=/params/level
 
-== 6. Опрос адресов (probe) ==
-probe 4 адресов → 200 за 6 мс
-  10.20.1.10: in-domain, serverId=20000001
-  10.30.0.12: found, serverId=20000013
-  10.77.0.2: found, serverId=None
-  10.77.0.3: dead, serverId=None
+== 4. Опрос адресов (probe) ==
+probe 3 адресов → 200 за 1506 мс
+  127.0.0.1:11923: in-domain, serverId=4341b634
+  192.168.1.51:11923: in-domain, serverId=4341b634
+  10.77.0.2:20111: dead, serverId=None
 probe 1025 адресов → 422 IP_RANGE_TOO_LARGE
 
-== 7. Лицензии ==
-GET /licenses на Б → 200 за 2 мс, строк 1
-  cameras: 62 из 64 («Камеры»)
+== 5. Лицензии ==
+GET /licenses на Б → 200 за 7 мс, строк 92
+  ACFAAccessManager: 0 из 1 («ACFAAccessManager»)
+  ACFAFence: 0 из 200000 («ACFAFence»)
+  ACFAReader: 0 из 400000 («ACFAReader»)
+  ACFASensor: 0 из 200000 («ACFASensor»)
+  AreaOccupancy_vms: 0 из 400000 («AreaOccupancy_vms»)
+  BarcodeDetector_vms: 0 из 400000 («BarcodeDetector_vms»)
+  CrowdDetector_tv: 0 из 200000 («CrowdDetector_tv»)
+  CustomAlgorithm_vms: 0 из 200000 («CustomAlgorithm_vms»)
+  cameras: 5 из 200000 («Камеры»)
+  DeviceIpintLinux: 0 из 200000 («DeviceIpintLinux»)
+  DeviceIpint_Any: 0 из 600000 («DeviceIpint_Any»)
+  DeviceNVR16: 0 из 200000 («DeviceNVR16»)
+  EventDatabase: 0 из 200000 («EventDatabase»)
+  FaceRealtime: 0 из 200000 («FaceRealtime»)
+  FaceRealtimeExternal: 0 из 400000 («FaceRealtimeExternal»)
+  FaceRealtimeExternal_facecubeplus: 0 из 200000 («FaceRealtimeExternal_facecubeplus»)
+  FaceRecognizerChannelBinding: 0 из 200000 («FaceRecognizerChannelBinding»)
+  FaceSupervisorDetector_tv: 0 из 200000 («FaceSupervisorDetector_tv»)
+  FaceTracker: 0 из 200000 («FaceTracker»)
+  FaceTracker_tevian: 0 из 200000 («FaceTracker_tevian»)
+  FaceTracker_vi: 0 из 200000 («FaceTracker_vi»)
+  FaceTracker_visionlabs: 0 из 200000 («FaceTracker_visionlabs»)
+  FightDetector_roadar: 0 из 200000 («FightDetector_roadar»)
+  FightDetector_vl: 0 из 200000 («FightDetector_vl»)
+  FireDetector: 0 из 400000 («FireDetector»)
+  GlobalTracking: 0 из 400000 («GlobalTracking»)
+  GlobalTracking_vms: 0 из 400000 («GlobalTracking_vms»)
+  Glowdetector_vms: 0 из 400000 («Glowdetector_vms»)
+  LPRDetector: 0 из 2600000 («LPRDetector»)
+  LPRDetector_Any: 0 из 200000 («LPRDetector_Any»)
+  LPRDetector_bioiris: 0 из 400000 («LPRDetector_bioiris»)
+  LPRDetector_intellivision: 0 из 400000 («LPRDetector_intellivision»)
+  LPRDetector_roadar: 0 из 400000 («LPRDetector_roadar»)
+  LPRDetector_roadararchive: 0 из 400000 («LPRDetector_roadararchive»)
+  LPRDetector_roadarparking: 0 из 400000 («LPRDetector_roadarparking»)
+  LPRDetector_vit: 0 из 400000 («LPRDetector_vit»)
+  LPRRealtime: 0 из 200000 («LPRRealtime»)
+  LineCrossing_axxonsoft: 0 из 2147483647 («LineCrossing_axxonsoft»)
+  MedicalMaskDetector: 0 из 400000 («MedicalMaskDetector»)
+  MedicalMaskDetector_tevian: 0 из 400000 («MedicalMaskDetector_tevian»)
+  MedicalMaskDetector_vi: 0 из 200000 («MedicalMaskDetector_vi»)
+  MedicalMaskDetector_visionlabs: 0 из 200000 («MedicalMaskDetector_visionlabs»)
+  MetaDetector: 0 из 200000 («MetaDetector»)
+  MetaSearch: 0 из 200000 («MetaSearch»)
+  MultimediaStorage: 0 из 2147483647 («MultimediaStorage»)
+  MultimediaStorage_Space: 2 из 2147483647 («MultimediaStorage_Space»)
+  NeuralCounter: 0 из 200000 («NeuralCounter»)
+  NeuralFilter: 0 из 400000 («NeuralFilter»)
+  NeuralTracker: 0 из 400000 («NeuralTracker»)
+  NvrLogic: 0 из 2 («NvrLogic»)
+  ObjectFeaturesExtractor: 0 из 400000 («ObjectFeaturesExtractor»)
+  ObjectPresenceDetector: 0 из 400000 («ObjectPresenceDetector»)
+  ObjectStorageVolumeEncryption: 0 из 2147483647 («ObjectStorageVolumeEncryption»)
+  ObjectTracker: 0 из 400000 («ObjectTracker»)
+  ObjectTracker_vl: 0 из 200000 («ObjectTracker_vl»)
+  OfflineAnalytics: 0 из 200000 («OfflineAnalytics»)
+  PPEDetector: 0 из 800000 («PPEDetector»)
+  PPEDetector_axxonsoft: 0 из 400000 («PPEDetector_axxonsoft»)
+  PPEDetector_visionlabs: 0 из 400000 («PPEDetector_visionlabs»)
+  PeopleCounter: 0 из 400000 («PeopleCounter»)
+  PersonAttributeRecognition_vms: 0 из 400000 («PersonAttributeRecognition_vms»)
+  Plugin: 0 из 200100 («Plugin»)
+  PoseDetector: 0 из 200000 («PoseDetector»)
+  PrivacyShield_axxonsoft: 0 из 2147483647 («PrivacyShield_axxonsoft»)
+  QueueDetector: 0 из 400000 («QueueDetector»)
+  SmokeDetector: 0 из 400000 («SmokeDetector»)
+  StoppedObject_vms: 0 из 400000 («StoppedObject_vms»)
+  TagAndTrackPro: 0 из 400000 («TagAndTrackPro»)
+  TextChannel: 0 из 200000 («TextChannel»)
+  TrafficAnalysis_roadar: 0 из 200000 («TrafficAnalysis_roadar»)
+  VMDA_DB: 0 из 200000 («VMDA_DB»)
+  VMS_ArchiveReplication: 0 из 2147483647 («VMS_ArchiveReplication»)
+  VMS_CrossLine: 0 из 2147483647 («VMS_CrossLine»)
+  VMS_FaceAndLPRSearch: 0 из 2147483647 («VMS_FaceAndLPRSearch»)
+  VMS_LDAP: 0 из 2147483647 («VMS_LDAP»)
+  VMS_Macros: 0 из 2147483647 («VMS_Macros»)
+  VMS_MultiDomainConnection: 0 из 2147483647 («VMS_MultiDomainConnection»)
+  VMS_MultiServerConnection: 0 из 2 («VMS_MultiServerConnection»)
+  VMS_StorageVolumeEncryption: 0 из 2147483647 («VMS_StorageVolumeEncryption»)
+  VMS_StorageVolumeProtection: 0 из 2147483647 («VMS_StorageVolumeProtection»)
+  VMS_TagNTrack: 0 из 2147483647 («VMS_TagNTrack»)
+  VMS_TimeCompressor: 0 из 2147483647 («VMS_TimeCompressor»)
+  VMS_VMDASearch: 0 из 2147483647 («VMS_VMDASearch»)
+  VMS_VideoWall: 0 из 2147483647 («VMS_VideoWall»)
+  VehicleRecognition: 0 из 400000 («VehicleRecognition»)
+  VehicleRecognition_iv: 0 из 200000 («VehicleRecognition_iv»)
+  VehicleRecognition_roadar: 0 из 400000 («VehicleRecognition_roadar»)
+  VehicleSpeedCalculation_roadar: 0 из 400000 («VehicleSpeedCalculation_roadar»)
+  VmdaChannelBinding: 0 из 400000 («VmdaChannelBinding»)
+  VmdaChannelBindingLight: 1 из 2147483647 («VmdaChannelBindingLight»)
+  WaterLevelDetector: 0 из 200000 («WaterLevelDetector»)
+  vms_mcp_server: 0 из 1 («vms_mcp_server»)
 с domainId своего домена → 200, те же строки: True
 с чужим domainId → 404 NOT_FOUND
 
-сброс → 200 за 0.0 с
+сброс → 200 за 0.8 с

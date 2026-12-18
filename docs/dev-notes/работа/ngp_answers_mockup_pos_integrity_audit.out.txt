@@ -1,0 +1,225 @@
+[OK] P/domain/TextEventSourceSupport.proto:35 | rpc GetTextEvent (GetTextEventRequest) returns (GetTextEventResponse) {
+[OK] NBL/TextEventSupport.cpp:37 | resp.set_begin_words(NNativeBL::Config::getValue<std::string>(NNativeBL::Config::PROP_NAME_BEGIN_WORDS, textSourceParams->privateParams));
+[OK] NBL/TextEventSupport.cpp:38 | resp.set_end_words(NNativeBL::Config::getValue<std::string>(NNativeBL::Config::PROP_NAME_END_WORDS, textSourceParams->privateParams));
+[OK] NBL/NodeEventHistoryService.cpp:885 | return m_asipDatabase->ReadTextEvents(sesionID, range, filters.c_str(), limit, offset, req.descending());
+[OK] P/events/Events.proto:1898 | string text = 2; // raw text from driver
+[OK] N/mmss/DeviceIpint_3/CTextEventSource.cpp:752 | auto const& text_message = titles[s_text_message];
+[OK] internal/index/load.go:266 | UID: child.UID, DeviceUID: device.UID, NodeUID: device.NodeUID, Name: sourceName,
+[OK] internal/index/build.go:543 | NGPUID:     accessPoint,
+[OK] internal/httpapi/pos.go:55 | events, err := reader.ReadTextEvents(ctx, entry.NGPUID, time.Time{}, time.Time{}, 200)
+[OK] NBL/IpintListUnit.cpp:1811 | fillTextEventsUnit(deviceUnit->add_units(), RequestedUnit{ uid, reqUnit.displayMode }, e, settings, topology, trDrvCtx);
+[OK] NBL/IpintConfigurator.cpp:130 | return fullUnitId.ServiceType == OffersConsts::UNIT_TYPE_DEVICEIPINT;
+[OK] NBL/IpintConfigurator.cpp:1101 | if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+[OK] NBL/IpintConfigurator.cpp:1272 | removeUnit(errorMessage, mainConf.textEventSources, subUnitIt->getIdAsInt());
+[OK] NBL/IpintConfiguratorHelper.h:332 | collection.erase(it);
+[OK] NBL/ConfigurationService.cpp:2047 | throw NGrpcHelpers::XGrpcServiceException(grpc::INTERNAL, std::string("std exception: ") + ex.what());
+[OK] NBL/ConfigurationService.cpp:2854 | throw std::runtime_error("Can't locate configurator for unit with id: " + removedUnit.uid());
+[OK] NBL/SendFanoutRequest.h:51 | onResponse(node, request, m_makeErrorResponseFunc(request));
+[OK] NBL/ConfigurationService.cpp:167 | result->add_failed()->CopyFrom(uid);
+[OK] NBL/ConfigurationService.cpp:169 | frd->set_code(bl::config::EConfigurationError::CONFIG_ERROR_UNKNOWN);
+[OK] NBL/ConfigurationService.cpp:2288 | resp.mutable_failed_reason()->CopyFrom(inResp.failed_reason());
+[OK] NBL/NodesConfigurator.cpp:279 | AddGsmModuleFactory(GET_LOGGER_PTR, nodeUnit, yield, loader);
+[OK] NBL/BaseConfigurator.h:276 | FillUnit(context, parentUnit->add_factory(), settings, true, true);
+[OK] NBL/GsmModuleConfigurator.cpp:103 | ports.emplace(value["name"].asString());
+[OK] NBL/GsmModuleConfigurator.cpp:208 | portConstraint->add_items()->set_value_string(name);
+[OK] N/CIS/InfraServer/SerialPortDiscovery.cpp:522 | NInfraServer::LinuxPhysicalDeviceDiscovery("/sys/class/tty", "tty", ports);
+[OK] N/CIS/InfraServer/HostAgent.cpp:201 | auto manifestFile = NRuntimeConfig::CEnvar::NgpInstallDir() / "core.sha256sums";
+[OK] N/CIS/InfraServer/HostAgent.cpp:359 | m_sysIntegrityStatus = CheckSystemIntegrity(GET_LOGGER_PTR);
+[OK] N/CIS/InfraServer/HostAgent.cpp:165 | jManifest["FilesChecked"] = mnfst.second.FilesChecked;
+[OK] N/CIS/InfraServer/HostAgent.cpp:171 | jFileError["File"] = fe.first;
+[OK] N/CIS/InfraServer/HostAgent.cpp:172 | jFileError["Error"] = to_string(fe.second);
+[OK] N/CIS/InfraServer/HostAgent.cpp:192 | SendCachedEvent(connector, (topic + "_Integrity").c_str(), e);
+[OK] N/CIS/InfraServer/ConfigUpdate/CreateDomainEventsSender.cpp:83 | fillPacket(ech, "EventChannel.0/EventConsumer");
+[OK] N/CIS/SystemIntegrity/src/SystemIntegrity.cpp:191 | auto rc = Verity_CheckSignature(
+[OK] N/CIS/SystemIntegrity/src/SystemIntegrity.cpp:240 | result.FileErrors.emplace(file, NSystemIntegrity::SI_FILE_FORBIDDEN);
+[OK] N/CIS/InfraServer_IDL/HostAgent.idl:114 | SI_FILE_FORBIDDEN
+[OK] N/CIS/InfraServer_IDL/SystemIntegrityHelpers.cpp:115 | fe.Error = ToCorba(e.second);
+[OK] NBL/DomainService.cpp:462 | resp.set_host_system_integrity_state(static_cast<bl::domain::ESystemIntegrityState>(status->State));
+[OK] NBL/DomainService.cpp:468 | add->set_file_path(fe.FileName.in());
+[OK] NBL/DomainService.cpp:469 | add->set_file_error_type(static_cast<bl::domain::ESystemIntegrityFileError>(fe.Error));
+[OK] NBL/EventTypeTraits.h:618 | return ::axxonsoft::bl::events::ET_IntegrityEvent;
+[OK] NBL/EventTransform.cpp:2600 | manifest->set_files_checked(manifestRaw["FilesChecked"].asInt());
+[OK] NBL/EventTransform.cpp:2606 | fileError->set_file(anyFileError["File"].asString());
+[OK] NBL/EventTransform.cpp:2607 | fileError->set_file(anyFileError["Error"].asString());
+[OK] NBL/SecurityService.cpp:1410 | c.systemIntegrityReactionMode = getSystemIntegrityReactionMode(req.modified_system_integrity_reaction_modes());
+[OK] NBL/SecurityService.cpp:3779 | fillSystemIntegrityReactionMode(config->systemIntegrityReactionMode, resp);
+[OK] N/CIS/InfraServer/LicenseService.cpp:134 | m_licenseServer->ReleaseAll(NRuntimeConfig::CEnvar::NgpNodeName());
+[OK] NBL/watermarks/src/WatermarkSettingsService.cpp:95 | *resp.mutable_settings() = *preset;
+[OK] NBL/watermarks/src/WatermarkSettingsService.cpp:179 | *resp.add_watermark_presets() = std::move(preset);
+[OK] NBL/watermarks/src/WatermarkSettingsProvider.cpp:119 | ::InfraServer::New::SCommitResult_var info = m_sharedConfigRepo->Commit(changeset, "Update watermark snapshot");
+[OK] N/mmss/MMExport/MMExportAgent.cpp:239 | result.Height = params.text_height_px();
+[OK] N/mmss/MMExport/FilteredMediaSink.h:126 | if (src && ResizeFilter)
+[OK] N/mmss/MMExport/FilteredMediaSink.h:166 | if (src && WatermarkFilter)
+[OK] N/mmss/MMCoding/TextWatermarkFilter.cpp:372 | cairo_set_font_size(cairo, m_params.fontSize);
+[OK] заметка:3 C/api/requests/2026-12-17-093950Z-mockup-pos-parse-done-request.md:13-30 | - Профиль `vms.pos/1` 1.9 ([`api/profiles/vms.pos.json`](../profiles/vms.pos.json)): команда вида `eventsrc` `pos.parse`, `instant`, `direct: true`, право `SEARCH` класса `pos`.
+[OK] заметка:3 C/api/requests/2026-12-17-132832Z-mockup-system-security-done-request.md:31-39 | ## Что проверить: ngp и w2c
+[OK] заметка:3 docs/dev-notes/контракт-пин-1207419f.md:145-160 | | Целостность | `integrityAction` можно опустить в ответе и исключить из объявленных полей. `status.observed.integrity` необязательно. Обычные чтение сервера, журнал и правила продолжают работать. На PATCH уже объявленной политики декодер сейчас отвергает известное в новом контракте поле как неизвестное и даёт `VALIDATION_FAILED`; для подходящих значений контракт частичной политики задаёт 200 при неизменном значении и `NOT_SUPPORTED` при попытке изменения. Отдельно от политики непроверенное состояние не требует события; при заявленной проверке журнал и правила должны получать `integrity.violation` с причиной и путём. `C/api/BACKEND.md:384`, `C/api/BACKEND.md:570`, `C/api/openapi.json:24263-24272`, `C/api/openapi.json:12854-12860`, `C/tests/api-access.js:1386-1403`, `B/internal/access/policy.go:129-201`, `B/internal/access/write.go:174-196`. |
+[OK] заметка:17 internal/index/build.go:528-548 | for _, source := range snapshot.TextSources {
+[OK] заметка:21 P/domain/TextEventSourceSupport.proto:11-40 | message GetTextEventRequest
+[OK] заметка:21 NBL/TextEventSupport.cpp:31-43 | void fillTextEventSourceParams(const std::string& accessPoint, const TextEventLinkParams& params, bl::domain::GetTextEventResponse& resp)
+[OK] заметка:21 NBL/TextEventSupport.cpp:258-271 | IPINT30::SDeviceSettings mainConf;
+[OK] заметка:21 NBL/TextEventSupport.cpp:402-421 | void GetTextEventHandler(
+[OK] заметка:21 NBL/IpintListUnit.cpp:1718-1738 | addBoolPropLocalized(textEventUnit, Config::PROP_NAME_ERASE_AFTER_END, s.eraseAfterEnd, trCtx, textEventKeyGetter);
+[OK] заметка:22 P/events/EventHistory.proto:178-193 | message SearchTextFilter
+[OK] заметка:22 P/events/EventHistory.proto:238-253 | message ReadTextEventsRequest
+[OK] заметка:22 P/events/EventHistory.proto:521-521 | rpc ReadTextEvents(ReadTextEventsRequest) returns (stream ReadTextEventsResponse);
+[OK] заметка:22 P/events/Events.proto:1870-1902 | message TextEvent
+[OK] заметка:22 NBL/EventHistoryService.cpp:817-850 | void ReadTextEventsHandler(
+[OK] заметка:22 NBL/NodeEventHistoryService.cpp:862-893 | void ReadTextEventsHandler(
+[OK] заметка:23 internal/index/load.go:255-269 | func setDeviceChildren(device *Device, name string, children []ngp.Unit) {
+[OK] заметка:23 internal/index/load.go:563-575 | // loadTextSources берёт источники кассы (план 2.1, X9) у устройств без камер: дети TextEventSource
+[OK] заметка:23 internal/index/build.go:528-548 | for _, source := range snapshot.TextSources {
+[OK] заметка:23 internal/index/build.go:1308-1318 | // textSourceAccessPoint — точка журнала TextEvent источника кассы: последний шаг uid
+[OK] заметка:23 internal/httpapi/pos.go:43-67 | err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+[OK] заметка:23 internal/httpapi/pos.go:79-85 | if len(lines) > limit {
+[OK] заметка:23 internal/ngp/textevents.go:42-54 | client := eventspb.NewEventHistoryServiceClient(c.cc)
+[OK] заметка:23 internal/ngp/textevents.go:68-90 | for _, event := range page.GetItems() {
+[OK] заметка:23 internal/ngp/textevents.go:129-135 | for _, tuple := range event.GetData() {
+[OK] заметка:24 N/mmss/DeviceIpint_3/CTextEventSource.cpp:371-389 | bool CTextEventSource::emitTextEvent(ORM::JsonEvent& je, const char* payload, size_t size, Json::Value anyValues)
+[OK] заметка:24 N/mmss/DeviceIpint_3/CTextEventSource.cpp:721-760 | static const auto s_titles = "titles"s;
+[OK] заметка:26 N/CIS/InfraServer/ConfigUpdate/CreatePosGate.cpp:50-64 | void CreateConfig(DECLARE_LOGGER_ARG, const std::string& name, InfraServer::New::SChangeSet& changeset)
+[OK] заметка:26 N/mmss/PosGate/src/PosGate.cpp:17-20 | 
+[OK] заметка:26 N/mmss/PosGate/src/PosGate.cpp:33-62 | CPosGateImpl(const char* globalObjectName, NCorbaHelpers::IContainerNamed* container, std::istream&) :
+[OK] заметка:34 P/config/ConfigurationService.proto:101-112 | message Unit
+[OK] заметка:34 P/config/ConfigurationService.proto:199-223 | message ChangeConfigRequest
+[OK] заметка:34 P/config/ConfigurationService.proto:432-437 | rpc ChangeConfig (ChangeConfigRequest) returns (ChangeConfigResponse)  {
+[OK] заметка:34 NBL/IpintListUnit.cpp:1797-1815 | void DeviceIpintConfigurator::ListTextEvents(const RequestedUnit& reqUnit,
+[OK] заметка:34 NBL/UnitConfigurator.cpp:280-309 | FullUnitId FullUnitId::FromString(const std::string& in)
+[OK] заметка:34 NBL/IpintConfigurator.cpp:128-131 | bool match(const FullUnitId& fullUnitId)
+[OK] заметка:34 NBL/IpintConfigurator.cpp:1095-1129 | bool DeviceIpintConfigurator::PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const
+[OK] заметка:34 NBL/IpintConfigurator.cpp:1268-1283 | else if (subUnitIt->Type == TEXTEVENT_UNITTYPE)
+[OK] заметка:34 NBL/IpintConfiguratorHelper.h:327-333 | template<typename TCollection>
+[OK] заметка:35 NBL/IpintConfigurator.cpp:1143-1163 | std::string groupName;
+[OK] заметка:35 NBL/IpintConfiguratorHelper.h:510-515 | void FlushChangedState(ChangesHolder& h) const override
+[OK] заметка:35 NBL/ConfigurationService.cpp:2485-2505 | // Schedule unit load
+[OK] заметка:35 NBL/ConfigurationService.cpp:2533-2568 | auto const& changeSet = ch.changeSet;
+[OK] заметка:35 NBL/ConfigurationService.cpp:2283-2291 | bl::config::ChangeConfigResponse runMacrosRequest(const NGrpcHelpers::RpcContext& ctx, bl::config::internal::ChangeConfigResponse& inResp)
+[OK] заметка:35 P/config/ConfigurationService.proto:211-224 | message ChangeConfigResponse
+[OK] заметка:36 NBL/NodesConfigurator.cpp:86-90 | virtual bool match(const std::string& unitId) const
+[OK] заметка:36 NBL/NodesConfigurator.cpp:417-423 | virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader session, PPermissionChecker checker) const override
+[OK] заметка:36 NBL/ConfigurationService.cpp:392-413 | std::vector<PINodeConfigurator> clist;
+[OK] заметка:36 NBL/ConfigurationService.cpp:2847-2860 | prevUnitUidOpt = currentUnitUid;
+[OK] заметка:36 NBL/ConfigurationService.cpp:2044-2048 | catch (const std::exception& ex)
+[OK] заметка:36 NBL/ConfigurationService.cpp:2062-2085 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+[OK] заметка:36 NBL/SendFanoutRequest.h:39-52 | void onResponse(std::string const& /*node*/,
+[OK] заметка:36 NBL/SendFanoutRequest.h:212-225 | void SendFanoutRequest(DECLARE_LOGGER_ARG,
+[OK] заметка:36 NBL/ConfigurationService.cpp:165-174 | for (auto const& uid : req.removed())
+[OK] заметка:38 internal/index/load.go:255-269 | func setDeviceChildren(device *Device, name string, children []ngp.Unit) {
+[OK] заметка:38 internal/index/build.go:528-548 | for _, source := range snapshot.TextSources {
+[OK] заметка:38 C/api/requests/2026-12-17-093950Z-mockup-pos-parse-done-request.md:24-29 | 5. **Удаление источника.** Источник без `parentId` удаляется (`DELETE /units/{uid}`, `POST /objects/delete`). Вид и раньше объявлял `delete`, а встроенный сервер отвечал `422 NOT_SUPPORTED`. Источник под IP-сервером ведёт драйвер: отказ прежний.
+[OK] заметка:46 NBL/UnitConfigurator.cpp:137-143 | const std::string OBJECT_SETTINGS = "Category_ObjectSettings";
+[OK] заметка:46 NBL/GsmModuleConfigurator.cpp:30-43 | const std::pair<std::string, std::string> keyGetter(const std::string& prop)
+[OK] заметка:46 P/config/ConfigurationService.proto:126-174 | {
+[OK] заметка:46 P/config/ConfigurationService.proto:413-420 | rpc ListUnits (ListUnitsRequest) returns (ListUnitsResponse) {
+[OK] заметка:46 NBL/UnitConfigurator.cpp:53-59 | bool RequestedUnit::WithFactory() const
+[OK] заметка:46 NBL/ConfiguratorUtils.cpp:450-461 | std::string GetHandlerNodeByUID(const std::string& uid, const std::string& defaultNode)
+[OK] заметка:46 NBL/ConfigurationService.cpp:1778-1805 | const std::string currentNode = NRuntimeConfig::CEnvar::NgpNodeName();
+[OK] заметка:46 NBL/NodesConfigurator.cpp:263-284 | // Factory units
+[OK] заметка:46 NBL/GsmModuleConfigurator.cpp:269-272 | void AddGsmModuleFactory(DECLARE_LOGGER_ARG, bl::config::UnitDescriptor* parentUnit, const NGrpcHelpers::YieldContext& yield, BatchLoader& loader)
+[OK] заметка:46 NBL/BaseConfigurator.h:273-277 | void AddFactory(::axxonsoft::bl::config::UnitDescriptor* parentUnit, const Context& context) const
+[OK] заметка:47 P/config/ConfigurationService.proto:27-62 | message UnitDescriptor
+[OK] заметка:47 P/config/PropertyDescriptor.proto:14-23 | message PropertyDescriptor
+[OK] заметка:47 P/config/PropertyDescriptor.proto:69-72 | oneof constraints {
+[OK] заметка:47 P/config/PropertyDescriptor.proto:112-136 | message EnumerationConstraints
+[OK] заметка:47 N/BL/NativeBL.offers/include/offers/OffersCache.h:440-440 | constexpr const char* UNIT_TYPE_GSM_MODULE = "GSMModule";
+[OK] заметка:47 NBL/GsmModuleConfigurator.cpp:51-55 | struct UnitTraits
+[OK] заметка:47 NBL/UnitConfigurator.cpp:99-100 | const std::string ADDRESS = "address";
+[OK] заметка:47 NBL/GsmModuleConfigurator.cpp:161-172 | void FillUnit(const Context& context, bl::config::UnitDescriptor* unit, const Settings& settings, bool withProperties, bool withRanges) const override
+[OK] заметка:47 NBL/GsmModuleConfigurator.cpp:199-211 | if (withRanges)
+[OK] заметка:47 NBL/GsmModuleConfigurator.cpp:219-228 | void FillSettings(const bl::config::Unit* unit, Settings& settings) const override
+[OK] заметка:48 N/CIS/Discovery_IDL/Discovery.idl:65-68 | interface SerialPortDiscovery
+[OK] заметка:48 N/CIS/InfraServer/SerialPortDiscovery.cpp:500-526 | void Discover()
+[OK] заметка:48 N/CIS/InfraServer/SerialPortDiscovery.cpp:531-545 | virtual void discoverCompleted(LocalSerialPortDiscoverHandlerUP&& handler, const std::vector<std::string>& ports)
+[OK] заметка:48 NBL/GsmModuleConfigurator.cpp:96-149 | void AddPorts(std::unordered_set<std::string>& ports, const CORBA::WChar* portsString)
+[OK] заметка:48 P/config/ServerSettings.proto:54-76 | service ServerSettings
+[OK] заметка:50 C/api/requests/2026-12-17-093950Z-mockup-pos-parse-done-request.md:25-25 | 6. **`serialPorts.list`.** Ответ — `items[]` `{name, description?}`; `name` — готовое значение `comPort`. Порт вне списка сервер принимает, как раньше.
+[OK] заметка:50 NBL/GsmModuleConfigurator.cpp:199-211 | if (withRanges)
+[OK] заметка:60 N/CIS/InfraServer/HostAgent.cpp:195-243 | NSystemIntegrity::ManifestStatus CheckCoreIntegrity(DECLARE_LOGGER_ARG)
+[OK] заметка:60 N/CIS/InfraServer/HostAgent.cpp:354-362 | std::string endpoints(NCorbaHelpers::Format_TicketEndpointList(endpointsList));
+[OK] заметка:60 N/CIS/SystemIntegrity/src/SystemIntegrity.cpp:107-137 | for(;;)
+[OK] заметка:60 N/CIS/SystemIntegrity/src/SystemIntegrity.cpp:168-244 | boost::filesystem::path GetSignatureForFile(boost::filesystem::path f)
+[OK] заметка:62 P/domain/Domain.proto:488-500 | enum ESystemIntegrityState
+[OK] заметка:62 P/domain/Domain.proto:528-559 | message GetHostPlatformInfoRequest
+[OK] заметка:62 P/domain/Domain.proto:1066-1066 | rpc GetHostPlatformInfo (GetHostPlatformInfoRequest) returns (GetHostPlatformInfoResponse);
+[OK] заметка:62 NBL/DomainService.cpp:429-470 | void GetPlatformInfoHandler(
+[OK] заметка:62 N/CIS/InfraServer/HostAgent.cpp:791-804 | InfraServer::SystemIntegrityStatus* GetSystemIntegrityStatus() final override
+[OK] заметка:62 N/CIS/InfraServer_IDL/HostAgent.idl:110-115 | enum ESystemIntegrityFileError
+[OK] заметка:62 N/CIS/InfraServer_IDL/SystemIntegrityHelpers.cpp:101-116 | void ToCorba(std::string const& componentName,
+[OK] заметка:62 internal/ngp/server_p31.go:12-30 | type HostPlatformInfo struct {
+[OK] заметка:66 N/CIS/InfraServer/HostAgent.cpp:156-192 | Json::Value anyValues;
+[OK] заметка:66 N/CIS/InfraServer/HostAgent.cpp:314-317 | ,   m_containerCommon(container->CreateContainer())
+[OK] заметка:66 N/CIS/InfraServer/ConfigUpdate/CreateDomainEventsSender.cpp:80-84 | auto& ech = createLocalEventChannels ? changeset.Created[changeset.Created.length() - 1] : changeset.Modified[1];
+[OK] заметка:66 NBL/NodeNotificationService.cpp:45-60 | if (container)
+[OK] заметка:66 NBL/Events.cpp:86-93 | using TypesFromJsonEvent_part2 = boost::mpl::vector<
+[OK] заметка:66 NBL/Events.cpp:384-404 | void appendCached(DECLARE_LOGGER_ARG, const CorbaParsed::cacheableEvents_t& input, bl::events::Events& out, WPTopologyProvider topology, WPLocalizer localizer)
+[OK] заметка:66 NBL/EventTypeTraits.h:614-624 | struct EventTypeTraits<::axxonsoft::bl::events::IntegrityEvent>
+[OK] заметка:66 NBL/DomainNotificationService.cpp:317-354 | using namespace boost::adaptors;
+[OK] заметка:66 P/events/Events.proto:61-61 | ET_IntegrityEvent = 30; // JE_Type = 10
+[OK] заметка:66 P/events/Notification.proto:17-27 | message EventFilter
+[OK] заметка:66 P/events/Notification.proto:53-67 | message Event
+[OK] заметка:66 P/events/Notification.proto:110-132 | message EventFilters
+[OK] заметка:66 P/events/Notification.proto:178-185 | service DomainNotifier
+[OK] заметка:66 P/events/Notification.proto:214-221 | service NodeNotifier
+[OK] заметка:67 N/CIS/InfraServer/HostAgent.cpp:156-192 | Json::Value anyValues;
+[OK] заметка:67 N/CIS/InfraServer/HostAgent.cpp:221-243 | NSystemIntegrity::SystemIntegrityStatus CheckSystemIntegrity(DECLARE_LOGGER_ARG)
+[OK] заметка:67 NBL/EventTransform.cpp:2524-2600 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::IntegrityEvent& out) const
+[OK] заметка:67 P/events/Events.proto:1905-1944 | message IntegrityEvent
+[OK] заметка:68 N/CIS/InfraServer/HostAgent.cpp:166-174 | Json::Value& jFileErrors = jManifest["FileErrors"];
+[OK] заметка:68 NBL/EventTransform.cpp:2602-2608 | for (const auto& anyFileError : manifestRaw["FileErrors"])
+[OK] заметка:68 P/events/Events.proto:1929-1941 | message FileError
+[OK] заметка:68 NBL/DomainService.cpp:462-470 | resp.set_host_system_integrity_state(static_cast<bl::domain::ESystemIntegrityState>(status->State));
+[OK] заметка:72 P/security/SecurityService.proto:234-252 | rpc ChangeConfig (ChangeConfigRequest) returns (ChangeConfigResponse) {
+[OK] заметка:72 P/security/SecurityService.proto:374-384 | message GetPoliciesRequest
+[OK] заметка:72 P/security/SecurityService.proto:419-425 | CloudPublicKeyModification modified_cloud_public_key = 19;
+[OK] заметка:72 P/security/Policies.proto:105-113 | // SYSTEM INTEGRITY REACTION MODES
+[OK] заметка:72 NBL/SecurityService.cpp:1001-1025 | InfraServer::SecurityManager::SystemIntegrityReactionMode_t getSystemIntegrityReactionMode(
+[OK] заметка:72 NBL/SecurityService.cpp:1406-1410 | copyRoles(req.added_roles(), c.addedRoles);
+[OK] заметка:72 NBL/SecurityService.cpp:3761-3780 | void GetPoliciesHandler(
+[OK] заметка:72 NBL/SecurityService.cpp:3949-3956 | ISM::SConfigPacket packet;
+[OK] заметка:72 C/api/BACKEND.md:384-384 | - **Целостность системы** (с 0.98.0, `AccessPolicy.integrityAction`; нет поля — `warnAdmins`). Не умеете — не отдавайте поле в `GET /access/policy` или перечислите остальные в `reference.access.policyFields`. Сервер проверяет свои файлы по подписанному списку и отдаёт итог в `status.observed.integrity` (`vms.server/1` 1.11, необязательно). О нарушении сообщает событием `integrity.violation` — одно на файл: `reason` и `path`. Подписанный список не `trusted` (`notFound`, `unsigned`, `signatureError` или `error`) — файлам верить нельзя: `state` — `compromised`, и одно событие с `reason: manifestSignature`, `path` — путь списка; что именно случилось, говорит `manifest`. `warnAdmins` и `warnAll` — предупреждение показывает консоль; `blockNonAdmins` (не пускать людей без прав администратора) и `stopServices` (остановить камеры, детекторы и другие объекты, которым нужна лицензия) выполняет бэкенд. Встроенный сервер значение только хранит.
+[OK] заметка:73 N/CIS/InfraServer/SystemIntegrityChecker.cpp:47-59 | bool getSystemIntegrityState(NCorbaHelpers::IContainer* cont)
+[OK] заметка:73 N/CIS/InfraServer/SystemIntegrityChecker.cpp:85-119 | if (!m_isCompromised.has_value())
+[OK] заметка:73 N/CIS/InfraServer/LicenseService.cpp:125-143 | m_systemIntegrityChecker = NInfraServer::CreateSystemIntegrityChecker(
+[OK] заметка:73 N/CIS/InfraServer/LicenseService.cpp:263-263 | throwIfSystemCompromised();
+[OK] заметка:73 N/CIS/InfraServer/LicenseService.cpp:291-291 | throwIfSystemCompromised();
+[OK] заметка:73 N/CIS/InfraServer/LicenseService.cpp:799-803 | void throwIfSystemCompromised()
+[OK] заметка:73 internal/ngp/security.go:69-87 | func (c *Conn) Policies(ctx context.Context) (Policies, error) {
+[OK] заметка:73 internal/access/policy.go:188-193 | // integrityActions — перечень AccessPolicyPatch.integrityAction (C/api/openapi.json:24358-24366).
+[OK] заметка:73 internal/access/policy.go:324-325 | case patch.IntegrityAction != nil && *patch.IntegrityAction != integrityDefault:
+[OK] заметка:75 C/api/BACKEND.md:384-384 | - **Целостность системы** (с 0.98.0, `AccessPolicy.integrityAction`; нет поля — `warnAdmins`). Не умеете — не отдавайте поле в `GET /access/policy` или перечислите остальные в `reference.access.policyFields`. Сервер проверяет свои файлы по подписанному списку и отдаёт итог в `status.observed.integrity` (`vms.server/1` 1.11, необязательно). О нарушении сообщает событием `integrity.violation` — одно на файл: `reason` и `path`. Подписанный список не `trusted` (`notFound`, `unsigned`, `signatureError` или `error`) — файлам верить нельзя: `state` — `compromised`, и одно событие с `reason: manifestSignature`, `path` — путь списка; что именно случилось, говорит `manifest`. `warnAdmins` и `warnAll` — предупреждение показывает консоль; `blockNonAdmins` (не пускать людей без прав администратора) и `stopServices` (остановить камеры, детекторы и другие объекты, которым нужна лицензия) выполняет бэкенд. Встроенный сервер значение только хранит.
+[OK] заметка:75 NBL/DomainService.cpp:462-470 | resp.set_host_system_integrity_state(static_cast<bl::domain::ESystemIntegrityState>(status->State));
+[OK] заметка:75 NBL/EventTransform.cpp:2567-2608 | for (const auto& manifestRaw : anyValues["Manifests"])
+[OK] заметка:83 P/watermarks/WatermarkSettingsService.proto:11-57 | service WatermarkSettingsService
+[OK] заметка:83 P/watermarks/WatermarkPreset.proto:6-35 | message WatermarkPreset
+[OK] заметка:83 NBL/watermarks/src/WatermarkSettingsService.cpp:86-103 | void getActiveSettingsHandler(
+[OK] заметка:83 NBL/watermarks/src/WatermarkSettingsService.cpp:171-181 | void getDefaultWatermarkSettingsHandler(
+[OK] заметка:83 NBL/watermarks/src/WatermarkPresetManager.cpp:116-124 | PTranslationContext getTranslationContext(NGrpcHelpers::RpcContext const& ctx)
+[OK] заметка:83 NBL/watermarks/src/WatermarkPresetManager.cpp:136-157 | std::optional<axxonsoft::bl::watermarks::WatermarkPreset> WatermarkPresetManager::GetDefaultActivePreset(NGrpcHelpers::RpcContext const& ctx) const
+[OK] заметка:84 P/watermarks/WatermarkSettingsService.proto:43-51 | message SetActiveWatermarkPresetRequest
+[OK] заметка:84 NBL/watermarks/src/WatermarkSettingsService.cpp:106-124 | void setActiveWatermarkPresetHandler(
+[OK] заметка:84 NBL/watermarks/src/WatermarkSettingsService.cpp:184-196 | void ensureHasPermissions(NGrpcHelpers::RpcContext const& ctx)
+[OK] заметка:84 NBL/watermarks/src/WatermarkSettingsConverters.cpp:5-10 | void FromPublicInterface(
+[OK] заметка:84 NBL/watermarks/src/WatermarkSettingsProvider.cpp:29-29 | constexpr char WATERMARK_STORAGE_ACTIVE_PRESET[] = "Settings/WatermarkStorageSettings.ActivePreset";
+[OK] заметка:84 NBL/watermarks/src/WatermarkSettingsProvider.cpp:96-126 | {
+[OK] заметка:85 NBL/ExportService.cpp:2288-2290 | 
+[OK] заметка:85 N/mmss/MMExport/MMExportAgent.cpp:232-244 | static MMSS::Export::SAuthorWatermarkParams Convert(const axxonsoft::bl::watermarks::WatermarkPreset& preset)
+[OK] заметка:85 N/mmss/MMExport/MMExportAgent.cpp:329-335 | void refreshWatermarkSettings(const axxonsoft::bl::watermarks::WatermarkPreset& preset)
+[OK] заметка:85 N/mmss/MMExport/MMExportAgent.cpp:486-489 | if (refreshWatermark)
+[OK] заметка:85 N/mmss/MMExport/FilteredMediaSink.h:126-171 | if (src && ResizeFilter)
+[OK] заметка:85 N/mmss/MMExport/FilteredMediaSink.h:1054-1073 | NMMSS::PPullFilter CreateTextWatermarkBurner(size_t channel)
+[OK] заметка:85 N/mmss/MMCoding/TextWatermarkFilter.cpp:50-76 | STextWatermarkRenderParams MakeRenderParams(double opacity,
+[OK] заметка:85 N/mmss/MMCoding/TextWatermarkFilter.cpp:343-354 | void Transform(AVPicture& picture, AVPixelFormat format, uint32_t& width, uint32_t& height) override
+[OK] заметка:85 N/mmss/MMCoding/TextWatermarkFilter.cpp:369-395 | void DrawWatermark(cairo_t* cairo, int width, int height)
+[OK] заметка:86 P/domain/OverlayText.proto:9-23 | message OverlayText
+[OK] заметка:86 NBL/ComponentModel.cpp:476-479 | ::axxonsoft::bl::domain::OverlayTextSettings s;
+[OK] заметка:86 NBL/ComponentConverter.cpp:232-232 | camera->mutable_overlay_text_settings()->CopyFrom(c.GetOverlayTextSettings());
+[OK] заметка:88 NBL/watermarks/src/WatermarkPresetManager.cpp:13-13 | const std::string DEFAULT_ACTIVE_PRESET_ID = "3c4d5e6f-e89b-12d3-a456-426655440003";
+[OK] заметка:88 NBL/watermarks/src/WatermarkPresetManager.cpp:30-95 | std::vector<axxonsoft::bl::watermarks::WatermarkPreset> presets;
+[OK] заметка:88 NBL/Localization/NgpStringResources.ru.resx:4114-4128 | <data name="Watermarks_DefaultWatermarkPreset_1" xml:space="preserve">
+[OK] заметка:98 NBL/watermarks/src/WatermarkPresetManager.cpp:13-13 | const std::string DEFAULT_ACTIVE_PRESET_ID = "3c4d5e6f-e89b-12d3-a456-426655440003";
+[OK] заметка:98 NBL/watermarks/src/WatermarkPresetManager.cpp:57-67 | {
+[OK] заметка:98 C/api/profiles/vms.domain.video.json:23-35 | "watermarkPreset": {
+[OK] заметка:98 C/api/profiles/vms.domain.video.json:40-74 | "watermarkPresets": {
+[OK] заметка:141 proto/ngp/PIN:1-1 | commit=034b26a545
+[OK] Таблица водяных знаков: 5 строк, 5 наборов NGP
+ИТОГ: опор 53, ссылок 170, наборов 5, расхождений 0

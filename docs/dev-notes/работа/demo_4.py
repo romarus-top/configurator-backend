@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Показ этапа 4 «Журнал» через HTTP на поддельном NGP (tests/demo/4.md, раздел 3).
+"""Показ этапа 4 «Журнал» через HTTP на стенде NGP (tests/demo/4.md, раздел 3).
 
-Нужен стенд make run2: экземпляры А (18081), Б (18082), управление подделки 21110.
-Шаги — план 4, раздел 2.1: страницы с курсором, отборы, каталог видов, аудит правки камеры, CSV, права, отказ узла.
-Шаг fill (только по имени) готовит журнал к показу в WebUI: сброс набора и 600 записей аудита за последний час.
-Шаг stand (только по имени) идёт на стенде NGP: запись аудита о правке камеры подделка не пишет.
+Нужен стенд make stand: экземпляры А (18081), Б (18082).
+Шаги — план 4, раздел 2.1: страницы с курсором, отборы, каталог видов, аудит правки камеры с адресом, CSV.
 Паролей и токенов не печатает.
 """
 import collections
@@ -17,17 +15,13 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 
 A = "http://127.0.0.1:18081"
 B = "http://127.0.0.1:18082"
-CONTROL = "http://127.0.0.1:21110"
 
-# Набор one-domain (tests/fakengp/data/one-domain.json).
-CAM = "30000013-0000-4000-8000-000000000000"     # камера «Главный вход»
-DET = "30000013-0073-4000-8000-000000000002"     # детектор номеров камеры «Главный вход» (В-179, 0.13.2)
-NODE1 = "20000001-0000-4000-8000-000000000000"
-NODE2 = "20000004-0000-4000-8000-000000000000"
+# Стенд (tests/stand/desired.json).
+CAM = "2ef43646-90fc-5042-afb9-018acc0d6b54"     # камера «Главный вход»
+DET = "5cc90fec-4e31-5d5f-819b-3be6f86277c8"     # «Детектор движения» камеры «Главный вход»
 
 
 def call(base, method, path, body=None, headers=None, timeout=60):
@@ -57,20 +51,10 @@ def journal(base=A, **query):
     return page
 
 
-def control(path, body):
-    code, _, raw, _ = call(CONTROL, "POST", path, body)
-    assert code == 204, (path, code, raw)
-
-
 def reset():
     code, _, raw, ms = call(A, "POST", "/test/reset", {"fixture": "one-domain", "freezeClock": False})
     assert code == 200, (code, raw)
-    print(f"сброс one-domain → {code} за {ms / 1000:.1f} с")
-
-
-def act_as(login):
-    code, _, raw, _ = call(A, "POST", "/test/act-as", {"login": login})
-    assert code == 200, (code, raw)
+    print(f"сброс → {code} за {ms / 1000:.1f} с")
 
 
 def now():
@@ -79,20 +63,6 @@ def now():
 
 def iso(dt):
     return dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def insert(node, at, login, ip=""):
-    guid = str(uuid.uuid4())
-    body = {"@type": "type.googleapis.com/axxonsoft.bl.events.AuditEvent", "guid": guid,
-            "user": {"name": login, "friendlyName": login}, "ipAddress": ip, "operation": "AE_USER_LOGIN"}
-    control("/control/journal/insert", {"node": node, "at": at.isoformat().replace("+00:00", "Z"), "event": {
-        "eventType": "ET_Audit", "body": body, "subjects": ["hosts/" + node]}})
-    return guid
-
-
-def fill(count, start, step):
-    for i in range(count):
-        insert((NODE1, NODE2)[i % 2], start + i * step, ("operator", "admin", "root")[i % 3], "10.0.0.1")
 
 
 def line(e):
@@ -111,46 +81,42 @@ def problem(code, head, p):
 
 def wait_entry(what, since, kind=None, device=None, base=B):
     started = time.monotonic()
-    while time.monotonic() - started < 10:
+    while time.monotonic() - started < 15:
         for e in journal(base, limit=20, **{"from": iso(since)})["items"]:
             if (kind is None or e["kind"] == kind) and (device is None or e.get("deviceId") == device):
                 return e, time.monotonic() - started
-        time.sleep(0.05)
+        time.sleep(0.1)
     raise SystemExit(f"не дождались: {what}")
 
 
 def step_pages():
     print("== 1. Страницы: новые первыми, курсор читает другой экземпляр")
     reset()
-    page = journal(limit=1000)
-    print(f"GET /journal на А → 200: записей набора {len(page['items'])}")
+    page = journal(limit=100)
+    print(f"GET /journal на А → 200: записей за сутки {len(page['items'])}")
     for e in page["items"][:4]:
         print("  " + line(e))
-    fill(600, now() - datetime.timedelta(minutes=50), datetime.timedelta(seconds=2))
     seen, sizes, cursor, slowest = [], [], None, 0
     while True:
         base = (A, B)[len(sizes) % 2]
-        code, _, p, ms = get(base, "/journal", limit=200, **({"cursor": cursor} if cursor else {}))
+        code, _, p, ms = get(base, "/journal", limit=10, **({"cursor": cursor} if cursor else {}))
         assert code == 200, (code, p)
         seen += p["items"]
         sizes.append(len(p["items"]))
         slowest = max(slowest, ms)
         cursor = p.get("nextCursor")
-        if not cursor:
+        if not cursor or len(sizes) >= 5:
             break
     keys = [(e["at"], e["id"]) for e in seen]
-    print(f"добавлено 600 записей двух узлов; обход по 200, А и Б по очереди: страницы {sizes}, всего {len(seen)}, "
-          f"самая долгая {slowest:.0f} мс")
-    print(f"  повторов {len(keys) - len(set(keys))}, порядок от новых к старым: {keys == sorted(keys, reverse=True)}, "
-          f"записей без автора {sum(1 for e in seen if not e.get('actor'))}")
+    print(f"обход по 10, А и Б по очереди: страницы {sizes}, всего {len(seen)}, самая долгая {slowest:.0f} мс")
+    print(f"  повторов {len(keys) - len(set(keys))}, порядок от новых к старым: {keys == sorted(keys, reverse=True)}")
 
 
 def step_filters():
     print("== 2. Отборы")
-    reset()
     hour = now() - datetime.timedelta(hours=1)
     cases = [("категория «Тревоги»", {"category": "alarm"}), ("камера «Главный вход»", {"deviceId": CAM}),
-             ("детектор номеров «Главного входа»", {"deviceId": DET}),
+             ("детектор «Детектор движения»", {"deviceId": DET}),
              ("источник cam", {"source": "cam"}), ("последний час", {"from": iso(hour)}),
              ("сутки 2020-01-01", {"from": "2020-01-01T00:00:00Z", "to": "2020-01-02T00:00:00Z"})]
     for name, q in cases:
@@ -166,39 +132,20 @@ def step_kinds():
     code, _, p, ms = get(A, "/journal/kinds")
     labels = {k["id"]: k["label"]["text"] for k in p["items"]}
     print(f"GET /journal/kinds → {code} за {ms:.0f} мс: видов {len(labels)}")
-    used = sorted({e["kind"] for e in journal(limit=1000)["items"]})
-    for k in used:
+    used = sorted({e["kind"] for e in journal(limit=100)["items"]})
+    for k in used[:6]:
         print(f"  {k}: {labels.get(k, 'НЕТ В КАТАЛОГЕ')}")
 
 
-def step_audit():
-    print("== 4. Правка камеры: адрес клиента в вызове NGP")
-    reset()
-    _, _, unit, _ = get(A, f"/units/{CAM}")
-    code, _, raw, _ = call(CONTROL, "POST", "/control/calls/reset")
-    assert code in (200, 204), (code, raw)
-    code, _, raw, ms = call(A, "PATCH", f"/units/{CAM}", {"name": "Главный вход (показ)"},
-                            {"If-Match": f'"{unit["version"]}"', "X-Forwarded-For": "203.0.113.9"})
-    assert code == 200, (code, raw)
-    print(f"PATCH имени камеры на А с X-Forwarded-For: 203.0.113.9 → {code} за {ms:.0f} мс")
-    _, _, calls, _ = get(CONTROL, "/control/calls", details=1)
-    for method, address in sorted({(c["method"].rsplit("/", 1)[1], c["address"]) for c in calls["origins"]}):
-        print(f"  {method}: x-ngp-request-origin-address = {address}")
-    print("  запись аудита о правке пишет только настоящий NGP: шаг stand")
-
-
 def step_stand():
-    """Стенд NGP (docs/dev-notes/работа/demo_С_stand.sh): правка камеры и возврат имени, две записи аудита."""
-    print("== 4 на стенде. Правка камеры — запись аудита с логином и адресом")
-    _, _, found, _ = get(A, "/units", q="Главный вход", limit=50)
-    uid = next(u["uid"] for u in found["items"] if u["kind"] == "camera")
-    _, _, unit, _ = get(A, f"/units/{uid}")
+    print("== 4. Правка камеры — запись аудита с логином и адресом")
+    _, _, unit, _ = get(A, f"/units/{CAM}")
     name = unit["name"]
     for new in (name + " (показ)", name):
-        _, _, unit, _ = get(A, f"/units/{uid}")
+        _, _, unit, _ = get(A, f"/units/{CAM}")
         before = {e["id"] for e in journal(B, limit=50)["items"]}
         started = time.monotonic()
-        code, _, raw, ms = call(A, "PATCH", f"/units/{uid}", {"name": new},
+        code, _, raw, ms = call(A, "PATCH", f"/units/{CAM}", {"name": new},
                                 {"If-Match": f'"{unit["version"]}"', "X-Forwarded-For": "203.0.113.9"})
         assert code == 200, (code, raw)
         print(f"PATCH имени «{new}» на А → {code} за {ms:.0f} мс")
@@ -212,90 +159,26 @@ def step_stand():
 
 
 def step_csv():
-    print("== 5. CSV: пояс Asia/Tokyo, разделитель «;», защита от формул")
-    reset()
-    start = now() - datetime.timedelta(minutes=50)
-    fill(600, start, datetime.timedelta(seconds=2))
-    formula = insert(NODE1, start + datetime.timedelta(minutes=30), "=HYPERLINK(1)", "10.0.0.2")
-    since = now() - datetime.timedelta(seconds=1)
+    print("== 5. CSV: пояс Asia/Tokyo, разделитель «;»")
+    start = now() - datetime.timedelta(hours=1)
+    since = now() - datetime.timedelta(seconds=2)
     q = urllib.parse.urlencode({"tz": "Asia/Tokyo", "lang": "ru", "delimiter": ";", "from": iso(start)})
     code, head, raw, ms = call(A, "GET", "/journal/export?" + q)
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig")), delimiter=";"))
     print(f"GET /journal/export → {code} за {ms:.0f} мс: {head['Content-Type']}; {head['Content-Disposition']}")
     print(f"  BOM: {raw.startswith(bytes([0xef, 0xbb, 0xbf]))}, CRLF везде: {raw.count(b'\n') == raw.count(b'\r\n')}, строк {len(rows) - 1}")
     print("  заголовок: " + ";".join(rows[0]))
-    print("  первая строка: " + ";".join(rows[1]))
-    print(f"  время со смещением +09:00 во всех строках: {all(r[1].endswith('+09:00') for r in rows[1:])}")
-    print(f"  логин «=HYPERLINK(1)» в столбце «{rows[0][8]}»: {next(r[8] for r in rows if r[0] == formula)}")
+    if len(rows) > 1:
+        print(f"  время со смещением +09:00 во всех строках: {all(r[1].endswith('+09:00') for r in rows[1:])}")
     e, took = wait_entry("jexport", since, kind="jexport")
-    first = journal(A, limit=1)["items"][0]
-    print(f"запись выгрузки в журнале через {took:.2f} с: {line(e)}; первая в списке: {first['id'] == e['id']}, "
-          f"в файле: {e['id'] in {r[0] for r in rows}}")
+    print(f"запись выгрузки в журнале через {took:.2f} с: {line(e)}")
     code, head, p, _ = get(A, "/journal/export", tz="Mars/Base")
     print(f"tz=Mars/Base → {problem(code, head, p)}")
 
 
-def step_rights():
-    print("== 6. Права")
-    reset()
-    full = journal(limit=1000)["items"]
-    act_as("commissioning")
-    for path in ("/journal", "/journal/kinds", "/journal/export"):
-        code, head, p, _ = get(B, path)
-        print(f"commissioning, без права журнала: GET {path} → {problem(code, head, p)}")
-    act_as("olga")
-    part = journal(B, limit=1000)["items"]
-    seen = {e["id"] for e in part}
-    print(f"olga, доступ не ко всем камерам: записей {len(part)} из {len(full)}; скрыты:")
-    for e in full:
-        if e["id"] not in seen:
-            print("  " + line(e))
-    audit = [e for e in full if e["category"] == "audit"]
-    print(f"  аудит виден: {sum(1 for e in audit if e['id'] in seen)} из {len(audit)}")
-    reset()
-
-
-def step_outage():
-    print("== 7. Отказ узла")
-    reset()
-    window = now() - datetime.timedelta(minutes=50)
-    q = {"from": iso(window - datetime.timedelta(seconds=1)), "limit": 100}
-    # NGP называет недоступные AP только у отбора с AP, поэтому отбор — по камере (T-Полнота, journal_test.go).
-    for n in (NODE1, NODE2):
-        control("/control/journal/node-failure", {"node": n, "after": 0})
-    code, head, p, _ = get(A, "/journal", deviceId=CAM, **q)
-    print(f"узел отказал во время чтения → {problem(code, head, p)}: {p['message']}")
-    # Отказ узла снимает только сброс набора.
-    reset()
-    ids = {n: {insert(n, window + datetime.timedelta(seconds=i), "operator") for i in range(20)} for n in (NODE1, NODE2)}
-    control("/control/node-offline", {"node": NODE2, "offline": True})
-    try:
-        started, codes = time.monotonic(), []
-        while True:
-            code, _, p, _ = get(A, "/journal", **q)
-            codes.append(code)
-            got = {e["id"] for e in p.get("items", [])}
-            if code == 200 and not got & ids[NODE2]:
-                break
-            assert time.monotonic() - started < 10, "узел не стал недоступен за 10 с"
-            time.sleep(0.1)
-        print(f"узел 2 без связи до чтения → 200 через {time.monotonic() - started:.1f} с после отказа: "
-              f"узел 1 — {len(got & ids[NODE1])} из 20, узел 2 — 0 из 20 (К-54)")
-    finally:
-        control("/control/node-offline", {"node": NODE2, "offline": False})
-    reset()
-
-
-def step_fill():
-    """Журнал для показа в WebUI."""
-    reset()
-    fill(600, now() - datetime.timedelta(minutes=50), datetime.timedelta(seconds=2))
-    print(f"журнал для WebUI: записей {len(journal(limit=1000)['items'])}")
-
-
-STEPS = {"pages": step_pages, "filters": step_filters, "kinds": step_kinds, "audit": step_audit, "csv": step_csv,
-         "rights": step_rights, "outage": step_outage}
+STEPS = {"pages": step_pages, "filters": step_filters, "kinds": step_kinds, "audit": step_stand,
+         "stand": step_stand, "csv": step_csv}
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or list(STEPS):
-        {**STEPS, "fill": step_fill, "stand": step_stand}[name]()
+    for name in sys.argv[1:] or ["pages", "filters", "kinds", "stand", "csv"]:
+        STEPS[name]()

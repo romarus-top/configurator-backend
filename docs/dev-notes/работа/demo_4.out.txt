@@ -1,77 +1,39 @@
 == 1. Страницы: новые первыми, курсор читает другой экземпляр
-сброс one-domain → 200 за 0.1 с
-GET /journal на А → 200: записей набора 23
-  2026-12-16T17:21:18 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T17:14:01 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T17:02:39 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T16:46:13 info/det.triggered «Детектор сработал: Номера», автор система
-добавлено 600 записей двух узлов; обход по 200, А и Б по очереди: страницы [200, 200, 200, 23], всего 623, самая долгая 7 мс
-  повторов 0, порядок от новых к старым: True, записей без автора 0
+сброс → 200 за 0.9 с
+GET /journal на А → 200: записей за сутки 100
+  2026-12-18T08:51:37 info/motion «Camera "1.Главный вход". Beginning of detector "405.Детектор движения" triggering. Extended info: Event name "Motion detected";», автор система
+  2026-12-18T08:51:26 info/motion «Camera "1.Главный вход". End of detector "405.Детектор движения" triggering. Extended info: Event name "Motion detected";», автор система
+  2026-12-18T08:51:22 alarm/rule.failed «Macro "Emergency write for hosts/Node1/AVDetector.405/EventSupplier" deactivated», автор система
+  2026-12-18T08:51:22 alarm/rule.failed «Macro "Emergency write for hosts/Node1/AVDetector.405/EventSupplier" deactivated», автор система
+обход по 10, А и Б по очереди: страницы [10, 10, 10, 10, 10], всего 50, самая долгая 134 мс
+  повторов 0, порядок от новых к старым: True
 == 2. Отборы
-сброс one-domain → 200 за 0.1 с
-категория «Тревоги» → 200: записей 1, виды {'device.lost': 1}
-камера «Главный вход» → 200: записей 6, виды {'det.triggered': 5, 'motion': 1}
-детектор номеров «Главного входа» → 200: записей 5, виды {'det.triggered': 5}
-источник cam → 200: записей 11, виды {'det.triggered': 5, 'motion': 1, 'device.lost': 1, 'linecross': 1, 'device.state': 2, 'abandoned': 1}
-последний час → 200: записей 5, виды {'det.triggered': 5}
+категория «Тревоги» → 200: записей 200, виды {'rule.failed': 102, 'device.lost': 95, 'vmda.lost': 3}
+камера «Главный вход» → 200: записей 200, виды {'motion': 83, 'rule.fire': 65, 'audit': 38, 'rec.started': 7, 'rec.stopped': 7}
+детектор «Детектор движения» → 200: записей 163, виды {'motion': 163}
+источник cam → 200: записей 200, виды {'motion': 162, 'device.lost': 11, 'device.restored': 14, 'arm.on': 6, 'ptz.manual': 2, 'device.state': 5}
+последний час → 200: записей 200, виды {'audit': 70, 'motion': 2, 'rule.failed': 61, 'device.lost': 4, 'device.restored': 4, 'arm.on': 2, 'rule.fire': 57}
 сутки 2020-01-01 → 200: записей 0, виды {}
 limit=0 → 422 VALIDATION_FAILED field=limit
 limit=1001 → 422 VALIDATION_FAILED field=limit
 cursor=garbage → 422 INVALID_CURSOR field=cursor
 == 3. Каталог видов
-GET /journal/kinds → 200 за 1 мс: видов 130
-  abandoned: Оставленный предмет
-  acfa.event: Событие контроля доступа
+GET /journal/kinds → 200 за 2 мс: видов 131
+  arm.on: Охрана: камера поставлена
   audit: Аудит
-  det.triggered: Детектор сработал
   device.lost: Камера: нет связи
-  device.state: Состояние устройства
-  export: Экспорт видео
-  linecross: Пересечение линии
+  device.restored: Камера: связь восстановлена
   motion: Движение
-  ntp: Синхронизация времени
-  volume.state: Состояние тома
-== 4. Правка камеры: адрес клиента в вызове NGP
-сброс one-domain → 200 за 0.1 с
-PATCH имени камеры на А с X-Forwarded-For: 203.0.113.9 → 200 за 13 мс
-  BatchGetCameras: x-ngp-request-origin-address = 127.0.0.1
-  ChangeConfig: x-ngp-request-origin-address = 127.0.0.1
-  Commit: x-ngp-request-origin-address = 127.0.0.1
-  GetHistory2: x-ngp-request-origin-address = 127.0.0.1
-  GetPresetsInfo: x-ngp-request-origin-address = 127.0.0.1
-  GetRecordsStream: x-ngp-request-origin-address = 127.0.0.1
-  ListGroups: x-ngp-request-origin-address = 127.0.0.1
-  ListUnitsByAccessPointsStream: x-ngp-request-origin-address = 127.0.0.1
-  ListUnitsStream: x-ngp-request-origin-address = 127.0.0.1
-  ListUserGlobalPermissions: x-ngp-request-origin-address = 127.0.0.1
-  запись аудита о правке пишет только настоящий NGP: шаг stand
-== 5. CSV: пояс Asia/Tokyo, разделитель «;», защита от формул
-сброс one-domain → 200 за 0.1 с
-GET /journal/export → 200 за 6 мс: text/csv; charset=utf-8; attachment; filename="journal-20261217-0227.csv"
-  BOM: True, CRLF везде: True, строк 606
+  rule.failed: Ошибка выполнения правила
+== 4. Правка камеры — запись аудита с логином и адресом
+PATCH имени «Главный вход (показ)» на А → 200 за 313 мс
+  GET /journal на Б через 2.8 с: 2026-12-18T08:52:43 audit/audit «Parameter "Name" of device "1.Главный вход" set to "Главный вход (показ)" by user "Администратор"/"root" from IP address "127.0.0.1"», автор root, IP 127.0.0.1
+PATCH имени «Главный вход» на А → 200 за 365 мс
+  GET /journal на Б через 3.9 с: 2026-12-18T08:52:46 audit/audit «Parameter "Name" of device "1.Главный вход (показ)" set to "Главный вход" by user "Администратор"/"root" from IP address "127.0.0.1"», автор root, IP 127.0.0.1
+== 5. CSV: пояс Asia/Tokyo, разделитель «;»
+GET /journal/export → 200 за 29 мс: text/csv; charset=utf-8; attachment; filename="journal-20261218-1752.csv"
+  BOM: True, CRLF везде: True, строк 397
   заголовок: ID;Случилось;Записано;Группа;Код события;Событие;Объект;ID объекта;Кто;IP-адрес;Было → стало;Описание
-  первая строка: c0000051-0000-4000-8000-000000000000;2026-12-17T02:21:18+09:00;2026-12-17T02:21:18+09:00;Информация;det.triggered;Детектор сработал;Номера;30000013-0073-4000-8000-000000000002;система;;;Детектор сработал: Номера
   время со смещением +09:00 во всех строках: True
-  логин «=HYPERLINK(1)» в столбце «Кто»: '=HYPERLINK(1)
-запись выгрузки в журнале через 0.07 с: 2026-12-16T17:27:11 audit/jexport «Выгрузка журнала с 2026-12-17T01:37:10+09:00 по 2026-12-17T02:27:11+09:00», автор root, IP 127.0.0.1; первая в списке: True, в файле: False
+запись выгрузки в журнале через 1.51 с: 2026-12-18T08:52:50 audit/jexport «Log from "2026-12-18T16:52:50+09:00" to "2026-12-18T17:52:50+09:00" exported by user "Администратор"/"root" from IP address "127.0.0.1"», автор root, IP 127.0.0.1
 tz=Mars/Base → 422 VALIDATION_FAILED field=tz
-== 6. Права
-сброс one-domain → 200 за 0.1 с
-commissioning, без права журнала: GET /journal → 403 PERMISSION_DENIED
-commissioning, без права журнала: GET /journal/kinds → 403 PERMISSION_DENIED
-commissioning, без права журнала: GET /journal/export → 403 PERMISSION_DENIED
-olga, доступ не ко всем камерам: записей 17 из 23; скрыты:
-  2026-12-16T17:21:19 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T17:14:02 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T17:02:40 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T16:46:14 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T16:38:28 info/det.triggered «Детектор сработал: Номера», автор система
-  2026-12-16T01:51:11 info/motion «Движение · Главный вход в нерабочее время», автор система
-  аудит виден: 7 из 7
-сброс one-domain → 200 за 0.1 с
-== 7. Отказ узла
-сброс one-domain → 200 за 0.1 с
-узел отказал во время чтения → 503 UPSTREAM_UNAVAILABLE, Retry-After: 5: Журнал NGP прочитан не полностью, повторите запрос
-сброс one-domain → 200 за 0.1 с
-узел 2 без связи до чтения → 200 через 0.0 с после отказа: узел 1 — 20 из 20, узел 2 — 0 из 20 (К-54)
-сброс one-domain → 200 за 0.1 с
