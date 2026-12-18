@@ -12,16 +12,13 @@ export const meta = {
 };
 
 export async function run({ page, opts, profile }) {
-  await stepBanner(opts, '2.1.1 Проверяем разделы левого меню (.rail-tabs) и отсутствие «Журнал»');
+  await stepBanner(opts, '2.1.1 Проверяем разделы левого меню (.rail-tabs)');
   const railTabs = await page.locator('.rail-tabs [role=tab]').allTextContents();
   const normalized = railTabs.map((t) => t.trim());
-  for (const required of ['Оборудование', 'Права', 'Автоматизация', 'Экспорт']) {
+  for (const required of ['Оборудование', 'Права', 'Автоматизация', 'Экспорт', 'Журнал']) {
     if (!normalized.some((t) => t.includes(required))) {
       throw new Error(`В .rail-tabs не найден раздел «${required}» (есть: ${normalized.join(', ')})`);
     }
-  }
-  if (normalized.some((t) => t.includes('Журнал'))) {
-    throw new Error(`В .rail-tabs неожиданно присутствует раздел «Журнал»: ${normalized.join(', ')}`);
   }
 
   await stepBanner(opts, `2.1.2 Проверяем дерево по папкам (домен «${profile.domainName}»)`);
