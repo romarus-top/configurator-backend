@@ -146,6 +146,11 @@ func main() {
 					now = now.In(loc)
 				}
 			}
+			if schedExec != nil {
+				// Режим — по входам, которые ведущий уже записал в зоны NGP: до применения
+				// RuleStatus.state: off не отдают (../consolem/api/BACKEND.md:567, ответ на 104551Z).
+				return schedExec.ActiveMode(ctx, now)
+			}
 			_, mode, err := deps.Schedules.ActiveMode(ctx, now)
 			return mode, err
 		}

@@ -717,3 +717,60 @@ func TestFakeNGPConvergenceAndBatching(t *testing.T) {
 		t.Fatal("после R сверка не прошла")
 	}
 }
+
+// Контракт: пока режим не применён к правилу, RuleStatus.state: off не отдают (../consolem/api/BACKEND.md:567).
+// ActiveMode исполнителя считает режим по входам, которые ведущий уже записал в зоны NGP.
+func TestActiveModeOnlyAfterApplied(t *testing.T) {
+	base := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	clock := newManualClock(base)
+	kv := newMemKV()
+	tz := newMemTZ()
+	ruleID := "70000000-0000-4000-8000-000000000005"
+	modeID := "f0000000-0000-4000-8000-0000000000ab"
+	seedAutoRule(t, kv, ruleID)
+	kv.putJSON(t, schedules.ModesKey, schedule.Modes{Items: []schedule.ObjectMode{{
+		ID: modeID, Name: "Обслуживание", Off: schedule.ModeOff{RuleIDs: []string{ruleID}},
+	}}})
+
+	exec := New("inst-A", kv, tz, nil, Options{})
+	exec.Clock = clock
+	exec.Location = utcLoc
+	ctx := context.Background()
+
+	if mode, err := exec.ActiveMode(ctx, clock.Now()); err != nil || mode != nil {
+		t.Fatalf("до первой сверки: режим %v, ошибка %v; ожидали nil", mode, err)
+	}
+	if err := exec.Step(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	if mode, err := exec.ActiveMode(ctx, clock.Now()); err != nil || mode != nil {
+		t.Fatalf("после сверки без режима: %v, %v", mode, err)
+	}
+
+	// Ручной режим записан, NGP отказал в записи зон: режим не применён.
+	clock.Advance(time.Second)
+	kv.putJSON(t, schedules.CurrentKey, schedule.ManualMode{ModeID: &modeID, Until: base.Add(time.Hour), By: "root"})
+	tz.failNext = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "NGP недоступен")
+	if err := exec.Step(ctx, true); err == nil {
+		t.Fatal("ожидали ошибку записи зон")
+	}
+	if mode, err := exec.ActiveMode(ctx, clock.Now()); err != nil || mode != nil {
+		t.Fatalf("режим не применён, а ActiveMode=%v (ошибка %v)", mode, err)
+	}
+
+	// Повтор записи прошёл: режим применён.
+	clock.Advance(time.Second)
+	if err := exec.Step(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	mode, err := exec.ActiveMode(ctx, clock.Now())
+	if err != nil || mode == nil || mode.ID != modeID || !slices.Contains(mode.Off.RuleIDs, ruleID) {
+		t.Fatalf("после применения ActiveMode=%+v, ошибка %v; ожидали режим %s", mode, err, modeID)
+	}
+
+	// Ручной режим истёк: применённые входы дают обычную работу без новой сверки.
+	clock.Advance(2 * time.Hour)
+	if mode, err := exec.ActiveMode(ctx, clock.Now()); err != nil || mode != nil {
+		t.Fatalf("после срока ручного режима: %v, %v", mode, err)
+	}
+}

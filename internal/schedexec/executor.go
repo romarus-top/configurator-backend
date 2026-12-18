@@ -14,6 +14,7 @@ import (
 	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
+	"configurator-backend/internal/schedule"
 )
 
 // Executor — ведущий исполнитель расписаний и режимов (ADR-032).
@@ -118,6 +119,21 @@ func (e *Executor) Applied(ctx context.Context) (time.Time, error) {
 		return nil
 	})
 	return applied, err
+}
+
+// ActiveMode возвращает режим, действующий в момент now по входам последней применённой
+// сверки ведущего, или nil: режим ещё не применён или обычная работа (../consolem/api/BACKEND.md:567).
+func (e *Executor) ActiveMode(ctx context.Context, now time.Time) (*schedule.ObjectMode, error) {
+	var mode *schedule.ObjectMode
+	err := e.withSystem(ctx, func(sysCtx context.Context) error {
+		rec, found, err := e.readLeader(sysCtx)
+		if err != nil || !found || rec.Modes == nil {
+			return err
+		}
+		mode = rec.Modes.Mode(now)
+		return nil
+	})
+	return mode, err
 }
 
 // WaitApplied будит локального исполнителя и ждёт, пока appliedAt ведущего догонит writtenAt
@@ -305,6 +321,7 @@ func (e *Executor) reconcile(ctx context.Context, rec LeaderRecord, pulseDue boo
 		next := rec
 		next.Intent = nil
 		next.AppliedAt = maxTime(rec.AppliedAt, snapshotAt)
+		next.Modes = schedule.ModeInputs(loaded.inputs)
 		next.Horizon = horizon.UTC()
 		if next.PulseAt.IsZero() {
 			next.PulseAt = snapshotAt
@@ -381,6 +398,7 @@ func (e *Executor) reconcile(ctx context.Context, rec LeaderRecord, pulseDue boo
 	done := rec
 	done.Intent = nil
 	done.AppliedAt = maxTime(rec.AppliedAt, snapshotAt)
+	done.Modes = schedule.ModeInputs(loaded.inputs)
 	done.Horizon = horizon.UTC()
 	done.PulseSeq = nextPulseSeq
 	if pulseDue || done.PulseAt.IsZero() {

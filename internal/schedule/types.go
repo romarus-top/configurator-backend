@@ -171,3 +171,48 @@ const (
 	TailClosed TailMode = iota // Г1
 	TailOpen                   // Г2
 )
+
+// AppliedModes — входы режимов, которые исполнитель расписаний уже записал в зоны NGP:
+// список режимов, ручное включение и расписания режимов. По ним считают действующий
+// режим для RuleStatus, пока новая запись режима не применена (../consolem/api/BACKEND.md:567).
+type AppliedModes struct {
+	Modes     Modes               `json:"modes"`
+	Current   *ManualMode         `json:"current,omitempty"`
+	Schedules map[string]Schedule `json:"schedules,omitempty"`
+}
+
+// ModeInputs выделяет из входов то, от чего зависит ActiveMode: расписания правил не нужны.
+func ModeInputs(in Inputs) *AppliedModes {
+	out := &AppliedModes{Modes: in.Modes}
+	if in.Current != nil {
+		cur := *in.Current
+		out.Current = &cur
+	}
+	for _, m := range in.Modes.Items {
+		id := stringValue(m.ScheduleID)
+		if s, ok := in.Schedules[id]; ok && id != "" {
+			if out.Schedules == nil {
+				out.Schedules = map[string]Schedule{}
+			}
+			out.Schedules[id] = s
+		}
+	}
+	return out
+}
+
+// Inputs возвращает входы для ActiveMode.
+func (a *AppliedModes) Inputs() Inputs {
+	return Inputs{Schedules: a.Schedules, Modes: a.Modes, Current: a.Current}
+}
+
+// Mode возвращает действующий в момент t режим или nil — обычную работу.
+func (a *AppliedModes) Mode(t time.Time) *ObjectMode {
+	id := a.Inputs().ActiveMode(t).ModeID
+	for i := range a.Modes.Items {
+		if a.Modes.Items[i].ID == id {
+			m := a.Modes.Items[i]
+			return &m
+		}
+	}
+	return nil
+}

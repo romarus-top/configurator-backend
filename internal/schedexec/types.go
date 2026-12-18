@@ -7,6 +7,7 @@ import (
 
 	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/schedule"
 )
 
 const (
@@ -73,7 +74,10 @@ type LeaderRecord struct {
 	Horizon  time.Time `json:"horizon,omitempty"`
 	PulseSeq uint64    `json:"pulseSeq,omitempty"`
 	PulseAt  time.Time `json:"pulseAt,omitempty"`
-	Revision string    `json:"-"`
+	// Modes — входы режимов последней применённой сверки (вместе с AppliedAt): по ним
+	// RuleStatus показывает «выключено режимом» только после записи зон (../consolem/api/BACKEND.md:567).
+	Modes    *schedule.AppliedModes `json:"modes,omitempty"`
+	Revision string                 `json:"-"`
 }
 
 // Options — сроки и параметры исполнителя (ADR-032). Нулевые поля получают значения по умолчанию.

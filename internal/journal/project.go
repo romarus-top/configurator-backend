@@ -3,6 +3,7 @@ package journal
 
 import (
 	"cmp"
+	"encoding/json"
 	"strings"
 	"time"
 
@@ -232,4 +233,19 @@ func timeSync(data []byte) Entry {
 		data = data[n:]
 	}
 	return entry
+}
+
+// stampLayout — RFC 3339 с девятью знаками дроби: строки at одной ширины сравниваются как время.
+// Тест consolem «Журнал: новые первыми…» сравнивает at строками (../consolem/tests/api-read.js:348),
+// а time.Time в JSON срезает нули дроби: 05.3798Z строкой больше 05.379813Z (П0-4 пина 1207419).
+const stampLayout = "2006-01-02T15:04:05.000000000Z07:00"
+
+// MarshalJSON пишет at и occurredAt в UTC постоянной ширины; остальные поля — как в структуре.
+func (e Entry) MarshalJSON() ([]byte, error) {
+	type plain Entry
+	return json.Marshal(struct {
+		plain
+		At         string `json:"at"`
+		OccurredAt string `json:"occurredAt"`
+	}{plain(e), e.At.UTC().Format(stampLayout), e.OccurredAt.UTC().Format(stampLayout)})
 }
