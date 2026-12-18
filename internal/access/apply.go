@@ -67,6 +67,12 @@ func (s *Service) Apply(ctx context.Context, session ngp.Session, req ApplyReque
 				result = ApplyResult{Applied: false, Access: nil, Version: prepared.record.Version()}
 				return nil
 			}
+			if len(req.Changes) == 0 && len(req.RetryClusters) == 0 && len(req.RetryObjects) != 0 {
+				// Только retryObjects: пары незнакомые, повтор ничего не меняет — без захвата и новой версии (К-67).
+				snapshot := snapshotFromModel(prepared.record, prepared.model, prepared.spread)
+				result = ApplyResult{Applied: true, Access: &snapshot, Version: prepared.record.Version()}
+				return nil
+			}
 			acquired, err := s.acquireApply(system, prepared)
 			if errors.Is(err, errApplyConflict) {
 				if time.Now().After(busyUntil) {

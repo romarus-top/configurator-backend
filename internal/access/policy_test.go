@@ -1,6 +1,7 @@
 package access
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -241,5 +242,34 @@ func TestLockedUntil(t *testing.T) {
 		if (want == "" && got != nil) || (want != "" && (got == nil || *got != want)) {
 			t.Fatalf("LockedUntil(%q) = %v, ждём %q", till, got, want)
 		}
+	}
+}
+
+// TestPolicyIntegrityAction: integrityAction (0.98.0) без источника — warnAdmins по умолчанию;
+// прежнее значение — без изменений, другое из перечня — 422 NOT_SUPPORTED, вне перечня — 422
+// VALIDATION_FAILED (C/api/openapi.json:12859, :24358-24366; C/tests/api-access.js:1386-1403).
+func TestPolicyIntegrityAction(t *testing.T) {
+	change, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(`{"integrityAction":"warnAdmins"}`))
+	if err != nil || change.NGPChanged || change.ExtraChanged {
+		t.Fatalf("warnAdmins: %v, %+v", err, change)
+	}
+	if err := CheckPolicyFields(PolicyOf(ngpPolicies(), PolicyExtra{}), []byte(`{"integrityAction":"warnAdmins"}`), nil); err != nil {
+		t.Fatalf("warnAdmins вне policyFields: %v", err)
+	}
+	for _, value := range []string{"warnAll", "blockNonAdmins", "stopServices"} {
+		_, err := PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(`{"integrityAction":"`+value+`"}`))
+		p := problemOf(t, err)
+		if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeNotSupported || p.Field != "integrityAction" {
+			t.Fatalf("%s: %+v", value, p)
+		}
+	}
+	_, err = PatchPolicy(ngpPolicies(), PolicyExtra{}, []byte(`{"integrityAction":"shutdown"}`))
+	p := problemOf(t, err)
+	if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeValidationFailed || p.Field != "integrityAction" {
+		t.Fatalf("shutdown: %+v", p)
+	}
+	raw, _ := json.Marshal(PolicyOf(ngpPolicies(), PolicyExtra{}))
+	if json.Valid(raw) && bytes.Contains(raw, []byte("integrityAction")) {
+		t.Fatalf("GET отдаёт integrityAction: %s", raw)
 	}
 }

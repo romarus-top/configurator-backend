@@ -23,6 +23,15 @@ type ApplyRequest struct {
 	History       []json.RawMessage `json:"history"`
 	CellHistory   []json.RawMessage `json:"cellHistory"`
 	RetryClusters []string          `json:"retryClusters"`
+	// RetryObjects — пары из Access.failedObjects (с 0.94.0). failedObjects бакенд не отдаёт, поэтому
+	// любая пара для него незнакомая: повтора нет, только проверка формы и прав (К-67).
+	RetryObjects []RetryObject `json:"retryObjects"`
+}
+
+// RetryObject — элемент AccessApplyRequest.retryObjects (C/api/openapi.json:14703-14722).
+type RetryObject struct {
+	RoleID   string `json:"roleId"`
+	ObjectID string `json:"objectId"`
 }
 
 // NotApplied — права роли, которые не записаны на сервер кластера.
@@ -60,6 +69,11 @@ type applyUser struct {
 	PasswordByAdmin bool     `json:"passwordByAdmin"`
 	LockedUntil     *string  `json:"lockedUntil"`
 	SyncedGroupID   *string  `json:"syncedGroupId"`
+	// Поля возможностей accessPasswordChange и accessCatalogUsers (0.93.0, 0.96.0): бакенд их не
+	// объявляет, поэтому только отклоняет (validateUnsupportedUser).
+	MustChangePassword *bool           `json:"mustChangePassword"`
+	OldPassword        *string         `json:"oldPassword"`
+	LdapLink           json.RawMessage `json:"ldapLink"`
 }
 
 type applyObjectKey struct {

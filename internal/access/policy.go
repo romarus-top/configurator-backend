@@ -142,6 +142,9 @@ func CheckPolicyFields(cur Policy, body []byte, declared []string) error {
 	if _, ok := current["twoFactor"]; !ok {
 		current["twoFactor"] = "off" // «нет поля — off» (../consolem/api/BACKEND.md:355)
 	}
+	if _, ok := current["integrityAction"]; !ok {
+		current["integrityAction"] = integrityDefault // «нет поля — warnAdmins» (../consolem/api/BACKEND.md:384)
+	}
 	names := make([]string, 0, len(patch))
 	for name := range patch {
 		names = append(names, name)
@@ -179,7 +182,15 @@ type policyPatch struct {
 	LoginMinLength   *int64     `json:"loginMinLength"`
 	LoginMinDigits   *int64     `json:"loginMinDigits"`
 	LoginNotRoleName *bool      `json:"loginNotRoleName"`
+	IntegrityAction  *string    `json:"integrityAction"`
 }
+
+// integrityActions — перечень AccessPolicyPatch.integrityAction (C/api/openapi.json:24358-24366).
+// Источника в NGP нет: бакенд исполняет только умолчание warnAdmins и поле не отдаёт
+// (C/api/BACKEND.md:384).
+var integrityActions = []string{"warnAdmins", "warnAll", "blockNonAdmins", "stopServices"}
+
+const integrityDefault = "warnAdmins"
 
 func decodePatch(body []byte) (policyPatch, error) {
 	var patch policyPatch
@@ -277,6 +288,9 @@ func patchPolicy(cur ngp.Policies, body []byte) (policyPatchResult, error) {
 	if patch.TwoFactor != nil && *patch.TwoFactor != "off" && *patch.TwoFactor != "admins" {
 		return fail(invalidField("twoFactor", "twoFactor вне перечня off, admins"))
 	}
+	if patch.IntegrityAction != nil && !slices.Contains(integrityActions, *patch.IntegrityAction) {
+		return fail(invalidField("integrityAction", "integrityAction вне перечня warnAdmins, warnAll, blockNonAdmins, stopServices"))
+	}
 	var ranges []IPRange
 	if patch.ClientIPAllow != nil {
 		ranges = *patch.ClientIPAllow
@@ -307,6 +321,8 @@ func patchPolicy(cur ngp.Policies, body []byte) (policyPatchResult, error) {
 		return fail(notSupportedField("loginMinDigits"))
 	case patch.LoginNotRoleName != nil && *patch.LoginNotRoleName:
 		return fail(notSupportedField("loginNotRoleName"))
+	case patch.IntegrityAction != nil && *patch.IntegrityAction != integrityDefault:
+		return fail(notSupportedField("integrityAction"))
 	}
 
 	next := cur

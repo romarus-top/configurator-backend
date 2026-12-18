@@ -63,6 +63,9 @@ func cloneLevelMap(levels map[string]map[string]string) map[string]map[string]st
 }
 
 func applyChanges(before, next *applyDraft, req ApplyRequest, caller Caller, session ngp.Session) error {
+	if err := validateRetryObjects(req.RetryObjects, caller); err != nil {
+		return err
+	}
 	for i, change := range req.Changes {
 		if change.ID == "" || (change.Op != "set" && change.Op != "delete") {
 			return invalidField("changes", "каждое изменение должно иметь id и op set/delete")
@@ -99,6 +102,9 @@ func applyChanges(before, next *applyDraft, req ApplyRequest, caller Caller, ses
 			var user applyUser
 			if err := json.Unmarshal(change.Value, &user); err != nil {
 				return invalidField("changes", "пользователь не разобран")
+			}
+			if err := validateUnsupportedUser(user); err != nil {
+				return err
 			}
 			user.ID = change.ID
 			if previous, ok := before.users[change.ID]; ok {
@@ -622,6 +628,38 @@ func validateObjectLinks(before, next *applyDraft, model *securityModel) error {
 				return applyError(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Папка не найдена", "folderAccess", id)
 			}
 		}
+	}
+	return nil
+}
+
+// validateUnsupportedUser — поля пользователя, которые бакенд не исполняет: без возможности
+// accessPasswordChange oldPassword и mustChangePassword: true — 422 NOT_SUPPORTED, oldPassword и в
+// чужой записи (C/api/openapi.json:13248, К-66); без accessCatalogUsers ненулевой ldapLink — тоже,
+// и без catalogId (C/api/openapi.json:13245, К-68). Проверка — до прочих: тест консоли ждёт
+// NOT_SUPPORTED и у признака без пароля (C/tests/api-access.js:1563-1567).
+func validateUnsupportedUser(user applyUser) error {
+	switch {
+	case user.MustChangePassword != nil && *user.MustChangePassword:
+		return notSupportedField("mustChangePassword")
+	case user.OldPassword != nil:
+		return notSupportedField("oldPassword")
+	case len(user.LdapLink) != 0 && string(user.LdapLink) != "null":
+		return notSupportedField("ldapLink")
+	}
+	return nil
+}
+
+// validateRetryObjects — AccessApplyRequest.retryObjects (C/api/openapi.json:14703-14722): пара без
+// roleId или objectId — 422; повторяет администратор или управляющий, остальным — 403. Повтора нет:
+// failedObjects бакенд не отдаёт, и любая пара незнакомая — «ничего не меняет и отказа не даёт» (К-67).
+func validateRetryObjects(pairs []RetryObject, caller Caller) error {
+	for _, pair := range pairs {
+		if pair.RoleID == "" || pair.ObjectID == "" {
+			return invalidField("retryObjects", "пара retryObjects требует roleId и objectId")
+		}
+	}
+	if len(pairs) != 0 && !caller.Admin && !caller.Manager {
+		return problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Повторить запись прав может администратор или управляющий")
 	}
 	return nil
 }
